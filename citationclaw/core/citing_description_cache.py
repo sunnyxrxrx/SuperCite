@@ -80,27 +80,35 @@ class CitingDescriptionCache:
     # ─── 公共 API ─────────────────────────────────────────────────────────────
 
     @staticmethod
-    def make_key(paper_link: str, paper_title: str, citing_paper: str) -> str:
+    def make_key(
+        paper_link: str, paper_title: str, citing_paper: str,
+        target_id: str = "", paper_id: str = "",
+    ) -> str:
         """
         生成稳定的缓存键。
 
         格式：<citing_paper_id>||<target_paper_title_lower>
         citing_paper_id 优先使用论文链接，无链接时用标题小写。
         """
+        if target_id and paper_id:
+            return f"v2:{target_id}::{paper_id}"
         citing_id = (paper_link or "").strip()
         if not citing_id:
             citing_id = (paper_title or "").strip().lower()
         target = (citing_paper or "").strip().lower()
         return f"{citing_id}||{target}"
 
-    def get(self, paper_link: str, paper_title: str, citing_paper: str) -> Optional[str]:
+    def get(
+        self, paper_link: str, paper_title: str, citing_paper: str,
+        target_id: str = "", paper_id: str = "",
+    ) -> Optional[str]:
         """
         查询缓存。
 
         Returns:
             命中时返回 Citing_Description 字符串，未命中返回 None。
         """
-        key = self.make_key(paper_link, paper_title, citing_paper)
+        key = self.make_key(paper_link, paper_title, citing_paper, target_id, paper_id)
         entry = self._data.get(key)
         if entry is not None:
             self._hits += 1
@@ -116,6 +124,9 @@ class CitingDescriptionCache:
         citing_paper: str,
         description: str,
         source: Optional[str] = None,
+        target_id: str = "",
+        paper_id: str = "",
+        evidence: Optional[list] = None,
     ):
         """将新搜索到的引用描述写入缓存。Skips 'NONE' sentinel values.
 
@@ -125,7 +136,7 @@ class CitingDescriptionCache:
         """
         if description in _NONE_SENTINELS:
             return
-        key = self.make_key(paper_link, paper_title, citing_paper)
+        key = self.make_key(paper_link, paper_title, citing_paper, target_id, paper_id)
         async with self._get_lock():
             entry = {
                 "paper_title": paper_title,
@@ -135,12 +146,23 @@ class CitingDescriptionCache:
             }
             if source is not None:
                 entry["source"] = source
+            if evidence is not None:
+                entry["evidence"] = evidence
             self._data[key] = entry
             self._updates += 1
             self._pending += 1
             if self._pending >= self.WRITE_EVERY:
                 await self._save()
                 self._pending = 0
+
+    def get_evidence(
+        self, paper_link: str, paper_title: str, citing_paper: str,
+        target_id: str = "", paper_id: str = "",
+    ) -> Optional[list]:
+        entry = self._data.get(
+            self.make_key(paper_link, paper_title, citing_paper, target_id, paper_id), {}
+        )
+        return entry.get("evidence")
 
     async def flush(self):
         """强制写盘（Phase 结束时调用，确保最后不足 WRITE_EVERY 条的数据也落盘）。"""

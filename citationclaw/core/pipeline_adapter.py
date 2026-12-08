@@ -41,6 +41,12 @@ class PipelineAdapter:
                     "authors_raw": paper_info.get("authors", {}),
                     "gs_pdf_link": paper_info.get("gs_pdf_link", ""),
                     "gs_all_versions": paper_info.get("gs_all_versions", ""),
+                    "metadata": paper_info.get("metadata"),
+                    "source": paper_info.get("source", "scholar"),
+                    "citation_contexts": paper_info.get("citation_contexts", []),
+                    "citation_intents": paper_info.get("citation_intents", []),
+                    "is_influential": paper_info.get("is_influential"),
+                    "target_metadata": paper_info.get("target_metadata") or page_content.get("target_metadata"),
                 })
         return papers
 
@@ -199,9 +205,18 @@ class PipelineAdapter:
             "PDF_Source": _clean(paper.get("_pdf_source", "")),
             "PDF_Failure_Reasons": "" if pdf_downloaded else _format_pdf_failures(paper.get("_pdf_failures")),
             "Data_Sources": ",".join(sources),
+            "Citation_Source": paper.get("source", "scholar"),
+            "Citation_Contexts": paper.get("citation_contexts", []),
+            "Citation_Intents": paper.get("citation_intents", []),
+            "Is_Influential": paper.get("is_influential"),
+            "Target_Paper_ID": (paper.get("target_metadata") or {}).get("s2_id", ""),
+            "Citing_Paper_ID": (metadata or {}).get("s2_id", ""),
+            "Target_Metadata": paper.get("target_metadata") or {},
             # ── 调试/审计字段（隐藏在最后）──
             "API_Authors": _clean(api_affil_str),
             "PDF_Authors": _clean(pdf_affil_str),
             "PDF_Path": _clean(pdf_path),
         }
+        from citationclaw.core.citation_identity import relation_key
+        record["Citation_Relation_ID"] = relation_key(record)
         return {str(record_index): record}

@@ -4,13 +4,20 @@ import re
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Literal
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Request, HTTPException, UploadFile, File
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import httpx
+from citationclaw.core.http_utils import deepseek_request_options as _plain_request_options
+
+
+def _search_request_options(base_url: str, model: str) -> dict:
+    return _plain_request_options(base_url, model, web_search=True) or {
+        "extra_body": {"web_search_options": {}}
+    }
 
 
 def _make_openai_client(api_key: str, base_url: str, timeout: float = 60.0):
@@ -104,6 +111,9 @@ async def get_config():
 
 class ConfigUpdate(BaseModel):
     """配置更新模型"""
+    citation_source: Literal["semantic_scholar", "google_scholar"] = "semantic_scholar"
+    max_citing_papers: int = Field(default=20, ge=0)
+    pdf_parser_backend: Literal["auto", "pymupdf"] = "auto"
     scraper_api_keys: list[str]
     openai_api_key: str
     openai_base_url: str
@@ -296,6 +306,8 @@ async def import_task(file: UploadFile = File(...)):
 class PaperInput(BaseModel):
     title: str
     aliases: List[str] = []
+    paper_id: str = ""
+    citation_year: Optional[int] = None
 
 
 class RunRequest(BaseModel):
@@ -327,7 +339,8 @@ async def run_pipeline(request: RunRequest):
         return JSONResponse(status_code=400,
             content={"status": "error", "message": "任务运行中，请等待"})
 
-    groups = [{"title": p.title.strip(), "aliases": [a.strip() for a in p.aliases if a.strip()]}
+    groups = [{"title": p.title.strip(), "aliases": [a.strip() for a in p.aliases if a.strip()],
+               "paper_id": p.paper_id.strip(), "citation_year": p.citation_year}
               for p in request.papers if p.title.strip()]
     if not groups:
         return JSONResponse(status_code=400,
@@ -699,7 +712,7 @@ async def pretest_search_llm(req: PretestRequest):
             model=req.model,
             messages=[{"role": "user", "content": "请告诉我现在的准确日期和时间。"}],
             temperature=0.0,
-            extra_body={"web_search_options": {}},
+            **_search_request_options(req.base_url, req.model),
         )
         answer = resp.choices[0].message.content or ""
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -718,6 +731,7 @@ async def pretest_light_model(req: PretestRequest):
             model=req.model,
             messages=[{"role": "user", "content": "请回复OK两个字母。"}],
             temperature=0.0,
+            **_plain_request_options(req.base_url, req.model),
         )
         answer = resp.choices[0].message.content or ""
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")

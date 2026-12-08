@@ -5,12 +5,17 @@ Free tier: 1 req/s without key, higher with API key.
 Unique fields: h_index, influentialCitationCount.
 """
 import asyncio
+import re
 from typing import Optional, List
 from urllib.parse import quote
 
 from citationclaw.core.http_utils import make_async_client
 
 BASE_URL = "https://api.semanticscholar.org/graph/v1"
+PAPER_FIELDS = (
+    "title,year,authors,citationCount,influentialCitationCount,externalIds,"
+    "openAccessPdf,venue,url"
+)
 
 _s2_global_sem: Optional[asyncio.Semaphore] = None  # Initialized per-client
 
@@ -29,6 +34,91 @@ class S2Client:
             self._rate_delay = 1.1  # Free tier: 1 req/s
             if _s2_global_sem is None:
                 _s2_global_sem = asyncio.Semaphore(1)
+
+    async def _request_json(self, path: str, params: dict) -> dict:
+        for attempt in range(3):
+            async with _s2_global_sem:
+                await asyncio.sleep(self._rate_delay)
+                response = await self._client.get(BASE_URL + path, params=params)
+            if response.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                try:
+                    wait = float(response.headers.get("Retry-After", 3 * (attempt + 1)))
+                except ValueError:
+                    wait = 3 * (attempt + 1)
+                await asyncio.sleep(min(max(wait, 0), 20))
+                continue
+            if response.status_code != 200:
+                raise RuntimeError(
+                    f"Semantic Scholar HTTP {response.status_code}; "
+                    "check the paper ID or retry after the API rate limit."
+                )
+            return response.json()
+        raise RuntimeError("Semantic Scholar request exhausted its retries.")
+
+    @staticmethod
+    def normalize_paper_id(value: str) -> Optional[str]:
+        value = value.strip()
+        if re.match(r"^(DOI|ARXIV|ACL|CorpusId|PMID|PMCID|MAG|URL):", value, re.I):
+            return value
+        if re.fullmatch(r"[0-9a-fA-F]{40}", value):
+            return value
+        if value.startswith(("https://doi.org/", "http://doi.org/")):
+            return "DOI:" + value.split("doi.org/", 1)[1]
+        if re.match(r"^10\.\d{4,9}/\S+$", value):
+            return "DOI:" + value
+        if value.startswith(("https://", "http://")):
+            return "URL:" + value
+        return None
+
+    async def get_paper(self, paper_id: str) -> dict:
+        body = await self._request_json(
+            "/paper/" + quote(paper_id, safe=":/"), {"fields": PAPER_FIELDS}
+        )
+        return self._parse_paper(body)
+
+    async def get_author_profile(self, author_id: str) -> dict:
+        return await self._request_json(
+            "/author/" + quote(author_id, safe=""),
+            {"fields": "authorId,name,url,paperCount"},
+        )
+
+    async def get_author_papers_page(
+        self, author_id: str, offset: int = 0, limit: int = 100,
+    ) -> dict:
+        if offset < 0 or not 1 <= limit <= 1000:
+            raise ValueError("S2 author offset must be >= 0 and limit must be 1..1000.")
+        return await self._request_json(
+            "/author/" + quote(author_id, safe="") + "/papers",
+            {"fields": PAPER_FIELDS + ",publicationTypes", "offset": offset, "limit": limit},
+        )
+
+    async def resolve_paper(self, title_or_id: str) -> dict:
+        paper_id = self.normalize_paper_id(title_or_id)
+        if paper_id:
+            return await self.get_paper(paper_id)
+        body = await self._request_json(
+            "/paper/search/match", {"query": title_or_id, "fields": PAPER_FIELDS}
+        )
+        candidates = body.get("data", [])
+        if not candidates or not self._titles_match(title_or_id, candidates[0].get("title", "")):
+            raise ValueError("No matching S2 paper; use a DOI, ACL ID, arXiv ID or S2 ID.")
+        return self._parse_paper(candidates[0])
+
+    async def get_citations_page(
+        self, paper_id: str, offset: int = 0, limit: int = 100,
+        publication_year: Optional[int] = None,
+    ) -> dict:
+        if offset < 0 or not 1 <= limit <= 1000:
+            raise ValueError("S2 citation offset must be >= 0 and limit must be 1..1000.")
+        params = {
+            "fields": PAPER_FIELDS + ",contexts,intents,isInfluential",
+            "offset": offset, "limit": limit,
+        }
+        if publication_year is not None:
+            params["publicationDateOrYear"] = str(publication_year)
+        return await self._request_json(
+            "/paper/" + quote(paper_id, safe=":/") + "/citations", params
+        )
 
     async def search_paper(self, title: str) -> Optional[dict]:
         url = self._build_search_url(title)
@@ -157,8 +247,12 @@ class S2Client:
             "authors": authors,
             "pdf_url": pdf_url,
             "venue": venue,
+            "url": paper.get("url", ""),
+            "oa_pdf_url": "",
+            "sources": ["s2"],
             "_external_ids": ext_ids,
             "source": "s2",
+            "publication_types": paper.get("publicationTypes") or [],
         }
 
     def _parse_author(self, author: dict) -> dict:

@@ -3,7 +3,7 @@ import json
 from typing import List, Optional
 
 from citationclaw.config.prompt_loader import PromptLoader
-from citationclaw.core.http_utils import make_async_client
+from citationclaw.core.http_utils import make_async_client, deepseek_request_options
 
 
 class PDFAuthorExtractor:
@@ -43,11 +43,13 @@ class PDFAuthorExtractor:
                 base_url=self._base_url,
                 http_client=make_async_client(timeout=60.0),
             )
-            response = await client.chat.completions.create(
-                model=self._model,
-                messages=[{"role": "user", "content": prompt}],
-                temperature=0.1,
-            )
+            async with client:
+                response = await client.chat.completions.create(
+                    model=self._model,
+                    messages=[{"role": "user", "content": prompt}],
+                    temperature=0.1,
+                    **deepseek_request_options(self._base_url, self._model),
+                )
             text = response.choices[0].message.content.strip()
             return self._parse_response(text)
         except Exception:

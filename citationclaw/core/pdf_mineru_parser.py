@@ -115,6 +115,18 @@ class MinerUParser:
                 return result
         return self._parse_pymupdf(pdf_path, output_dir)
 
+    def parse_pymupdf(self, pdf_path: Path, paper_key: str) -> Optional[dict]:
+        """Explicit CPU backend: reuse text cache, never invoke local MinerU."""
+        output_dir = self._output_base / paper_key
+        cached = self._load_cached(output_dir)
+        if cached:
+            return cached
+        if not pdf_path.exists() or pdf_path.stat().st_size > 100 * 1024 * 1024:
+            return None
+        if self._get_page_count(pdf_path) > 200:
+            return None
+        return self._parse_pymupdf(pdf_path, output_dir)
+
     @staticmethod
     def _write_meta(output_dir: Path, source: str, parsed_at: str) -> None:
         (output_dir / "meta.json").write_text(

@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
 
 from citationclaw.skills.base import SkillContext, SkillResult
 from citationclaw.core.phase1_cache import Phase1Cache
 from citationclaw.core.scraper import GoogleScholarScraper
+from citationclaw.core.s2_client import S2Client
 
 
 class CitationFetchSkill:
@@ -19,6 +21,8 @@ class CitationFetchSkill:
 
     async def _run_inner(self, ctx: SkillContext, **kwargs) -> SkillResult:
         config = ctx.config
+        if config.citation_source == "semantic_scholar":
+            return await self._run_s2(ctx, **kwargs)
         url: str = kwargs["url"]
         output_file = kwargs.get("output_file")
         probe_only: bool = kwargs.get("probe_only", False)
@@ -96,3 +100,120 @@ class CitationFetchSkill:
             ctx.log(f"[Phase1 cache] saved {cache.paper_count(url)} papers")
 
         return SkillResult(name=self.name, data={"output_file": str(out), "from_cache": False})
+
+    async def _run_s2(self, ctx: SkillContext, **kwargs) -> SkillResult:
+        identifier = kwargs.get("paper_id") or kwargs.get("title") or kwargs.get("url")
+        if not identifier:
+            raise ValueError("S2 citation collection requires a title or paper ID.")
+        client = S2Client(api_key=ctx.config.s2_api_key or None)
+        try:
+            # 1. 确认要查询那篇目标作品
+            target = kwargs.get("target_metadata") or await client.resolve_paper(identifier)
+            
+            count = target.get("cited_by_count", 0) or 0
+            ctx.log(f"[Phase1 S2] {target['title']}: {count} indexed citations")
+            if kwargs.get("probe_only"):
+                return SkillResult(name=self.name, data={
+                    "citation_count": count, "estimated_pages": (count + 99) // 100,
+                    "source": "semantic_scholar", "target_metadata": target,
+                })
+            out = Path(kwargs["output_file"])
+            out.parent.mkdir(parents=True, exist_ok=True)
+            # 2. 本次最多取多少篇施引论文
+            limit = kwargs.get("max_papers", ctx.config.max_citing_papers)
+            offset = int(kwargs.get("start_offset", 0)) # 从引用列表那个位置开始获取
+            pages = []
+            seen = set()
+            collected = 0
+            complete = False
+            next_offset = offset
+            collection_error = None
+
+            # 3. 分页请求施引论文
+            with out.open("w", encoding="utf-8") as stream:
+                while not limit or collected < limit:
+                    if ctx.cancel_check and ctx.cancel_check():
+                        break
+                    batch_size = min(100, limit - collected) if limit else 100
+                    try:
+                        # 核心请求
+                        page = await client.get_citations_page(
+                            target["s2_id"], offset=offset, limit=batch_size,
+                            publication_year=kwargs.get("publication_year"),
+                        )
+                    except Exception as error:
+                        if not kwargs.get("allow_partial", False):
+                            raise
+                        collection_error = str(error)
+                        ctx.log(f"[Phase1 S2] partial collection: {collection_error}")
+                        break
+                    if not isinstance(page.get("data"), list):
+                        if not kwargs.get("allow_partial", False):
+                            raise RuntimeError("S2 citations response has no data list.")
+                        collection_error = "S2 citations response has no data list."
+                        break
+                    pages.append(page)
+                    paper_dict = {}
+                    # 4. 保存标题、作者、年份、链接、PDF 元数据，以及S2提供的这条引用关系的 contexts、intents、isInfluential
+                    for item in page.get("data", []):
+                        raw = item.get("citingPaper") or {}
+                        paper_id = raw.get("paperId")
+                        if not paper_id or not raw.get("title") or paper_id in seen:
+                            continue
+                        seen.add(paper_id)
+                        metadata = client._parse_paper(raw)
+                        paper_dict[f"paper_{collected}"] = {
+                            "paper_title": metadata["title"],
+                            "paper_link": metadata["url"] or metadata["pdf_url"],
+                            "paper_year": metadata["year"],
+                            "citation": str(metadata["cited_by_count"] or 0),
+                            "authors": {
+                                f"author_{i}_{a['name']}": ""
+                                for i, a in enumerate(metadata["authors"])
+                            },
+                            "gs_pdf_link": "",
+                            "gs_all_versions": "",
+                            "metadata": metadata,
+                            "source": "semantic_scholar",
+                            "citation_contexts": item.get("contexts") or [],
+                            "citation_intents": item.get("intents") or [],
+                            "is_influential": bool(item.get("isInfluential")),
+                            "target_metadata": target,
+                        }
+                        collected += 1
+                    next_offset = page.get("next")
+                    complete = next_offset is None
+                    stream.write(json.dumps({
+                        f"s2_offset_{offset}": {
+                            "paper_dict": paper_dict, "source": "semantic_scholar",
+                            "target_metadata": target, "next_offset": next_offset,
+                        },
+                    }, ensure_ascii=False) + "\n")
+                    stream.flush()
+                    ctx.log(f"[Phase1 S2] collected {collected} citing papers")
+                    if ctx.progress:
+                        ctx.progress(collected, limit or max(count, collected, 1))
+                    if complete:
+                        break
+                    if not isinstance(next_offset, int) or next_offset <= offset:
+                        if kwargs.get("allow_partial", False):
+                            collection_error = "S2 returned a non-advancing pagination offset."
+                            next_offset = offset
+                            break
+                        raise RuntimeError("S2 returned a non-advancing pagination offset.")
+                    offset = next_offset
+            summary = {
+                "source": "semantic_scholar", "target_metadata": target,
+                "indexed_citation_count": count, "collected": collected,
+                "max_papers": limit, "publication_year": kwargs.get("publication_year"),
+                "complete": complete, "next_offset": next_offset,
+                "cancelled": bool(ctx.cancel_check and ctx.cancel_check()),
+                "error": collection_error,
+            }
+            out.with_suffix(".s2.json").write_text(
+                json.dumps({**summary, "raw_pages": pages}, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            return SkillResult(name=self.name, data={"output_file": str(out), **summary})
+        finally:
+            await client.close()

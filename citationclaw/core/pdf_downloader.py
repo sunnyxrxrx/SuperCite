@@ -695,7 +695,7 @@ class PDFDownloader:
     def __init__(self, cache_dir: Optional[Path] = None, email: Optional[str] = None,
                  scraper_api_keys: Optional[list] = None,
                  llm_api_key: str = "", llm_base_url: str = "", llm_model: str = "",
-                 cdp_debug_port: int = 0):
+                 cdp_debug_port: int = 0, prefer_open_access: bool = False):
         self._cache_dir = cache_dir or DEFAULT_CACHE_DIR
         self._cache_dir.mkdir(parents=True, exist_ok=True)
         self._email = email or "citationclaw@research.tool"
@@ -704,6 +704,7 @@ class PDFDownloader:
         self._llm_base_url = llm_base_url
         self._llm_model = llm_model
         self._cdp_debug_port = cdp_debug_port
+        self._prefer_open_access = prefer_open_access
 
     @staticmethod
     def _make_client(timeout: float = 30.0):
@@ -1343,6 +1344,19 @@ class PDFDownloader:
 
         try:
             async with self._make_client(timeout=45.0) as client:
+                if self._prefer_open_access:
+                    open_urls = []
+                    if doi.startswith("10.18653/v1/"):
+                        acl_id = doi.split("10.18653/v1/", 1)[1]
+                        open_urls.append((f"https://aclanthology.org/{acl_id}.pdf", "openaccess"))
+                    if arxiv_id:
+                        open_urls.append((f"https://arxiv.org/pdf/{arxiv_id}", "arxiv"))
+                    for open_url, source in open_urls:
+                        if log:
+                            log(f"[PDF] Trying public PDF: {open_url}")
+                        data = await self._try_url(client, open_url, paper=paper, stage=source)
+                        if _ok(data, source):
+                            return cached
 
                 # 0. GS sidebar PDF link (highest priority — GS already found the PDF)
                 if gs_pdf_link:

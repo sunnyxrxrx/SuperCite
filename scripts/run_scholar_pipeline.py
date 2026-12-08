@@ -1,0 +1,275 @@
+"""Run a known-author, bounded citation investigation through CitationClaw."""
+from __future__ import annotations
+
+import argparse
+import asyncio
+from datetime import datetime
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from citationclaw.core.scholar_selection import (
+    collect_publications, parse_author_id, select_publications, validate_selection,
+)
+from citationclaw.core.citation_identity import document_key
+from scripts.setup_deepseek import redact
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def add_scope_to_report(path, selection, manifest):
+    from bs4 import BeautifulSoup
+
+    soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
+    if soup.body is None:
+        raise ValueError("Generated report has no HTML body.")
+    section = soup.new_tag("section", id="scholar-sample-scope")
+    section["style"] = "padding:16px 24px;border-bottom:1px solid #ccc;overflow-wrap:anywhere"
+    heading = soup.new_tag("h2")
+    heading.string = "调查范围与代表作选择"
+    section.append(heading)
+    paragraph = soup.new_tag("p")
+    paragraph.string = (
+        f"目标学者：{selection['author'].get('name') or selection['author']['authorId']}。"
+        f"调查 {len(selection['selected_publications'])} 篇所选作品；"
+        f"每篇最多取得 {manifest['per_paper_max']} 条 S2 返回顺序的施引样本（包含自引）。"
+        f"共 {manifest['unique_citing_papers']} 篇独立施引论文、"
+        f"{manifest['citation_relations']} 条引用关系。"
+        "本报告不是全量引用调查；选择依据保存在代表作清单中。"
+    )
+    section.append(paragraph)
+    table = soup.new_tag("table")
+    table["style"] = "width:100%;border-collapse:collapse"
+    for paper in selection["selected_publications"]:
+        row = soup.new_tag("tr")
+        for text in (paper["title"], paper.get("selection_reason") or "Manually selected"):
+            cell = soup.new_tag("td")
+            cell["style"] = "padding:6px;vertical-align:top;border-bottom:1px solid #ddd"
+            cell.string = str(text)
+            row.append(cell)
+        table.append(row)
+    section.append(table)
+    soup.body.insert(0, section)
+    path.write_text(str(soup), encoding="utf-8")
+
+
+def empty_outputs(output):
+    import pandas as pd
+
+    columns = [
+        "Citation_Relation_ID", "Target_Paper_ID", "Citing_Paper_ID",
+        "Citing_Paper", "Paper_Title", "Citing_Description", "PDF_Download",
+    ]
+    pd.DataFrame(columns=columns).to_excel(output / "scholar_results_with_citing_desc.xlsx", index=False)
+    write_json(output / "scholar_results.json", [])
+    (output / "scholar_citing_desc.jsonl").write_text("", encoding="utf-8")
+    (output / "scholar_citing_desc.evidence.jsonl").write_text("", encoding="utf-8")
+    (output / "scholar_dashboard.html").write_text(
+        '<!doctype html><html lang="zh"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>学者施引调查</title></head><body><main><h1>学者施引调查</h1>'
+        '<p>本次未取得施引论文。各作品的查询状态见运行清单。</p></main></body></html>',
+        encoding="utf-8",
+    )
+
+
+async def run(args):
+    from citationclaw.app.config_manager import ConfigManager, DATA_DIR
+    from citationclaw.app.log_manager import LogManager
+    from citationclaw.app.task_executor import TaskExecutor
+    from citationclaw.core.s2_client import S2Client
+
+    manager = ConfigManager()
+    config = manager.get().model_copy(update={
+        "citation_source": "semantic_scholar",
+        "max_citing_papers": args.per_paper_max,
+        "scraper_api_keys": [],
+        "service_tier": "full",
+        "enable_citing_description": True,
+        "enable_dashboard": True,
+        "dashboard_skip_citing_analysis": False,
+        "pdf_parser_backend": "pymupdf",
+        "test_mode": False,
+    })
+    secrets = [
+        str(value) for key, value in config.model_dump().items()
+        if any(word in key for word in ("key", "token")) and isinstance(value, str) and value
+    ]
+    output = DATA_DIR / ("scholar-result-" + datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
+    output.mkdir(parents=True)
+    manifest = {
+        "schema_version": 1,
+        "status": "started",
+        "result_dir": str(output),
+        "scope": "High-citation selected works and bounded S2-return-order citation samples",
+        "per_paper_max": args.per_paper_max,
+        "model": config.openai_model,
+        "light_model": config.dashboard_model or config.openai_model,
+        "pdf_parser_backend": config.pdf_parser_backend,
+        "select_only": args.select_only,
+        "scraper_requests": 0,
+    }
+
+    def log(message, echo=True):
+        message = redact(str(message), *secrets)
+        if echo:
+            print(message, flush=True)
+        with (output / "run.log").open("a", encoding="utf-8") as stream:
+            stream.write(message + "\n")
+
+    write_json(output / "run_manifest.json", manifest)
+    try:
+        if args.selection_file:
+            selection = validate_selection(json.loads(args.selection_file.read_text(encoding="utf-8")))
+            publications = selection["selected_publications"]
+            manifest["selection_source"] = str(args.selection_file.resolve())
+        else:
+            author_id = parse_author_id(args.author_id or args.author_url)
+            client = S2Client(api_key=config.s2_api_key or None)
+            try:
+                author, publications = await collect_publications(client, author_id, log)
+            finally:
+                await client.close()
+            selection = {
+                "schema_version": 1,
+                "author": author,
+                "filters": {
+                    "year_from": args.year_from, "year_to": args.year_to,
+                    "publication_types": args.publication_types, "top_n": args.top_n,
+                },
+                "selected_publications": select_publications(
+                    publications, args.top_n, args.year_from, args.year_to, args.publication_types,
+                ),
+            }
+            if not selection["selected_publications"]:
+                write_json(output / "publications.json", publications)
+                raise ValueError("No publications remain after selection.")
+            validate_selection(selection)
+        write_json(output / "publications.json", publications)
+        write_json(output / "selected_publications.json", selection)
+        manifest.update({
+            "author": selection["author"],
+            "selection_filters": selection.get("filters"),
+            "publications_count": len(publications),
+            "selected_count": len(selection["selected_publications"]),
+        })
+        if args.select_only:
+            manifest["status"] = "selection_complete"
+            return 0
+        if not config.openai_api_key or not config.effective_light_api_key():
+            raise ValueError("Configure the existing model API before running PDF analysis.")
+
+        logger = LogManager()
+        original_log = logger._log
+        events = []
+
+        def pipeline_log(level, message):
+            safe = redact(str(message), *secrets)
+            original_log(level, safe)
+            log(f"[{level}] {safe}", echo=False)
+
+        async def broadcast(event):
+            events.append(event)
+
+        logger._log = pipeline_log
+        logger._broadcast = broadcast
+        executor = TaskExecutor(logger, manager)
+        executor.is_running = True
+        await executor.execute_for_titles(
+            paper_groups=[
+                {
+                    "title": paper["title"], "aliases": [], "paper_id": paper["s2_id"],
+                    "target_metadata": paper,
+                }
+                for paper in selection["selected_publications"]
+            ],
+            config=config, output_prefix="scholar", result_dir=output, allow_partial=True,
+        )
+        collections = []
+        for index, paper in enumerate(selection["selected_publications"], 1):
+            summary_file = output / f"paper{index}_citing.s2.json"
+            if not summary_file.exists():
+                collections.append({"target_id": paper["s2_id"], "error": "Collection did not finish"})
+                continue
+            summary = json.loads(summary_file.read_text(encoding="utf-8"))
+            collections.append({key: value for key, value in summary.items() if key != "raw_pages"})
+        manifest["source_collections"] = collections
+        descriptions_file = output / "scholar_citing_desc.jsonl"
+        rows = [
+            json.loads(line) for line in descriptions_file.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ] if descriptions_file.exists() else []
+        manifest.update({
+            "citation_relations": len(rows),
+            "unique_citing_papers": len({document_key(row) for row in rows}),
+            "pdf_relations": sum(bool(row.get("PDF_Download")) for row in rows),
+            "unique_pdfs": len({row.get("PDF_Path") for row in rows if row.get("PDF_Path")}),
+            "pdf_description_relations": sum(row.get("citing_desc_source") == "pdf" for row in rows),
+            "cached_description_relations": sum(row.get("citing_desc_source") == "cache" for row in rows),
+            "missing_pdf_relations": sum(row.get("citing_desc_source") == "unavailable" for row in rows),
+            "no_context_relations": sum(row.get("citing_desc_source") == "pdf_no_context" for row in rows),
+            "model_failure_relations": sum(row.get("citing_desc_source") == "llm_failed" for row in rows),
+            "parse_failure_relations": sum(row.get("citing_desc_source") == "pdf_parse_failed" for row in rows),
+        })
+        if not rows and all(not item.get("collected", 0) for item in collections):
+            empty_outputs(output)
+        elif not any(event.get("type") == "all_done" for event in events):
+            raise RuntimeError("Pipeline did not finish; inspect run.log.")
+        report = output / "scholar_dashboard.html"
+        if not report.is_file():
+            raise RuntimeError("Pipeline did not produce an HTML report.")
+        manifest["status"] = "partial" if any(item.get("error") for item in collections) else "complete"
+        add_scope_to_report(report, selection, manifest)
+        manifest["outputs"] = {
+            "selection": str(output / "selected_publications.json"),
+            "json": str(output / "scholar_results.json"),
+            "excel": str(output / "scholar_results_with_citing_desc.xlsx"),
+            "evidence": str(output / "scholar_citing_desc.evidence.jsonl"),
+            "html": str(report),
+        }
+        log(f"Report: {report}")
+        return 2 if manifest["status"] == "partial" else 0
+    except asyncio.CancelledError:
+        manifest["status"] = "cancelled"
+        raise
+    except Exception as error:
+        manifest.update(status="failed", error=redact(str(error), *secrets))
+        log(f"Failed: {manifest['error']}")
+        return 2
+    finally:
+        write_json(output / "run_manifest.json", manifest)
+        print(json.dumps(manifest, ensure_ascii=False), flush=True)
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--author-id")
+    source.add_argument("--author-url")
+    source.add_argument("--selection-file", type=Path)
+    parser.add_argument("--top-n", type=int, default=5)
+    parser.add_argument("--per-paper-max", type=int, default=20)
+    parser.add_argument("--year-from", type=int)
+    parser.add_argument("--year-to", type=int)
+    parser.add_argument("--publication-types", nargs="+", default=[])
+    parser.add_argument("--select-only", action="store_true")
+    return parser
+
+
+def main():
+    parser = build_parser()
+    args = parser.parse_args()
+    if args.top_n < 1 or args.per_paper_max < 1:
+        parser.error("--top-n and --per-paper-max must be positive.")
+    if args.year_from is not None and args.year_to is not None and args.year_from > args.year_to:
+        parser.error("--year-from must not exceed --year-to.")
+    raise SystemExit(asyncio.run(run(args)))
+
+
+if __name__ == "__main__":
+    main()

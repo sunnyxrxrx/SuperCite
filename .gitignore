@@ -14,6 +14,7 @@ __pycache__/
 dist/
 build/
 .venv/
+.venv-debug/
 venv/
 env/
 
@@ -22,6 +23,7 @@ data/models/
 
 # Runtime outputs (keep result-template examples)
 data/result-*/
+data/scholar-result-*/
 !data/result-template1/
 !data/result-template2/
 runtime/
@@ -29,6 +31,7 @@ runtime/
 # Runtime cache and config
 data/cache/
 config.json
+/api
 .superpowers/
 autor-test/.env
 
@@ -46,3 +49,5 @@ run_benchmark_baseline.py
 
 # Office temp files
 ~$*
+
+test/

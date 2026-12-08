@@ -77,6 +77,20 @@
     placeholder="输入论文题目，按回车添加…">
 </div>
 
+<div class="row g-3 mb-4">
+  <div class="col-md-7">
+    <label for="idx-citation-source" class="form-label">被引论文来源</label>
+    <select id="idx-citation-source" class="form-select">
+      <option value="semantic_scholar" selected>Semantic Scholar</option>
+      <option value="google_scholar">Google Scholar</option>
+    </select>
+  </div>
+  <div class="col-md-5">
+    <label for="idx-max-citing-papers" class="form-label">每篇论文的引用上限（0 = 全部）</label>
+    <input id="idx-max-citing-papers" type="number" class="form-control" min="0" step="1" value="20">
+  </div>
+</div>
+
 <!-- Service Tier Card (promoted from collapse) -->
 <div class="agent-card mb-4">
   <div class="agent-card-label">
@@ -106,7 +120,7 @@
     </label>
   </div>
   <!-- 年份遍历开关（从高级选项提升到主配置区） -->
-  <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07)">
+  <div id="idx-year-traverse-options" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07)">
     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex-wrap:wrap">
       <input class="form-check-input" type="checkbox" id="enable-year-traverse" role="switch">
       <span style="font-size:12.5px;font-weight:600;color:var(--text)">按年份遍历</span>
@@ -135,7 +149,7 @@
     <div class="api-config-header">
       <span class="api-config-num">①</span>
       <span class="api-config-title">ScraperAPI</span>
-      <span class="api-config-desc">— 爬取 Google Scholar 引用列表</span>
+      <span class="api-config-desc">— Google Scholar 模式使用；Semantic Scholar 模式无需配置</span>
     </div>
     <input type="text" id="idx-scraper-keys" class="form-control"
            placeholder="ScraperAPI Key（多个用英文逗号分隔）">
@@ -156,6 +170,7 @@
       </div>
       <div class="col-md-4" style="display:flex;align-items:center">
         <select id="idx-openai-model" class="form-select" style="font-size:12.5px">
+          <option value="deepseek-flash">deepseek-flash</option>
           <option value="gemini-3-flash-preview-search">gemini-3-flash-preview-search (default)</option>
           <option value="gemini-3.6-flash-search">gemini-3.6-flash-search</option>
           <option value="gemini-3.1-pro-preview-search">gemini-3.1-pro-preview-search</option>
@@ -307,7 +322,7 @@
     <div class="pipeline-phase" id="pp-phase1">
       <div class="pp-icon"><i class="bi bi-search"></i></div>
       <div class="pp-label">施引文献检索</div>
-      <div class="pp-source">Google Scholar</div>
+      <div class="pp-source" id="idx-phase1-source">Semantic Scholar</div>
     </div>
     <div class="pipeline-arrow"><i class="bi bi-chevron-right"></i></div>
     <div class="pipeline-phase" id="pp-phase2">

@@ -29,6 +29,7 @@ class CitationExtractSkill:
         target_title = kwargs["target_title"]
         target_authors = kwargs.get("target_authors", [])
         target_year = kwargs.get("target_year")
+        target_metadata_map = kwargs.get("target_metadata_map") or {}
         cache = kwargs.get("citation_desc_cache")
         # Phase 2 already downloaded PDFs — reuse them
         phase2_pdf_paths: Optional[list] = kwargs.get("pdf_paths")
@@ -42,7 +43,8 @@ class CitationExtractSkill:
         total = len(papers)
         results = []
         stats = {"total": total, "pdf_found": 0, "pdf_missing": 0,
-                 "cached": 0, "extracted": 0, "no_context": 0, "self_cite_skip": 0}
+                 "cached": 0, "extracted": 0, "no_context": 0, "self_cite_skip": 0,
+                 "parse_failed": 0, "model_failed": 0}
 
         # Determine LLM model: prefer lightweight (dashboard_model), fallback to openai_model
         llm_model = getattr(ctx.config, 'dashboard_model', '') or ctx.config.openai_model
@@ -71,6 +73,20 @@ class CitationExtractSkill:
                     current_target_title = str(
                         paper.get("Citing_Paper") or paper.get("citing_paper") or ""
                     ).strip() or target_title
+                    current_target = (
+                        paper.get("Target_Metadata")
+                        or target_metadata_map.get(paper.get("Target_Paper_ID"))
+                        or target_metadata_map.get(current_target_title)
+                        or {}
+                    )
+                    current_authors = current_target.get("authors", target_authors)
+                    current_year = current_target.get("year", target_year)
+                    cache_ids = {}
+                    if paper.get("Target_Paper_ID") and paper.get("Citing_Paper_ID"):
+                        cache_ids = {
+                            "target_id": paper["Target_Paper_ID"],
+                            "paper_id": paper["Citing_Paper_ID"],
+                        }
 
                     # Tag self-citation papers but still extract citation description
                     is_self = paper.get("Is_Self_Citation")
@@ -85,10 +101,21 @@ class CitationExtractSkill:
                             paper.get("Paper_Link", ""),
                             citing_title,
                             current_target_title,
+                            **cache_ids,
                         )
                         if cached_desc:
                             paper["Citing_Description"] = cached_desc
                             paper["citing_desc_source"] = "cache"
+                            cached_evidence = (
+                                cache.get_evidence(
+                                    paper.get("Paper_Link", ""), citing_title,
+                                    current_target_title, **cache_ids,
+                                ) if hasattr(cache, "get_evidence") else None
+                            )
+                            paper["Citation_Evidence"] = cached_evidence or []
+                            paper["Citation_Evidence_Status"] = (
+                                "cached_pdf_evidence" if cached_evidence else "cached_description_only"
+                            )
                             stats["cached"] += 1
                             result_slots[i] = paper
                             if ctx.progress:
@@ -96,12 +123,25 @@ class CitationExtractSkill:
                             return
 
                     # Get citation contexts from PDF
-                    contexts = await self._get_contexts(
-                        i, paper, parser, mineru_parser, parse_cache,
-                        downloader, phase2_pdf_paths,
-                        current_target_title, target_authors, target_year,
-                        ctx, stats,
-                    )
+                    try:
+                        contexts = await self._get_contexts(
+                            i, paper, parser, mineru_parser, parse_cache,
+                            downloader, phase2_pdf_paths,
+                            current_target_title, current_authors, current_year,
+                            ctx, stats,
+                        )
+                    except Exception as error:
+                        paper["Citing_Description"] = "PDF解析失败"
+                        paper["citing_desc_source"] = "pdf_parse_failed"
+                        paper["Citation_Evidence"] = []
+                        paper["Citation_Evidence_Error"] = str(error)
+                        stats["parse_failed"] += 1
+                        result_slots[i] = paper
+                        ctx.log(f"[Citation extract] PDF parse failed: {citing_title}")
+                        if ctx.progress:
+                            ctx.progress(i + 1, total)
+                        return
+                    paper["Citation_Evidence"] = contexts
 
                     if contexts:
                         # LLM extracts description from parsed text
@@ -111,7 +151,14 @@ class CitationExtractSkill:
                         )
                         paper["Citing_Description"] = description
                         paper["citing_desc_source"] = "pdf"
-                        stats["extracted"] += 1
+                        if description == "LLM提取失败":
+                            paper["citing_desc_source"] = "llm_failed"
+                            stats["model_failed"] += 1
+                        elif description == "未在PDF中找到相关引用描述":
+                            paper["citing_desc_source"] = "pdf_no_context"
+                            stats["no_context"] += 1
+                        else:
+                            stats["extracted"] += 1
                     else:
                         if paper.get("citing_desc_source") == "unavailable":
                             result_slots[i] = paper
@@ -131,6 +178,8 @@ class CitationExtractSkill:
                                 citing_title,
                                 current_target_title,
                                 desc,
+                                evidence=contexts,
+                                **cache_ids,
                             )
 
                     result_slots[i] = paper
@@ -154,6 +203,24 @@ class CitationExtractSkill:
             for r in results:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
+        from citationclaw.core.citation_identity import relation_key
+        evidence_file = output_file.with_suffix(".evidence.jsonl")
+        with evidence_file.open("w", encoding="utf-8") as stream:
+            for paper in results:
+                stream.write(json.dumps({
+                    "relation_id": relation_key(paper),
+                    "target_id": paper.get("Target_Paper_ID", ""),
+                    "target_title": paper.get("Citing_Paper", target_title),
+                    "citing_id": paper.get("Citing_Paper_ID", ""),
+                    "citing_title": paper.get("Paper_Title", ""),
+                    "pdf_path": paper.get("PDF_Path", ""),
+                    "status": paper.get("Citation_Evidence_Status") or paper.get("citing_desc_source", ""),
+                    "contexts": paper.get("Citation_Evidence", []),
+                    "description": paper.get("Citing_Description", ""),
+                    "s2_contexts": paper.get("Citation_Contexts", []),
+                    "error": paper.get("Citation_Evidence_Error"),
+                }, ensure_ascii=False) + "\n")
+
         ctx.log(
             f"[引文语境] 完成: 提取 {stats['extracted']} / "
             f"无上下文 {stats['no_context']} / PDF缺失 {stats['pdf_missing']} / "
@@ -162,6 +229,7 @@ class CitationExtractSkill:
 
         return SkillResult(name=self.name, data={
             "output_file": str(output_file),
+            "evidence_file": str(evidence_file),
             **stats,
         })
 
@@ -265,7 +333,7 @@ class CitationExtractSkill:
         """
         try:
             from openai import AsyncOpenAI
-            from citationclaw.core.http_utils import make_async_client
+            from citationclaw.core.http_utils import make_async_client, deepseek_request_options
 
             client = AsyncOpenAI(
                 api_key=ctx.config.effective_light_api_key(),
@@ -300,6 +368,9 @@ class CitationExtractSkill:
                     model=model,
                     messages=[{"role": "user", "content": extract_prompt}],
                     temperature=0.1 + attempt * 0.1,  # Slightly raise temp on retry
+                    **deepseek_request_options(
+                        ctx.config.effective_light_base_url(), model
+                    ),
                 )
                 extract_data = self._parse_json(resp1.choices[0].message.content or "")
 
@@ -343,6 +414,9 @@ class CitationExtractSkill:
                     model=model,
                     messages=[{"role": "user", "content": review_prompt}],
                     temperature=0.0,
+                    **deepseek_request_options(
+                        ctx.config.effective_light_base_url(), model
+                    ),
                 )
                 review_data = self._parse_json(resp2.choices[0].message.content or "")
 

@@ -266,6 +266,19 @@ async function safeFetch(url, opts = {}) {
     return resp;
 }
 
+function updateCitationSource() {
+    const isS2 = document.getElementById('idx-citation-source')?.value !== 'google_scholar';
+    const phaseSource = document.getElementById('idx-phase1-source');
+    if (phaseSource) phaseSource.textContent = isS2 ? 'Semantic Scholar' : 'Google Scholar';
+    const yearOptions = document.getElementById('idx-year-traverse-options');
+    if (yearOptions) yearOptions.hidden = isS2;
+    const profileImport = document.getElementById('scholar-import-card');
+    if (profileImport) profileImport.hidden = isS2;
+    const limit = document.getElementById('idx-max-citing-papers');
+    if (limit) limit.disabled = !isS2;
+}
+document.getElementById('idx-citation-source')?.addEventListener('change', updateCitationSource);
+
 // ==================== API Key Check (moved from index.html) ====================
 window.checkApiKeysAndAlert = function(needScraper, needLLM) {
     const scraperKeys = (document.getElementById('idx-scraper-keys')?.value || '')
@@ -507,6 +520,8 @@ async function resultsOpenFolder(folderName, displayName) {
 function collectConfig() {
     const el = id => document.getElementById(id);
     return {
+        citation_source: el('idx-citation-source')?.value || 'semantic_scholar',
+        max_citing_papers: Math.max(0, parseInt(el('idx-max-citing-papers')?.value ?? '20', 10) || 0),
         scraper_api_keys: (el('scraper-api-keys')?.value || '')
             .split(',').map(k => k.trim()).filter(k => k),
         openai_api_key: el('openai-api-key')?.value || '',
@@ -650,6 +665,9 @@ function initIndexPage() {
             const resp = await safeFetch('/api/config');
             const cfg = await resp.json();
             const el = id => document.getElementById(id);
+            if (el('idx-citation-source')) el('idx-citation-source').value = cfg.citation_source || 'semantic_scholar';
+            if (el('idx-max-citing-papers')) el('idx-max-citing-papers').value = cfg.max_citing_papers ?? 20;
+            updateCitationSource();
             if (el('idx-scraper-keys')) el('idx-scraper-keys').value = (cfg.scraper_api_keys || []).join(',');
             if (el('idx-openai-key')) {
                 el('idx-openai-key').value = cfg.openai_api_key || '';
@@ -704,6 +722,8 @@ function initIndexPage() {
             const el = id => document.getElementById(id);
             const keys = (el('idx-scraper-keys')?.value || '').split(',').map(k => k.trim()).filter(k => k);
             const body = {
+                citation_source: el('idx-citation-source')?.value || 'semantic_scholar',
+                max_citing_papers: Math.max(0, parseInt(el('idx-max-citing-papers')?.value ?? '20', 10) || 0),
                 scraper_api_keys: keys,
                 openai_api_key: el('idx-openai-key')?.value || '',
                 openai_base_url: _searchBaseUrl,
@@ -1014,7 +1034,8 @@ function initIndexPage() {
             paperInput.value = '';
         }
         // API Key 检查
-        if (window.checkApiKeysAndAlert && !window.checkApiKeysAndAlert(true, true)) return;
+        const needsScraper = document.getElementById('idx-citation-source')?.value === 'google_scholar';
+        if (window.checkApiKeysAndAlert && !window.checkApiKeysAndAlert(needsScraper, true)) return;
         const groups = getPaperGroups();
         if (groups.length === 0) {
             alert('请输入至少一篇论文题目');

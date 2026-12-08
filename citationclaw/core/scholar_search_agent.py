@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import Optional, List, Dict
 from openai import AsyncOpenAI
 import httpx
+from citationclaw.core.http_utils import deepseek_request_options
 
 
 # Scholar tier prompt template
@@ -128,6 +129,9 @@ class ScholarSearchAgent:
                     messages=[{"role": "user", "content": prompt}],
                     temperature=0.1,
                     timeout=300.0,
+                    **deepseek_request_options(
+                        self._base_url, self._model, web_search=True
+                    ),
                 ),
                 timeout=300.0,  # Hard asyncio timeout as safety net
             )

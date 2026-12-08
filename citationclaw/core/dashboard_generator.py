@@ -15,6 +15,7 @@ from typing import Callable, Optional
 
 import pandas as pd
 from openai import OpenAI
+from citationclaw.core.http_utils import deepseek_request_options
 
 
 def _escape(text):
@@ -104,6 +105,7 @@ class DashboardGenerator:
         test_mode: bool = False,
     ):
         self.client = OpenAI(api_key=api_key, base_url=base_url)
+        self.base_url = base_url
         self.model = model
         self.log = log_callback
         self.test_mode = test_mode
@@ -118,6 +120,7 @@ class DashboardGenerator:
             comp = self.client.chat.completions.create(
                 model=self.model,
                 messages=[{"role": "user", "content": prompt}],
+                **deepseek_request_options(self.base_url, self.model),
             )
             return comp.choices[0].message.content or ""
         except Exception as e:
@@ -195,7 +198,7 @@ class DashboardGenerator:
         for _, row in df.iterrows():
             title_raw = str(row.get('Paper_Title', '') or '').strip()
             # Use normalized title as the global dedup key; fall back to link
-            key = title_raw.lower()
+            key = self._safe_str(row.get("Citing_Paper_ID", "")) or title_raw.lower()
             if not key:
                 key = str(row.get('Paper_Link', '') or '').strip().lower()
             if not key:
@@ -242,6 +245,7 @@ class DashboardGenerator:
                 and desc.upper() not in ("NONE", "")
                 and "未在" not in desc
                 and "PDF不可用" not in desc
+                and "PDF解析失败" not in desc
                 and "LLM提取失败" not in desc
                 and "自引" not in desc
                 and not desc.startswith("[References]")
@@ -263,6 +267,8 @@ class DashboardGenerator:
                             break
 
                 citing_pairs.append({
+                    "relation_id": self._safe_str(row.get("Citation_Relation_ID", "")),
+                    "target_id": self._safe_str(row.get("Target_Paper_ID", "")),
                     "paper_title": title_raw,
                     "citing_paper": citing,
                     "description": desc,

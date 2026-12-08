@@ -102,6 +102,7 @@ class TaskExecutor:
         output_prefix: str,
         config: AppConfig,
         canonical_titles: List[str] = None,
+        target_metadata_map: Optional[dict] = None,
     ) -> Optional[Tuple[Path, Path, Path, list]]:
         """New Phase 2 (structured API metadata) + Phase 3 (scholar assess) pipeline.
 
@@ -139,7 +140,9 @@ class TaskExecutor:
         for ct in (canonical_titles or []):
             self.log_manager.info(f"[自引检测] 查询目标论文作者: {ct[:50]}...")
             try:
-                target_meta = await collector.collect(ct)
+                target_meta = (target_metadata_map or {}).get(ct)
+                if not target_meta:
+                    target_meta = await collector.collect(ct)
                 if target_meta:
                     target_authors_map[ct] = target_meta.get("authors", [])
                     names = [a.get("name", "") for a in target_authors_map[ct]]
@@ -190,7 +193,8 @@ class TaskExecutor:
         for i, (paper, canonical) in enumerate(all_papers):
             title = paper["paper_title"]
             link = paper["paper_link"]
-            dedup_key = f"{link or title.lower()}::{canonical}"
+            target = paper.get("target_metadata") or {}
+            dedup_key = f"{(paper.get('metadata') or {}).get('s2_id') or link or title.lower()}::{target.get('s2_id') or canonical}"
             if dedup_key in seen_dedup:
                 continue
             seen_dedup.add(dedup_key)
@@ -211,7 +215,7 @@ class TaskExecutor:
                 title = paper["paper_title"]
                 paper_link = paper.get("paper_link", "")
                 try:
-                    cached = await metadata_cache.get(title=title)
+                    cached = paper.get("metadata") or await metadata_cache.get(title=title)
                     if cached:
                         metadata = cached
                         api_hits += 1
@@ -300,7 +304,7 @@ class TaskExecutor:
                     "cited_by_count": 0, "influential_citation_count": 0,
                     "pdf_url": "", "oa_pdf_url": "", "venue": "",
                     "authors": gs_authors,
-                    "sources": ["scholar"],
+                    "sources": [paper.get("source", "scholar")],
                 }
             elif not metadata.get("authors") and gs_authors:
                 # API found paper but returned no authors → use GS authors
@@ -390,7 +394,10 @@ class TaskExecutor:
         self_cite_map: dict = {}  # index → bool
         self_cite_count = 0
         for i, (paper, metadata, canonical) in enumerate(records_data):
-            target_authors = target_authors_map.get(canonical, [])
+            target_authors = (
+                (paper.get("target_metadata") or {}).get("authors")
+                or target_authors_map.get(canonical, [])
+            )
             paper_authors = (metadata or {}).get("authors", [])
             result = self_cite_detector.check(target_authors, paper_authors)
             is_self = result.get("is_self_citation", False)
@@ -512,11 +519,12 @@ class TaskExecutor:
         self.log_manager.info("=" * 50)
 
         downloader = PDFDownloader(
-            scraper_api_keys=config.scraper_api_keys,
+            scraper_api_keys=config.scraper_api_keys if config.citation_source == "google_scholar" else [],
             llm_api_key=config.openai_api_key,
             llm_base_url=config.openai_base_url,
             llm_model=getattr(config, 'dashboard_model', '') or config.openai_model,
             cdp_debug_port=getattr(config, 'cdp_debug_port', 0),
+            prefer_open_access=config.citation_source == "semantic_scholar",
         )
         parser = MinerUParser(
             log_callback=self.log_manager.info,
@@ -559,13 +567,22 @@ class TaskExecutor:
         )
 
         pdf_paths: List[Optional[Path]] = [None] * len(dl_papers)
-        download_indices = [i for i in range(len(dl_papers)) if not self_cite_map.get(i, False)]
+        from citationclaw.core.citation_identity import document_groups
+        shared_documents = document_groups(records_data)
+        download_indices = [
+            next(i for i in indices if not self_cite_map.get(i, False))
+            for indices in shared_documents.values()
+            if any(not self_cite_map.get(i, False) for i in indices)
+        ]
         download_batch = [dl_papers[i] for i in download_indices]
         first_attempt_failures: dict[int, list] = {}
 
         def _pdf_user_log(message: str):
             text = str(message).strip()
             if not text:
+                return
+            if config.citation_source == "semantic_scholar":
+                self.log_manager.info(text)
                 return
             lower = text.lower()
             hidden_markers = (
@@ -628,6 +645,7 @@ class TaskExecutor:
                 concurrency=_DL_CONCURRENCY,
                 log=_pdf_user_log,
                 label="PDF下载",
+                per_paper_timeout=120 if config.citation_source == "semantic_scholar" else None,
             )
             for idx, pdf_path in zip(download_indices, batch_paths):
                 pdf_paths[idx] = pdf_path
@@ -684,7 +702,17 @@ class TaskExecutor:
             if retry_success:
                 self.log_manager.info(f"[PDF下载] 补充获取完成，新增 {retry_success} 篇")
 
-        downloaded = sum(1 for i, p in enumerate(pdf_paths) if p and not self_cite_map.get(i, False))
+        # Reuse the same downloaded artifact for every target relation.
+        for indices in shared_documents.values():
+            representative = next(
+                (i for i in indices if not self_cite_map.get(i, False)), indices[0]
+            )
+            for i in indices:
+                pdf_paths[i] = pdf_paths[representative]
+                for field in ("_pdf_source", "_pdf_failures"):
+                    if field in records_data[representative][0]:
+                        records_data[i][0][field] = records_data[representative][0][field]
+        downloaded = sum(bool(pdf_paths[i]) for i in download_indices)
         self.log_manager.success(
             f"PDF 下载完成：已获取 {downloaded} 篇"
             f"（{self_cite_count} 篇自引已跳过）"
@@ -729,7 +757,10 @@ class TaskExecutor:
 
                     # Parse PDF (async: Cloud Agent → Cloud Precision → Local → PyMuPDF)
                     try:
-                        parsed = await parser.parse_async(pdf_path, pkey)
+                        if config.pdf_parser_backend == "pymupdf":
+                            parsed = await asyncio.to_thread(parser.parse_pymupdf, pdf_path, pkey)
+                        else:
+                            parsed = await parser.parse_async(pdf_path, pkey)
                     except Exception as e:
                         async with parse_counter["lock"]:
                             parse_counter["done"] += 1
@@ -771,7 +802,22 @@ class TaskExecutor:
                             metadata["authors"] = merged
                         validated_count += 1
 
-            await asyncio.gather(*[_parse_and_validate(i) for i in range(len(records_data))])
+            await asyncio.gather(*[_parse_and_validate(i) for i in download_indices])
+            for indices in shared_documents.values():
+                representative = next(
+                    (i for i in indices if i in pdf_snapshots), None
+                )
+                if representative is None:
+                    continue
+                for i in indices:
+                    if i == representative:
+                        continue
+                    pdf_snapshots[i] = pdf_snapshots[representative]
+                    metadata = records_data[i][1]
+                    if metadata:
+                        metadata["authors"] = validator.validate(
+                            metadata.get("authors", []), pdf_snapshots[representative]
+                        )
             self.log_manager.success(
                 f"交叉验证: {validated_count} 篇作者机构已更新 (PDF优先)"
             )
@@ -947,7 +993,7 @@ class TaskExecutor:
         self.log_manager.info(f"[搜索LLM] {n_search} 篇非自引论文含候选学者，并行搜索 (10 workers)...")
 
         # Parallel search LLM calls with retry + real-time logging
-        search_sem = asyncio.Semaphore(10)
+        search_sem = asyncio.Semaphore(max(1, config.parallel_author_search))
         paper_scholar_map: dict = {}  # paper_title_lower → list of scholar dicts
         global_seen_keys: set = set()
         global_unique_count = 0
@@ -1837,6 +1883,8 @@ class TaskExecutor:
         paper_groups: List[dict],
         config: AppConfig,
         output_prefix: str,
+        result_dir: Optional[Path] = None,
+        allow_partial: bool = False,
     ):
         """
         全自动多论文流水线：
@@ -1866,7 +1914,7 @@ class TaskExecutor:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             _folder_prefix = getattr(config, "result_folder_prefix", "") or ""
             folder_name = f"{_folder_prefix}-result-{timestamp}" if _folder_prefix else f"result-{timestamp}"
-            result_dir = DATA_DIR / folder_name
+            result_dir = Path(result_dir) if result_dir is not None else DATA_DIR / folder_name
             result_dir.mkdir(parents=True, exist_ok=True)
             self.log_manager.info(f"结果目录: {result_dir}")
 
@@ -1888,15 +1936,18 @@ class TaskExecutor:
             alias_to_canonical: dict[str, str] = {}
             canonical_titles: List[str] = []       # 仅正式标题（用于报告标题展示）
             all_search_titles: List[tuple[str, str]] = []  # [(search_title, canonical)]
+            search_inputs = []
 
             for group in paper_groups:
                 canonical = group["title"]
                 canonical_titles.append(canonical)
                 alias_to_canonical[canonical] = canonical
                 all_search_titles.append((canonical, canonical))
+                search_inputs.append(group)
                 for alias in group.get("aliases", []):
                     alias_to_canonical[alias] = canonical
                     all_search_titles.append((alias, canonical))
+                    search_inputs.append({**group, "paper_id": "", "target_metadata": None})
 
             author_info_files = []   # 收集每篇/每别名的 Phase 2 输出
             citing_files = []        # 收集每篇/每别名的 Phase 1 输出
@@ -1904,6 +1955,15 @@ class TaskExecutor:
 
             # 目标论文作者缓存（每个 canonical 只查询一次 LLM，存完整文本）
             target_authors_cache: dict[str, str] = {}
+            target_metadata_map = {}
+            paper_ids = {
+                group["title"]: group.get("paper_id", "")
+                for group in paper_groups
+            }
+            citation_years = {
+                group["title"]: group.get("citation_year")
+                for group in paper_groups
+            }
 
             # 作者信息持久化缓存（跨运行复用）
             author_cache = AuthorInfoCache()
@@ -1944,7 +2004,7 @@ class TaskExecutor:
                     retry_max_attempts=config.retry_max_attempts,
                     retry_intervals=config.retry_intervals,
                     cost_tracker=cost_tracker,
-                )
+                ) if config.citation_source == "google_scholar" else None
 
                 for i, (title, canonical) in enumerate(all_search_titles):
                     if self.should_cancel:
@@ -1955,13 +2015,29 @@ class TaskExecutor:
                     self.log_manager.info(f"搜索 {i+1}/{total}: {title}{alias_tag}")
                     self.log_manager.info("=" * 50)
 
-                    # —— 查找引用 URL ——
+                    paper_slug = f"paper{i+1}"
+                    citing_file = result_dir / f"{paper_slug}_citing.jsonl"
+                    if config.citation_source == "semantic_scholar":
+                        self.log_manager.info("Phase 1 · 施引文献检索: Semantic Scholar")
+                        phase1 = await self._run_skill(
+                            "phase1_citation_fetch", config,
+                            title=title, paper_id=search_inputs[i].get("paper_id", ""),
+                            target_metadata=search_inputs[i].get("target_metadata"),
+                            allow_partial=allow_partial,
+                            output_file=citing_file,
+                            publication_year=citation_years.get(title),
+                        )
+                        target = phase1["target_metadata"]
+                        canonical = target["title"]
+                        target_metadata_map[canonical] = target
+                        target_metadata_map[target["s2_id"]] = target
+                        citing_files.append((citing_file, canonical))
+                        continue
+
                     url = await url_finder.find_citation_url(title)
                     if not url:
                         self.log_manager.warning(f"跳过（未找到引用链接）: {title}")
                         continue
-
-                    paper_slug = f"paper{i+1}"
 
                     # —— Phase 1：爬取引用列表 ——
                     self.log_manager.info("Phase 1 · 施引文献检索")
@@ -2001,7 +2077,6 @@ class TaskExecutor:
                             finally:
                                 self._year_traverse_event = None
 
-                    citing_file = result_dir / f"{paper_slug}_citing.jsonl"
                     await self._run_skill(
                         "phase1_citation_fetch",
                         config,
@@ -2015,6 +2090,9 @@ class TaskExecutor:
                     if self.should_cancel:
                         break
                     citing_files.append((citing_file, canonical))
+
+            if config.citation_source == "semantic_scholar":
+                canonical_titles = list(dict.fromkeys(canonical for _, canonical in citing_files))
 
             if self.should_cancel:
                 message = "任务已取消"
@@ -2050,6 +2128,7 @@ class TaskExecutor:
                 output_prefix=output_prefix,
                 config=config,
                 canonical_titles=canonical_titles,
+                target_metadata_map=target_metadata_map,
             )
             if self.should_cancel:
                 message = "任务已取消"
@@ -2082,6 +2161,7 @@ class TaskExecutor:
                     output_file=phase4_output_jsonl,
                     target_title=target_title,
                     target_authors=[],
+                    target_metadata_map=target_metadata_map,
                     pdf_paths=phase2_pdf_paths,
                     citation_desc_cache=desc_cache,
                 )
@@ -2093,7 +2173,7 @@ class TaskExecutor:
 
                 # Merge descriptions back into Excel
                 if phase4_output_jsonl.exists():
-                    desc_map = {}
+                    descriptions = []
                     with open(phase4_output_jsonl, encoding="utf-8") as f:
                         for line in f:
                             line = line.strip()
@@ -2108,19 +2188,24 @@ class TaskExecutor:
                                         if isinstance(v, dict) and "Paper_Title" in v:
                                             inner = v
                                             break
-                                    title = inner.get("Paper_Title", inner.get("paper_title", ""))
-                                    desc = inner.get("Citing_Description", "")
-                                    if title and desc:
-                                        desc_map[title.strip()] = desc
+                                    descriptions.append(inner)
                             except Exception:
                                 continue
 
-                    if desc_map:
+                    if descriptions:
+                        from citationclaw.core.citation_identity import merge_descriptions
                         df = pd.read_excel(excel_file)
-                        df["Citing_Description"] = df["Paper_Title"].str.strip().map(desc_map).fillna("")
+                        df = merge_descriptions(df, descriptions)
+                        json_file.write_text(
+                            _json.dumps(descriptions, ensure_ascii=False, indent=2),
+                            encoding="utf-8",
+                        )
                         citing_desc_excel = result_dir / f"{output_prefix}_results_with_citing_desc.xlsx"
                         df.to_excel(citing_desc_excel, index=False)
-                        n_with = (df["Citing_Description"].str.strip() != "").sum()
+                        n_with = sum(
+                            record.get("citing_desc_source") in ("pdf", "cache")
+                            for record in descriptions
+                        )
                         self.log_manager.success(
                             f"Phase 4 完成: {n_with}/{len(df)} 篇有引文语境描述"
                         )

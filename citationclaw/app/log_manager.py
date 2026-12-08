@@ -1,4 +1,5 @@
 import asyncio
+import re
 from datetime import datetime
 from typing import List, Set
 from collections import deque
@@ -54,11 +55,10 @@ class LogManager:
         when no event loop is running (e.g. during startup or from a sync context).
         """
         try:
-            asyncio.create_task(self._broadcast(message))
+            loop = asyncio.get_running_loop()
         except RuntimeError:
-            # No running event loop — silently skip broadcast.
-            # The log entry is already in self.logs so it won't be lost.
-            pass
+            return
+        loop.create_task(self._broadcast(message))
 
     def _log(self, level: str, message: str):
         """
@@ -68,7 +68,16 @@ class LogManager:
             level: 日志级别(INFO, SUCCESS, WARNING, ERROR)
             message: 日志消息
         """
-        message = str(message)
+        message = re.sub(
+            r"\bsk-[A-Za-z0-9*_.-]{8,}",
+            "[REDACTED]",
+            str(message),
+        )
+        message = re.sub(
+            r"(?i)(api_key(?:=|%3D))[^&\s'\"<>]+",
+            r"\1[REDACTED]",
+            message,
+        )
         if self.suppress_task_logs:
             return
         log_entry = {

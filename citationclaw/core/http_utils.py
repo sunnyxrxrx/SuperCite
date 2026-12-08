@@ -7,6 +7,23 @@ support them natively; only HTTP/HTTPS proxies are used.
 import os
 import httpx
 from typing import Optional
+from urllib.parse import urlsplit
+
+
+def deepseek_request_options(
+    base_url: str, model: str, *, web_search: bool = False
+) -> dict:
+    """Apply DeepSeek transport options without changing other providers."""
+    endpoint = urlsplit(base_url or "")
+    if endpoint.scheme != "https" or endpoint.hostname != "api.deepseek.com":
+        return {}
+    if not (model or "").startswith("deepseek"):
+        return {}
+
+    body = {"thinking": {"type": "disabled"}}
+    if web_search and model == "deepseek-flash":
+        body["tools"] = [{"type": "deepseek_web_search"}]
+    return {"extra_body": body}
 
 
 def _detect_http_proxy() -> Optional[str]:
