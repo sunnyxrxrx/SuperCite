@@ -43,6 +43,20 @@ def add_scope_to_report(path, selection, manifest):
         "本报告不是全量引用调查；选择依据保存在代表作清单中。"
     )
     section.append(paragraph)
+    if selection["author"].get("identity_status") == "candidate_group_for_investigation":
+        identity = soup.new_tag("p")
+        identity.string = (
+            "本轮调查用户指定的 S2AND 候选作品组，作品归属尚未逐篇确认。"
+            "分组和引用分析结果不等同于这些作品都已确认为目标学者所作。"
+        )
+        section.append(identity)
+    if manifest.get("run_mode") == "existing_pdfs_only":
+        mode = soup.new_tag("p")
+        mode.string = (
+            "本轮仅复用已有 PDF、元数据和 PDF 作者缓存，未继续补抓 PDF，"
+            "未开展施引作者荣誉与额外作者资料查询。知名学者指标未调查，不能把空记录解读为没有知名学者。"
+        )
+        section.append(mode)
     table = soup.new_tag("table")
     table["style"] = "width:100%;border-collapse:collapse"
     for paper in selection["selected_publications"]:

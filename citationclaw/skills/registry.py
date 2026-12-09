@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from citationclaw.skills.base import Skill
+from citationclaw.skills.phase0_author_disambiguate import AuthorDisambiguateSkill
 from citationclaw.skills.phase1_citation_fetch import CitationFetchSkill
 from citationclaw.skills.phase2_author_intel import AuthorIntelSkill
 from citationclaw.skills.phase2_metadata import MetadataCollectionSkill
+from citationclaw.skills.phase2_pdf_authors import PDFAuthorsSkill
 from citationclaw.skills.phase3_export import ExportSkill
 from citationclaw.skills.phase3_scholar_assess import ScholarAssessSkill
 from citationclaw.skills.phase4_citation_extract import CitationExtractSkill
@@ -31,11 +33,13 @@ class SkillRegistry:
 
 def build_default_registry() -> SkillRegistry:
     reg = SkillRegistry()
+    reg.register(AuthorDisambiguateSkill())
     # Phase 1: 施引文献检索 (unchanged)
     reg.register(CitationFetchSkill())
     # Phase 2: 作者信息采集 (old: LLM search, new: structured APIs)
     reg.register(AuthorIntelSkill())
     reg.register(MetadataCollectionSkill())
+    reg.register(PDFAuthorsSkill())
     # Phase 3: 学者影响力评估 + 导出
     reg.register(ExportSkill())
     reg.register(ScholarAssessSkill())

@@ -55,6 +55,38 @@ class S2Client:
             return response.json()
         raise RuntimeError("Semantic Scholar request exhausted its retries.")
 
+    async def _post_json(self, path: str, fields: str, ids: list[str]) -> list:
+        for attempt in range(3):
+            async with _s2_global_sem:
+                await asyncio.sleep(self._rate_delay)
+                response = await self._client.post(
+                    BASE_URL + path, params={"fields": fields}, json={"ids": ids},
+                )
+            if response.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                try:
+                    wait = float(response.headers.get("Retry-After", 3 * (attempt + 1)))
+                except ValueError:
+                    wait = 3 * (attempt + 1)
+                await asyncio.sleep(min(max(wait, 0), 20))
+                continue
+            if response.status_code != 200:
+                raise RuntimeError(f"Semantic Scholar batch HTTP {response.status_code}.")
+            data = response.json()
+            if not isinstance(data, list) or len(data) != len(ids):
+                raise RuntimeError("S2 batch response does not match the requested IDs.")
+            return data
+        raise RuntimeError("Semantic Scholar batch request exhausted its retries.")
+
+    async def get_papers_batch(self, paper_ids: list[str], fields: str) -> list:
+        if not 1 <= len(paper_ids) <= 500:
+            raise ValueError("S2 paper batch requires 1..500 IDs.")
+        return await self._post_json("/paper/batch", fields, paper_ids)
+
+    async def get_author_batch(self, author_ids: list[str], fields: str) -> list:
+        if not 1 <= len(author_ids) <= 1000:
+            raise ValueError("S2 author batch requires 1..1000 IDs.")
+        return await self._post_json("/author/batch", fields, author_ids)
+
     @staticmethod
     def normalize_paper_id(value: str) -> Optional[str]:
         value = value.strip()

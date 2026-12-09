@@ -46,6 +46,7 @@ class ReportGenerateSkill:
             canonical_titles=canonical_titles,
             download_filenames=download_filenames,
             skip_citing_analysis=skip_citing_analysis,
+            skip_predictions=kwargs.get("skip_predictions", False),
         )
 
         ctx.log(f"[Phase5] Report saved to {output_html}")

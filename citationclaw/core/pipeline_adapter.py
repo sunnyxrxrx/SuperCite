@@ -59,7 +59,42 @@ class PipelineAdapter:
                 if not line:
                     continue
                 data = json.loads(line)
-                all_papers.extend(self.flatten_phase1_line(data))
+                title_fields = ("paper_title", "Citing_Paper_Title", "Paper_Title", "title")
+                if any(field in data for field in title_fields):
+                    flat_records = [data]
+                elif any(
+                    isinstance(value, dict) and any(field in value for field in title_fields)
+                    for value in data.values()
+                ):
+                    flat_records = list(data.values())
+                else:
+                    all_papers.extend(self.flatten_phase1_line(data))
+                    continue
+                for record in flat_records:
+                    if not isinstance(record, dict):
+                        raise ValueError("Invalid flat Phase 1 record.")
+                    authors = record.get("authors_raw") or record.get("authors") or {}
+                    if isinstance(authors, list):
+                        authors = {
+                            f"author_{i}_{author.get('name', '')}": ""
+                            for i, author in enumerate(authors)
+                        }
+                    all_papers.append({
+                        **record,
+                        "paper_title": next(
+                            (record[field] for field in title_fields if record.get(field)), ""
+                        ),
+                        "paper_link": record.get("paper_link") or record.get("Paper_Link") or record.get("url", ""),
+                        "paper_year": record.get("paper_year", record.get("Paper_Year", record.get("year"))),
+                        "citation": str(record.get("citation", record.get("Citations", record.get("cited_by_count", 0))) or 0),
+                        "authors_raw": authors,
+                        "metadata": record.get("metadata") or (record if record.get("s2_id") else None),
+                        "target_metadata": record.get("target_metadata") or record.get("Target_Metadata") or {},
+                        "source": record.get("source") or record.get("Citation_Source") or "scholar",
+                        "citation_contexts": record.get("citation_contexts", record.get("Citation_Contexts", [])),
+                        "citation_intents": record.get("citation_intents", record.get("Citation_Intents", [])),
+                        "is_influential": record.get("is_influential", record.get("Is_Influential")),
+                    })
         return all_papers
 
     def to_legacy_record(

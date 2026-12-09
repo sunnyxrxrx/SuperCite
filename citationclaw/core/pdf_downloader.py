@@ -727,6 +727,15 @@ class PDFDownloader:
         h = hashlib.md5(key.encode()).hexdigest()
         return self._cache_dir / f"{h}.pdf"
 
+    def get_cached_pdf(self, paper: dict) -> Optional[Path]:
+        """Look up a downloaded PDF without making any network request."""
+        path = self._cache_path(paper)
+        if path.is_file() and path.stat().st_size > 0:
+            with path.open("rb") as stream:
+                if stream.read(5) == b"%PDF-":
+                    return path
+        return None
+
     def _ensure_cdp_ready(self, source: str, log=None) -> bool:
         """Ensure the configured debug browser is reachable before CDP download."""
         if not self._cdp_debug_port:

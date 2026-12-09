@@ -234,7 +234,8 @@ class DashboardGenerator:
             if citing and citing not in papers_by_key[key]["citing_papers"]:
                 papers_by_key[key]["citing_papers"].append(citing)
 
-            desc = str(row.get('Citing_Description', '') or '').strip()
+            desc = self._safe_str(row.get('Citing_Description', ''))
+            description_source = self._safe_str(row.get("citing_desc_source", ""))
             # Load scholar info for this paper
             scholar_raw = str(row.get('Renowned Scholar', '') or '').strip()
             scholars_for_paper = [s.strip() for s in scholar_raw.split('\n') if s.strip()] if scholar_raw else []
@@ -242,7 +243,8 @@ class DashboardGenerator:
             # Filter: only real descriptions (not "未找到", "PDF不可用", ref-only, etc.)
             is_real_desc = (
                 desc
-                and desc.upper() not in ("NONE", "")
+                and desc.upper() not in ("NONE", "NAN", "NULL", "")
+                and (not description_source or description_source in ("pdf", "cache"))
                 and "未在" not in desc
                 and "PDF不可用" not in desc
                 and "PDF解析失败" not in desc
@@ -651,32 +653,18 @@ class DashboardGenerator:
    - 注意：大多数学术引用是中性的，正面引用通常是少数，切勿将客观描述误判为正面。
 2. key_findings 只陈述从引用描述中能直接观察到的事实，不做主观评价或过度解读，不使用"显著""重要""核心""不可忽视"等渲染性词汇。
 3. 所有数量和占比基于实际样本估算，不同维度的占比之和为100。"""
-        result = self._llm_json(prompt)
+        result = self._llm_json(prompt) if descriptions else None
         if isinstance(result, dict) and "citation_types" in result:
             return result
+        self.log("  → 引用用途综合分析未完成，保留逐条证据，不生成示例统计")
         return {
-            "citation_types": [
-                {"type": "理论借鉴", "count": 8, "description": "借鉴理论框架或分析视角"},
-                {"type": "文献综述", "count": 6, "description": "作为领域背景或综述引用"},
-                {"type": "实证支撑", "count": 3, "description": "作为论据或比较参照"},
-            ],
-            "citation_positions": [
-                {"position": "Introduction", "count": 7},
-                {"position": "Related Work", "count": 8},
-                {"position": "Experiments", "count": 4},
-            ],
-            "citation_themes": [
-                {"theme": "视觉感知", "frequency": 8},
-                {"theme": "领域泛化", "frequency": 7},
-                {"theme": "基础模型", "frequency": 9},
-            ],
-            "sentiment_distribution": {"positive": 20, "neutral": 70, "critical": 10},
-            "key_findings": [
-                "引用多集中在Introduction和Related Work章节",
-                "引用方式以方法描述和背景铺垫为主",
-                "部分引用将该论文作为对比基线",
-            ],
-            "citation_depth": {"core_citation": 35, "reference_citation": 45, "supplementary_citation": 20},
+            "analysis_status": "unavailable",
+            "citation_types": [],
+            "citation_positions": [],
+            "citation_themes": [],
+            "sentiment_distribution": {"positive": 0, "neutral": 0, "critical": 0},
+            "key_findings": ["引用用途综合分析未完成；请查看逐条正文证据。"],
+            "citation_depth": {"core_citation": 0, "reference_citation": 0, "supplementary_citation": 0},
         }
 
     def _generate_prediction(self, papers, stats):
@@ -1534,14 +1522,14 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
         positions = citation_analysis.get("citation_positions", [])
         pos_labels = self._js([p.get("position", "") for p in positions])
         pos_data = self._js([p.get("count", 0) for p in positions])
-        sent = citation_analysis.get("sentiment_distribution", {"positive": 20, "neutral": 70, "critical": 10})
+        sent = citation_analysis.get("sentiment_distribution", {"positive": 0, "neutral": 0, "critical": 0})
         sentiment_html = f"""
         <div class="sentiment-ring">
           <div class="sring-item"><div class="sring-dot" style="background:#4caf8a"></div>正面肯定 {sent.get('positive', 0)}%</div>
           <div class="sring-item"><div class="sring-dot" style="background:#a0aec0"></div>中性引用 {sent.get('neutral', 0)}%</div>
           <div class="sring-item"><div class="sring-dot" style="background:#c45a5a"></div>批评探讨 {sent.get('critical', 0)}%</div>
         </div>"""
-        depth = citation_analysis.get("citation_depth", {"core_citation": 35, "reference_citation": 45, "supplementary_citation": 20})
+        depth = citation_analysis.get("citation_depth", {"core_citation": 0, "reference_citation": 0, "supplementary_citation": 0})
         depth_data = self._js([depth.get("core_citation", 0), depth.get("reference_citation", 0), depth.get("supplementary_citation", 0)])
         themes = citation_analysis.get("citation_themes", [])
         theme_html = ""
@@ -1558,7 +1546,9 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
         </div>"""
 
         # ── Section 03 body: show placeholder when citing analysis was skipped
-        has_citing_data = bool(ctypes) or bool(themes) or bool(citation_analysis.get("key_findings"))
+        has_citing_data = citation_analysis.get("analysis_status") != "unavailable" and (
+            bool(ctypes) or bool(themes) or bool(citation_analysis.get("key_findings"))
+        )
         if has_citing_data:
             section_03_body = f"""<div class="grid-2">
   <div class="card">
@@ -1594,7 +1584,7 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
   <div class="card" style="text-align:center;padding:48px 24px;color:rgba(180,210,255,0.45)">
     <div style="font-size:32px;margin-bottom:12px">🚫</div>
     <div style="font-size:14px;font-weight:600;margin-bottom:6px;color:rgba(180,210,255,0.6)">引文描述分析不可用</div>
-    <div style="font-size:12px">当前选择「基础服务」，未开启引文描述搜索（Phase 4），此部分无数据。如需查看，请在首页选择「进阶服务/全面服务」后重新运行。</div>
+    <div style="font-size:12px">引用描述综合分析未完成或没有可用正文证据。逐条材料与处理状态见结果表和证据文件。</div>
   </div>
 </div>"""
 
@@ -3041,6 +3031,7 @@ new Chart(document.getElementById('cTrend'), {{
         canonical_titles: Optional[list] = None,
         download_filenames: Optional[dict] = None,
         skip_citing_analysis: bool = False,
+        skip_predictions: bool = False,
     ) -> Path:
         """
         Full pipeline: load data → LLM analysis → build HTML → write file.
@@ -3076,7 +3067,12 @@ new Chart(document.getElementById('cTrend'), {{
             }
         else:
             citation_analysis = self._analyze_citation_descriptions(descriptions, citing_pairs)
-        prediction = self._generate_prediction(papers, stats)
+        prediction = (
+            {"trend_data": {"labels": [], "actual": [], "forecast": []},
+             "prediction_metrics": [], "impact_scores": [],
+             "prediction_commentary": "本轮为有限施引样本，不据此预测全量引用趋势。"}
+            if skip_predictions else self._generate_prediction(papers, stats)
+        )
         insights = self._generate_insights(papers, stats, citation_analysis)
         self.log("Dashboard: 生成AI洞察...")
         citation_summary = (
@@ -3084,6 +3080,12 @@ new Chart(document.getElementById('cTrend'), {{
             if (descriptions and not skip_citing_analysis)
             else ""
         )
+        output_html.with_suffix(".analysis.json").write_text(json.dumps({
+            "model": self.model, "test_mode": self.test_mode,
+            "citation_analysis": citation_analysis, "citation_summary": citation_summary,
+            "prediction_analysis_skipped": skip_predictions,
+            "analyzed_relation_ids": [pair.get("relation_id", "") for pair in citing_pairs],
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
 
         self.log("Dashboard: 渲染HTML...")
         self.log("🏗  构建 HTML...")
