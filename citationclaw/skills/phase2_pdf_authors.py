@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections import defaultdict
 from pathlib import Path
 from typing import List, Optional
 
@@ -39,6 +40,8 @@ class PDFAuthorsSkill:
 
     async def _prepare(self, ctx, kwargs, records, clients):
         config = ctx.config
+        cache_dir = kwargs.get("cache_dir")
+        parsed_dir = Path(cache_dir) / "pdf_parsed" if cache_dir else None
         records_data = [
             (record["paper"], record["metadata"], record["canonical_title"]) for record in records
         ]
@@ -60,6 +63,7 @@ class PDFAuthorsSkill:
         ctx.log("=" * 50)
 
         downloader = PDFDownloader(
+            cache_dir=Path(cache_dir) / "pdf_cache" if cache_dir else None,
             scraper_api_keys=config.scraper_api_keys if config.citation_source == "google_scholar" else [],
             llm_api_key=config.openai_api_key,
             llm_base_url=config.openai_base_url,
@@ -69,10 +73,11 @@ class PDFAuthorsSkill:
         )
         clients.append(downloader)
         parser = MinerUParser(
+            **({"output_base": parsed_dir} if parsed_dir else {}),
             log_callback=ctx.log,
             mineru_api_token=getattr(config, 'mineru_api_token', ''),
         )
-        parse_cache = PDFParseCache()
+        parse_cache = PDFParseCache(parsed_dir) if parsed_dir else PDFParseCache()
         author_extractor = PDFAuthorExtractor(
             api_key=config.effective_light_api_key(),
             base_url=config.effective_light_base_url(),
@@ -97,6 +102,7 @@ class PDFAuthorsSkill:
                 "Paper_Title": paper.get("paper_title", ""),
                 "title": paper.get("paper_title", ""),
                 "paper_year": paper.get("paper_year"),
+                "authors": _meta.get("authors", []),
                 "authors_raw": paper.get("authors_raw", {}),
             })
 
@@ -367,44 +373,43 @@ class PDFAuthorsSkill:
 
         # ── S2 Author API: fill missing affiliations (AFTER PDF parse) ──
         # PDF extraction fills most affiliations. S2 Author API only for remaining.
-        s2_fallback = []
-        _seen_s2 = set()
+        s2_fallback = defaultdict(list)
         for _, metadata, _ in records_data:
             if not metadata:
                 continue
             for a in metadata.get("authors", []):
                 if not a.get("affiliation") and a.get("s2_id"):
-                    nl = a.get("name", "").strip().lower()
-                    if nl and nl not in _seen_s2:
-                        _seen_s2.add(nl)
-                        s2_fallback.append((nl, a["s2_id"], a))
+                    s2_fallback[str(a["s2_id"])].append(a)
 
         if s2_fallback:
             from citationclaw.core.s2_client import S2Client
             s2_for_authors = S2Client(api_key=getattr(config, 's2_api_key', None))
             clients.append(s2_for_authors)
-            ctx.log(
-                f"[S2补充] 查询 {len(s2_fallback)} 位仍缺机构的作者 (去重后, 并行3)..."
-            )
-            s2_author_sem = asyncio.Semaphore(3)
+            ctx.log(f"[S2补充] 批量查询 {len(s2_fallback)} 个仍缺机构的 S2 作者 ID...")
             s2_enriched = 0
-
-            async def _fetch_s2_author(nl, s2_id, author_dict):
-                nonlocal s2_enriched
-                async with s2_author_sem:
-                    try:
-                        data = await s2_for_authors.get_author(s2_id)
-                        if data:
-                            if data.get("affiliation") and not author_dict.get("affiliation"):
-                                author_dict["affiliation"] = data["affiliation"]
-                                s2_enriched += 1
-                            if data.get("h_index") and not author_dict.get("h_index"):
-                                author_dict["h_index"] = data["h_index"]
-                    except Exception:
-                        pass
-
-            await asyncio.gather(*[_fetch_s2_author(n, s, a) for n, s, a in s2_fallback])
-            ctx.log(f"  → S2 补充了 {s2_enriched} 位作者的机构信息")
+            author_ids = list(s2_fallback)
+            for start in range(0, len(author_ids), 100):
+                if ctx.cancel_check and ctx.cancel_check():
+                    break
+                ids = author_ids[start:start + 100]
+                try:
+                    profiles = await s2_for_authors.get_author_batch(
+                        ids, "authorId,affiliations,hIndex",
+                    )
+                except Exception as error:
+                    ctx.log(f"[S2补充] {len(ids)} 个作者 ID 查询失败：{error}")
+                    continue
+                for author_id, profile in zip(ids, profiles):
+                    if not isinstance(profile, dict) or str(profile.get("authorId")) != author_id:
+                        continue
+                    affiliations = profile.get("affiliations") or []
+                    for author in s2_fallback[author_id]:
+                        if affiliations:
+                            author["affiliation"] = affiliations[0]
+                            s2_enriched += 1
+                        if profile.get("hIndex") and not author.get("h_index"):
+                            author["h_index"] = profile["hIndex"]
+            ctx.log(f"  → S2 补充了 {s2_enriched} 条作者记录的机构信息")
 
         # ── Phase 2e: 补查 pdf_only 作者的 h-index / ID (OpenAlex Author Search) ──
         # PDF-only authors have no openalex_id/h_index, would be filtered out by prefilter.

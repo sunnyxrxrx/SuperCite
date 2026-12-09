@@ -72,7 +72,10 @@ class ScholarAssessSkill:
         )
 
         # Search candidates per-paper using search LLM (skip self-cite papers)
-        scholar_cache = kwargs.get("scholar_cache") or ScholarSearchCache()
+        cache_dir = kwargs.get("cache_dir")
+        scholar_cache = kwargs.get("scholar_cache") or (
+            ScholarSearchCache(Path(cache_dir) / "scholar_search.json") if cache_dir else ScholarSearchCache()
+        )
         cache_stats = scholar_cache.stats()
         ctx.log(
             f"[学者缓存] 已加载 {cache_stats['total_entries']} 条历史记录"

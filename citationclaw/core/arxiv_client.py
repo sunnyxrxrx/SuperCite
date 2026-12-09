@@ -1,12 +1,12 @@
 """arXiv API client for preprint metadata and PDF links.
 
 API docs: https://info.arxiv.org/help/api/
-Free, rate limit: 3 req/s.
 """
 import asyncio
 import re
+import unicodedata
 from typing import Optional, List
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 from xml.etree import ElementTree as ET
 
 from citationclaw.core.http_utils import make_async_client
@@ -16,20 +16,72 @@ ATOM_NS = "{http://www.w3.org/2005/Atom}"
 
 class ArxivClient:
     def __init__(self):
-        self._client = make_async_client(timeout=30.0
-        )
-        self._rate_delay = 0.34  # ~3 req/s
+        self._client = make_async_client(timeout=30.0)
+        self._query_lock = asyncio.Lock()
+        self._next_query_at = 0.0
+
+    async def _get(self, url: str, **kwargs):
+        # The arXiv API asks for one connection and at least three seconds between requests.
+        async with self._query_lock:
+            clock = asyncio.get_running_loop().time
+            delay = self._next_query_at - clock()
+            if delay > 0:
+                await asyncio.sleep(delay)
+            self._next_query_at = clock() + 3.0
+            return await self._client.get(url, **kwargs)
 
     async def search_paper(self, title: str) -> Optional[dict]:
-        url = self._build_search_url(title)
-        await asyncio.sleep(self._rate_delay)
-        resp = await self._client.get(url)
+        resp = await self._get(self._build_search_url(title))
         if resp.status_code != 200:
             return None
         entries = self._parse_feed(resp.text)
         if not entries:
             return None
         return entries[0]
+
+    async def search_verified_paper(self, title: str, first_author: str) -> Optional[dict]:
+        """Find a unique preprint with the same title and first author."""
+        title_key = self._title_key(title)
+        if not title_key or not first_author:
+            return None
+        query_title = " ".join(title.replace('"', ' ').split())
+        params = urlencode({"search_query": f'ti:"{query_title}"', "max_results": 10})
+        response = await self._get(f"{BASE_URL}/query?{params}", timeout=8.0)
+        response.raise_for_status()
+        matches = {}
+        for entry in self._parse_feed(response.text):
+            authors = entry["authors"]
+            if (
+                self._title_key(entry["title"]) == title_key
+                and authors
+                and self._first_authors_match(first_author, authors[0]["name"])
+            ):
+                matches[entry["arxiv_id"]] = entry
+        return next(iter(matches.values())) if len(matches) == 1 else None
+
+    @staticmethod
+    def _title_key(title: str) -> str:
+        return "".join(
+            c for c in unicodedata.normalize("NFKC", title).casefold()
+            if c.isalnum() or c in "+#"
+        )
+
+    @staticmethod
+    def _first_authors_match(expected: str, actual: str) -> bool:
+        def parts(name):
+            text = unicodedata.normalize("NFKD", (name or "").casefold())
+            text = "".join(c for c in text if not unicodedata.combining(c))
+            return re.findall(r"[^\W_]+", text)
+
+        left, right = parts(expected), parts(actual)
+        if min(len(left), len(right)) < 2 or left[-1] != right[-1]:
+            return False
+        given_left, given_right = left[:-1], right[:-1]
+        return "".join(given_left) == "".join(given_right) or (
+            len(given_left) == len(given_right)
+            and all(a == b or (min(len(a), len(b)) == 1 and a[0] == b[0])
+                    for a, b in zip(given_left, given_right))
+        )
 
     @staticmethod
     def _titles_match(query: str, result: str, threshold: float = 0.7) -> bool:

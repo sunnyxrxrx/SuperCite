@@ -42,8 +42,10 @@ class CitationExtractSkill:
         phase2_pdf_paths: Optional[list] = kwargs.get("pdf_paths")
 
         parser = PDFCitationParser()
-        mineru_parser = MinerUParser()
-        parse_cache = PDFParseCache()
+        cache_dir = kwargs.get("cache_dir")
+        parsed_dir = Path(cache_dir) / "pdf_parsed" if cache_dir else None
+        mineru_parser = MinerUParser(output_base=parsed_dir) if parsed_dir else MinerUParser()
+        parse_cache = PDFParseCache(parsed_dir) if parsed_dir else PDFParseCache()
         prompt_loader = PromptLoader()
 
         papers = self._read_jsonl(input_file)

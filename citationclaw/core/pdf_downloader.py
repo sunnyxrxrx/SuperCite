@@ -11,6 +11,7 @@ Download priority (tried in order):
   3. CVF open access (CVPR/ICCV/WACV direct URL construction)
   4. openAccessPdf / S2 direct (non-arxiv, non-doi)
   5. S2 API lookup (openAccessPdf)
+     arXiv title lookup (when no arXiv ID is known; verify title and first author)
   6. DBLP conference lookup (NeurIPS/ICML/ICLR/AAAI)
   7. Sci-Hub (3 mirrors)
   8. arXiv PDF
@@ -36,8 +37,13 @@ from typing import Optional, List
 from http.client import RemoteDisconnected
 from urllib.parse import urlparse, quote
 from urllib.request import Request, urlopen
+from xml.etree.ElementTree import ParseError
 
+import httpx
 import subprocess
+
+from citationclaw.core.arxiv_client import ArxivClient
+
 DEFAULT_CACHE_DIR = Path("data/cache/pdf_cache")
 
 _ARXIV_ID_RE_LOCAL = re.compile(r'^(\d{4})\.(\d{4,5})(v\d+)?$')
@@ -86,6 +92,7 @@ _SOURCE_LABELS = {
     "dblp": "DBLP会议版",
     "scihub": "Sci-Hub",
     "arxiv": "arXiv",
+    "arxiv_title": "arXiv标题匹配",
     "gs_link": "GS论文链接",
     "publisher": "出版商+Cookie",
     "doi": "DOI跳转",
@@ -705,6 +712,26 @@ class PDFDownloader:
         self._llm_model = llm_model
         self._cdp_debug_port = cdp_debug_port
         self._prefer_open_access = prefer_open_access
+        self._arxiv_client: Optional[ArxivClient] = None
+
+    async def _find_arxiv_by_title(self, paper: dict, title: str, first_author: str) -> str:
+        if self._arxiv_client is None:
+            self._arxiv_client = ArxivClient()
+        stage = "arxiv_title_search"
+        try:
+            match = await self._arxiv_client.search_verified_paper(title, first_author)
+        except httpx.HTTPStatusError as exc:
+            self._record_failure(paper, stage, http_status=exc.response.status_code)
+            return ""
+        except (httpx.RequestError, ParseError) as exc:
+            self._record_failure(paper, stage, error_type=type(exc).__name__, detail=str(exc))
+            return ""
+
+        arxiv_id = (match or {}).get("arxiv_id", "")
+        if _is_valid_arxiv_id_local(arxiv_id):
+            return arxiv_id
+        self._record_failure(paper, stage, reason="invalid_arxiv_id" if match else "no_verified_match")
+        return ""
 
     @staticmethod
     def _make_client(timeout: float = 30.0):
@@ -1383,14 +1410,18 @@ class PDFDownloader:
 
                 # 2. CVF open access (construct URL from metadata)
                 first_author = ""
+                authors = paper.get("authors") or []
+                if isinstance(authors, list) and authors and isinstance(authors[0], dict):
+                    first_author = authors[0].get("name") or ""
                 authors_raw = paper.get("authors_raw") or {}
-                if isinstance(authors_raw, dict):
+                if not first_author and isinstance(authors_raw, dict):
                     for k in authors_raw:
-                        m = re.match(r'author_\d+_(.*)', k)
+                        m = re.fullmatch(r'author_\d+_(.+)', k)
                         if m:
-                            first_author = m.group(1).split()[-1]
+                            first_author = m.group(1)
                             break
-                cvf_urls = _build_cvf_candidates(doi, venue, year, full_title, first_author)
+                surname = first_author.split()[-1] if first_author.strip() else ""
+                cvf_urls = _build_cvf_candidates(doi, venue, year, full_title, surname)
                 for cvf_url in cvf_urls:
                     data = await self._try_url(client, cvf_url, paper=paper, stage="cvf")
                     if _ok(data, "cvf"):
@@ -1415,12 +1446,24 @@ class PDFDownloader:
                             PDFDownloader._record_failure(paper, "s2_page", reason="no_oa_pdf_from_s2")
                         # Supplement: get ArXiv ID and DOI if not already set
                         ext = s2_data.get("externalIds") or {}
-                        if not arxiv_id:
-                            arxiv_id = ext.get("ArXiv", "")
+                        s2_arxiv_id = ext.get("ArXiv") or ""
+                        if not arxiv_id and _is_valid_arxiv_id_local(s2_arxiv_id):
+                            arxiv_id = s2_arxiv_id
                         if not doi:
                             doi = ext.get("DOI", "")
                     else:
                         PDFDownloader._record_failure(paper, "s2_page", reason="s2_api_no_result")
+
+                if not arxiv_id and full_title and first_author.strip():
+                    matched_id = await self._find_arxiv_by_title(paper, full_title, first_author)
+                    if matched_id:
+                        async with PDFDownloader._arxiv_sem:
+                            data = await self._try_url(
+                                client, f"https://arxiv.org/pdf/{matched_id}",
+                                paper=paper, stage="arxiv_title",
+                            )
+                        if _ok(data, "arxiv_title"):
+                            return cached
 
                 # 5. DBLP conference lookup
                 if full_title:
@@ -2225,4 +2268,6 @@ class PDFDownloader:
                     pass
 
     async def close(self):
-        pass  # Client is created per-download via async context manager
+        if self._arxiv_client is not None:
+            await self._arxiv_client.close()
+            self._arxiv_client = None

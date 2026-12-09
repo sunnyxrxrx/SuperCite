@@ -25,7 +25,10 @@ class MetadataCollectionSkill:
             return SkillResult(name=self.name, data={
                 "output_file": str(output), "total": 0, "relation_ids": [], "cancelled": True,
             })
-        cache = kwargs.get("metadata_cache") or MetadataCache()
+        cache_dir = kwargs.get("cache_dir")
+        cache = kwargs.get("metadata_cache") or (
+            MetadataCache(Path(cache_dir) / "metadata.json") if cache_dir else MetadataCache()
+        )
         collector = MetadataCollector(s2_api_key=getattr(ctx.config, "s2_api_key", None))
         try:
             return await self._prepare(ctx, kwargs, collector, cache)
