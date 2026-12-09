@@ -1,6 +1,8 @@
 """Separate citation-relation identity from reusable document identity."""
 from __future__ import annotations
 
+import json
+
 
 def _text(value) -> str:
     value = str(value if value is not None else "").strip()
@@ -35,14 +37,18 @@ def document_groups(records) -> dict[str, list[int]]:
     return groups
 
 
-def merge_descriptions(frame, descriptions):
-    """Join by relation, never by citing title alone."""
-    lookup = {
-        relation_key(row): row.get("Citing_Description", "")
-        for row in descriptions
-    }
+def merge_descriptions(frame, descriptions, *, key=relation_key):
+    """Join citation output by relation (a single-target legacy caller may supply a title key)."""
+    lookup = {key(row): row for row in descriptions}
     frame = frame.copy()
+    matched = [lookup.get(key(row), {}) for row in frame.to_dict("records")]
     frame["Citing_Description"] = [
-        lookup.get(relation_key(row), "") for row in frame.to_dict("records")
+        row.get("Citing_Description", "") for row in matched
     ]
+    if any("citing_desc_source" in row for row in descriptions):
+        frame["citing_desc_source"] = [row.get("citing_desc_source", "") for row in matched]
+    if any("Citation_Descriptions" in row for row in descriptions):
+        paragraphs = [row.get("Citation_Descriptions") or [] for row in matched]
+        frame["Citation_Descriptions"] = [json.dumps(items, ensure_ascii=False) for items in paragraphs]
+        frame["Citation_Paragraph_Count"] = [len(items) for items in paragraphs]
     return frame

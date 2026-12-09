@@ -260,7 +260,8 @@ class TaskExecutor:
                 # Merge descriptions back into Excel
                 if phase4_output_jsonl.exists():
                     import json
-                    desc_map = {}
+                    from citationclaw.core.citation_identity import merge_descriptions
+                    descriptions = []
                     with open(phase4_output_jsonl, encoding="utf-8") as f:
                         for line in f:
                             line = line.strip()
@@ -277,13 +278,16 @@ class TaskExecutor:
                                     title = inner.get("Paper_Title", inner.get("paper_title", ""))
                                     desc = inner.get("Citing_Description", "")
                                     if title and desc:
-                                        desc_map[title.strip()] = desc
+                                        descriptions.append(inner)
                             except Exception:
                                 continue
 
-                    if desc_map:
+                    if descriptions:
                         df = pd.read_excel(excel_file)
-                        df["Citing_Description"] = df["Paper_Title"].str.strip().map(desc_map).fillna("")
+                        df = merge_descriptions(
+                            df, descriptions,
+                            key=lambda row: str(row.get("Paper_Title") or row.get("paper_title", "")).strip(),
+                        )
                         citing_desc_excel = result_dir / f"{file_prefix}_results_with_citing_desc.xlsx"
                         df.to_excel(citing_desc_excel, index=False)
                         n_with = (df["Citing_Description"].str.strip() != "").sum()

@@ -5,6 +5,7 @@ Supports both [N] and (Author, Year) citation formats.
 Tags each paragraph with its section before searching.
 """
 import re
+import unicodedata
 from pathlib import Path
 from typing import Optional, List, Tuple
 
@@ -46,6 +47,15 @@ def _extract_first_author_surname(authors: List[dict]) -> str:
     # Western name: last word is surname
     parts = name.split()
     return parts[-1] if parts else ""
+
+
+def has_numbered_citation(text: str, number: int) -> bool:
+    """Match a single citation, a list, or a range without matching digit substrings."""
+    for group in re.finditer(r"\[([\d,\s;\-\u2013\u2014]+)\]|\(([\d,\s;\-\u2013\u2014]+)\)", text):
+        for lo, hi in re.findall(r"(\d+)(?:\s*[-\u2013\u2014]\s*(\d+))?", group[1] or group[2]):
+            if int(lo) <= number <= int(hi or lo):
+                return True
+    return False
 
 
 class PDFCitationParser:
@@ -120,6 +130,7 @@ class PDFCitationParser:
 
         # Step 1: Split body from references
         body_text, ref_text = self._split_references(full_text)
+        references = self._reference_contexts(ref_text, target_title, first_surname)
 
         # Step 2: Find reference ID [N] in references section
         ref_id = self._find_reference_id(ref_text, target_title, target_authors)
@@ -143,12 +154,9 @@ class PDFCitationParser:
             # When rule-based matching fails (e.g., author-year format without known year,
             # unusual citation style, or title with special characters), provide the LLM
             # with the reference entry + any paragraphs mentioning author surnames
-            fallback = self._build_llm_fallback(
-                tagged_paras, ref_text, target_title, target_authors, first_surname
+            return self._build_llm_fallback(
+                tagged_paras, references, target_title, target_authors, first_surname
             )
-            if fallback:
-                return fallback
-            return []
 
         # Step 5: Expand context window and deduplicate
         expanded = set()
@@ -170,7 +178,7 @@ class PDFCitationParser:
                 "match_type": match_type,
             })
 
-        return results
+        return references + results
 
     def _split_references(self, text: str) -> Tuple[str, str]:
         """Split full text into body and references section."""
@@ -482,12 +490,8 @@ class PDFCitationParser:
             matched = False
 
             # Strategy 1: [N] reference ID (most precise)
-            if ref_id and ref_id in text:
-                # Verify it's a citation context: [N] or [N, M] or [N-M]
-                num = ref_id.strip("[]")
-                # Match the exact number within bracket citations
-                if re.search(rf'\[(?:\d+[,\s\-]*)*{re.escape(num)}(?:[,\s\-]*\d+)*\]', text):
-                    matched = True
+            if ref_id and has_numbered_citation(text, int(ref_id.strip("[]"))):
+                matched = True
 
             # Strategy 2: Exact (Author, Year[a/b]) match from references section
             # This handles disambiguation: Wang 2022a vs Wang 2022b
@@ -551,59 +555,73 @@ class PDFCitationParser:
 
         return hits
 
-    def _find_ref_entry_and_key(
+    def _reference_contexts(
         self, ref_text: str, target_title: str, first_surname: str,
-    ) -> Tuple[str, str]:
-        """Find the reference entry for the target paper and extract its citation key.
+    ) -> List[dict]:
+        """Provide a unique full-title match or bounded reference candidates."""
+        def normalize(text):
+            text = unicodedata.normalize("NFKC", text).casefold()
+            text = re.sub(r"[-\u2010\u2011]\s*", "", text)
+            return " ".join(re.findall(r"[^\W_]+", text))
 
-        Returns: (ref_entry_text, citation_key)
-        e.g., ("Cunxin Fan et al. Interleave-VLA...", "[62]") or
-              ("Fan, C. et al. (2025). Interleave-VLA...", "Fan et al., 2025")
-        """
-        if not ref_text:
-            return "", ""
-
-        title_words = [w for w in target_title.lower().split() if len(w) > 3][:5]
         entries = self._merge_ref_entries(ref_text)
-        ref_entry = ""
-        ref_id = None
+        normalized = [normalize(text) for _, text in entries]
+        title = normalize(target_title)
+        matches = [i for i, text in enumerate(normalized) if title and f" {title} " in f" {text} "]
+        surname = normalize(first_surname)
+        years_pattern = r"\b(?:19|20)\d{2}[a-z]?\b"
 
-        for entry_id, entry_text in entries:
-            if len(entry_text) < 10:
+        if len(matches) == 1:
+            index = matches[0]
+            ref_id, text = entries[index]
+            key = ""
+            if ref_id and sum(other == ref_id for other, _ in entries) == 1:
+                key = f"[{ref_id.strip('[]')}]"
+            elif not ref_id and surname:
+                # Unnumbered PDF references can be merged into one block. Do not
+                # infer an author-year key from a block containing several works.
+                years = set(re.findall(years_pattern, normalized[index]))
+                if len(years) == 1 and f" {surname} " in f" {normalized[index]} ":
+                    year = next(iter(years))
+                    if not any(
+                        i != index and f" {surname} " in f" {entry} "
+                        and year in re.findall(years_pattern, entry)
+                        for i, entry in enumerate(normalized)
+                    ):
+                        key = f"{first_surname}, {year}"
+            if key and len(text) <= 1200:
+                return [{
+                    "section": "References", "text": text, "source": "pdf",
+                    "match_type": "matched_reference", "citation_key": key,
+                }]
+
+        title_words = {word for word in title.split() if len(word) > 3}
+        relevance = [
+            len(title_words.intersection(entry.split()))
+            + int(bool(surname) and f" {surname} " in f" {entry} ")
+            for entry in normalized
+        ]
+        ranked = sorted(range(len(entries)), key=lambda i: (i not in matches, -relevance[i], i))
+        candidates = []
+        for i in ranked[:6]:
+            if not relevance[i] and i not in matches:
                 continue
-            entry_lower = entry_text.lower()
-            if sum(1 for w in title_words if w in entry_lower) >= min(3, len(title_words)):
-                ref_entry = entry_text
-                ref_id = entry_id
-                break
-            if first_surname and first_surname.lower() in entry_lower:
-                if sum(1 for w in title_words if w in entry_lower) >= 2:
-                    ref_entry = entry_text
-                    ref_id = entry_id
-                    break
-
-        if not ref_entry:
-            return "", ""
-
-        # Extract citation key
-        citation_key = ""
-        if ref_id and (ref_id.startswith('[') or ref_id.startswith('(')):
-            citation_key = ref_id
-        elif ref_id:
-            citation_key = f"[{ref_id}]"
-        else:
-            # Try to build author-year key
-            if first_surname:
-                year_match = re.search(r'((?:19|20)\d{2}[a-z]?)', ref_entry)
-                if year_match:
-                    citation_key = f"{first_surname} et al., {year_match.group(1)}"
-
-        return ref_entry, citation_key
+            _, text = entries[i]
+            if len(text) > 2400:
+                # Preserve the relevant region of an unsegmented bibliography.
+                anchor = re.search(rf"\b{re.escape(first_surname)}\b", text, re.IGNORECASE) if surname else None
+                start = max(0, anchor.start() - 240) if anchor else 0
+                text = text[start:start + 2400]
+            candidates.append({
+                "section": "References", "text": text, "source": "pdf",
+                "match_type": "ref_entry",
+            })
+        return candidates
 
     def _build_llm_fallback(
         self,
         tagged_paras: List[Tuple[str, str]],
-        ref_text: str,
+        references: List[dict],
         target_title: str,
         target_authors: List[dict],
         first_surname: str,
@@ -615,30 +633,19 @@ class PDFCitationParser:
         that key in the body paragraphs.
         """
         results = []
-
-        # Find reference entry and citation key
-        ref_entry, citation_key = self._find_ref_entry_and_key(
-            ref_text, target_title, first_surname
-        )
-
-        # Include reference entry as context for the LLM (NOT as a citation description)
-        if ref_entry:
-            results.append({
-                "section": "References",
-                "text": f"[参考文献条目] {ref_entry}",
-                "source": "pdf",
-                "match_type": "ref_entry",  # LLM must NOT use this as description
-            })
+        citation_key = next((entry["citation_key"] for entry in references
+                             if entry["match_type"] == "matched_reference"), "")
 
         # Build search keys from citation_key, surnames, and title
         search_keys = set()
+        citation_number = None
 
         # Citation key parts (e.g., "[62]" or "Fan")
         if citation_key:
             # For [N], search for the number in brackets
             m = re.match(r'\[(\d+)\]', citation_key)
             if m:
-                search_keys.add(f"[{m.group(1)}]")
+                citation_number = int(m.group(1))
             else:
                 # For author-year, search for surname
                 if first_surname:
@@ -677,7 +684,9 @@ class PDFCitationParser:
             text_lower = text.lower()
 
             # Match by citation key (most precise)
-            has_key = any(k in text_lower if len(k) > 2 else k in text for k in search_keys)
+            has_key = (
+                citation_number is not None and has_numbered_citation(text, citation_number)
+            ) or any(k in text_lower if len(k) > 2 else k in text for k in search_keys)
             # Match by distinctive title words (at least 1)
             title_hits = sum(1 for w in title_keys if w in text_lower)
 
@@ -689,16 +698,7 @@ class PDFCitationParser:
                     "match_type": "llm_candidate",
                 })
 
-        # Limit candidates (ref_entry + max 12 body paragraphs)
-        body_candidates = [r for r in results if r["match_type"] != "ref_entry"]
-        if len(body_candidates) > 12:
-            results = [r for r in results if r["match_type"] == "ref_entry"] + body_candidates[:12]
-
-        # Must have at least 1 body candidate (not just ref_entry)
-        if not any(r["match_type"] == "llm_candidate" for r in results):
-            return []  # Only ref entry found, no body citations
-
-        return results
+        return references + results[:12] if results else []
 
     def _detect_section(self, text: str) -> str:
         """Legacy method — detect section from text content (fallback)."""

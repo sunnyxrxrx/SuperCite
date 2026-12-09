@@ -9,15 +9,22 @@ Rewritten for accuracy:
 """
 import asyncio
 import json
+import re
+import unicodedata
 from pathlib import Path
 from typing import Optional, List
 
 from citationclaw.skills.base import SkillContext, SkillResult
 from citationclaw.core.pdf_downloader import PDFDownloader
-from citationclaw.core.pdf_parser import PDFCitationParser
+from citationclaw.core.pdf_parser import PDFCitationParser, has_numbered_citation
 from citationclaw.core.pdf_mineru_parser import MinerUParser
 from citationclaw.core.pdf_parse_cache import PDFParseCache
 from citationclaw.config.prompt_loader import PromptLoader
+
+_EXTRACTION_SOURCE = "pdf_paragraph_review_v2"
+_PURPOSES = ("背景综述", "方法采用", "方法扩展", "资源复用", "评测协议", "实验比较",
+             "论据支撑", "局限讨论", "简要提及", "其他")
+_SENTIMENTS = ("正面", "中性", "负面")
 
 
 class CitationExtractSkill:
@@ -42,7 +49,7 @@ class CitationExtractSkill:
         papers = self._read_jsonl(input_file)
         total = len(papers)
         results = []
-        stats = {"total": total, "pdf_found": 0, "pdf_missing": 0,
+        stats = {"total": total, "pdf_found": 0, "pdf_missing": 0, "reviewed_paragraphs": 0,
                  "cached": 0, "extracted": 0, "no_context": 0, "self_cite_skip": 0,
                  "parse_failed": 0, "model_failed": 0}
 
@@ -69,6 +76,7 @@ class CitationExtractSkill:
                         result_slots[i] = paper
                         return
 
+                    paper["Citation_Descriptions"] = []
                     citing_title = paper.get("Paper_Title", paper.get("title", ""))
                     current_target_title = str(
                         paper.get("Citing_Paper") or paper.get("citing_paper") or ""
@@ -101,10 +109,15 @@ class CitationExtractSkill:
                             paper.get("Paper_Link", ""),
                             citing_title,
                             current_target_title,
+                            required_source=_EXTRACTION_SOURCE,
                             **cache_ids,
                         )
-                        if cached_desc:
+                        cached_items = cache.get_paragraphs(
+                            paper.get("Paper_Link", ""), citing_title, current_target_title, **cache_ids,
+                        ) if cached_desc else None
+                        if cached_items:
                             paper["Citing_Description"] = cached_desc
+                            paper["Citation_Descriptions"] = cached_items
                             paper["citing_desc_source"] = "cache"
                             cached_evidence = (
                                 cache.get_evidence(
@@ -117,6 +130,7 @@ class CitationExtractSkill:
                                 "cached_pdf_evidence" if cached_evidence else "cached_description_only"
                             )
                             stats["cached"] += 1
+                            stats["reviewed_paragraphs"] += len(cached_items)
                             result_slots[i] = paper
                             if ctx.progress:
                                 ctx.progress(i + 1, total)
@@ -143,22 +157,26 @@ class CitationExtractSkill:
                         return
                     paper["Citation_Evidence"] = contexts
 
+                    items = []
                     if contexts:
-                        # LLM extracts description from parsed text
-                        description = await self._llm_extract(
+                        items = await self._llm_extract(
                             ctx, prompt_loader, llm_model,
                             citing_title, current_target_title, contexts,
                         )
-                        paper["Citing_Description"] = description
-                        paper["citing_desc_source"] = "pdf"
-                        if description == "LLM提取失败":
+                        if items is None:
+                            paper["Citing_Description"] = "LLM提取失败"
                             paper["citing_desc_source"] = "llm_failed"
                             stats["model_failed"] += 1
-                        elif description == "未在PDF中找到相关引用描述":
+                        elif not items:
+                            paper["Citing_Description"] = "未在PDF中找到相关引用描述"
                             paper["citing_desc_source"] = "pdf_no_context"
                             stats["no_context"] += 1
                         else:
+                            paper["Citation_Descriptions"] = items
+                            paper["Citing_Description"] = "\n".join(self._format_output(item) for item in items)
+                            paper["citing_desc_source"] = "pdf"
                             stats["extracted"] += 1
+                            stats["reviewed_paragraphs"] += len(items)
                     else:
                         if paper.get("citing_desc_source") == "unavailable":
                             result_slots[i] = paper
@@ -170,17 +188,17 @@ class CitationExtractSkill:
                         stats["no_context"] += 1
 
                     # Cache result (args: paper_link, citing_title, target_title, desc)
-                    if cache and paper.get("Citing_Description"):
-                        desc = paper["Citing_Description"]
-                        if desc not in ("未在PDF中找到相关引用描述", "PDF不可用", "LLM提取失败"):
-                            await cache.update(
-                                paper.get("Paper_Link", ""),
-                                citing_title,
-                                current_target_title,
-                                desc,
-                                evidence=contexts,
-                                **cache_ids,
-                            )
+                    if cache and items:
+                        await cache.update(
+                            paper.get("Paper_Link", ""),
+                            citing_title,
+                            current_target_title,
+                            paper["Citing_Description"],
+                            source=_EXTRACTION_SOURCE,
+                            evidence=contexts,
+                            paragraphs=items,
+                            **cache_ids,
+                        )
 
                     result_slots[i] = paper
                     if ctx.progress:
@@ -216,13 +234,14 @@ class CitationExtractSkill:
                     "pdf_path": paper.get("PDF_Path", ""),
                     "status": paper.get("Citation_Evidence_Status") or paper.get("citing_desc_source", ""),
                     "contexts": paper.get("Citation_Evidence", []),
+                    "paragraphs": paper.get("Citation_Descriptions", []),
                     "description": paper.get("Citing_Description", ""),
                     "s2_contexts": paper.get("Citation_Contexts", []),
                     "error": paper.get("Citation_Evidence_Error"),
                 }, ensure_ascii=False) + "\n")
 
         ctx.log(
-            f"[引文语境] 完成: 提取 {stats['extracted']} / "
+            f"[引文语境] 完成: {stats['reviewed_paragraphs']} 个已复核段落 / 提取 {stats['extracted']} 条关系 / "
             f"无上下文 {stats['no_context']} / PDF缺失 {stats['pdf_missing']} / "
             f"缓存 {stats['cached']} / 自引跳过 {stats['self_cite_skip']}"
         )
@@ -304,7 +323,7 @@ class CitationExtractSkill:
         parts = []
         for c in contexts:
             tag = "★" if c.get("match_type") == "direct" else ""
-            parts.append(f"[{c['section']}]{tag} {c['text']}")
+            parts.append(f"[{c['paragraph_id']} | {c['section']}]{tag} {c['text']}")
         return "\n\n".join(parts)
 
     @staticmethod
@@ -319,18 +338,72 @@ class CitationExtractSkill:
         except (json.JSONDecodeError, ValueError):
             return None
 
+    @staticmethod
+    def _normalize_quote(text: str) -> str:
+        text = unicodedata.normalize("NFKC", text).replace("\u00ad", "")
+        text = re.sub(r"(?<=\w)[-\u2010\u2011]\s*(?=\w)", "", text)
+        text = re.sub(r"\s+([,.;:)\]])", r"\1", text)
+        return " ".join(text.split()).casefold()
+
+    @staticmethod
+    def _has_citation_key(text: str, key: str) -> bool:
+        number = re.fullmatch(r"[\[(](\d+)[\])]", key)
+        if number:
+            return has_numbered_citation(text, int(number[1]))
+        author_year = re.fullmatch(r"(.+), ((?:19|20)\d{2}[a-z]?)", key)
+        if author_year:
+            name, year = author_year.groups()
+            pattern = rf"\b{re.escape(name)}\b(?:\s+et\s+al\.?|\s+(?:and|&)\s+\w+)?\s*[,(\[]?\s*{year}\b"
+            return bool(re.search(pattern, text, re.IGNORECASE))
+        return False
+
+    @staticmethod
+    def _items_by_paragraph(items: list, allowed: set) -> dict:
+        result = {}
+        duplicates = set()
+        for item in items:
+            if not isinstance(item, dict) or not isinstance(item.get("paragraph_id"), str):
+                continue
+            key = item["paragraph_id"]
+            if key in result:
+                duplicates.add(key)
+            elif key in allowed:
+                result[key] = item
+        return {key: item for key, item in result.items() if key not in duplicates}
+
+    def _check_paragraph(self, item, paragraph, expected_key, ref_entry, normalized_refs):
+        sentence = item.get("sentence")
+        if not isinstance(sentence, str) or not sentence.strip():
+            return "缺少摘录原句"
+        if self._normalize_quote(sentence) not in self._normalize_quote(paragraph["text"]):
+            return "原句不在所标段落中"
+        if self._looks_like_ref_entry(sentence):
+            return "摘录是参考文献条目而非正文"
+        has_number = re.search(r"[\[(]\d+(?:[\s,;\-\u2013\u2014]+\d+)*[\])]", sentence)
+        if expected_key and has_number and not self._has_citation_key(sentence, expected_key):
+            return f"原句的数字标记未包含目标 {expected_key}"
+        if not expected_key and ref_entry and self._normalize_quote(ref_entry) not in normalized_refs:
+            return "参考文献条目不在候选中"
+        number = re.fullmatch(r"[\[(](\d+)[\])]", item.get("citation_key") or "")
+        if not expected_key and number:
+            entry_number = re.match(r"^(?:\[(\d+)\]|\((\d+)\)|(\d+)\.)", ref_entry)
+            if (
+                not entry_number or int(next(n for n in entry_number.groups() if n)) != int(number[1])
+                or not has_numbered_citation(sentence, int(number[1]))
+            ):
+                return "编号、原句和参考文献条目不一致"
+        return ""
+
     async def _llm_extract(
         self, ctx: SkillContext, prompt_loader: PromptLoader,
         model: str, citing_title: str, target_title: str,
         contexts: List[dict],
-    ) -> str:
-        """Dual-agent extraction: Extract → Review → (Retry if rejected).
-
-        Agent 1 (Extractor): Finds citation key and extracts the exact sentence.
-        Agent 2 (Reviewer): Verifies correctness, rejects false matches, assigns sentiment.
-        - High-confidence (direct ★ match) skips reviewer.
-        - Up to 2 retries if reviewer rejects.
-        """
+    ) -> Optional[list[dict]]:
+        """Extract at most one item per block and review the list in one request."""
+        accepted = {}
+        by_id = {}
+        client = None
+        model_failed = False
         try:
             from openai import AsyncOpenAI
             from citationclaw.core.http_utils import make_async_client, deepseek_request_options
@@ -341,143 +414,125 @@ class CitationExtractSkill:
                 http_client=make_async_client(timeout=600.0),
             )
 
-            parsed_paragraphs = self._build_paragraphs(contexts)
-            # Check if we have high-confidence direct matches (★ tagged)
-            has_direct_match = any(
-                c.get("match_type") == "direct" for c in contexts
-            )
-            max_attempts = 3
-            prev_rejections = []  # Track rejected sentences to avoid repeats
+            references = [c for c in contexts if c.get("section") == "References"]
+            for index, paragraph in enumerate(contexts, 1):
+                if paragraph.get("section") != "References":
+                    paragraph_id = f"P{index}"
+                    paragraph["paragraph_id"] = paragraph_id
+                    by_id[paragraph_id] = paragraph
+            if not by_id:
+                return []
+            matched = next((c for c in references if c.get("match_type") == "matched_reference"), {})
+            expected_key = matched.get("citation_key", "")
+            parsed_paragraphs = self._build_paragraphs(list(by_id.values()))
+            reference_text = "\n".join(c["text"] for c in references) or "(未取得参考文献候选)"
+            normalized_refs = self._normalize_quote(reference_text)
+            required = {
+                key for key, paragraph in by_id.items()
+                if expected_key and self._has_citation_key(paragraph["text"], expected_key)
+            }
+            pending = set(by_id)
+            reasons = {}
 
-            for attempt in range(max_attempts):
-                # ── Agent 1: Extractor ──
+            async def ask(prompt, temperature):
+                response = await client.chat.completions.create(
+                    model=model,
+                    messages=[{"role": "user", "content": prompt}],
+                    temperature=temperature,
+                    **deepseek_request_options(ctx.config.effective_light_base_url(), model),
+                )
+                return self._parse_json(response.choices[0].message.content or "") or {}
+
+            for attempt in range(3):
                 extract_prompt = prompt_loader.render(
-                    "citation_extract",
+                    "citation_extract_matched" if expected_key else "citation_extract",
                     citing_title=citing_title,
                     target_title=target_title,
+                    reference_text=reference_text,
+                    expected_key=expected_key,
                     parsed_paragraphs=parsed_paragraphs,
+                    paragraph_ids=", ".join(key for key in by_id if key in pending),
                 )
-                # On retry, append rejection history so extractor avoids same mistakes
-                if prev_rejections:
-                    reject_list = "\n".join(f"- {r}" for r in prev_rejections)
-                    extract_prompt += (
-                        f"\n\n【注意】以下句子已被审查员否决，请勿再次输出：\n{reject_list}"
+                if reasons:
+                    extract_prompt += "\n\n【上一次未通过的原因】\n" + "\n".join(
+                        f"- {key}: {reason}" for key, reason in reasons.items()
                     )
-
-                resp1 = await client.chat.completions.create(
-                    model=model,
-                    messages=[{"role": "user", "content": extract_prompt}],
-                    temperature=0.1 + attempt * 0.1,  # Slightly raise temp on retry
-                    **deepseek_request_options(
-                        ctx.config.effective_light_base_url(), model
-                    ),
-                )
-                extract_data = self._parse_json(resp1.choices[0].message.content or "")
-
-                if not extract_data or not extract_data.get("found", False):
-                    if attempt == 0 and has_direct_match:
-                        # Direct match exists but LLM said not found — retry with higher temp
-                        prev_rejections.append("(LLM误判found=false，请重新搜索带★段落)")
+                data = await ask(extract_prompt, 0.1 + attempt * 0.1)
+                raw_items = data.get("items")
+                if not isinstance(raw_items, list):
+                    model_failed = True
+                    reasons = {key: "请按要求返回 items 列表" for key in pending}
+                    continue
+                model_failed = False
+                ref_entry = matched.get("text") or data.get("ref_entry") or ""
+                ref_entry = ref_entry.strip() if isinstance(ref_entry, str) else ""
+                items = self._items_by_paragraph(raw_items, pending)
+                reasons = {key: "该段含目标引用标识，请检查是否漏摘" for key in required & pending - items.keys()}
+                candidates = {}
+                for key, item in items.items():
+                    for field in ("sentence", "summary", "citation_key"):
+                        value = item.get(field)
+                        item[field] = value.strip() if isinstance(value, str) else ""
+                    reason = self._check_paragraph(item, by_id[key], expected_key, ref_entry, normalized_refs)
+                    if reason:
+                        reasons[key] = reason
                         continue
-                    return "未在PDF中找到相关引用描述"
-
-                sentence = (extract_data.get("sentence") or "").strip()
-                citation_key = (extract_data.get("citation_key") or "").strip()
-                section = (extract_data.get("section") or "").strip()
-                ref_entry = (extract_data.get("ref_entry") or "").strip()
-
-                if not sentence:
-                    if attempt == 0 and has_direct_match:
-                        continue
-                    return "未在PDF中找到相关引用描述"
-                if self._looks_like_ref_entry(sentence):
-                    prev_rejections.append(sentence[:80])
-                    continue  # Rule-based reject, retry
-
-                # ── High-confidence: skip reviewer, use rule-based sentiment ──
-                if has_direct_match:
-                    sentiment = self._detect_sentiment(sentence)
-                    return self._format_output(section, sentence, sentiment)
-
-                # ── Agent 2: Reviewer ──
-                review_prompt = prompt_loader.render(
-                    "citation_review",
-                    citing_title=citing_title,
-                    target_title=target_title,
-                    citation_key=citation_key,
-                    ref_entry=ref_entry or "(未提供)",
-                    section=section,
-                    sentence=sentence,
-                    parsed_paragraphs=parsed_paragraphs,
-                )
-                resp2 = await client.chat.completions.create(
-                    model=model,
-                    messages=[{"role": "user", "content": review_prompt}],
-                    temperature=0.0,
-                    **deepseek_request_options(
-                        ctx.config.effective_light_base_url(), model
-                    ),
-                )
-                review_data = self._parse_json(resp2.choices[0].message.content or "")
-
-                if not review_data:
-                    # Can't parse review — accept extraction as-is
-                    return self._format_output(section, sentence, "中性")
-
-                verdict = (review_data.get("verdict") or "").strip().lower()
-
-                if "accept" in verdict:
-                    sentiment = (review_data.get("sentiment") or "中性").strip()
-                    return self._format_output(section, sentence, sentiment)
-                else:
-                    # Rejected — record and retry
-                    reason = review_data.get("reason", "")
-                    prev_rejections.append(sentence[:80])
-                    if attempt < max_attempts - 1:
-                        ctx.log(f"    ↻ 审查否决 (第{attempt+1}次): {reason[:40]}")
-
-            # All attempts rejected
-            return "未在PDF中找到相关引用描述"
+                    candidates[key] = {
+                        "paragraph_id": key, "section": by_id[key]["section"],
+                        "sentence": item["sentence"], "summary": item["summary"],
+                        "citation_key": (
+                            expected_key if self._has_citation_key(item["sentence"], expected_key)
+                            else item["citation_key"]
+                        ),
+                        "ref_entry": ref_entry,
+                    }
+                if candidates:
+                    review_prompt = prompt_loader.render(
+                        "citation_review", citing_title=citing_title, target_title=target_title,
+                        expected_key=expected_key or "(未预先确认)",
+                        reference_text=reference_text, parsed_paragraphs=parsed_paragraphs,
+                        items_json=json.dumps(list(candidates.values()), ensure_ascii=False),
+                        purposes="、".join(_PURPOSES),
+                    )
+                    raw_reviews = (await ask(review_prompt, 0.0)).get("reviews")
+                    if not isinstance(raw_reviews, list):
+                        model_failed = True
+                    reviews = self._items_by_paragraph(raw_reviews or [], set(candidates)) if not model_failed else {}
+                    for key, item in candidates.items():
+                        review = reviews.get(key, {})
+                        summary = review.get("summary")
+                        if (
+                            review.get("verdict") == "accept" and review.get("purpose") in _PURPOSES
+                            and review.get("sentiment") in _SENTIMENTS
+                            and isinstance(summary, str) and summary.strip()
+                        ):
+                            accepted[key] = {
+                                **item, "summary": summary.strip(), "purpose": review["purpose"],
+                                "sentiment": review["sentiment"],
+                            }
+                        else:
+                            reasons[key] = str(review.get("reason") or "逐段复核未通过")[:160]
+                pending = set(reasons)
+                if not pending:
+                    break
 
         except Exception as e:
             ctx.log(f"  ⚠ LLM提取失败: {e}")
-            return "LLM提取失败"
+            model_failed = True
+        finally:
+            if client is not None:
+                await client.close()
+        if accepted:
+            return [accepted[key] for key in by_id if key in accepted]
+        return None if model_failed else []
 
     @staticmethod
-    def _format_output(section: str, description: str, sentiment: str) -> str:
-        """Format final output string."""
-        parts = []
-        if section and section not in ("References", "参考文献", "Bibliography"):
-            parts.append(f"[{section}]")
-        parts.append(description)
-        if sentiment == "正面":
-            parts.append("【正面引用】")
-        elif sentiment == "负面":
-            parts.append("【负面引用】")
-        return " ".join(parts)
-
-    @staticmethod
-    def _detect_sentiment(text: str) -> str:
-        """Rule-based sentiment detection for citation sentences."""
-        text_lower = text.lower()
-        positive = [
-            "state-of-the-art", "sota", "pioneering", "novel", "significantly outperforms",
-            "remarkable", "superior", "impressive", "groundbreaking", "innovative",
-            "excellent", "promising", "successfully", "effectively", "efficiently",
-            "outperforms", "surpasses", "advances", "improves upon",
-        ]
-        negative = [
-            "limited", "fails to", "suffers from", "drawback", "shortcoming",
-            "inadequate", "poor", "weakness", "inferior", "degrades",
-            "cannot handle", "unable to", "problematic", "suboptimal",
-        ]
-        for w in positive:
-            if w in text_lower:
-                return "正面"
-        for w in negative:
-            if w in text_lower:
-                return "负面"
-        return "中性"
+    def _format_output(item: dict) -> str:
+        return (
+            f"[{item['paragraph_id']} | {item['section']}] "
+            f"{item['purpose']} / {item['sentiment']}：{item['summary']} "
+            f"（原文：{item['sentence']}）"
+        )
 
     @staticmethod
     def _looks_like_table_row(text: str) -> bool:

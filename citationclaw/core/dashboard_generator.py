@@ -236,6 +236,19 @@ class DashboardGenerator:
 
             desc = self._safe_str(row.get('Citing_Description', ''))
             description_source = self._safe_str(row.get("citing_desc_source", ""))
+            paragraphs = []
+            if description_source in ("", "pdf", "cache") and isinstance(row.get("Citation_Descriptions"), str):
+                try:
+                    saved = json.loads(row["Citation_Descriptions"])
+                except ValueError:
+                    saved = None
+                if isinstance(saved, list):
+                    paragraphs = [
+                        item for item in saved if isinstance(item, dict) and all(
+                            isinstance(item.get(field), str) and item[field].strip()
+                            for field in ("paragraph_id", "section", "sentence", "summary", "purpose", "sentiment")
+                        )
+                    ]
             # Load scholar info for this paper
             scholar_raw = str(row.get('Renowned Scholar', '') or '').strip()
             scholars_for_paper = [s.strip() for s in scholar_raw.split('\n') if s.strip()] if scholar_raw else []
@@ -256,8 +269,7 @@ class DashboardGenerator:
                 and not (len(desc) > 100 and desc.count(",") > 5
                          and any(k in desc.lower() for k in ["arxiv", "preprint", "proceedings", "ieee", "acm"]))
             )
-            if is_real_desc:
-                descriptions.append(desc)
+            if paragraphs or is_real_desc:
                 # Extract authors list (first few names)
                 authors_raw = self._safe_str(row.get('Authors_Affiliation', row.get('Searched Author-Affiliation', '')))
                 author_names = []
@@ -268,19 +280,22 @@ class DashboardGenerator:
                         if len(author_names) >= 4:
                             break
 
-                citing_pairs.append({
+                pair = {
                     "relation_id": self._safe_str(row.get("Citation_Relation_ID", "")),
                     "target_id": self._safe_str(row.get("Target_Paper_ID", "")),
                     "paper_title": title_raw,
                     "citing_paper": citing,
-                    "description": desc,
                     "scholars": scholars_for_paper,
                     "year": self._parse_year(row.get('Paper_Year', None)),
                     "venue": self._safe_str(row.get('Venue', '')),
                     "authors_short": author_names,
                     "country": str(row.get('First_Author_Country', '') or '').strip(),
                     "pdf_downloaded": _is_truthy(row.get('PDF_Download', False)),
-                })
+                }
+                for paragraph in paragraphs or [{}]:
+                    description = paragraph.get("sentence", desc)
+                    descriptions.append(description)
+                    citing_pairs.append({**pair, **paragraph, "description": description})
 
         if skipped_rows > 0:
             self.log(f"  [_load_citing_data] 跳过 {skipped_rows} 行（标题和链接均为空）")
@@ -602,14 +617,21 @@ class DashboardGenerator:
         return [{"keyword": w, "keyword_cn": w, "weight": min(10, c + 3), "category": "关键词"}
                 for w, c in top[:15]]
 
+    @staticmethod
+    def _citation_sample(citing_pairs):
+        return "\n\n".join(
+            f"【引用{i + 1}】施引论文：《{pair.get('paper_title', '')}》\n"
+            f"目标作品：《{pair['citing_paper']}》\n"
+            f"段落：{pair.get('paragraph_id', '')} {pair.get('section', '')}\n"
+            f"用途：{pair.get('purpose', '未标注')}；态度：{pair.get('sentiment', '未标注')}\n"
+            f"摘要：{pair.get('summary', '')}\n原文：{pair['description'][:600]}"
+            for i, pair in enumerate(citing_pairs)
+        )
+
     def _analyze_citation_descriptions(self, descriptions, citing_pairs):
         self.log("  → 分析引用描述...")
-        pairs_sample = citing_pairs[:]
-        descs_text = "\n\n".join(
-            f"【引用{i+1}】论文:《{p['citing_paper'][:60]}》\n描述摘要: {p['description'][:400]}"
-            for i, p in enumerate(pairs_sample)
-        )
-        prompt = f"""以下是多篇论文引用目标论文时的引用描述信息（共 {len(descriptions)} 条，以下展示部分样本）：
+        descs_text = self._citation_sample(citing_pairs)
+        prompt = f"""以下是施引论文与目标作品对应的 {len(descriptions)} 条正文引用样本。同一施引论文可以有多段，不要把样本条数当成论文篇数。
 
 {descs_text}
 
@@ -652,8 +674,27 @@ class DashboardGenerator:
    - 批评（critical）：指出局限性、缺点或提出质疑的描述。
    - 注意：大多数学术引用是中性的，正面引用通常是少数，切勿将客观描述误判为正面。
 2. key_findings 只陈述从引用描述中能直接观察到的事实，不做主观评价或过度解读，不使用"显著""重要""核心""不可忽视"等渲染性词汇。
-3. 所有数量和占比基于实际样本估算，不同维度的占比之和为100。"""
+3. 逐条参考已有用途和态度，不把两者混为一谈；未标注的才可根据上下文估计。"""
         result = self._llm_json(prompt) if descriptions else None
+        reviewed = [pair for pair in citing_pairs if pair.get("paragraph_id")]
+        if reviewed:
+            purposes = Counter(pair["purpose"] for pair in reviewed)
+            sections = Counter(pair["section"] for pair in reviewed)
+            sentiments = Counter(pair["sentiment"] for pair in reviewed)
+            result = result if isinstance(result, dict) and "citation_types" in result else {
+                "key_findings": ["用途、章节和态度按通过复核的段落统计。"],
+            }
+            result.update(
+                citation_types=[{"type": label, "count": count} for label, count in purposes.most_common()],
+                citation_positions=[{"position": section, "count": count} for section, count in sections.most_common()],
+                sentiment_distribution={
+                    key: round(100 * sentiments[label] / len(reviewed), 1)
+                    for key, label in (("positive", "正面"), ("neutral", "中性"), ("critical", "负面"))
+                },
+                reviewed_paragraph_count=len(reviewed),
+                analysis_status="paragraph_counts",
+            )
+            return result
         if isinstance(result, dict) and "citation_types" in result:
             return result
         self.log("  → 引用用途综合分析未完成，保留逐条证据，不生成示例统计")
@@ -849,20 +890,15 @@ color 必须从 ["teal", "sage", "amber", "violet"] 中选择（每种各一个�
         if not descriptions:
             return ""
 
-        # Separate positive citations from neutral/negative
-        positive_pairs = [p for p in citing_pairs if '正面' in p.get('description', '')]
-        neutral_pairs = [p for p in citing_pairs if '正面' not in p.get('description', '')]
-
         sample = citing_pairs[:60]
-        descs_text = "\n\n".join(
-            f"【引用{i+1}】引用论文：《{p['paper_title'][:80]}》\n"
-            f"引用描述：{p['description'][:500]}"
-            for i, p in enumerate(sample)
-        )
+        descs_text = self._citation_sample(sample)
         total = len(descriptions)
-        n_positive = len(positive_pairs)
+        n_positive = sum(
+            p.get("sentiment") == "正面" or (not p.get("sentiment") and "【正面引用】" in p["description"])
+            for p in sample
+        )
 
-        prompt = f"""以下是共 {total} 篇论文在引用某目标论文时的引用描述（以下展示 {len(sample)} 条样本，其中 {n_positive} 条为正面引用）：
+        prompt = f"""以下是 {total} 条正文引用描述（展示 {len(sample)} 条，其中 {n_positive} 条为正面引用）。每条可能来自同一篇论文的不同段落，也可能引用不同目标作品。
 
 {descs_text}
 
@@ -873,7 +909,7 @@ color 必须从 ["teal", "sage", "amber", "violet"] 中选择（每种各一个�
 - 不使用「广受认可」「重要贡献」「突破性」等主观评价词语，除非直接出现在引用原文中
 - 如引用描述中存在批评性或保留性描述，应如实体现
 - 第三节优先展示正面引用原文（标注了【正面引用】的），让用户直观看到论文被如何积极评价
-- 描述引用规模时使用「在 {total} 篇有效引用样本中」
+- 描述引用规模时使用「共 {total} 条引用描述」，不能写成 {total} 篇论文。举例时注明目标作品、施引论文和段落编号（若有），不把多个目标说成同一篇。
 
 使用以下 Markdown 结构（按顺序，不得改变节标题）：
 
@@ -1515,7 +1551,7 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
             col = ct_colors[i % len(ct_colors)]
             ct_items += f"""
         <div class="ctb-row">
-          <div class="ctb-label"><span>{_escape(ct.get('type', ''))}</span><span>{ct.get('count', 0)} 篇 ({pct}%)</span></div>
+          <div class="ctb-label"><span>{_escape(ct.get('type', ''))}</span><span>{ct.get('count', 0)} 条 ({pct}%)</span></div>
           <div class="ctb-track"><div class="ctb-fill {col}" style="width:{pct}%"></div></div>
         </div>"""
 
@@ -1609,12 +1645,18 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
             desc_safe = _esc(desc_clean.strip())
 
             # Detect sentiment
-            if '【正面引用】' in desc_raw:
+            if cp.get("sentiment") == "正面" or (not cp.get("sentiment") and '【正面引用】' in desc_raw):
                 sent_html = '<span style="color:#4ade80;font-size:11px;font-weight:600">正面</span>'
-            elif '【负面引用】' in desc_raw:
+            elif cp.get("sentiment") == "负面" or (not cp.get("sentiment") and '【负面引用】' in desc_raw):
                 sent_html = '<span style="color:#f87171;font-size:11px;font-weight:600">负面</span>'
             else:
                 sent_html = '<span style="color:var(--text-light);font-size:11px">中性</span>'
+            if cp.get("paragraph_id"):
+                desc_safe = (
+                    f"<strong>{_escape(cp['paragraph_id'])} · {_escape(cp['section'])}</strong><br>"
+                    f"目标作品：{_escape(cp['citing_paper'])}<br>"
+                    f"摘要：{_escape(cp['summary'])}<br>原文：{desc_safe}"
+                )
 
             # Title (full) with link
             title_full = _esc(cp["paper_title"])
@@ -1658,6 +1700,7 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
           </td>
           <td style="font-size:11px;max-width:140px">{scholar_html}</td>
           <td style="font-size:11px;max-width:350px;word-break:break-word;line-height:1.5;color:var(--text-body)">{desc_safe}</td>
+          <td>{_escape(cp.get("purpose", ""))}</td>
           <td style="text-align:center;white-space:nowrap">{sent_html}</td>
         </tr>"""
 
@@ -1667,9 +1710,9 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
                 '\n<div class="card grid-1">\n'
                 '  <div class="card-title">\n'
                 '    <div style="display:flex;align-items:center;gap:7px">\n'
-                '      <div class="card-title-dot blue"></div>逐篇引文评述\n'
+                '      <div class="card-title-dot blue"></div>正文引用明细\n'
                 '      <span style="font-size:10px;color:var(--text-light);font-weight:400">'
-                f'{_n_shown} 篇施引论文的实际评述（可点击标题跳转原文）</span>\n'
+                f'显示 {_n_shown} / {len(citing_pairs)} 条引用描述</span>\n'
                 '    </div>\n'
                 '  </div>\n'
                 '  <div style="overflow-x:auto">\n'
@@ -1677,7 +1720,8 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
                 '    <thead><tr>\n'
                 '      <th style="min-width:200px">施引论文 / 刊物</th>\n'
                 '      <th style="min-width:110px">知名学者</th>\n'
-                '      <th style="min-width:240px">引文原文</th>\n'
+                '      <th style="min-width:240px">摘要和原文</th>\n'
+                '      <th style="width:72px">引用目的</th>\n'
                 '      <th style="width:50px">态度</th>\n'
                 '    </tr></thead>\n'
                 '    <tbody>'
@@ -3084,7 +3128,11 @@ new Chart(document.getElementById('cTrend'), {{
             "model": self.model, "test_mode": self.test_mode,
             "citation_analysis": citation_analysis, "citation_summary": citation_summary,
             "prediction_analysis_skipped": skip_predictions,
-            "analyzed_relation_ids": [pair.get("relation_id", "") for pair in citing_pairs],
+            "analyzed_relation_ids": list(dict.fromkeys(pair.get("relation_id", "") for pair in citing_pairs)),
+            "analyzed_paragraphs": [
+                {"relation_id": pair["relation_id"], "paragraph_id": pair["paragraph_id"], "purpose": pair["purpose"]}
+                for pair in citing_pairs if pair.get("paragraph_id")
+            ],
         }, ensure_ascii=False, indent=2), encoding="utf-8")
 
         self.log("Dashboard: 渲染HTML...")

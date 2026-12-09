@@ -101,6 +101,7 @@ class CitingDescriptionCache:
     def get(
         self, paper_link: str, paper_title: str, citing_paper: str,
         target_id: str = "", paper_id: str = "",
+        *, required_source: Optional[str] = None,
     ) -> Optional[str]:
         """
         查询缓存。
@@ -110,7 +111,7 @@ class CitingDescriptionCache:
         """
         key = self.make_key(paper_link, paper_title, citing_paper, target_id, paper_id)
         entry = self._data.get(key)
-        if entry is not None:
+        if entry is not None and (required_source is None or entry.get("source") == required_source):
             self._hits += 1
             return entry.get("Citing_Description")
         else:
@@ -127,6 +128,7 @@ class CitingDescriptionCache:
         target_id: str = "",
         paper_id: str = "",
         evidence: Optional[list] = None,
+        paragraphs: Optional[list] = None,
     ):
         """将新搜索到的引用描述写入缓存。Skips 'NONE' sentinel values.
 
@@ -148,6 +150,8 @@ class CitingDescriptionCache:
                 entry["source"] = source
             if evidence is not None:
                 entry["evidence"] = evidence
+            if paragraphs is not None:
+                entry["paragraphs"] = paragraphs
             self._data[key] = entry
             self._updates += 1
             self._pending += 1
@@ -163,6 +167,14 @@ class CitingDescriptionCache:
             self.make_key(paper_link, paper_title, citing_paper, target_id, paper_id), {}
         )
         return entry.get("evidence")
+
+    def get_paragraphs(
+        self, paper_link: str, paper_title: str, citing_paper: str,
+        target_id: str = "", paper_id: str = "",
+    ) -> Optional[list]:
+        return self._data.get(
+            self.make_key(paper_link, paper_title, citing_paper, target_id, paper_id), {}
+        ).get("paragraphs")
 
     async def flush(self):
         """强制写盘（Phase 结束时调用，确保最后不足 WRITE_EVERY 条的数据也落盘）。"""
