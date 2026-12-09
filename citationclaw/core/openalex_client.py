@@ -4,17 +4,75 @@ API docs: https://docs.openalex.org/
 Free, no key required, recommend <10 req/s.
 """
 import asyncio
+import os
+import re
 from typing import Optional, List
 from urllib.parse import quote
 
 from citationclaw.core.http_utils import make_async_client
+from citationclaw.core.citation_identity import openalex_work_id
 
 BASE_URL = "https://api.openalex.org"
+WORK_FIELDS = "id,title,doi,publication_year,cited_by_count,authorships,best_oa_location,primary_location,type"
+
+
+def parse_openalex_author_id(value: str) -> str:
+    value = re.sub(r"^https://openalex\.org/(?:authors/)?", "", value.strip(), flags=re.I)
+    if not re.fullmatch(r"A[0-9]+", value, re.I):
+        raise ValueError("Provide an OpenAlex author ID such as A5043098653.")
+    return value.upper()
+
 
 class OpenAlexClient:
-    def __init__(self, email: Optional[str] = None):
+    def __init__(self, email: Optional[str] = None, api_key: Optional[str] = None):
         self._params = {"mailto": email} if email else {}
+        api_key = api_key or os.environ.get("OPENALEX_API_KEY", "").strip()
+        if api_key:
+            self._params["api_key"] = api_key
         self._client = make_async_client(timeout=30.0)
+
+    async def _catalog_json(self, path: str, **params) -> dict:
+        try:
+            response = await self._client.get(BASE_URL + path, params={**self._params, **params})
+        except Exception as error:
+            raise RuntimeError(f"OpenAlex request failed ({type(error).__name__}).") from None
+        if response.status_code != 200:
+            raise RuntimeError(f"OpenAlex returned HTTP {response.status_code}. Check the author ID or API quota.")
+        return response.json()
+
+    async def get_author_work_candidates(self, author_id: str, limit: int) -> tuple[dict, list]:
+        author_id = parse_openalex_author_id(author_id)
+        if not 1 <= limit <= 100:
+            raise ValueError("Request between 1 and 100 OpenAlex candidates.")
+        author = await self._catalog_json(f"/authors/{author_id}", select="id,display_name,orcid,works_count")
+        if author.get("id") != f"https://openalex.org/{author_id}":
+            raise RuntimeError("OpenAlex returned a different author ID.")
+        page = await self._catalog_json(
+            "/works", filter=f"author.id:{author_id}", sort="cited_by_count:desc", per_page=limit,
+            select=WORK_FIELDS,
+        )
+        if not isinstance(page.get("results"), list):
+            raise RuntimeError("OpenAlex works response has no results list.")
+        return author, page["results"]
+
+    async def get_work(self, work_id: str) -> dict:
+        work_id = openalex_work_id(work_id)
+        if not work_id:
+            raise ValueError("Provide an OpenAlex work ID such as W4226132755.")
+        return self._parse_work(await self._catalog_json(f"/works/{work_id}", select=WORK_FIELDS))
+
+    async def get_citing_works_page(self, work_id: str, *, cursor: str, limit: int,
+                                    publication_year: Optional[int] = None) -> dict:
+        work_id = openalex_work_id(work_id)
+        if not work_id:
+            raise ValueError("OpenAlex citation search requires a work ID.")
+        filters = f"cites:{work_id}"
+        if publication_year is not None:
+            filters += f",publication_year:{publication_year}"
+        return await self._catalog_json(
+            "/works", filter=filters, cursor=cursor, per_page=limit,
+            sort="cited_by_count:desc", select=WORK_FIELDS,
+        )
 
     async def search_work(self, title: str) -> Optional[dict]:
         url = self._build_search_url(title)
@@ -82,17 +140,21 @@ class OpenAlexClient:
                 "country": inst.get("country_code") or "",
             })
         oa_loc = work.get("best_oa_location") or {}
-        venue = work.get("primary_location", {}).get("source", {}).get("display_name", "")
+        venue = ((work.get("primary_location") or {}).get("source") or {}).get("display_name", "")
         return {
             "title": work.get("title", ""),
             "year": work.get("publication_year"),
-            "doi": work.get("doi", ""),
+            "doi": re.sub(r"^https?://(?:dx\.)?doi\.org/", "", work.get("doi") or "", flags=re.I),
             "cited_by_count": work.get("cited_by_count", 0),
             "openalex_id": work.get("id", ""),
             "authors": authors,
             "oa_pdf_url": oa_loc.get("pdf_url", ""),
+            "pdf_url": oa_loc.get("pdf_url") or "",
+            "url": work.get("id") or "",
+            "publication_types": [work["type"]] if work.get("type") else [],
             "venue": venue,
             "source": "openalex",
+            "sources": ["openalex"],
         }
 
     def _parse_author(self, author: dict) -> dict:

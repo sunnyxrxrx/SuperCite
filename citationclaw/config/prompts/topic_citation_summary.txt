@@ -1,6 +1,6 @@
 归纳「{topic}」主题的目标作品在本轮样本中被怎样使用。不要重新判断作品归属。
 
-下列数据每篇一条。s2_citation_count 是这篇目标作品在 S2 的索引被引量，null 表示未知；它不是本轮的样本量，也不能证明某个用途被广泛采用。relation_count 是本轮查到的引用关系数，reviewed_paragraph_count 是已核验段落数。
+下列数据每篇一条。indexed_citation_count 或 s2_citation_count 是相应索引中的被引量，null 表示未知；它不是本轮的样本量，也不能证明某个用途被广泛采用。relation_count 是本轮查到的引用关系数，reviewed_paragraph_count 是已核验段落数。
 {works_json}
 
 先为代表作（{representative_ids}）各写一句中文介绍：这篇作品研究什么、提出了什么。只根据它自己的题目或摘要写；没有摘要时只介绍题目能确认的任务，不猜模型结构、结果或贡献。介绍写入 work_introductions，别在这里写后来如何引用。下面的概括若选用其他作品，也在 work_introductions 中先介绍该作品。作品数、被引合计和单篇被引数由程序展示，不要写进介绍。

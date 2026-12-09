@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from html import escape
 
 from citationclaw.config.prompt_loader import PromptLoader
-from citationclaw.core.citation_identity import document_key, relation_key
+from citationclaw.core.citation_identity import document_key, index_work_id, relation_key
 
 
 # Only used when the classification call fails or is disabled.
@@ -71,7 +71,8 @@ def _findings(work, ask_json):
     if ask_json is not None:
         prompt = PromptLoader().render(
             "work_citation_summary", title=work["title"],
-            s2_citation_count=work["s2_citation_count"] if work["s2_citation_count"] is not None else "未知",
+            citation_index=_index_label(work),
+            indexed_citation_count=_indexed_count(work) if _indexed_count(work) is not None else "未知",
             relation_count=work["relation_count"], evidence_json=json.dumps([
                 {key: item[key] for key in (
                     "evidence_id", "citing_title", "purpose", "summary", "sentence",
@@ -110,12 +111,20 @@ def _findings(work, ask_json):
     return result, status
 
 
+def _indexed_count(work):
+    return work.get("indexed_citation_count", work.get("s2_citation_count"))
+
+
+def _index_label(work):
+    return "OpenAlex" if work.get("citation_index") == "openalex" else "S2"
+
+
 def build_work_analyses(rows, citing_pairs, targets=(), collections=(), ask_json=None):
     works = {}
     id_by_title = defaultdict(set)
     collection_metadata = [collection.get("target_metadata") or {} for collection in collections]
     for title, target_id in [
-        *((target.get("title"), target.get("s2_id")) for target in (*targets, *collection_metadata)),
+        *((target.get("title"), index_work_id(target)) for target in (*targets, *collection_metadata)),
         *((row.get("Citing_Paper"), row.get("Target_Paper_ID")) for row in rows),
     ]:
         if _text(title) and _text(target_id):
@@ -137,26 +146,31 @@ def build_work_analyses(rows, citing_pairs, targets=(), collections=(), ask_json
         if key not in works:
             metadata = metadata or {}
             count = _known_count(metadata.get("cited_by_count"))
+            citation_index = "openalex" if target_id.startswith("openalex:") else "semantic_scholar"
             works[key] = {
                 "anchor": f"work-{len(works) + 1}", "target_id": key[1] if key[0] == "id" else "", "title": title,
                 "year": metadata.get("year"), "selection_reason": _text(metadata.get("selection_reason")),
                 "abstract": _text(metadata.get("abstract")),
-                "s2_citation_count": count, "s2_citation_count_source": "target_metadata" if count is not None else None,
+                "citation_index": citation_index,
+                "indexed_citation_count": count,
+                "indexed_citation_count_source": "target_metadata" if count is not None else None,
                 "relation_count": 0, "citing_paper_count": 0, "pdf_relation_count": 0,
                 "reviewed_relation_count": 0, "reviewed_paragraph_count": 0,
                 "collection_state": "unknown", "relation_statuses": {}, "evidence": [],
             }
+            if citation_index == "semantic_scholar":
+                works[key].update(s2_citation_count=count, s2_citation_count_source=works[key]["indexed_citation_count_source"])
         return works[key]
 
     # Seed with the requested works, including those with no citation rows.
     for target in targets:
-        title, target_id = _text(target.get("title")), _text(target.get("s2_id"))
+        title, target_id = _text(target.get("title")), index_work_id(target)
         if title:
             add(title, target_id, target)
 
     for collection, metadata in zip(collections, collection_metadata):
         title = _text(metadata.get("title"))
-        target_id = _text(metadata.get("s2_id") or collection.get("target_id"))
+        target_id = index_work_id(metadata) or _text(collection.get("target_id"))
         work = works.get(("id", target_id)) if target_id else None
         if work is None and title:
             work = add(title, target_id, metadata)
@@ -164,8 +178,9 @@ def build_work_analyses(rows, citing_pairs, targets=(), collections=(), ask_json
             work["collection_state"] = _collection_state(collection)
             count = _known_count(collection.get("indexed_citation_count"))
             if count is not None:
-                work["s2_citation_count"] = count
-                work["s2_citation_count_source"] = "citation_index"
+                work.update(indexed_citation_count=count, indexed_citation_count_source="citation_index")
+                if work["citation_index"] == "semantic_scholar":
+                    work.update(s2_citation_count=count, s2_citation_count_source="citation_index")
 
     relations = {}
     papers = defaultdict(set)
@@ -229,7 +244,8 @@ def _work_data(work):
     return {
         "work_id": work["anchor"], "title": work["title"], "year": work["year"],
         "abstract": _text(work.get("abstract"))[:600],
-        "s2_citation_count": work["s2_citation_count"], "relation_count": work["relation_count"],
+        ("indexed_citation_count" if _index_label(work) == "OpenAlex" else "s2_citation_count"): _indexed_count(work),
+        "relation_count": work["relation_count"],
         "reviewed_paragraph_count": work["reviewed_paragraph_count"],
     }
 
@@ -377,7 +393,7 @@ def build_topic_analyses(works, ask_json=None):
     for i, (label, group, source) in enumerate(groups, 1):
         anchor = f"topic-{i}"
         members = sorted(group, key=lambda w: (
-            w["s2_citation_count"] is None, -(w["s2_citation_count"] or 0),
+            _indexed_count(w) is None, -(_indexed_count(w) or 0),
         ))
         for work in members:
             work["topic"] = label
@@ -387,7 +403,7 @@ def build_topic_analyses(works, ask_json=None):
             findings, status, introductions = [], "unassigned", {}
         else:
             findings, status, introductions = _topic_summary(label, members, ask_json)
-        known_counts = [work["s2_citation_count"] for work in members if work["s2_citation_count"] is not None]
+        known_counts = [_indexed_count(work) for work in members if _indexed_count(work) is not None]
         referenced = {key for finding in findings for key in finding["evidence_ids"]}
         representative_ids = {work["anchor"] for work in members[:2]} if source != "unassigned" else set()
         introductory_works = [
@@ -401,8 +417,10 @@ def build_topic_analyses(works, ask_json=None):
             "anchor": anchor, "title": label, "topic_source": source,
             "work_ids": [work["anchor"] for work in members],
             "work_count": len(members),
-            "s2_citation_total": sum(known_counts) if known_counts else None,
-            "s2_citation_known_works": len(known_counts),
+            "indexed_citation_total": sum(known_counts) if known_counts else None,
+            "indexed_citation_known_works": len(known_counts),
+            **({"s2_citation_total": sum(known_counts) if known_counts else None,
+                "s2_citation_known_works": len(known_counts)} if all(_index_label(w) == "S2" for w in members) else {}),
             "introductory_works": introductory_works,
             "works_with_evidence": sum(bool(work["evidence"]) for work in members),
             "reviewed_paragraph_count": sum(work["reviewed_paragraph_count"] for work in members),
@@ -414,9 +432,11 @@ def build_topic_analyses(works, ask_json=None):
 def render_work_analyses(works, topics=()):
     if not works:
         return ""
+    index_labels = {_index_label(work) for work in works}
+    index_label = next(iter(index_labels)) if len(index_labels) == 1 else "各来源"
     parts = ['<section id="work-citation-analyses" class="work-citation-analyses" aria-label="逐作品引用分析">',
              '<h2>按主题查看目标作品的引用</h2>',
-             '<p class="work-coverage">主题被引数为各作品的 S2 索引被引数之和，同一施引论文可能重复计入；'
+             f'<p class="work-coverage">主题被引数为各作品的 {index_label} 索引被引数之和，同一施引论文可能重复计入；'
              '下方用途只来自本轮核验过的施引正文。</p>']
     if topics:
         featured, supplemental = [], []
@@ -441,11 +461,11 @@ def render_work_analyses(works, topics=()):
             by_evidence = {item["evidence_id"]: (work, item)
                            for work in members for item in work["evidence"]}
             parts.append(f'<section id="{topic["anchor"]}" class="work-topic"><h3>{escape(topic["title"])}</h3>')
-            count = topic["s2_citation_total"]
-            indexed = f"S2 被引合计 {count} 次" if count is not None else "S2 被引数未知"
-            known = topic["s2_citation_known_works"]
+            count = topic.get("indexed_citation_total", topic.get("s2_citation_total"))
+            indexed = f"{index_label} 被引合计 {count} 次" if count is not None else f"{index_label} 被引数未知"
+            known = topic.get("indexed_citation_known_works", topic.get("s2_citation_known_works", 0))
             if 0 < known < topic["work_count"]:
-                indexed = f"S2 已知被引合计 {count} 次（{known}/{topic['work_count']} 篇有计数）"
+                indexed = f"{index_label} 已知被引合计 {count} 次（{known}/{topic['work_count']} 篇有计数）"
             parts.append(f'<p class="work-coverage">{topic["work_count"]} 篇目标作品 · {indexed} · '
                          f'本轮 {topic["works_with_evidence"]} 篇有已核验正文（{topic["reviewed_paragraph_count"]} 段）。</p>')
             if topic["introductory_works"]:
@@ -453,9 +473,10 @@ def render_work_analyses(works, topics=()):
                 for intro in topic["introductory_works"]:
                     work = by_id[intro["work_id"]]
                     year = escape(_text(work["year"]))
-                    cited = work["s2_citation_count"]
+                    cited = _indexed_count(work)
+                    work_index = _index_label(work)
                     metadata = " · ".join(part for part in (
-                        year, f"S2 被引 {cited} 次" if cited is not None else "S2 被引数未知",
+                        year, f"{work_index} 被引 {cited} 次" if cited is not None else f"{work_index} 被引数未知",
                         "案例作品" if not intro["representative"] else "",
                     ) if part)
                     description = f'：{escape(intro["description"])}' if intro["description"] else ""
@@ -503,14 +524,14 @@ def render_work_analyses(works, topics=()):
 
 def _render_work(work):
     state_labels = {
-        "unavailable": "未取得 PDF", "pdf_no_context": "未定位到引用",
+        "unavailable": "用途未知（未取得 PDF）", "pdf_no_context": "未定位到引用",
         "pdf_parse_failed": "PDF 解析失败", "llm_failed": "摘录或复核失败", "unknown": "正文状态未记录",
     }
     year = f'（{escape(_text(work["year"]))}）' if _text(work["year"]) else ""
-    indexed = work["s2_citation_count"] if work["s2_citation_count"] is not None else "未知"
+    indexed = _indexed_count(work) if _indexed_count(work) is not None else "未知"
     parts = [f'<article id="{work["anchor"]}"><h4>{escape(work["title"])}{year}</h4>']
     parts.append(
-        f'<p class="work-coverage">S2 被引数：{indexed} · 本轮 {work["citing_paper_count"]} 篇施引论文 · '
+        f'<p class="work-coverage">{_index_label(work)} 被引数：{indexed} · 本轮 {work["citing_paper_count"]} 篇施引论文 · '
         f'{work["relation_count"]} 条引用关系 · {work["pdf_relation_count"]} 条取得 PDF · '
         f'{work["reviewed_relation_count"]} 条关系有已核验的正文（{work["reviewed_paragraph_count"]} 段）</p>'
     )

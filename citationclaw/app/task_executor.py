@@ -7,6 +7,7 @@ from typing import Optional, List, Tuple
 from datetime import datetime
 from citationclaw.core.author_cache import AuthorInfoCache
 from citationclaw.core.citing_description_cache import CitingDescriptionCache
+from citationclaw.core.citation_identity import index_work_id
 from citationclaw.app.log_manager import LogManager
 from citationclaw.app.config_manager import AppConfig, ConfigManager, DATA_DIR
 from citationclaw.app.cost_tracker import CostTracker
@@ -483,8 +484,9 @@ class TaskExecutor:
 
                     paper_slug = f"paper{i+1}"
                     citing_file = result_dir / f"{paper_slug}_citing.jsonl"
-                    if config.citation_source == "semantic_scholar":
-                        self.log_manager.info("Phase 1 · 施引文献检索: Semantic Scholar")
+                    if config.citation_source in ("semantic_scholar", "openalex"):
+                        label = "OpenAlex" if config.citation_source == "openalex" else "Semantic Scholar"
+                        self.log_manager.info(f"Phase 1 · 施引文献检索: {label}")
                         phase1 = await self._run_skill(
                             "phase1_citation_fetch", config,
                             title=title, paper_id=search_inputs[i].get("paper_id", ""),
@@ -496,7 +498,7 @@ class TaskExecutor:
                         target = phase1["target_metadata"]
                         canonical = target["title"]
                         target_metadata_map[canonical] = target
-                        target_metadata_map[target["s2_id"]] = target
+                        target_metadata_map[index_work_id(target)] = target
                         source_collections.append(phase1)
                         citing_files.append((citing_file, canonical))
                         continue
@@ -558,7 +560,7 @@ class TaskExecutor:
                         break
                     citing_files.append((citing_file, canonical))
 
-            if config.citation_source == "semantic_scholar":
+            if config.citation_source in ("semantic_scholar", "openalex"):
                 canonical_titles = list(dict.fromkeys(canonical for _, canonical in citing_files))
 
             if self.should_cancel:
@@ -705,7 +707,7 @@ class TaskExecutor:
                         for group in paper_groups
                     ],
                     source_collections=source_collections,
-                    skip_predictions=allow_partial and config.citation_source == "semantic_scholar",
+                    skip_predictions=allow_partial and config.citation_source in ("semantic_scholar", "openalex"),
                     download_filenames={
                         "excel": _fwd(citing_desc_excel),
                         "all_renowned": _fwd(all_renowned),

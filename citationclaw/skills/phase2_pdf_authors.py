@@ -69,7 +69,7 @@ class PDFAuthorsSkill:
             llm_base_url=config.openai_base_url,
             llm_model=getattr(config, 'dashboard_model', '') or config.openai_model,
             cdp_debug_port=getattr(config, 'cdp_debug_port', 0),
-            prefer_open_access=config.citation_source == "semantic_scholar",
+            prefer_open_access=config.citation_source in ("semantic_scholar", "openalex"),
         )
         clients.append(downloader)
         parser = MinerUParser(
@@ -129,7 +129,7 @@ class PDFAuthorsSkill:
             text = str(message).strip()
             if not text:
                 return
-            if config.citation_source == "semantic_scholar":
+            if config.citation_source in ("semantic_scholar", "openalex"):
                 ctx.log(text)
                 return
             lower = text.lower()
@@ -193,7 +193,7 @@ class PDFAuthorsSkill:
                 concurrency=_DL_CONCURRENCY,
                 log=_pdf_user_log,
                 label="PDF下载",
-                per_paper_timeout=120 if config.citation_source == "semantic_scholar" else None,
+                per_paper_timeout=120 if config.citation_source in ("semantic_scholar", "openalex") else None,
             )
             for idx, pdf_path in zip(download_indices, batch_paths):
                 pdf_paths[idx] = pdf_path

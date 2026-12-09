@@ -10,7 +10,7 @@ conda activate citationclaw
 python -m pip install -e . --index-url https://pypi.org/simple
 ```
 
-#### 首次准备 S2AND
+#### 首次准备 S2AND （可选，用Semantic Scholar需要）
 这个模型用于对重名学者的论文进行聚类。使用下面命令下载并校验模型所需资源。
 
 ```bash
@@ -39,29 +39,47 @@ python scripts/setup_deepseek.py --configure
 
 ## 运行项目
 
+> [!NOTE]
+> 请先阅读[初步系统设计](./GETTING_STARTED_ZH.md)。
+
+我们直接假设能获取到目标学者的ID（怎么获取到还要考虑一下），一个是走Semantic Scholar，一个是走OpenAlex；前者不保证作者ID下面的论文就是该作者本人，所以使用了S2AND进行聚类消歧（参见阅读[聚类系统设计](./AUTHOR_DISAMBIGUATION_ZH.md)）；后者结果的可信度会好一点。
 
 
-**从作者 ID 开始调查。** 例如，俞凯（上海交通大学语音）的 S2 候选作者 ID 是 `47841301`：
+#### 从 Semantic Scholar 作者 ID 开始调查
+例如，俞凯（上海交通大学语音）的 S2 候选作者 ID 是 `47841301`：
 
 ```bash
-python scripts/run_scholar.py 47841301
+python scripts/run_scholar.py s2 47841301
 ```
 
-程序从 S2 查候选并分组，不需要论文清单或种子论文。
+程序从 S2 查候选并分组
 
-如果 S2 批量请求在短重试后仍然返回 429，分组阶段会等待后重试同一批，最多冷却两次。若仍受限，终端会打印从已保存作者快照重试的命令。重试会复用已有论文特征，仅查询尚缺有效向量的论文。
+如果 S2 批量请求持续返回 429，已有有效向量达到候选论文的一半（向上取整，最多要求 100 篇）时，系统会先对已有论文分组并标出覆盖范围。若不够，本轮暂停。两种情况都可从已保存作者快照重试，复用有效向量，继续补查缺失特征。
 
-1. 打开终端给出的 `cluster_summaries.json`，根据论文标题、合作者和单位确认目标学者所在组。
+1. 打开终端给出的 `cluster_review.html`，点击组目录，核对每组论文和合作者，再复制确认的完整组 ID。
 
 2. 执行终端打印的续跑命令，替换为本轮确认的组 ID（有空格要加引号）：
 
     ```bash
-    python scripts/run_scholar.py resume data/disambiguation-本轮目录 "本轮的组 ID"
+    python scripts/run_scholar.py s2 resume data/disambiguation-本轮目录 "本轮的组 ID"
     ```
 
 如果已确认多个组，可追加多个组 ID。程序在确认范围内自动选被引量最高的 5 篇，每篇最多取 20 条施引，继续下载、分析并生成报告。
 
-最终报告在 `data/scholar-result-*/`。浏览器打开 `scholar_dashboard.html`；执行状态和失败原因见 `run_manifest.json` 与 `run.log`。
+
+
+#### 从 OpenAlex 作者 ID 开始 （推荐）
+俞凯（上海交通大学语音）的OpenAlex ID是``A5043098653``
+
+按 OpenAlex 被引量取候选，`--top-n` 默认取 20 篇。
+
+```bash
+python scripts/run_scholar.py openalex A5043098653 --top-n 20
+```
+
+核对 `selected_publications.json` 中的作品归属，再按终端给出的 `--selection-file` 命令继续。
+
+施引索引的选择工具和作者代表作选取工具一样，例如，用 OpenAlex 找俞老师的代表作，那么 就继续引用 OpenAlex 找引用他代表作的论文。
 
 <!-- **网页入口**用于按目标论文发起调查。服务启动后打开 `http://127.0.0.1:8000`，按 `Ctrl+C` 停止；端口占用就换 `8001`。
 
@@ -70,6 +88,10 @@ python -m citationclaw --host 127.0.0.1 --port 8000 --no-browser
 ```
 
 如果服务在远程机器上，从自己电脑的终端执行 `ssh -N -L 8000:127.0.0.1:8000 主机别名`，再打开同一个地址。 -->
+
+#### 最终报告生成
+
+最终报告在 `data/scholar-result-*/`。浏览器打开 `scholar_dashboard.html`；执行状态和失败原因见 `run_manifest.json` 与 `run.log`。
 
 ## 附录：Git 协作
 

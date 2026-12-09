@@ -17,16 +17,29 @@ ASSETS = ROOT / "data/cache/s2and_assets"
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__,
-        usage="%(prog)s AUTHOR_ID | %(prog)s resume RESULT_DIR CLUSTER_ID [CLUSTER_ID ...]",
     )
-    parser.add_argument("author_id_or_resume")
-    parser.add_argument("args", nargs="*")
+    routes = parser.add_subparsers(dest="source", required=True)
+    s2 = routes.add_parser("s2", help="Group and review works from a Semantic Scholar author ID",
+                           usage="%(prog)s AUTHOR_ID | %(prog)s resume RESULT_DIR CLUSTER_ID [CLUSTER_ID ...]")
+    s2.add_argument("author_id_or_resume", metavar="AUTHOR_ID_OR_RESUME")
+    s2.add_argument("args", nargs="*", metavar="REVIEW_ARG")
+    openalex = routes.add_parser("openalex", help="Prepare works from an OpenAlex author ID")
+    openalex.add_argument("author_id")
+    openalex.add_argument("--top-n", type=int, help="Number of candidate works to inspect (default: 20)")
     command = parser.parse_args()
+    if command.source == "openalex":
+        args = [command.author_id]
+        if command.top_n is not None:
+            args.extend(("--top-n", str(command.top_n)))
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts/prepare_openalex_selection.py"), *args], cwd=ROOT,
+        ).returncode
+
     disambiguate = [sys.executable, str(ROOT / "scripts/disambiguate_authors.py")]
 
     if command.author_id_or_resume == "resume":
         if len(command.args) < 2:
-            parser.error("resume requires RESULT_DIR and at least one CLUSTER_ID")
+            s2.error("resume requires RESULT_DIR and at least one CLUSTER_ID")
         directory, *clusters = command.args
         result_dir = Path(directory).resolve()
         confirmed = subprocess.run(
@@ -41,11 +54,11 @@ def main() -> int:
         ).returncode
 
     if command.args or not command.author_id_or_resume.isdecimal():
-        parser.error("provide a numeric Semantic Scholar author ID")
+        s2.error("provide a numeric Semantic Scholar author ID")
     if find_spec("s2and") is None:
-        parser.error("S2AND is missing. Activate the citationclaw Conda environment.")
+        s2.error("S2AND is missing. Activate the citationclaw Conda environment.")
     if not all((ASSETS / name).is_file() for name in ("assets_manifest.json", "path_config.json")):
-        parser.error("Prepare resources with: python scripts/setup_s2and_assets.py")
+        s2.error("Prepare resources with: python scripts/setup_s2and_assets.py")
 
     result_dir = Path(mkdtemp(prefix="disambiguation-", dir=ROOT / "data"))
     grouped = subprocess.run(
@@ -56,8 +69,7 @@ def main() -> int:
     if grouped.returncode == 0:
         manifest = json.loads((result_dir / "run_manifest.json").read_text(encoding="utf-8"))
         partial = bool(manifest.get("feature_coverage", {}).get("rate_limited_papers"))
-        print(f"Review: {result_dir / 'cluster_summaries.json'}")
-        print(f'Next: python scripts/run_scholar.py resume "{result_dir.as_posix()}" "YOUR_CLUSTER_ID"')
+        print(f'确认组 ID 后运行：python scripts/run_scholar.py s2 resume "{result_dir.as_posix()}" "组ID"')
     if (partial or grouped.returncode != 0) and (result_dir / "author_batch.json").is_file():
         snapshot = (result_dir / "author_batch.json").as_posix()
         print(f'Retry using the saved snapshot and feature cache: python scripts/disambiguate_authors.py '

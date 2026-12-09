@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from citationclaw.core.scholar_selection import (
-    collect_publications, parse_author_id, select_publications, validate_selection,
+    collect_publications, parse_author_id, select_publications, selection_citation_source, validate_selection,
 )
-from citationclaw.core.citation_identity import document_key
+from citationclaw.core.citation_identity import document_key, index_work_id
 from scripts.setup_deepseek import redact
 
 
@@ -34,15 +34,21 @@ def add_scope_to_report(path, selection, manifest):
     heading.string = "调查范围与代表作选择"
     section.append(heading)
     paragraph = soup.new_tag("p")
+    using_openalex = manifest.get("citation_source") == "openalex"
+    sampling = "OpenAlex 被引量降序" if using_openalex else "S2 返回顺序"
     paragraph.string = (
         f"目标学者：{selection['author'].get('name') or selection['author']['authorId']}。"
         f"调查 {len(selection['selected_publications'])} 篇所选作品；"
-        f"每篇最多取得 {manifest['per_paper_max']} 条 S2 返回顺序的施引样本（包含自引）。"
+        f"每篇最多取得 {manifest['per_paper_max']} 条按{sampling}选取的施引样本（包含自引）。"
         f"共 {manifest['unique_citing_papers']} 篇独立施引论文、"
         f"{manifest['citation_relations']} 条引用关系。"
         "本报告不是全量引用调查；选择依据保存在代表作清单中。"
     )
     section.append(paragraph)
+    if using_openalex:
+        source = soup.new_tag("p")
+        source.string = "候选代表作和施引记录均来自 OpenAlex。作品归属的核验范围由本轮选作清单决定。"
+        section.append(source)
     feature_coverage = (selection.get("disambiguation") or {}).get("feature_coverage") or {}
     if feature_coverage.get("rate_limited_papers"):
         feature_scope = soup.new_tag("p")
@@ -146,7 +152,7 @@ async def run(args):
         "schema_version": 1,
         "status": "started",
         "result_dir": str(output),
-        "scope": "High-citation selected works and bounded S2-return-order citation samples",
+        "scope": "High-citation selected works and bounded citation samples",
         "per_paper_max": args.per_paper_max,
         "model": config.openai_model,
         "light_model": config.dashboard_model or config.openai_model,
@@ -167,6 +173,12 @@ async def run(args):
     try:
         if args.selection_file:
             selection = validate_selection(json.loads(args.selection_file.read_text(encoding="utf-8")))
+            source = selection_citation_source(selection)
+            if source == "openalex":
+                selection["selected_publications"] = [
+                    {**paper, "citation_index": source}
+                    for paper in selection["selected_publications"]
+                ]
             publications = selection["selected_publications"]
             manifest["selection_source"] = str(args.selection_file.resolve())
         else:
@@ -191,6 +203,9 @@ async def run(args):
                 write_json(output / "publications.json", publications)
                 raise ValueError("No publications remain after selection.")
             validate_selection(selection)
+        source = selection_citation_source(selection)
+        selection["citation_source"] = source
+        config = config.model_copy(update={"citation_source": source})
         write_json(output / "publications.json", publications)
         write_json(output / "selected_publications.json", selection)
         manifest.update({
@@ -198,6 +213,7 @@ async def run(args):
             "selection_filters": selection.get("filters"),
             "publications_count": len(publications),
             "selected_count": len(selection["selected_publications"]),
+            "citation_source": source,
         })
         if args.select_only:
             manifest["status"] = "selection_complete"
@@ -224,7 +240,7 @@ async def run(args):
         await executor.execute_for_titles(
             paper_groups=[
                 {
-                    "title": paper["title"], "aliases": [], "paper_id": paper["s2_id"],
+                    "title": paper["title"], "aliases": [], "paper_id": index_work_id(paper),
                     "target_metadata": paper,
                 }
                 for paper in selection["selected_publications"]
@@ -234,9 +250,10 @@ async def run(args):
         )
         collections = []
         for index, paper in enumerate(selection["selected_publications"], 1):
-            summary_file = output / f"paper{index}_citing.s2.json"
+            suffix = "openalex" if source == "openalex" else "s2"
+            summary_file = output / f"paper{index}_citing.{suffix}.json"
             if not summary_file.exists():
-                collections.append({"target_id": paper["s2_id"], "error": "Collection did not finish"})
+                collections.append({"target_id": index_work_id(paper), "error": "Collection did not finish"})
                 continue
             summary = json.loads(summary_file.read_text(encoding="utf-8"))
             collections.append({key: value for key, value in summary.items() if key != "raw_pages"})

@@ -25,6 +25,7 @@ data/models/
 # Runtime outputs (keep result-template examples)
 data/result-*/
 data/scholar-result-*/
+data/openalex*/
 data/disambiguation-*/
 !data/result-template1/
 !data/result-template2/

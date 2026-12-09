@@ -2,6 +2,7 @@
 import json
 from typing import Optional, List
 from citationclaw.core.scholar_search_agent import ScholarSearchAgent
+from citationclaw.core.citation_identity import index_work_id
 
 
 def _format_pdf_failures(failures) -> str:
@@ -88,7 +89,7 @@ class PipelineAdapter:
                         "paper_year": record.get("paper_year", record.get("Paper_Year", record.get("year"))),
                         "citation": str(record.get("citation", record.get("Citations", record.get("cited_by_count", 0))) or 0),
                         "authors_raw": authors,
-                        "metadata": record.get("metadata") or (record if record.get("s2_id") else None),
+                        "metadata": record.get("metadata") or (record if index_work_id(record) else None),
                         "target_metadata": record.get("target_metadata") or record.get("Target_Metadata") or {},
                         "source": record.get("source") or record.get("Citation_Source") or "scholar",
                         "citation_contexts": record.get("citation_contexts", record.get("Citation_Contexts", [])),
@@ -244,8 +245,8 @@ class PipelineAdapter:
             "Citation_Contexts": paper.get("citation_contexts", []),
             "Citation_Intents": paper.get("citation_intents", []),
             "Is_Influential": paper.get("is_influential"),
-            "Target_Paper_ID": (paper.get("target_metadata") or {}).get("s2_id", ""),
-            "Citing_Paper_ID": (metadata or {}).get("s2_id", ""),
+            "Target_Paper_ID": index_work_id(paper.get("target_metadata") or {}),
+            "Citing_Paper_ID": index_work_id(metadata or {}),
             "Target_Metadata": paper.get("target_metadata") or {},
             # ── 调试/审计字段（隐藏在最后）──
             "API_Authors": _clean(api_affil_str),

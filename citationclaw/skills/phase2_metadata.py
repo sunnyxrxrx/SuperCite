@@ -6,7 +6,7 @@ import json as _json
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from citationclaw.core.citation_identity import relation_key
+from citationclaw.core.citation_identity import index_work_id, relation_key
 from citationclaw.core.metadata_cache import MetadataCache
 from citationclaw.core.metadata_collector import MetadataCollector
 from citationclaw.core.pipeline_adapter import PipelineAdapter
@@ -134,7 +134,7 @@ class MetadataCollectionSkill:
             title = paper["paper_title"]
             link = paper["paper_link"]
             target = paper.get("target_metadata") or {}
-            dedup_key = f"{(paper.get('metadata') or {}).get('s2_id') or link or title.lower()}::{target.get('s2_id') or canonical}"
+            dedup_key = f"{index_work_id(paper.get('metadata') or {}) or link or title.lower()}::{index_work_id(target) or canonical}"
             if dedup_key in seen_dedup:
                 continue
             seen_dedup.add(dedup_key)
@@ -449,8 +449,8 @@ class MetadataCollectionSkill:
             target = paper.get("target_metadata") or target_metadata_map.get(canonical) or {}
             paper["target_metadata"] = target
             identity = {
-                "Target_Paper_ID": target.get("s2_id", ""),
-                "Citing_Paper_ID": (metadata or {}).get("s2_id", ""),
+                "Target_Paper_ID": index_work_id(target),
+                "Citing_Paper_ID": index_work_id(metadata or {}),
                 "Citing_Paper": canonical,
                 "Paper_Link": paper.get("paper_link", ""),
                 "Paper_Title": paper.get("paper_title", ""),

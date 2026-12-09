@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urlparse, unquote
 
+from citationclaw.core.citation_identity import openalex_work_id
 from citationclaw.core.openalex_client import parse_openalex_author_id
 from citationclaw.core.s2_client import S2Client
 
@@ -82,6 +83,10 @@ def select_publications(publications, top_n=5, year_from=None, year_to=None, typ
     ]
 
 
+def selection_citation_source(data: dict) -> str:
+    return "openalex" if data["author"].get("source") == "openalex" else "semantic_scholar"
+
+
 def validate_selection(data: dict) -> dict:
     if not isinstance(data, dict) or not isinstance(data.get("author"), dict):
         raise ValueError("Selection file must contain author and selected_publications.")
@@ -90,26 +95,35 @@ def validate_selection(data: dict) -> dict:
         parse_openalex_author_id(str(author.get("authorId", "")))
     else:
         parse_author_id(str(author.get("authorId", "")))
+    citation_source = selection_citation_source(data)
+    if data.get("citation_source", "semantic_scholar") != citation_source:
+        raise ValueError("Author and citation sources must agree. Regenerate the selection using the matching author route.")
     papers = data.get("selected_publications")
     if not isinstance(papers, list) or not papers:
         raise ValueError("Selection contains no publications.")
     seen = set()
     for paper in papers:
         if not isinstance(paper, dict) or any(
-            field not in paper for field in ("s2_id", "title", "authors", "year")
+            field not in paper for field in ("title", "authors", "year")
         ):
-            raise ValueError("Each selection needs s2_id, title, authors and year.")
-        if not re.fullmatch(r"[0-9a-fA-F]{40}", str(paper["s2_id"])):
-            raise ValueError("Selected publications must use S2 paper IDs.")
+            raise ValueError("Each selection needs title, authors, year and an ID from the citation source.")
+        if citation_source == "openalex":
+            paper_id = openalex_work_id(paper.get("openalex_id"))
+            if not paper_id:
+                raise ValueError("Selected publications must use OpenAlex work IDs.")
+        else:
+            paper_id = str(paper.get("s2_id", "")).lower()
+            if not re.fullmatch(r"[0-9a-f]{40}", paper_id):
+                raise ValueError("Selected publications must use S2 paper IDs.")
         if not str(paper["title"]).strip() or not isinstance(paper["authors"], list):
             raise ValueError("Selected title and author list are invalid.")
         if paper["year"] is not None and (
             not isinstance(paper["year"], int) or isinstance(paper["year"], bool)
         ):
             raise ValueError("Selected year must be an integer or null.")
-        if paper["s2_id"] in seen:
+        if paper_id in seen:
             raise ValueError("Selection contains duplicate paper IDs.")
-        seen.add(paper["s2_id"])
+        seen.add(paper_id)
         for author in paper["authors"]:
             if not isinstance(author, dict) or not isinstance(author.get("name"), str):
                 raise ValueError("Selected authors must contain name strings.")

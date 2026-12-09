@@ -206,6 +206,8 @@ run_scholar_pipeline.py::run()
 
 ## 第四步：搜索施引论文
 
+学者命令行支持 Semantic Scholar 和 OpenAlex 两个引用索引。Semantic Scholar 用目标作品的 S2 ID 请求 `/paper/{id}/citations`；OpenAlex 用作品 ID 请求 `/works?filter=cites:W…`，按施引论文被引量降序取样。两条路线在 Phase 1 输出相同结构的关系记录，从 Phase 2 开始共用元数据、自引、PDF 和正文核查流程。OpenAlex 记录的 S2 引用片段与用途标签留空。
+
 - [skills/phase1_citation_fetch.py](../citationclaw/skills/phase1_citation_fetch.py#L104)，`_run_s2()`。
 
 - [core/s2_client.py](../citationclaw/core/s2_client.py#L139)，`get_citations_page()`。

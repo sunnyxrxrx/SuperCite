@@ -2,11 +2,26 @@
 from __future__ import annotations
 
 import json
+import re
 
 
 def _text(value) -> str:
     value = str(value if value is not None else "").strip()
     return "" if value.lower() in ("nan", "none") else value
+
+
+def openalex_work_id(value) -> str:
+    value = _text(value)
+    match = re.fullmatch(r"(?:(?:https://openalex\.org/(?:works/)?|openalex:))?(W[0-9]+)", value, re.I)
+    return match[1].upper() if match else ""
+
+
+def index_work_id(metadata: dict) -> str:
+    oa_id = openalex_work_id(metadata.get("openalex_id"))
+    s2_id = _text(metadata.get("s2_id"))
+    if oa_id and (metadata.get("citation_index", metadata.get("source")) == "openalex" or not s2_id):
+        return f"openalex:{oa_id}"
+    return s2_id
 
 
 def relation_key(record: dict) -> str:
@@ -23,7 +38,7 @@ def relation_key(record: dict) -> str:
 def document_key(paper: dict, metadata: dict | None = None) -> str:
     meta = metadata or paper.get("metadata") or {}
     return str(
-        meta.get("s2_id") or paper.get("s2_id") or paper.get("Citing_Paper_ID")
+        index_work_id(meta) or index_work_id(paper) or paper.get("Citing_Paper_ID")
         or meta.get("doi") or paper.get("doi") or paper.get("paper_link")
         or paper.get("Paper_Link") or paper.get("paper_title")
         or paper.get("Paper_Title") or paper.get("title") or ""
