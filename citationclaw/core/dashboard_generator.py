@@ -15,7 +15,9 @@ from typing import Callable, Optional
 
 import pandas as pd
 from openai import OpenAI
+from citationclaw.core.citation_identity import relation_key
 from citationclaw.core.http_utils import deepseek_request_options
+from citationclaw.core.work_citation_report import build_topic_analyses, build_work_analyses, render_work_analyses
 
 
 def _escape(text):
@@ -173,7 +175,7 @@ class DashboardGenerator:
             return default
         return s
 
-    def _load_citing_data(self, path: Path):
+    def _load_citing_data(self, path: Path, *, frame=None):
         """
         Returns:
             papers        — list of dicts sorted by citations desc
@@ -188,7 +190,7 @@ class DashboardGenerator:
         target paper, so they collide massively in multi-paper searches and MUST NOT
         be used as a global dedup key.
         """
-        df = pd.read_excel(path)
+        df = pd.read_excel(path) if frame is None else frame
         papers_by_key = {}
         descriptions = []
         citing_pairs = []
@@ -281,7 +283,7 @@ class DashboardGenerator:
                             break
 
                 pair = {
-                    "relation_id": self._safe_str(row.get("Citation_Relation_ID", "")),
+                    "relation_id": relation_key(row),
                     "target_id": self._safe_str(row.get("Target_Paper_ID", "")),
                     "paper_title": title_raw,
                     "citing_paper": citing,
@@ -988,6 +990,23 @@ body { font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI
 .download-bar a:hover { background: var(--teal-light); border-color: var(--teal); }
 .main { max-width: 1480px; margin: 0 auto; padding: 36px 48px; }
 .section-header { display: flex; align-items: center; gap: 12px; margin: 40px 0 20px; }
+.work-citation-analyses { overflow-wrap: anywhere; margin: 24px 0 36px; }
+.work-citation-analyses article { border-top: 1px solid var(--border2); padding: 16px 0; scroll-margin-top: 16px; }
+.work-citation-analyses h2 { font-size: 22px; margin: 0 0 12px; }
+.work-citation-analyses h3 { font-size: 18px; margin: 0 0 6px; }
+.work-citation-analyses h4 { font-size: 16px; margin: 0 0 6px; }
+.work-topic-index { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 14px; }
+.work-topic { border-top: 1px solid var(--border2); padding: 14px 0; }
+.supplemental-topics { border-top: 1px solid var(--border2); padding-top: 12px; }
+.supplemental-topics > summary { cursor: pointer; font-weight: 600; }
+.topic-works, .work-evidence { padding: 6px 0; }
+.topic-works > summary { margin: 6px 0 10px; font-weight: 600; }
+.work-findings { padding-left: 22px; }
+.work-findings li { margin: 6px 0; }
+.work-coverage { font-size: 13px; color: var(--text-light); margin: 4px 0; }
+.work-citation-analyses a { color: var(--accent); }
+.work-evidence summary, .topic-works > summary { cursor: pointer; }
+.work-evidence blockquote { border-left: 2px solid var(--border2); margin: 6px 0; padding-left: 12px; }
 .section-num { font-size: 11px; font-weight: 700; color: var(--teal); letter-spacing: 2px;
   background: var(--teal-light); padding: 2px 8px; border-radius: 4px; }
 .section-title { font-size: 15px; font-weight: 600; color: var(--text-bright); }
@@ -1287,7 +1306,7 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
                     stats, keywords, citation_analysis, prediction, insights,
                     unique_citing_papers=None, download_filenames=None, citing_pairs=None,
                     canonical_titles=None, citation_summary="",
-                    self_citation_count=0, institution_stats=None):
+                    self_citation_count=0, institution_stats=None, work_analyses_html=""):
         # ── Citation summary collapsible card ──────────────────────────────────────
         if citation_summary:
             _cs_preview = ""
@@ -2461,6 +2480,10 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
   <div class="header-divider"></div>
 </div>
 
+<div class="main">
+{work_analyses_html}
+</div>
+
 <!-- ═══ STATS BAR ═══ -->
 <div class="stats-bar">
   <div class="stat-item"><div class="stat-icon">📄</div><div class="stat-num">{total_papers}</div><div class="stat-label">引用论文总数</div>{self_cite_sub}</div>
@@ -3076,6 +3099,8 @@ new Chart(document.getElementById('cTrend'), {{
         download_filenames: Optional[dict] = None,
         skip_citing_analysis: bool = False,
         skip_predictions: bool = False,
+        target_works: Optional[list] = None,
+        source_collections: Optional[list] = None,
     ) -> Path:
         """
         Full pipeline: load data → LLM analysis → build HTML → write file.
@@ -3083,9 +3108,21 @@ new Chart(document.getElementById('cTrend'), {{
         """
         self.log("Dashboard: 加载数据...")
         self.log("📂 加载 citing_with_description 数据...")
+        frame = pd.read_excel(citing_desc_excel)
         papers, total_papers, descriptions, citing_pairs, unique_citing_papers, self_citation_count = \
-            self._load_citing_data(citing_desc_excel)
+            self._load_citing_data(citing_desc_excel, frame=frame)
         self.log(f"   → {total_papers} 篇论文 / {len(descriptions)} 条有效引用描述")
+        self.log("Dashboard: 逐作品分析引用用途...")
+        work_analyses = build_work_analyses(
+            frame.astype(object).where(frame.notna(), None).to_dict("records"), citing_pairs,
+            targets=target_works or [{"title": title} for title in canonical_titles or []],
+            collections=source_collections or [],
+            ask_json=None if skip_citing_analysis or self.test_mode else self._llm_json,
+        )
+        self.log("Dashboard: 按研究主题分组并归纳已有证据...")
+        topic_analyses = build_topic_analyses(
+            work_analyses, ask_json=None if skip_citing_analysis or self.test_mode else self._llm_json,
+        )
 
         self.log("📂 加载知名学者数据...")
         top_scholars, all_scholars = self._load_renowned_scholars(renowned_all_xlsx, renowned_top_xlsx)
@@ -3127,6 +3164,8 @@ new Chart(document.getElementById('cTrend'), {{
         output_html.with_suffix(".analysis.json").write_text(json.dumps({
             "model": self.model, "test_mode": self.test_mode,
             "citation_analysis": citation_analysis, "citation_summary": citation_summary,
+            "work_analyses": work_analyses,
+            "topic_analyses": topic_analyses,
             "prediction_analysis_skipped": skip_predictions,
             "analyzed_relation_ids": list(dict.fromkeys(pair.get("relation_id", "") for pair in citing_pairs)),
             "analyzed_paragraphs": [
@@ -3147,6 +3186,7 @@ new Chart(document.getElementById('cTrend'), {{
             citation_summary=citation_summary,
             self_citation_count=self_citation_count,
             institution_stats=institution_stats,
+            work_analyses_html=render_work_analyses(work_analyses, topic_analyses),
         )
 
         # Global nan cleanup — replace all "nan" artifacts with "-"

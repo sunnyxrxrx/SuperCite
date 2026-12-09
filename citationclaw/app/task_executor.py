@@ -92,13 +92,16 @@ class TaskExecutor:
         config: AppConfig,
         canonical_titles: List[str] = None,
         target_metadata_map: Optional[dict] = None,
+        cache_dir: Optional[Path] = None,
     ) -> Optional[Tuple[Path, Path, Path, list]]:
         """Connect metadata preparation, PDF authors, assessment and export skills."""
+        cache_args = {"cache_dir": cache_dir} if cache_dir is not None else {}
         metadata_result = await self._run_skill(
             "phase2_metadata", config,
             citing_files=citing_files, canonical_titles=canonical_titles,
             target_metadata_map=target_metadata_map, output_prefix=output_prefix,
             output_file=result_dir / "phase2_metadata.jsonl",
+            **cache_args,
         )
         if self.should_cancel or metadata_result["cancelled"] or not metadata_result["total"]:
             return None
@@ -106,6 +109,7 @@ class TaskExecutor:
             "phase2_pdf_authors", config,
             input_file=metadata_result["output_file"],
             output_file=result_dir / "phase2_pdf_authors.jsonl",
+            **cache_args,
         )
         if self.should_cancel or pdf_result["cancelled"]:
             return None
@@ -113,6 +117,7 @@ class TaskExecutor:
         assessed = await self._run_skill(
             "phase3_scholar_assess", config,
             input_file=pdf_result["output_file"], output_file=merged_file,
+            **cache_args,
         )
         if self.should_cancel or assessed["cancelled"]:
             return None
@@ -572,6 +577,7 @@ class TaskExecutor:
         output_prefix: str,
         result_dir: Optional[Path] = None,
         allow_partial: bool = False,
+        fresh_cache: bool = False,
     ):
         """
         全自动多论文流水线：
@@ -604,6 +610,7 @@ class TaskExecutor:
             result_dir = Path(result_dir) if result_dir is not None else DATA_DIR / folder_name
             result_dir.mkdir(parents=True, exist_ok=True)
             self.log_manager.info(f"结果目录: {result_dir}")
+            fresh_dir = result_dir / "cache" if fresh_cache else None
 
             # 运行前快照 LLM 额度 (token masked in logs)
             self.log_manager.info(
@@ -643,6 +650,7 @@ class TaskExecutor:
             # 目标论文作者缓存（每个 canonical 只查询一次 LLM，存完整文本）
             target_authors_cache: dict[str, str] = {}
             target_metadata_map = {}
+            source_collections = []
             paper_ids = {
                 group["title"]: group.get("paper_id", "")
                 for group in paper_groups
@@ -653,8 +661,8 @@ class TaskExecutor:
             }
 
             # 作者信息持久化缓存（跨运行复用）
-            author_cache = AuthorInfoCache()
-            desc_cache = CitingDescriptionCache()
+            author_cache = AuthorInfoCache(fresh_dir / "author_info.json") if fresh_dir else AuthorInfoCache()
+            desc_cache = CitingDescriptionCache(fresh_dir / "citation_descriptions.json") if fresh_dir else CitingDescriptionCache()
             cache_stats = author_cache.stats()
             self.log_manager.info(
                 f"作者信息缓存已加载：{cache_stats['total_entries']} 条历史记录"
@@ -718,6 +726,7 @@ class TaskExecutor:
                         canonical = target["title"]
                         target_metadata_map[canonical] = target
                         target_metadata_map[target["s2_id"]] = target
+                        source_collections.append(phase1)
                         citing_files.append((citing_file, canonical))
                         continue
 
@@ -816,6 +825,7 @@ class TaskExecutor:
                 config=config,
                 canonical_titles=canonical_titles,
                 target_metadata_map=target_metadata_map,
+                **({"cache_dir": fresh_dir} if fresh_dir else {}),
             )
             if self.should_cancel:
                 message = "任务已取消"
@@ -851,6 +861,7 @@ class TaskExecutor:
                     target_metadata_map=target_metadata_map,
                     pdf_paths=phase2_pdf_paths,
                     citation_desc_cache=desc_cache,
+                    **({"cache_dir": fresh_dir} if fresh_dir else {}),
                 )
                 if self.should_cancel:
                     message = "任务已取消"
@@ -917,6 +928,13 @@ class TaskExecutor:
                     renowned_top_xlsx=top_renowned,
                     output_html=html_file,
                     canonical_titles=canonical_titles,
+                    target_works=[
+                        target_metadata_map.get(group.get("paper_id")) or target_metadata_map.get(group["title"])
+                        or group.get("target_metadata") or {"title": group["title"]}
+                        for group in paper_groups
+                    ],
+                    source_collections=source_collections,
+                    skip_predictions=allow_partial and config.citation_source == "semantic_scholar",
                     download_filenames={
                         "excel": _fwd(citing_desc_excel),
                         "all_renowned": _fwd(all_renowned),
