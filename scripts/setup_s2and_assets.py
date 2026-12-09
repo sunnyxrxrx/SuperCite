@@ -27,7 +27,7 @@ def download(name, directory, workers, chunk_size):
         etag = response.headers["ETag"]
     destination = directory / name
     previous_path = directory / "assets_manifest.json"
-    previous = json.loads(previous_path.read_text()) if previous_path.exists() else {}
+    previous = json.loads(previous_path.read_text(encoding="utf-8")) if previous_path.exists() else {}
     old = previous.get(name, {})
     if (
         destination.exists() and destination.stat().st_size == size
@@ -39,7 +39,7 @@ def download(name, directory, workers, chunk_size):
     parts.mkdir(exist_ok=True)
     version = {"url": url, "etag": etag, "size": size, "chunk_size": chunk_size}
     version_path = parts / "version.json"
-    if version_path.exists() and json.loads(version_path.read_text()) != version:
+    if version_path.exists() and json.loads(version_path.read_text(encoding="utf-8")) != version:
         raise ValueError(f"Remote resource changed; use a fresh asset directory for {name}.")
     version_path.write_text(json.dumps(version), encoding="utf-8")
 
@@ -98,7 +98,7 @@ def main():
     directory = args.directory.resolve()
     directory.mkdir(parents=True, exist_ok=True)
     manifest_path = directory / "assets_manifest.json"
-    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     for name in ("name_counts.pickle", "lid.176.bin"):
         manifest[name] = download(name, directory, args.workers, args.chunk_mb * 1024**2)
         manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")

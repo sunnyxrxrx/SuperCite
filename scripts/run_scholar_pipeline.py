@@ -43,6 +43,18 @@ def add_scope_to_report(path, selection, manifest):
         "本报告不是全量引用调查；选择依据保存在代表作清单中。"
     )
     section.append(paragraph)
+    feature_coverage = (selection.get("disambiguation") or {}).get("feature_coverage") or {}
+    if feature_coverage.get("rate_limited_papers"):
+        feature_scope = soup.new_tag("p")
+        feature_scope.string = (
+            f"作者消歧仅对 {feature_coverage['usable_papers']}/{feature_coverage['candidate_papers']} 篇候选论文分组。"
+            f"其中 {feature_coverage['rate_limited_papers']} 篇因特征查询限流未进入分组。"
+        )
+        section.append(feature_scope)
+    if "reviewed_citation_paragraphs" in manifest:
+        coverage = soup.new_tag("p")
+        coverage.string = f"正文引用：{manifest['reviewed_citation_paragraphs']} 个通过复核的段落。"
+        section.append(coverage)
     if selection["author"].get("identity_status") == "candidate_group_for_investigation":
         identity = soup.new_tag("p")
         identity.string = (
@@ -67,13 +79,22 @@ def add_scope_to_report(path, selection, manifest):
             cell.string = str(text)
             row.append(cell)
         table.append(row)
-    section.append(table)
+    if soup.find(id="work-citation-analyses"):
+        details = soup.new_tag("details")
+        summary = soup.new_tag("summary")
+        summary.string = "查看完整作品选择清单"
+        details.append(summary)
+        details.append(table)
+        section.append(details)
+    else:
+        section.append(table)
     soup.body.insert(0, section)
     path.write_text(str(soup), encoding="utf-8")
 
 
-def empty_outputs(output):
+def empty_outputs(output, selection, collections):
     import pandas as pd
+    from citationclaw.core.work_citation_report import build_topic_analyses, build_work_analyses, render_work_analyses
 
     columns = [
         "Citation_Relation_ID", "Target_Paper_ID", "Citing_Paper_ID",
@@ -83,11 +104,14 @@ def empty_outputs(output):
     write_json(output / "scholar_results.json", [])
     (output / "scholar_citing_desc.jsonl").write_text("", encoding="utf-8")
     (output / "scholar_citing_desc.evidence.jsonl").write_text("", encoding="utf-8")
+    works = build_work_analyses([], [], selection["selected_publications"], collections)
+    topics = build_topic_analyses(works)
+    write_json(output / "scholar_dashboard.analysis.json", {"work_analyses": works, "topic_analyses": topics})
     (output / "scholar_dashboard.html").write_text(
         '<!doctype html><html lang="zh"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<title>学者施引调查</title></head><body><main><h1>学者施引调查</h1>'
-        '<p>本次未取得施引论文。各作品的查询状态见运行清单。</p></main></body></html>',
+        '<p>本次未取得施引论文。</p>' + render_work_analyses(works, topics) + '</main></body></html>',
         encoding="utf-8",
     )
 
@@ -114,7 +138,9 @@ async def run(args):
         str(value) for key, value in config.model_dump().items()
         if any(word in key for word in ("key", "token")) and isinstance(value, str) and value
     ]
-    output = DATA_DIR / ("scholar-result-" + datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
+    output = args.output_dir.resolve() if args.output_dir else (
+        DATA_DIR / ("scholar-result-" + datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
+    )
     output.mkdir(parents=True)
     manifest = {
         "schema_version": 1,
@@ -126,6 +152,7 @@ async def run(args):
         "light_model": config.dashboard_model or config.openai_model,
         "pdf_parser_backend": config.pdf_parser_backend,
         "select_only": args.select_only,
+        "fresh_cache": args.fresh_cache,
         "scraper_requests": 0,
     }
 
@@ -203,6 +230,7 @@ async def run(args):
                 for paper in selection["selected_publications"]
             ],
             config=config, output_prefix="scholar", result_dir=output, allow_partial=True,
+            fresh_cache=args.fresh_cache,
         )
         collections = []
         for index, paper in enumerate(selection["selected_publications"], 1):
@@ -220,6 +248,7 @@ async def run(args):
         ] if descriptions_file.exists() else []
         manifest.update({
             "citation_relations": len(rows),
+            "reviewed_citation_paragraphs": sum(len(row.get("Citation_Descriptions") or []) for row in rows),
             "unique_citing_papers": len({document_key(row) for row in rows}),
             "pdf_relations": sum(bool(row.get("PDF_Download")) for row in rows),
             "unique_pdfs": len({row.get("PDF_Path") for row in rows if row.get("PDF_Path")}),
@@ -231,7 +260,7 @@ async def run(args):
             "parse_failure_relations": sum(row.get("citing_desc_source") == "pdf_parse_failed" for row in rows),
         })
         if not rows and all(not item.get("collected", 0) for item in collections):
-            empty_outputs(output)
+            empty_outputs(output, selection, collections)
         elif not any(event.get("type") == "all_done" for event in events):
             raise RuntimeError("Pipeline did not finish; inspect run.log.")
         report = output / "scholar_dashboard.html"
@@ -246,6 +275,9 @@ async def run(args):
             "evidence": str(output / "scholar_citing_desc.evidence.jsonl"),
             "html": str(report),
         }
+        analysis_file = report.with_suffix(".analysis.json")
+        if analysis_file.is_file():
+            manifest["outputs"]["report_analysis"] = str(analysis_file)
         log(f"Report: {report}")
         return 2 if manifest["status"] == "partial" else 0
     except asyncio.CancelledError:
@@ -272,6 +304,8 @@ def build_parser():
     parser.add_argument("--year-to", type=int)
     parser.add_argument("--publication-types", nargs="+", default=[])
     parser.add_argument("--select-only", action="store_true")
+    parser.add_argument("--output-dir", type=Path, help="New result directory (must not exist)")
+    parser.add_argument("--fresh-cache", action="store_true", help="Keep downstream caches local to this run")
     return parser
 
 

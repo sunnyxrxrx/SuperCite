@@ -26,21 +26,22 @@ authors = [
   { name = "Xin Tan" },
   { name = "Xue Yang" },
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11,<3.12"
 keywords = ["citation", "google-scholar", "academic", "research"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Operating System :: OS Independent",
 ]
 dependencies = [
+  "s2and==0.51.2",
   "fastapi==0.109.0",
   "uvicorn[standard]==0.27.0",
   "jinja2==3.1.3",
   "python-multipart==0.0.6",
-  "requests==2.31.0",
+  "requests>=2.33.0,<3",
   "httpx>=0.25.0,<0.28.0",
   "tqdm==4.66.1",
-  "pandas>=2.2.3",
+  "pandas==2.1.4",
   "openpyxl>=3.1.5",
   "beautifulsoup4==4.12.3",
   "openai==1.10.0",

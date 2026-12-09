@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urlparse, unquote
 
+from citationclaw.core.openalex_client import parse_openalex_author_id
 from citationclaw.core.s2_client import S2Client
 
 # 【第二步：获取目标学者的作品列表】接受数字 ID，或从 S2 作者主页路径提取 ID
@@ -84,7 +85,11 @@ def select_publications(publications, top_n=5, year_from=None, year_to=None, typ
 def validate_selection(data: dict) -> dict:
     if not isinstance(data, dict) or not isinstance(data.get("author"), dict):
         raise ValueError("Selection file must contain author and selected_publications.")
-    parse_author_id(str(data["author"].get("authorId", "")))
+    author = data["author"]
+    if author.get("source") == "openalex":
+        parse_openalex_author_id(str(author.get("authorId", "")))
+    else:
+        parse_author_id(str(author.get("authorId", "")))
     papers = data.get("selected_publications")
     if not isinstance(papers, list) or not papers:
         raise ValueError("Selection contains no publications.")

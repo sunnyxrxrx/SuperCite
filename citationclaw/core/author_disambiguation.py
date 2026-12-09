@@ -10,6 +10,7 @@ import random
 import re
 import unicodedata
 
+from citationclaw.core.s2_client import S2RequestError
 from citationclaw.core.scholar_selection import select_publications, validate_selection
 
 PACKAGE_VERSION = "0.51.2"
@@ -223,17 +224,23 @@ async def enrich_features(records, client, cache_dir: Path, log, cancel_check=No
     cache_dir.mkdir(parents=True, exist_ok=True)
     features = {}
     failed_ids = set()
+    rate_limited_ids = set()
     pending = []
     for paper_id in dict.fromkeys(r["paper_id"] for r in records if not r.get("unresolved_reason")):
         path = cache_dir / (hashlib.sha256(paper_id.encode()).hexdigest() + ".json")
         try:
-            cached = json.loads(path.read_text()) if path.exists() else None
-        except (json.JSONDecodeError, OSError):
+            cached = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+        except (json.JSONDecodeError, UnicodeDecodeError, OSError):
             cached = None
-        if cached and cached.get("paperId") == paper_id and valid_embedding(cached):
+        if isinstance(cached, dict) and cached.get("paperId") == paper_id and valid_embedding(cached):
             features[paper_id] = cached
         else:
             pending.append(paper_id)
+    usable_embeddings = len(features)
+    candidate_paper_count = usable_embeddings + len(pending)
+    partial_minimum = min(100, (candidate_paper_count + 1) // 2)
+    if usable_embeddings:
+        log(f"[S2AND features] reusing {usable_embeddings} cached embeddings")
     for start in range(0, len(pending), 50):
         if cancel_check and cancel_check():
             raise InterruptedError("Disambiguation feature fetch cancelled.")
@@ -241,20 +248,40 @@ async def enrich_features(records, client, cache_dir: Path, log, cancel_check=No
         try:
             rows = await client.get_papers_batch(ids, FEATURE_FIELDS)
         except Exception as error:
-            log(f"[S2AND features] batch failed: {type(error).__name__}")
+            if isinstance(error, S2RequestError):
+                if error.status_code == 403:
+                    raise
+                if error.status_code == 429:
+                    if usable_embeddings < partial_minimum:
+                        raise S2RequestError(429, f"{error} Only {usable_embeddings}/{candidate_paper_count} "
+                                             f"papers have usable embeddings; need {partial_minimum} for partial grouping.") from error
+                    rate_limited_ids.update(pending[start:])
+                    log(f"[S2AND features] HTTP 429 persisted. Continuing with {usable_embeddings}/"
+                        f"{candidate_paper_count} papers with usable embeddings.")
+                    break
+            detail = str(error) if isinstance(error, S2RequestError) else type(error).__name__
+            log(f"[S2AND features] batch failed: {detail}")
             failed_ids.update(ids)
             continue
         for paper_id, row in zip(ids, rows):
             if isinstance(row, dict) and row.get("paperId") == paper_id:
                 features[paper_id] = row
+                usable_embeddings += valid_embedding(row)
                 write_json(cache_dir / (hashlib.sha256(paper_id.encode()).hexdigest() + ".json"), row)
-        log(f"[S2AND features] {min(start + 50, len(pending))}/{len(pending)} fetched; {len(features)} available")
+        log(f"[S2AND features] {start + len(ids)}/{len(pending)} checked; "
+            f"{usable_embeddings} usable embeddings including cache")
     for record in records:
         feature = features.get(record["paper_id"])
         if not record.get("unresolved_reason") and not (feature and valid_embedding(feature)):
-            record["unresolved_reason"] = (
-                "feature_fetch_failed" if record["paper_id"] in failed_ids else "specter_v2_unavailable"
-            )
+            paper_id = record["paper_id"]
+            if paper_id in rate_limited_ids:
+                record["unresolved_reason"] = "feature_fetch_rate_limited"
+            elif paper_id in failed_ids:
+                record["unresolved_reason"] = "feature_fetch_failed"
+            else:
+                record["unresolved_reason"] = "specter_v2_unavailable"
+        if feature and feature.get("abstract") and not record["paper"].get("abstract"):
+            record["paper"]["abstract"] = feature["abstract"]
     return features
 
 
@@ -363,6 +390,8 @@ def confirm_result(result: dict, review: dict, top_n=5):
             "confirmed_paper_count": len(papers), "accepted_cluster_ids": accepted_clusters,
         },
     }
+    if result.get("feature_coverage"):
+        selection["disambiguation"]["feature_coverage"] = result["feature_coverage"]
     for paper in selection["selected_publications"]:
         paper["selection_reason"] += " Author attribution explicitly confirmed in review."
     validate_selection(selection)

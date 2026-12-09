@@ -32,7 +32,7 @@ runtime/
 
 # Runtime cache and config
 data/cache/
-config.json
+config*.json
 /api
 .superpowers/
 autor-test/.env

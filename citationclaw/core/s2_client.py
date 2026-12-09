@@ -6,7 +6,7 @@ Unique fields: h_index, influentialCitationCount.
 """
 import asyncio
 import re
-from typing import Optional, List
+from typing import Callable, Optional, List
 from urllib.parse import quote
 
 from citationclaw.core.http_utils import make_async_client
@@ -20,26 +20,41 @@ PAPER_FIELDS = (
 _s2_global_sem: Optional[asyncio.Semaphore] = None  # Initialized per-client
 
 
+class S2RequestError(RuntimeError):
+    def __init__(self, status_code: int, message: str):
+        super().__init__(message)
+        self.status_code = status_code
+
+
 class S2Client:
-    def __init__(self, api_key: Optional[str] = None):
+    def __init__(self, api_key: Optional[str] = None, *,
+                 batch_rate_limit_cooldowns: int = 0, log: Optional[Callable[[str], None]] = None):
         global _s2_global_sem
         self._client = make_async_client(timeout=30.0)
         self._has_key = bool(api_key)
+        self._batch_rate_limit_cooldowns = batch_rate_limit_cooldowns
+        self._log = log
+        self._rate_delay = 1.05 if api_key else 1.1
+        if _s2_global_sem is None:
+            _s2_global_sem = asyncio.Semaphore(1)
         if api_key:
             self._client.headers["x-api-key"] = api_key
-            self._rate_delay = 0.4  # With key: ~2.5 req/s per slot
-            if _s2_global_sem is None:
-                _s2_global_sem = asyncio.Semaphore(2)  # 2 concurrent × 0.4s = ~5 req/s
+
+    def _check_forbidden(self, status_code: int, path: str) -> None:
+        if status_code != 403:
+            return
+        if self._has_key:
+            hint = "The request included the key from s2_api_key. Verify or replace it in config.json."
         else:
-            self._rate_delay = 1.1  # Free tier: 1 req/s
-            if _s2_global_sem is None:
-                _s2_global_sem = asyncio.Semaphore(1)
+            hint = "The request was anonymous. Configure a Semantic Scholar key in config.json."
+        raise S2RequestError(403, f"Semantic Scholar HTTP 403 for {path}. {hint}")
 
     async def _request_json(self, path: str, params: dict) -> dict:
         for attempt in range(3):
             async with _s2_global_sem:
                 await asyncio.sleep(self._rate_delay)
                 response = await self._client.get(BASE_URL + path, params=params)
+            self._check_forbidden(response.status_code, path)
             if response.status_code in (429, 500, 502, 503, 504) and attempt < 2:
                 try:
                     wait = float(response.headers.get("Retry-After", 3 * (attempt + 1)))
@@ -48,34 +63,52 @@ class S2Client:
                 await asyncio.sleep(min(max(wait, 0), 20))
                 continue
             if response.status_code != 200:
-                raise RuntimeError(
-                    f"Semantic Scholar HTTP {response.status_code}; "
+                raise S2RequestError(
+                    response.status_code, f"Semantic Scholar HTTP {response.status_code}; "
                     "check the paper ID or retry after the API rate limit."
                 )
             return response.json()
         raise RuntimeError("Semantic Scholar request exhausted its retries.")
 
     async def _post_json(self, path: str, fields: str, ids: list[str]) -> list:
-        for attempt in range(3):
-            async with _s2_global_sem:
+        async with _s2_global_sem:
+            attempt = 0
+            cooldowns = 0
+            while True:
                 await asyncio.sleep(self._rate_delay)
                 response = await self._client.post(
                     BASE_URL + path, params={"fields": fields}, json={"ids": ids},
                 )
-            if response.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                self._check_forbidden(response.status_code, path)
+                if response.status_code not in (429, 500, 502, 503, 504):
+                    break
                 try:
-                    wait = float(response.headers.get("Retry-After", 3 * (attempt + 1)))
+                    retry_after = float(response.headers.get("Retry-After", "0"))
                 except ValueError:
-                    wait = 3 * (attempt + 1)
-                await asyncio.sleep(min(max(wait, 0), 20))
-                continue
+                    retry_after = 0
+                if attempt < 2 and (response.status_code != 429 or retry_after <= 20):
+                    await asyncio.sleep(min(max(retry_after, 3 * (2 ** attempt)), 20))
+                    attempt += 1
+                    continue
+                if (response.status_code != 429 or retry_after > 30
+                        or cooldowns >= self._batch_rate_limit_cooldowns):
+                    break
+                wait = max(retry_after, 15)
+                cooldowns += 1
+                if self._log:
+                    self._log(f"[S2] HTTP 429 for {path}; waiting {wait:.0f}s before retrying the same batch "
+                              f"(cooldown {cooldowns}/{self._batch_rate_limit_cooldowns}).")
+                await asyncio.sleep(wait)
+                attempt = 0
+            if response.status_code == 429:
+                hint = "Retry later." if self._has_key else "Configure a valid s2_api_key or retry later."
+                raise S2RequestError(429, f"Semantic Scholar HTTP 429 for {path} remained after {cooldowns} cooldown(s). {hint}")
             if response.status_code != 200:
-                raise RuntimeError(f"Semantic Scholar batch HTTP {response.status_code}.")
+                raise S2RequestError(response.status_code, f"Semantic Scholar batch HTTP {response.status_code} for {path}.")
             data = response.json()
             if not isinstance(data, list) or len(data) != len(ids):
                 raise RuntimeError("S2 batch response does not match the requested IDs.")
             return data
-        raise RuntimeError("Semantic Scholar batch request exhausted its retries.")
 
     async def get_papers_batch(self, paper_ids: list[str], fields: str) -> list:
         if not 1 <= len(paper_ids) <= 500:
@@ -104,7 +137,7 @@ class S2Client:
 
     async def get_paper(self, paper_id: str) -> dict:
         body = await self._request_json(
-            "/paper/" + quote(paper_id, safe=":/"), {"fields": PAPER_FIELDS}
+            "/paper/" + quote(paper_id, safe=":/"), {"fields": PAPER_FIELDS + ",publicationTypes"}
         )
         return self._parse_paper(body)
 
@@ -129,7 +162,7 @@ class S2Client:
         if paper_id:
             return await self.get_paper(paper_id)
         body = await self._request_json(
-            "/paper/search/match", {"query": title_or_id, "fields": PAPER_FIELDS}
+            "/paper/search/match", {"query": title_or_id, "fields": PAPER_FIELDS + ",publicationTypes"}
         )
         candidates = body.get("data", [])
         if not candidates or not self._titles_match(title_or_id, candidates[0].get("title", "")):

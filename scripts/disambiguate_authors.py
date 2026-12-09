@@ -28,12 +28,14 @@ def build_parser():
             child.add_argument("--profile-file", type=Path, required=True)
         child.add_argument("--limit", type=int, default=100, help="0 means all candidate signatures")
         child.add_argument("--output-dir", type=Path)
-        child.add_argument("--s2and-python", type=Path)
         child.add_argument("--worker-timeout", type=int, default=900)
         child.add_argument("--prepare-only", action="store_true", help="Fetch and validate features without model inference")
     confirm = sub.add_parser("confirm")
     confirm.add_argument("--result-dir", type=Path, required=True)
-    confirm.add_argument("--review-file", type=Path, required=True)
+    review_source = confirm.add_mutually_exclusive_group(required=True)
+    review_source.add_argument("--review-file", type=Path)
+    review_source.add_argument("--cluster-id", action="append",
+                               help="Confirm a cluster from this run (repeatable)")
     confirm.add_argument("--top-n", type=int, default=5)
     return parser
 
@@ -45,7 +47,10 @@ async def run(args):
 
     if args.command == "confirm":
         result = json.loads((args.result_dir / "result.json").read_text(encoding="utf-8"))
-        review = json.loads(args.review_file.read_text(encoding="utf-8"))
+        review = (
+            json.loads(args.review_file.read_text(encoding="utf-8")) if args.review_file else
+            {"run_fingerprint": result["run_fingerprint"], "accepted_cluster_ids": args.cluster_id}
+        )
         selection, decisions = confirm_result(result, review, args.top_n)
         write_json(args.result_dir / "review.applied.json", review)
         write_json(args.result_dir / "attribution_decisions.json", decisions)
@@ -59,7 +64,7 @@ async def run(args):
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             manifest.update(
                 status="review_applied", confirmed_paper_count=selection["disambiguation"]["confirmed_paper_count"],
-                review_file=str(args.review_file.resolve()),
+                review_file=str((args.result_dir / "review.applied.json").resolve()),
             )
             write_json(manifest_path, manifest)
         print(json.dumps({
@@ -84,7 +89,7 @@ async def run(args):
         mode=args.command, output_dir=output, candidate_file=args.candidate_file,
         author_id=args.author_id, focus_author_id=args.focus_author_id,
         name_variants=args.name_variants, profile=profile,
-        limit=args.limit, s2and_python=args.s2and_python, worker_timeout=args.worker_timeout,
+        limit=args.limit, worker_timeout=args.worker_timeout,
         prepare_only=args.prepare_only,
     )
     print(json.dumps(result, ensure_ascii=False), flush=True)

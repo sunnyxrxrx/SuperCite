@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Optional, List, Tuple
 
 try:
-    import fitz  # PyMuPDF
+    import pymupdf as fitz
 except ImportError:
     fitz = None
 

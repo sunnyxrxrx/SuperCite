@@ -1,4 +1,4 @@
-"""Isolated Python 3.11 S2AND inference; no CitationClaw configuration or API calls."""
+"""S2AND subprocess in the shared Python 3.11 environment; no CitationClaw configuration or API calls."""
 from __future__ import annotations
 
 import argparse
@@ -7,7 +7,10 @@ import importlib.metadata
 import json
 import os
 from pathlib import Path
-import resource
+try:
+    import resource
+except ImportError:  # Windows has no resource module.
+    resource = None
 import time
 
 
@@ -24,7 +27,7 @@ def run(args):
     asset_manifest = asset_dir / "assets_manifest.json"
     if not asset_manifest.exists() or not (asset_dir / "path_config.json").exists():
         raise ValueError("Run scripts/setup_s2and_assets.py before model inference.")
-    asset_info = json.loads(asset_manifest.read_text())
+    asset_info = json.loads(asset_manifest.read_text(encoding="utf-8"))
     for name in ("name_counts.pickle", "lid.176.bin"):
         path = asset_dir / name
         if not path.exists() or path.stat().st_size != asset_info[name]["size"]:
@@ -66,7 +69,7 @@ def run(args):
     cache_file = Path(args.cache_dir) / (cache_key + ".json")
     expected = set(payload["signatures"])
     if cache_file.exists():
-        result = json.loads(cache_file.read_text())
+        result = json.loads(cache_file.read_text(encoding="utf-8"))
         result["cache_hit"] = True
     elif not expected:
         result = {"clusters": {}, "model": model_info, "cache_hit": False}
@@ -102,7 +105,7 @@ def run(args):
         if same != (pair["relation"] == "require"):
             raise ValueError("The predicted partition violates an explicit constraint.")
     result["elapsed_seconds"] = time.monotonic() - started
-    result["peak_rss_kb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    result["peak_rss_kb"] = (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource else None)
     Path(args.cache_dir).mkdir(parents=True, exist_ok=True)
     if not result["cache_hit"]:
         write_json(cache_file, result)

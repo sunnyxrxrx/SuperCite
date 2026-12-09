@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import sys
 import time
 
 from citationclaw.app.config_manager import DATA_DIR
@@ -24,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 async def run_worker(python, input_file, output_file, cache_dir, log_dir, ctx, timeout=900):
     if not Path(python).is_file():
-        raise ValueError("S2AND Python environment is missing; run scripts/setup_s2and.sh first.")
+        raise ValueError("Current Python executable is missing; activate the citationclaw Conda environment.")
     env = {
         key: value for key, value in os.environ.items()
         if "API_KEY" not in key and "ACCESS_TOKEN" not in key
@@ -43,14 +44,14 @@ async def run_worker(python, input_file, output_file, cache_dir, log_dir, ctx, t
     async def stop():
         if process.returncode is None:
             try:
-                os.killpg(process.pid, signal.SIGTERM)
+                process.terminate() if os.name == "nt" else os.killpg(process.pid, signal.SIGTERM)
             except ProcessLookupError:
                 return
             try:
                 await asyncio.wait_for(process.wait(), 5)
             except asyncio.TimeoutError:
                 try:
-                    os.killpg(process.pid, signal.SIGKILL)
+                    process.kill() if os.name == "nt" else os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
                 await process.wait()
@@ -107,7 +108,7 @@ class AuthorDisambiguateSkill:
             "backend": "python", "seed": 42, "requires_human_confirmation": True,
         }
         write_json(out / "run_manifest.json", manifest)
-        client = S2Client(api_key=ctx.config.s2_api_key or None)
+        client = S2Client(api_key=ctx.config.s2_api_key or None, batch_rate_limit_cooldowns=1, log=ctx.log)
         try:
             if kwargs.get("candidate_file"):
                 candidate_path = Path(kwargs["candidate_file"])
@@ -149,6 +150,13 @@ class AuthorDisambiguateSkill:
             )
             write_json(out / "candidate_snapshot.json", records)
             write_json(out / "unresolved.json", [r for r in records if r.get("unresolved_reason")])
+            coverage = {
+                "candidate_papers": len({r["paper_id"] for r in records}),
+                "usable_papers": len({r["paper_id"] for r in records if not r.get("unresolved_reason")}),
+                "rate_limited_papers": len({r["paper_id"] for r in records
+                                            if r.get("unresolved_reason") == "feature_fetch_rate_limited"}),
+            }
+            manifest["feature_coverage"] = coverage
             payload = build_model_input(records, features, constraints)
             payload["mode"] = mode
             write_json(out / "model_input.json", payload)
@@ -168,7 +176,7 @@ class AuthorDisambiguateSkill:
                     "output_file": str(out / "model_input.json"), **manifest,
                 })
             prediction = await run_worker(
-                kwargs.get("s2and_python") or ROOT / ".venv-s2and/bin/python",
+                sys.executable,
                 out / "model_input.json", out / "worker_result.json",
                 DATA_DIR / "cache/s2and_predictions", out, ctx,
                 timeout=kwargs.get("worker_timeout", 900),
@@ -183,6 +191,7 @@ class AuthorDisambiguateSkill:
                 "run_fingerprint": run_fingerprint, "mode": mode, "source": source,
                 "profile": profile, "records": records, "clusters": prediction["clusters"],
                 "model": prediction["model"],
+                "feature_coverage": coverage,
                 "summaries": summarize_clusters(prediction["clusters"], records, profile, seeds),
                 "unresolved": [r for r in records if r.get("unresolved_reason")],
                 "requires_human_confirmation": True,

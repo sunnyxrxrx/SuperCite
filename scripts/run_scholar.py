@@ -1,0 +1,69 @@
+"""Group an author's papers or resume a confirmed citation investigation."""
+from __future__ import annotations
+
+import argparse
+from importlib.util import find_spec
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import mkdtemp
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "data/cache/s2and_assets"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        usage="%(prog)s AUTHOR_ID | %(prog)s resume RESULT_DIR CLUSTER_ID [CLUSTER_ID ...]",
+    )
+    parser.add_argument("author_id_or_resume")
+    parser.add_argument("args", nargs="*")
+    command = parser.parse_args()
+    disambiguate = [sys.executable, str(ROOT / "scripts/disambiguate_authors.py")]
+
+    if command.author_id_or_resume == "resume":
+        if len(command.args) < 2:
+            parser.error("resume requires RESULT_DIR and at least one CLUSTER_ID")
+        directory, *clusters = command.args
+        result_dir = Path(directory).resolve()
+        confirmed = subprocess.run(
+            [*disambiguate, "confirm", "--result-dir", str(result_dir),
+             *(f"--cluster-id={cluster}" for cluster in clusters)], cwd=ROOT,
+        )
+        if confirmed.returncode:
+            return confirmed.returncode
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts/run_scholar_pipeline.py"),
+             "--selection-file", str(result_dir / "selected_publications.json")], cwd=ROOT,
+        ).returncode
+
+    if command.args or not command.author_id_or_resume.isdecimal():
+        parser.error("provide a numeric Semantic Scholar author ID")
+    if find_spec("s2and") is None:
+        parser.error("S2AND is missing. Activate the citationclaw Conda environment.")
+    if not all((ASSETS / name).is_file() for name in ("assets_manifest.json", "path_config.json")):
+        parser.error("Prepare resources with: python scripts/setup_s2and_assets.py")
+
+    result_dir = Path(mkdtemp(prefix="disambiguation-", dir=ROOT / "data"))
+    grouped = subprocess.run(
+        [*disambiguate, "cluster", "--author-id", command.author_id_or_resume,
+         "--limit", "0", "--output-dir", str(result_dir)], cwd=ROOT,
+    )
+    partial = False
+    if grouped.returncode == 0:
+        manifest = json.loads((result_dir / "run_manifest.json").read_text(encoding="utf-8"))
+        partial = bool(manifest.get("feature_coverage", {}).get("rate_limited_papers"))
+        print(f"Review: {result_dir / 'cluster_summaries.json'}")
+        print(f'Next: python scripts/run_scholar.py resume "{result_dir.as_posix()}" "YOUR_CLUSTER_ID"')
+    if (partial or grouped.returncode != 0) and (result_dir / "author_batch.json").is_file():
+        snapshot = (result_dir / "author_batch.json").as_posix()
+        print(f'Retry using the saved snapshot and feature cache: python scripts/disambiguate_authors.py '
+              f'cluster --candidate-file "{snapshot}" --limit 0', file=sys.stderr)
+    return grouped.returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

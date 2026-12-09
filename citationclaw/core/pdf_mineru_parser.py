@@ -145,7 +145,7 @@ class MinerUParser:
     def _get_page_count(pdf_path: Path) -> int:
         """Quick page count via PyMuPDF (no full parse)."""
         try:
-            import fitz
+            import pymupdf as fitz
             import os, sys
             stderr_fd = sys.stderr.fileno()
             old_stderr = os.dup(stderr_fd)
@@ -639,7 +639,7 @@ class MinerUParser:
     def _parse_pymupdf(self, pdf_path: Path, output_dir: Path) -> Optional[dict]:
         """Fallback: simple PyMuPDF text extraction."""
         try:
-            import fitz
+            import pymupdf as fitz
             import os, sys
             stderr_fd = sys.stderr.fileno()
             old_stderr = os.dup(stderr_fd)

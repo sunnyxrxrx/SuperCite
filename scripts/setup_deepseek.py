@@ -15,12 +15,15 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = "https://api.deepseek.com"
 
 
-def read_credentials(path: Path) -> tuple[str, str | None]:
-    """Accept raw token lines or DEEPSEEK_API_KEY / SCRAPER_API_KEY labels."""
-    credentials = {}
+def read_credentials(path: Path) -> dict[str, str]:
+    """Read labelled credentials or legacy raw DeepSeek and ScraperAPI tokens."""
+    credentials: dict[str, str] = {}
     labels = {
         "deepseek": "deepseek",
         "deepseek_api_key": "deepseek",
+        "s2": "s2",
+        "s2_api_key": "s2",
+        "semantic_scholar_api_key": "s2",
         "scraper": "scraper",
         "scraperapi": "scraper",
         "scraper_api_key": "scraper",
@@ -30,12 +33,14 @@ def read_credentials(path: Path) -> tuple[str, str | None]:
         value = line.strip()
         if not value or value.startswith("#"):
             continue
-        match = re.fullmatch(r"([A-Za-z_]+)\s*[:=]\s*(\S+)", value)
+        match = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\s*[:=]\s*(.*)", value)
         if match:
             kind = labels.get(match.group(1).lower())
             if not kind:
                 raise ValueError("Unknown credential label; credential values are hidden.")
             value = match.group(2)
+            if not value:
+                continue
         else:
             kind = "deepseek" if value.startswith("sk-") else "scraper"
         if any(character.isspace() for character in value):
@@ -45,11 +50,11 @@ def read_credentials(path: Path) -> tuple[str, str | None]:
         credentials[kind] = value
     if not credentials.get("deepseek"):
         raise ValueError("The API file is missing a DeepSeek credential.")
-    return credentials["deepseek"], credentials.get("scraper")
+    return credentials
 
 
 def read_key(path: Path) -> str:
-    return read_credentials(path)[0]
+    return read_credentials(path)["deepseek"]
 
 
 def redact(text: str, *keys: str) -> str:
@@ -203,7 +208,9 @@ def check_api(key: str, model: str, check_web: bool) -> bool:
     return success
 
 
-def configure(key: str, model: str, scraper_key: str | None = None):
+def configure(
+    key: str, model: str, scraper_key: str | None = None, *, s2_key: str | None = None,
+):
     sys.path.insert(0, str(ROOT))
     from citationclaw.app.config_manager import ConfigManager
 
@@ -223,6 +230,8 @@ def configure(key: str, model: str, scraper_key: str | None = None):
     )
     if scraper_key:
         updates["scraper_api_keys"] = [scraper_key]
+    if s2_key:
+        updates["s2_api_key"] = s2_key
     manager.update(**updates)
     os.chmod(manager.config_path, 0o600)
     print(json.dumps({
@@ -232,6 +241,7 @@ def configure(key: str, model: str, scraper_key: str | None = None):
         "model": model,
         "test_mode": False,
         "scraperapi_configured": bool(manager.get().scraper_api_keys),
+        "s2_configured": bool(manager.get().s2_api_key),
     }))
 
 
@@ -244,7 +254,9 @@ def main():
     parser.add_argument("--check-scraper", action="store_true")
     parser.add_argument("--configure", action="store_true")
     args = parser.parse_args()
-    key, scraper_key = read_credentials(args.api_file)
+    credentials = read_credentials(args.api_file)
+    key = credentials["deepseek"]
+    scraper_key = credentials.get("scraper")
     os.chmod(args.api_file, 0o600)
     if args.check or args.check_web:
         if not check_api(key, args.model, args.check_web):
@@ -255,7 +267,7 @@ def main():
         if not check_scraper(scraper_key):
             raise SystemExit(1)
     if args.configure:
-        configure(key, args.model, scraper_key)
+        configure(key, args.model, scraper_key, s2_key=credentials.get("s2"))
     if not (args.check or args.check_web or args.check_scraper or args.configure):
         parser.error("Choose --check, --check-web, --check-scraper, or --configure.")
 
