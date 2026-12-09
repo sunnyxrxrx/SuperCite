@@ -1,239 +1,125 @@
-<div align="right">
 
-English | [中文](./README.zh-CN.md)
-
-</div>
-
-<div align="center">
-  <img src="docs/assets/logo.png" width="60%" alt="CitationClaw Logo"><br>
-
-# CitationClaw v2: Turning Every Citation into Explainable Impact
-
-让每一次引用都成为可解释的影响力<br>
-<em>A citation portrait engine for discovering, explaining, and sharing scientific impact.</em>
-
-[![Homepage](https://img.shields.io/badge/Homepage-CitationClaw-blue)](https://visionxlab.github.io/CitationClaw/)
-[![PyPI](https://img.shields.io/pypi/v/citationclaw?logo=pypi&logoColor=white&color=0073b7)](https://pypi.org/project/citationclaw/)
-[![PyPI Downloads](https://img.shields.io/pypi/dm/citationclaw)](https://pypi.org/project/citationclaw/)
-[![Visitors](https://visitor-badge.laobi.icu/badge?page_id=VisionXLab.CitationClaw)](https://github.com/VisionXLab/CitationClaw)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://github.com/VisionXLab/CitationClaw/pulls)
-[![Issues](https://img.shields.io/github/issues/VisionXLab/CitationClaw)](https://github.com/VisionXLab/CitationClaw/issues)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Version](https://img.shields.io/badge/version-2.0.0-brightgreen)
-![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)
-![LLM](https://img.shields.io/badge/LLM-OpenAI%20Compatible-412991?logo=openai&logoColor=white)
-![ScraperAPI](https://img.shields.io/badge/Crawler-ScraperAPI-FF6B35)
-[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/)
-
-**Input a paper title or a Google Scholar profile, then generate a shareable citation portrait report.**<br>
-CitationClaw v2 crawls citing papers, collects author and institution metadata, identifies renowned scholars, extracts in-paper citation contexts, and produces a self-contained HTML report for research summaries, grant materials, and academic presentations.
-
-</div>
-
-<div align="center">
-
-https://github.com/user-attachments/assets/f232284d-36ac-43a5-8ea8-6678d5bdab5e
-
-</div>
-
----
-
-## 📢 News
-
-- **2026-05-24**: Released **v2.0.0** documentation — structured metadata collection, Skills Runtime orchestration, separated search/lightweight model roles, PDF-grounded citation contexts, Basic / Advanced / Full service tiers, and shareable HTML reports.
-- **2026-03-18**: Released **beta v1.0.9** — multi-paper dashboard dedup fix, year-traverse session behavior update, default parallel workers raised to 10, cache write throttling, and UI/logging polish.
-- **2026-03-12**: Released **v1.0** — first public release.
-
----
-
-## 🚀 What v2 Changes
-
-CitationClaw v2 is an architectural upgrade over v1, not just a UI refresh.
-
-- 🧠 **Structured metadata first**: OpenAlex, Semantic Scholar, arXiv, Web of Science Starter API, and PDF-based fallbacks reduce the instability of fully LLM-driven author lookup.
-- 🧩 **Skills Runtime + TaskExecutor orchestration**: v2 registers replaceable phase skills under SkillsRuntime, while TaskExecutor coordinates the richer structured-metadata, PDF-validation, self-citation, and scholar-assessment path.
-- 🔍 **Separated model roles**: search-capable LLMs handle scholar verification; cheaper lightweight models can handle report generation and citation-context extraction, with preflight checks in the UI.
-- 📄 **PDF-grounded citation context**: v2 downloads, caches, parses, and reviews citing PDFs to recover actual citation sentences where possible, while recording PDF sources and failure reasons.
-- 📊 **Shareable HTML report**: the final dashboard is a single browser-readable file with charts, knowledge graph, citation descriptions, cost summary, and a report assistant entry point.
-
-## 🔄 v1 vs v2
-
-| Area | v1 | v2.0.0 |
-|------|----|------------|
-| Execution model | Script-oriented flow with tighter coupling | FastAPI + WebSocket + TaskExecutor + Skills Runtime |
-| Author data | Heavier dependence on LLM web search | Structured APIs first, LLM search as supplement and assessor |
-| Scholar detection | Direct search and summarization | Rule pre-filtering, cached lookup, search verification |
-| Citation context | Result-level summaries | PDF download/parse/review pipeline for in-text citation sentences |
-| Service tiers | Multiple experimental modes | Three-tier config: Basic / Advanced / Full for balancing depth, runtime, and cost |
-| Report | HTML dashboard and spreadsheets | Self-contained citation portrait with graph, citation-context analysis, cost summary, and assistant |
-| Cost control | Mostly manual estimation | Cache reuse, Basic Phase 4 disable switch, quota check, year-traverse prompt, and report rebuild from cache |
-| Maintainability | Good for fast iteration | Better phase contracts, isolated skills, and testable module boundaries |
-
-## 📈 v1 vs v2 Benchmark
-
-We evaluate CitationClaw on five dimensions using a curated benchmark of citing papers with human-annotated ground truth. The overall score is a weighted sum (Author 25%, Scholar 15%, PDF 15%, Citation 35%, Data Source 10%).
-
-| Dimension | v1 | v2 | Improvement | What it measures |
-|-----------|:--:|:--:|:-----------:|-----------------|
-| **Author** | 75.51 | **87.02** | +11.51 | Author name matching (F1), affiliation accuracy, and completeness |
-| **Scholar** | 73.55 | **78.57** | +5.02 | Whether renowned scholars (Academicians, Fellows, etc.) in ground truth are identified |
-| **PDF** | 0 | **74.43** | +74.43 | Ratio of citing papers with successfully downloaded and parsed PDFs |
-| **Citation** | 13.81 | **46.26** | +32.45 | Quality of extracted in-text citation sentences vs. ground truth (LLM-judged semantic similarity) |
-| **Data Source** | 75.92 | **80.82** | +4.90 | Completeness and correctness of metadata sources (affiliation coverage, wrong-paper ratio) |
-| **Overall** | 42.33 | **68.98** | **+26.65** | Weighted aggregate across all five dimensions |
-
-**Key takeaways:**
-- **Citation context (+32.45)** is the largest improvement — v1 produced paraphrased summaries that scored poorly against ground-truth citation sentences; v2 extracts actual in-text sentences from parsed PDFs.
-- **Author (+11.51)** benefits from structured API sources (OpenAlex / S2 / WOS) replacing unstable LLM-only extraction, with PDF-based fallback for missing affiliations.
-- **Scholar (+5.02)** gains come from rule pre-filtering + cached lookup reducing missed identifications.
-- **PDF (+74.43)** — v1 had no PDF download/parse pipeline; v2 introduces a 12-tier download cascade with ScraperAPI publisher channel and LLM search fallback.
-
-> [!IMPORTANT]
-> **Cost efficiency**: v2 reduces LLM token consumption to approximately **1/5** of v1, while achieving higher scores across all dimensions.
-
-## 🧭 Quick Links
-
-| Resource | Description |
-|----------|-------------|
-| [📘 Guidelines](https://visionxlab.github.io/CitationClaw/guidelines.html) | Installation, quick start, configuration, outputs, FAQ, and operation notes |
-| [📊 Report Demo 1](https://visionxlab.github.io/CitationClaw/demo1.html) | Online preview of a generated citation portrait |
-| [📊 Report Demo 2](https://visionxlab.github.io/CitationClaw/demo2.html) | Another generated report example |
-
-## 📦 Install
-
-Requires **Python 3.10+**. Python 3.12 is recommended.
-
-### PyPI
+## 环境配置
 
 ```bash
-pip install citationclaw
-citationclaw
-citationclaw --port 8080
-```
-
-The app opens at [http://127.0.0.1:8000](http://127.0.0.1:8000), or the port you specify.
-
-### Source
-
-```bash
-git clone https://github.com/VisionXLab/CitationClaw.git
+git clone https://github.com/sunnyxrxrx/CitationClaw.git
 cd CitationClaw
-pip install -r requirements.txt
-python -m citationclaw
+
+conda create -n citationclaw python=3.11
+conda activate citationclaw
+python -m pip install -e . --index-url https://pypi.org/simple
 ```
 
-## 🧩 Five-Phase Pipeline
+#### 首次准备 S2AND （可选，用Semantic Scholar需要）
+这个模型用于对重名学者的论文进行聚类。使用下面命令下载并校验模型所需资源。
 
-```text
-Phase 0  Citation entry discovery
-Phase 1  Citing-paper retrieval: Google Scholar + ScraperAPI
-Phase 2  Author and metadata collection: OpenAlex / S2 / arXiv / WOS / PDF
-Phase 3  Scholar impact assessment: pre-filter + Search LLM + cache
-Phase 4  Citation-context extraction: PDF parse + lightweight LLM + review
-Phase 5  Report generation: Excel / JSON / HTML dashboard
+```bash
+python scripts/setup_s2and_assets.py
 ```
 
-SkillsRuntime registers phase skills such as `phase1_citation_fetch`, `phase2_metadata`, `phase3_scholar_assess`, `phase4_citation_extract`, and `phase5_report_generate`. The current full-run path still uses `TaskExecutor._run_new_phase2_and_3()` for the combined structured metadata, PDF validation, self-citation, and scholar-assessment block.
 
-## ⚙️ Service Tiers
+## 配密钥
 
-| Tier | Best for | Behavior |
-|------|----------|----------|
-| Basic | First runs, cost-sensitive checks, scholar-only impact scans | Retrieves citing papers, collects author metadata, assesses renowned scholars, skips citation-context extraction |
-| Advanced | Understanding how important citing papers discuss a work | Enables citation-context extraction for a deeper portrait of important citing work |
-| Full | Grant writing, evaluation, presentations, and complete citation portraits | Runs citation-context extraction for all citing papers; highest cost and longest runtime |
+在项目根目录的 `api` 文件里填写密钥，不加引号。没有 Semantic Scholar 密钥就省略第二行：
 
-For papers with more than 1000 citations, enable year traversal. It splits Google Scholar queries by year to work around the 1000-result display limit.
-See the [Guidelines](https://visionxlab.github.io/CitationClaw/guidelines.html) for detailed tier behavior and current implementation notes.
-
-## 📤 Outputs and Sharing
-
-Each run creates a timestamped folder under `data/result-{timestamp}/`, usually including:
-
-- `paper_results.xlsx`
-- `paper_results_all_renowned_scholar.xlsx`
-- `paper_results_top-tier_scholar.xlsx`
-- `paper_results_with_citing_desc.xlsx`
-- `paper_results.json`
-- `paper_dashboard.html`
-
-`paper_dashboard.html` is the main shareable artifact. It is a self-contained browser-readable report that can be sent to advisors, collaborators, or evaluators, and can be reused in grant applications, annual reviews, and presentation preparation. Download buttons and AI assistant features work best when the report is opened from the local CitationClaw app; the static charts and report content remain readable when shared offline.
-
-If author and citation-description caches already exist, the app can rebuild a report from cache without repeating the full crawl and extraction workflow.
-
-## 🔧 Configuration Highlights
-
-- **ScraperAPI Keys**: required for Google Scholar crawling; multiple keys improve stability.
-- **Search LLM**: required for scholar assessment and verification; must support web search.
-- **Lightweight model**: optional independent model endpoint for report generation and citation-context extraction.
-- **Semantic Scholar API Key**: optional but improves metadata and PDF discovery.
-- **Web of Science Starter API Key**: optional higher-priority structured author extraction.
-- **MinerU API Token**: optional parser for larger or more complex PDFs.
-- **CDP debug port**: optional Chrome/Edge session for authenticated IEEE, Elsevier, and ACM downloads.
-- **Quota tracking**: optional API relay token/user ID pair for estimating LLM quota consumption after each run.
-- **Model preflight**: the UI can test Search LLM and lightweight model connectivity before a full run.
-
-## 📁 Project Structure
-
-```text
-citationclaw/
-├── app/                 # FastAPI app, task orchestration, config, logs
-├── core/                # scraping, metadata, PDF, export, dashboard engines
-├── skills/              # Skills Runtime and phase skills
-├── static/              # frontend assets
-├── templates/           # Jinja2 pages
-docs/                    # documentation site and demos
-test/                    # tests
+```dotenv
+DEEPSEEK_API_KEY=你的实际密钥
+S2_API_KEY=你的SemanticScholar密钥（可选）
 ```
 
-## 🌍 Community
+```bash
+python scripts/setup_deepseek.py --configure
+```
 
-- Product update: [减论 reduct.cn](https://www.reduct.cn/)
-- User group (WeChat): scan to join. If the QR code has expired, add the personal WeChat below to be invited.
+这条命令会把两把密钥一起写入 `config.json`，模型默认用 `deepseek-flash`。程序读 `config.json`，不读 `.env`。
 
-<div align="center">
-  <img src="docs/assets/group.jpg" width="200" alt="WeChat Group QR">
-  &nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/assets/personal_wc.jpg" width="200" alt="Personal WeChat QR">
-</div>
+验证 DeepSeek 密钥，可以执行 `python scripts/setup_deepseek.py --check`发真实请求。
 
-## ⚠️ Disclaimer
 
-CitationClaw is intended for academic research and personal study. Follow the terms of Google Scholar, ScraperAPI, OpenAlex, Semantic Scholar, arXiv, Web of Science, MinerU, and your selected LLM provider. Author identities, citation contexts, and impact analysis should be treated as assistive outputs and manually verified before formal use. The authors are not responsible for consequences arising from use of this tool.
 
-## ⭐ Star History
-
-<div align="center">
-
-[![Star History Chart](https://api.star-history.com/svg?repos=VisionXLab/CitationClaw&type=Date)](https://star-history.com/#VisionXLab/CitationClaw&Date)
-
-</div>
-
-## 👥 Developer Team
-
-**Shanghai Jiao Tong University — VisionXLab@RethinkLab**<br>
-Qihao Yang (杨起豪), Chunhao Zhang (张春浩), Ziyang Gong (龚子洋), Ziqian Fan (樊子谦), Yifan Zhou (周奕帆), Yue Zhou (周越), Zhihang Zhong (钟志航), Xue Yang (杨学)<sup><b>⭐ Project Leader</b></sup>
-
-**East China Normal University & Shanghai AI Lab — DMCV**<br>
-Yifan Cheng (程依凡), Zhanghan Xu (许张涵), Jiawei Lu (陆佳炜), Xin Tan (谭鑫)
-
-**Southeast University — PALM Lab**<br>
-Caorui Li (李操瑞), Tianyi Zhou (周天一), Xu Yang (杨旭)
+## 运行项目
 
 > [!NOTE]
-> **Acknowledgment**: Special thanks to **Keyu Chen (陈柯宇)** for generously sponsoring the compute and API resources that made this project possible.
+> 请先阅读[初步系统设计](./docs/GETTING_STARTED_ZH.md)。
 
-## 📚 Citation
+我们直接假设能获取到目标学者的ID（怎么获取到还要考虑一下），一个是走Semantic Scholar，一个是走OpenAlex；前者不保证作者ID下面的论文就是该作者本人，所以使用了S2AND进行聚类消歧（参见阅读[聚类系统设计](./docs/AUTHOR_DISAMBIGUATION_ZH.md)）；后者结果的可信度会好一点。
 
-If CitationClaw helps your research, reporting, or evaluation workflow, please cite the project:
 
-```bibtex
-@software{citationclaw2026,
-  title        = {CitationClaw: Turning Every Citation into Explainable Impact},
-  author       = {Yang, Qihao and Zhang, Chunhao and Cheng, Yifan and Gong, Ziyang and Li, Caorui and Xu, Zhanghan and Zhou, Tianyi and Lu, Jiawei and Fan, Ziqian and Zhou, Yifan and Zhou, Yue and Zhong, Zhihang and Yang, Xu and Tan, Xin and Yang, Xue},
-  year         = {2026},
-  version      = {2.0.0},
-  url          = {https://github.com/VisionXLab/CitationClaw},
-  institution  = {Shanghai Jiao Tong University, East China Normal University, Southeast University}
-}
+#### 从 Semantic Scholar 作者 ID 开始调查
+例如，俞凯（上海交通大学语音）的 S2 候选作者 ID 是 `47841301`：
+
+```bash
+python scripts/run_scholar.py s2 47841301
 ```
+
+程序从 S2 查候选并分组
+
+如果 S2 批量请求持续返回 429，已有有效向量达到候选论文的一半（向上取整，最多要求 100 篇）时，系统会先对已有论文分组并标出覆盖范围。若不够，本轮暂停。两种情况都可从已保存作者快照重试，复用有效向量，继续补查缺失特征。
+
+1. 打开终端给出的 `cluster_review.html`，点击组目录，核对每组论文和合作者，再复制确认的完整组 ID。
+
+2. 执行终端打印的续跑命令，替换为本轮确认的组 ID（有空格要加引号）：
+
+    ```bash
+    python scripts/run_scholar.py s2 resume data/disambiguation-本轮目录 "本轮的组 ID"
+    ```
+
+如果已确认多个组，可追加多个组 ID。程序在确认范围内自动选被引量最高的 5 篇，每篇最多取 20 条施引，继续下载、分析并生成报告。
+
+
+
+#### 从 OpenAlex 作者 ID 开始 （推荐）
+俞凯（上海交通大学语音）的OpenAlex ID是``A5043098653``
+
+按 OpenAlex 被引量取候选，`--top-n` 默认取 20 篇。
+
+```bash
+python scripts/run_scholar.py openalex A5043098653 --top-n 20
+```
+
+核对 `selected_publications.json` 中的作品归属，再按终端给出的 `--selection-file` 命令继续。
+
+施引索引的选择工具和作者代表作选取工具一样，例如，用 OpenAlex 找俞老师的代表作，那么 就继续引用 OpenAlex 找引用他代表作的论文。
+
+<!-- **网页入口**用于按目标论文发起调查。服务启动后打开 `http://127.0.0.1:8000`，按 `Ctrl+C` 停止；端口占用就换 `8001`。
+
+```bash
+python -m citationclaw --host 127.0.0.1 --port 8000 --no-browser
+```
+
+如果服务在远程机器上，从自己电脑的终端执行 `ssh -N -L 8000:127.0.0.1:8000 主机别名`，再打开同一个地址。 -->
+
+#### 最终报告生成
+
+最终报告在 `data/scholar-result-*/`。浏览器打开 `scholar_dashboard.html`；执行状态和失败原因见 `run_manifest.json` 与 `run.log`。
+
+## 附录：Git 协作
+
+**首次开始任务：** 先更新 `main`，再创建自己的分支。把 `my-branch` 换成你的分支名。
+
+```bash
+git switch main
+git pull
+git switch -c my-branch
+```
+
+**之后每次开发前：** 更新 `main`，切回自己的分支，把 `main` 的新改动合进来，再开始修改。
+
+```bash
+git switch main
+git pull
+git switch my-branch
+git merge main
+```
+
+**改完提交并推送：** 把 `git add` 后面的路径换成本次修改的文件。
+
+```bash
+git add <要提交的文件>
+git commit -m "[feat]: Update paper download logic"
+git push -u origin my-branch
+```
+
+同一个分支首次推送用 `-u`，之后直接 `git push`。
+
+**提 PR：** 到团队仓库网页创建 Pull Request，来源选 `my-branch`，目标选 `main`，请队友审阅，审阅通过后合并到主分支 `main`。
