@@ -438,7 +438,7 @@ class PDFAuthorsSkill:
             )
             # Re-open collector for author search (collector was closed above)
             from citationclaw.core.openalex_client import OpenAlexClient
-            oa_client = OpenAlexClient()
+            oa_client = OpenAlexClient(api_key=config.openalex_api_key)
             clients.append(oa_client)
             enrich_sem = asyncio.Semaphore(10)
             pdf_only_enriched = 0

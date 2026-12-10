@@ -16,8 +16,9 @@ from citationclaw.core.arxiv_client import ArxivClient
 
 
 class MetadataCollector:
-    def __init__(self, email: Optional[str] = None, s2_api_key: Optional[str] = None):
-        self.openalex = OpenAlexClient(email=email)
+    def __init__(self, email: Optional[str] = None, s2_api_key: Optional[str] = None,
+                 openalex_api_key: Optional[str] = None):
+        self.openalex = OpenAlexClient(email=email, api_key=openalex_api_key)
         self.s2 = S2Client(api_key=s2_api_key)
         self.arxiv = ArxivClient()
         self._has_s2_key = bool(s2_api_key)

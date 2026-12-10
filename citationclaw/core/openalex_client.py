@@ -1,7 +1,7 @@
 """OpenAlex API client for structured academic metadata.
 
 API docs: https://docs.openalex.org/
-Free, no key required, recommend <10 req/s.
+Use the configured OpenAlex key or the OPENALEX_API_KEY environment variable.
 """
 import asyncio
 import os
@@ -32,13 +32,35 @@ class OpenAlexClient:
         self._client = make_async_client(timeout=30.0)
 
     async def _catalog_json(self, path: str, **params) -> dict:
-        try:
-            response = await self._client.get(BASE_URL + path, params={**self._params, **params})
-        except Exception as error:
-            raise RuntimeError(f"OpenAlex request failed ({type(error).__name__}).") from None
-        if response.status_code != 200:
-            raise RuntimeError(f"OpenAlex returned HTTP {response.status_code}. Check the author ID or API quota.")
-        return response.json()
+        query = {**self._params, **params}
+        for attempt in range(3):
+            try:
+                response = await self._client.get(BASE_URL + path, params=query)
+            except Exception as error:
+                raise RuntimeError(f"OpenAlex request to {path} failed ({type(error).__name__}).") from None
+            if response.status_code == 200:
+                return response.json()
+            if response.status_code != 429:
+                hint = " Check the OpenAlex ID." if response.status_code == 404 else ""
+                raise RuntimeError(f"OpenAlex returned HTTP {response.status_code} for {path}.{hint}")
+
+            try:
+                body = response.json()
+            except ValueError:
+                body = None
+            if isinstance(body, dict) and body.get("reason") == "daily_budget":
+                hint = " Configure OPENALEX_API_KEY in the api file and run setup_deepseek.py --configure." if "api_key" not in query else ""
+                raise RuntimeError(f"OpenAlex HTTP 429 for {path}: daily quota exhausted. Retry after the quota resets.{hint}")
+
+            retry_after = response.headers.get("Retry-After", "")
+            wait = max(int(retry_after), 2**attempt) if retry_after.isdecimal() else 2**attempt
+            if attempt < 2 and wait <= 15:
+                await asyncio.sleep(wait)
+                continue
+            hint = f"Retry after {retry_after} seconds." if retry_after.isdecimal() else "Retry later."
+            if "api_key" not in query:
+                hint += " This request was anonymous; configure OPENALEX_API_KEY in the api file."
+            raise RuntimeError(f"OpenAlex HTTP 429 for {path}: rate limited. {hint}")
 
     async def get_author_work_candidates(self, author_id: str, limit: int) -> tuple[dict, list]:
         author_id = parse_openalex_author_id(author_id)

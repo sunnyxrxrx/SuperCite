@@ -106,7 +106,7 @@ async def index(request: Request):
 # ==================== API路由 ====================
 @app.get("/api/config")
 async def get_config():
-    return config_manager.get().model_dump()
+    return config_manager.get().model_dump(exclude={"openalex_api_key"})
 
 
 class ConfigUpdate(BaseModel):
@@ -187,6 +187,7 @@ async def get_providers():
 async def save_config(config: ConfigUpdate):
     try:
         data = config.model_dump()
+        data["openalex_api_key"] = config_manager.get().openalex_api_key
         new_config = AppConfig(**data)
         config_manager.save(new_config)
         return {"status": "success", "message": "配置已保存"}

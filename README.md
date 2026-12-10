@@ -20,10 +20,11 @@ python scripts/setup_s2and_assets.py
 
 ## 配密钥
 
-在项目根目录的 `api` 文件里填写密钥，不加引号。没有 Semantic Scholar 密钥就省略第二行：
+在项目根目录的 `api` 文件里填写密钥，不加引号。没有 Semantic Scholar 密钥就省略第三行：
 
 ```dotenv
 DEEPSEEK_API_KEY=你的实际密钥
+OPENALEX_API_KEY=你的实际密钥
 S2_API_KEY=你的SemanticScholar密钥（可选）
 ```
 

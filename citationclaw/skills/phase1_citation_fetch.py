@@ -110,7 +110,8 @@ class CitationFetchSkill:
         identifier = kwargs.get("paper_id") or kwargs.get("title") or kwargs.get("url")
         if not identifier:
             raise ValueError(f"{label} citation collection requires a target work.")
-        client = OpenAlexClient() if openalex else S2Client(api_key=ctx.config.s2_api_key or None)
+        client = (OpenAlexClient(api_key=ctx.config.openalex_api_key) if openalex
+                  else S2Client(api_key=ctx.config.s2_api_key or None))
         try:
             target = kwargs.get("target_metadata")
             if not target:
