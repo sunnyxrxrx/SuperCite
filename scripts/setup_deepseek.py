@@ -24,6 +24,8 @@ def read_credentials(path: Path) -> dict[str, str]:
         "s2": "s2",
         "s2_api_key": "s2",
         "semantic_scholar_api_key": "s2",
+        "openalex": "openalex",
+        "openalex_api_key": "openalex",
         "scraper": "scraper",
         "scraperapi": "scraper",
         "scraper_api_key": "scraper",
@@ -210,6 +212,7 @@ def check_api(key: str, model: str, check_web: bool) -> bool:
 
 def configure(
     key: str, model: str, scraper_key: str | None = None, *, s2_key: str | None = None,
+    openalex_key: str | None = None,
 ):
     sys.path.insert(0, str(ROOT))
     from citationclaw.app.config_manager import ConfigManager
@@ -232,6 +235,8 @@ def configure(
         updates["scraper_api_keys"] = [scraper_key]
     if s2_key:
         updates["s2_api_key"] = s2_key
+    if openalex_key:
+        updates["openalex_api_key"] = openalex_key
     manager.update(**updates)
     os.chmod(manager.config_path, 0o600)
     print(json.dumps({
@@ -242,6 +247,7 @@ def configure(
         "test_mode": False,
         "scraperapi_configured": bool(manager.get().scraper_api_keys),
         "s2_configured": bool(manager.get().s2_api_key),
+        "openalex_configured": bool(manager.get().openalex_api_key),
     }))
 
 
@@ -267,7 +273,8 @@ def main():
         if not check_scraper(scraper_key):
             raise SystemExit(1)
     if args.configure:
-        configure(key, args.model, scraper_key, s2_key=credentials.get("s2"))
+        configure(key, args.model, scraper_key, s2_key=credentials.get("s2"),
+                  openalex_key=credentials.get("openalex"))
     if not (args.check or args.check_web or args.check_scraper or args.configure):
         parser.error("Choose --check, --check-web, --check-scraper, or --configure.")
 

@@ -21,9 +21,9 @@ def write_json(path: Path, data) -> None:
 
 
 async def prepare(author_id: str, top_n: int) -> int:
-    from citationclaw.app.config_manager import DATA_DIR
+    from citationclaw.app.config_manager import ConfigManager, DATA_DIR
 
-    catalog = OpenAlexClient()
+    catalog = OpenAlexClient(api_key=ConfigManager().get().openalex_api_key)
     try:
         author, works = await catalog.get_author_work_candidates(author_id, top_n)
     finally:
