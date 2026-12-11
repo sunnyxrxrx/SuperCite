@@ -96,12 +96,9 @@ python -m citationclaw --host 127.0.0.1 --port 8000 --no-browser
 
 ## 增强模块：学者身份核验与代表作评估（`enhance/`）
 
-原五阶段流水线回答"这篇论文被谁引用了"。`enhance/` 增加的是相反方向的问题：
-**"这个人是谁，他最有代表性的工作是哪几篇，判断依据是否站得住"**。
+增强模块想要解决：**"这个人是谁，他最有代表性的工作是哪几篇，判断依据是否站得住"**。
 
-新代码集中在 `citationclaw/enhance/`。`citationclaw/core/` 只改了三个判定点，原因是
-**学者层级原先有三份互不一致的实现**（解析阶段、导出阶段、看板显示各一套关键词匹配），
-无论在哪一处单独打补丁，另外两处仍会产出矛盾结果：
+新代码集中在 `citationclaw/enhance/`。`citationclaw/core/` 
 
 | 文件 | 改动 | 理由 |
 |---|---|---|
@@ -132,131 +129,9 @@ scripts/
 └── merge_into_baseline.py       并回结果目录并注入 dashboard
 ```
 
-### 依赖变更说明
+## 一条命令跑完
 
-`pyproject.toml` 的 `dependencies` **未改动**——身份消歧与代表作评估只用标准库与原项目已有依赖。
-画图需要 `matplotlib` / `numpy`，中英文重名合并建议装 `pypinyin`（缺失时该功能自动关闭，
-不影响其余判定），测试需要 `pytest`，一并放在 `requirements-enhance.txt`：
-
-```bash
-python -m pip install -r requirements-enhance.txt
-```
-
-### 运行前提
-
-密钥沿用原项目方式：项目根目录 `api` 文件或同名环境变量（环境变量优先）。
-
-```dotenv
-OPENALEX_API_KEY=你的实际密钥
-```
-
-`enhance/net.py` 自己解析 `api` 文件，不经过 `scripts/setup_deepseek.py`，
-因此即使 `api` 里只有 `OPENALEX_API_KEY` 也能直接跑（该脚本只认 DeepSeek 相关标签，
-遇到未知标签会报 `Unknown credential label`，这是既有行为，本模块未修改它）。
-
-### 1. 身份消歧与职位核验
-
-```bash
-python scripts/run_identity_resolution.py \
-  --author-id A5043098653 \
-  --name "Kai Yu" --name-zh 俞凯 \
-  --orcid 0000-0002-7102-9826 \
-  --homepage "https://x-lance.sjtu.edu.cn/~kaiyu/" \
-  --affiliation "Shanghai Jiao Tong University" \
-  --direction "speech recognition" \
-  --out "output/identity"
-```
-
-输出四个文件：
-
-| 文件 | 内容 |
-|---|---|
-| `scholar_identity.json` | 合并后的实体、合并边（含锚点/信号/冲突）、分级结果、数据源状态、统计口径 |
-| `scholar_aliases.csv` | 姓名与别名（英文/拼音/中文/缩写），每条带来源 |
-| `scholar_positions.csv` | 职位/荣誉/奖项/服务任职，字段含 `category`、`status`、年份、`source_url`、`verification_time`、`confidence` |
-| `identity_verification_report.md` | 人读报告：实体、合并决策、职位冲突、分级依据、方法与局限 |
-
-判定原则：ORCID / OpenAlex 作者 ID / 个人主页任一锚点一致即合并；无锚点时要求
-综合分 ≥0.62 **且** 至少 2 项非姓名证据（机构、方向、共同作者、标识符）；姓名单项权重上限 0.10；
-ID 冲突直接判为不同人；仅同名无其他证据进入 `review` 人工队列，**不合并**。
-
-### 2. 代表作评估
-
-```bash
-python scripts/run_paper_evaluation.py \
-  --author-id A5043098653 \
-  --name "Kai Yu" \
-  --baseline-dir "data/scholar-result-20261210_214932_091843" \
-  --k 8 --pool-size 25 \
-  --out "output/papers"
-```
-
-`--baseline-dir` 指向原流水线某次运行的结果目录，用于只读取 `scholar_citing_desc.jsonl`
-里的段落级施引证据（不重新抓取、不写入）。省略该参数时"后续研究影响"维度退化为 N/A。
-
-输出五个文件：
-
-| 文件 | 内容 |
-|---|---|
-| `all_papers.csv` | 全部作品（去重后），含版本合并说明 |
-| `candidate_papers.csv` | 候选池 25 篇，标注来自哪几条候选路径 |
-| `paper_scores.csv` | 逐维得分、依据、覆盖率、置信度 |
-| `selected_7_8_papers.json` | 代表作 7–8 篇，含"为什么入选/贡献/影响/后续使用/对比"与证据引用 |
-| `selection_report.md` | 人读报告：候选池构成、逐维评分、MMR 选择轨迹、局限 |
-| `figure_data.json` | 画图用的聚合数据（供 `make_figures.py` 读取） |
-
-计分口径：六维固定权重（学术影响力 25 / 原创性与创新性 20 / 后续研究影响 20 / 学术认可度 15 /
-研究贡献 10 / 持续影响力 10）；引用量、年均引用、归一化引用合成为**一个**复合指标，不重复计权；
-拿不到证据的维度记 N/A（不补分），并按 `总分 = 质量分 ×(0.6+0.4×覆盖率)` 施加覆盖率折扣。
-
-### 3. 图表与报告
-
-```bash
-python scripts/make_figures.py \
-  --data "output/papers/figure_data.json" \
-  --out  "output/plot"
-
-python scripts/make_report.py \
-  --data     "output/papers/figure_data.json" \
-  --selected "output/papers/selected_7_8_papers.json" \
-  --out      "output/plot"
-```
-
-产出 `fig1`–`fig6` 六张 PNG、图册 `index.html`（图片内嵌，单文件可分享）、
-解读报告 `report.html` / `report.md`。图与报告中的数字全部由真实运行结果现算，无模拟数据；
-Windows 下若中文显示为方块，脚本会自动在 `Microsoft YaHei / SimHei / Noto Sans CJK` 中挑选可用字体。
-
-### 4. 并回 Baseline 结果目录
-
-```bash
-python scripts/merge_into_baseline.py \
-  --result-dir "data/scholar-result-20261210_214932_091843" \
-  --identity   "output/identity/scholar_identity.json" \
-  --papers     "output/papers/selected_7_8_papers.json" \
-  --figures    "output/plot" \
-  --replace
-```
-
-三件事：
-
-1. 把身份与代表作产物复制到 `<result-dir>/enhancement/`，图表进 `enhancement/plot/`；
-2. 生成 `expression_repairs.json`（每条修补的规则、前后值、证据原句）与
-   `enhance_manifest.json`（输入输出路径、替换前后的 sha256、文件清单）；
-3. 在 `scholar_dashboard.html` 顶部注入“身份核验”与“代表作评价”两个区块，
-   颜色与字号取自该页已有的 CSS 变量，不引入第二套主题。
-
-不加 `--replace` 时只写 `scholar_dashboard.enhanced.html`，原文件不动；加了则先把原文件
-存到 `enhancement/scholar_dashboard.baseline.html` 再覆盖。重复执行会先删旧区块再插入，
-多次运行结果一致（`enhance_manifest.json` 的 `dashboard_sha256.before` 记录被替换的版本）。
-
-表述修补只改写法、不改事实：`Paper Award` 按证据句还原为 `Best Paper Award`，
-招生语句不再被算成本人教育经历，主席与理事任职的机构从证据句补齐，
-同机构的 `Professor` 与 `Distinguished Professor` 合并为一条。每处修改都进
-`expression_repairs.json`，可逐条回查。
-
-### 5. 一条命令跑完
-
-主流程在 Baseline 产出结果目录后自动接上增强，不必再手工执行四个脚本：
+主流程在 Baseline 产出结果目录后自动接上增强：
 
 ```bash
 python scripts/run_scholar_pipeline.py \
@@ -302,32 +177,6 @@ python scripts/run_scholar_pipeline.py \
   来源既无时态也无年份的记“未载明”；
 - 奖项按原文还原全名（`ISCA Computer Speech and Language Best Paper Award`），
   不被压缩成统一的 `Paper Award`。
-
-### 6. 测试
-
-```bash
-# 把测试目录指向仓库根（或设 CITATIONCLAW_ROOT 环境变量）
-python -m pytest test_enhance -q
-```
-
-当前 95 项：中英文身份合并、相似姓名不误合并、当前/历史职位区分、荣誉不误归职位、
-论文版本去重、评分可追溯、代表作方向覆盖、API 失败降级、表述修补与注入幂等，
-以及学者层级判定（非人名剔除、否定句、`Fellow of X` 语序、人才计划全称、
-省级人才不计、导出与看板的交接、编排命令拼装）、年份口径（机构起始年标注依据、
-头衔前年份回填、招生语句剔除、奖项全名还原）。
-`test_05_baseline.py` 会实际执行 `scripts/run_scholar.py --help`，并用 `git status`
-断言除上表三个文件外 `core/`、`skills/`、`app/`、`pyproject.toml` 无改动。
-
-### 7. 已知限制
-
-- 引用数据是 OpenAlex 快照，分数只在同一批次内可比；跨时间点做绝对比较没有意义。
-- 仅依靠开放获取全文判断原创性，拿不到全文的论文该维度为 N/A（本期 25 篇候选里 14 篇可得）。
-- 方向标签由主题关键词规则映射，不做语义聚类；未命中的主题保留 OpenAlex 原始英文名。
-- 姓名匹配沿用 Baseline 的 `names_match`（姓氏取末词），因此 `"Kai Yu"` 与 `"Yu Kai"` 不匹配；
-  enhance 层通过别名表覆盖倒装写法，而不是改动 Baseline 函数。
-- 机构识别对英文机构是通用规则，中文机构仍以已知名单为主：无约束的中文通配会把
-  "他在清华大学"整段吞进来，抽错比抽不到更糟，缺机构时回落到目标学者的已知机构。
-- 中英文重名合并依赖 `pypinyin`；未安装时只合并同名同机构的记录，不做跨语种合并。
 
 ## 附录：Git 协作
 
