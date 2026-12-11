@@ -1,11 +1,5 @@
 """增强阶段的编排入口：身份核验 → 代表作评价 → 图表 → 并回看板。
 
-主流程（``scripts/run_scholar_pipeline.py``）在 Baseline 产出结果目录后调用
-``run``，因此命令行只有一条，产物目录与手工执行时一致。
-
-编排只做调用与串接，具体计算在 ``enhance.identity`` / ``enhance.papers`` /
-``enhance.scholar_table`` 里；缺依赖或缺少输入时记录原因并降级，
-不编造结果。
 """
 from __future__ import annotations
 
@@ -47,19 +41,6 @@ def _call(args: list[str], log, label: str) -> None:
 
 def run(result_dir: Path, selection: dict, *, log=print, homepage: str = "",
         papers_k: int = 8, skip_papers: bool = False) -> dict:
-    """在已有结果目录上执行完整增强，并覆盖 ``scholar_dashboard.html``。
-
-    Args:
-        result_dir: Baseline 结果目录（须已含 dashboard 与知名学者表）。
-        selection: ``selected_publications.json`` 的内容。
-        log: 日志函数。
-        homepage: 目标学者主页，可选；缺失时身份核验只用数据库来源。
-        papers_k: 代表作篇数（7–8）。
-        skip_papers: 跳过代表作评价（只做身份核验与看板同步）。
-
-    Returns:
-        各阶段状态与产物路径，写入 ``run_manifest.json`` 的 ``enhancement`` 字段。
-    """
 
     result_dir = Path(result_dir)
     author = selection.get("author") or {}
