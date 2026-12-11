@@ -27,7 +27,14 @@ CATEGORY_LABEL = {
 STATUS_LABEL = {
     "current": "在任",
     "former": "已结束",
-    "unverified": "待核验",
+    "unverified": "未载明",
+}
+
+# 荣誉与奖项不适用"在任/已结束"，按类别给固定说法。
+CATEGORY_STATUS_LABEL = {
+    "honor": "获得",
+    "award": "获奖",
+    "education": "已毕业",
 }
 
 GROUP_ORDER = [
@@ -105,15 +112,24 @@ def _source_label(name: str) -> str:
     }.get(name, name)
 
 
-def _year_span(start: object, end: object) -> str:
+def _year_span(start: object, end: object, status: str = "", category: str = "",
+               basis: str = "") -> str:
+    """年份列：区间写全，只有起点时按记录性质区分，来源未给出时写"未载"。"""
+
     first, last = _text(start), _text(end)
     if first and last:
-        return f"{first}–{last}"
-    if first:
-        return f"{first}–"
-    if last:
-        return f"–{last}"
-    return "—"
+        span = f"{first}–{last}"
+    elif first and category in {"education", "service_role", "honor", "award"}:
+        # 学位是时点事件；学术任职的单个年份多指某届会议（"ICASSP 2025"），不写成开放区间。
+        span = first
+    elif first:
+        span = f"{first} 起"
+    elif last:
+        span = f"至 {last}"
+    else:
+        span = "未载"
+    # † 表示年份来自"某年加入/创立该机构"的表述，而非该头衔单独的授予年。
+    return f"{span}†" if basis == "institution" and first else span
 
 
 def polish_positions(positions: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -229,7 +245,7 @@ def _merge_same_role(records: list[dict], log: list[dict]) -> list[dict]:
 
 
 def group_positions(records: list[dict]) -> dict[str, list[dict]]:
-    """按展示顺序分组，组内按年份倒序、待核验条目靠后。"""
+    """按展示顺序分组，组内按在任优先、年份倒序排列，状态未载明的排在同组末尾。"""
 
     groups: dict[str, list[dict]] = {key: [] for key, _, _ in GROUP_ORDER}
     for item in records:
@@ -300,6 +316,14 @@ def identity_digest(payload: dict) -> dict:
             if label not in sources:
                 sources.append(label)
 
+    flat = [item for rows in groups.values() for item in rows]
+    year_notes = {
+        # 奖项的授予年份来源页通常不写，不计入"缺年份"。
+        "unknown": len([r for r in flat if not r.get("start_year") and not r.get("end_year")
+                        and r.get("category") != "award"]),
+        "institution_based": len([r for r in flat if r.get("year_basis") == "institution"]),
+    }
+
     return {
         "name_zh": name_zh,
         "name_en": name_en,
@@ -314,6 +338,7 @@ def identity_digest(payload: dict) -> dict:
         "groups": groups,
         "sources": sources,
         "stats": stats,
+        "year_notes": year_notes,
         "repairs": repairs,
         "generated_at": _text(payload.get("generated_at")),
         "verification_time": _text((records[0].get("verification_time") if records else "") or ""),
@@ -431,15 +456,19 @@ def render_style() -> str:
 .enh-tag { display:inline-block; font-size:11px; padding:1px 8px; border-radius:10px;
   background:var(--teal-light); color:var(--teal); }
 .enh-tag.warn { background:var(--amber-light); color:var(--amber); }
+.enh-tag.muted { background:var(--bg2); color:var(--text-light); }
 .enh-note { font-size:11.5px; color:var(--text-light); margin-top:14px; line-height:1.8; }
 .enh-note code { font-family:ui-monospace,Consolas,monospace; color:var(--text-muted); }
 @media (max-width:720px) { .enh-wrap { padding:24px 18px 0; } .enh-card { padding:20px 18px; } }
 </style>"""
 
 
-def _status_tag(status: str) -> str:
-    label = STATUS_LABEL.get(_text(status), _text(status) or "—")
-    css = "enh-tag" if status in {"current", "former"} else "enh-tag warn"
+def _status_tag(status: str, category: str = "") -> str:
+    fixed = CATEGORY_STATUS_LABEL.get(category)
+    if fixed:
+        return f'<span class="enh-tag">{_esc(fixed)}</span>'
+    label = STATUS_LABEL.get(_text(status), _text(status) or "未载明")
+    css = "enh-tag" if status in {"current", "former"} else "enh-tag muted"
     return f'<span class="{css}">{_esc(label)}</span>'
 
 
@@ -449,12 +478,16 @@ def _position_table(rows: list[dict]) -> str:
     body = []
     for item in rows:
         source = _domain(_text(item.get("source_url")))
+        category = _text(item.get("category"))
+        year_cell = _year_span(item.get("start_year"), item.get("end_year"),
+                               _text(item.get("status")), category,
+                               _text(item.get("year_basis")))
         body.append(
             "<tr>"
             f"<td>{_esc(_text(item.get('title')) or '—')}</td>"
             f"<td>{_esc(_text(item.get('institution')) or '—')}</td>"
-            f"<td>{_esc(_year_span(item.get('start_year'), item.get('end_year')))}</td>"
-            f"<td>{_status_tag(_text(item.get('status')))}</td>"
+            f"<td>{_esc(year_cell)}</td>"
+            f"<td>{_status_tag(_text(item.get('status')), category)}</td>"
             f"<td>{_esc(source or '—')}</td>"
             "</tr>"
         )
@@ -489,6 +522,10 @@ def render_identity_section(payload: dict) -> str:
         blocks.append(f"<h3>{_esc(title)}</h3>{_position_table(rows)}")
 
     source_text = "、".join(digest["sources"][:8])
+    year_note = "年份取自来源原文；「未载」表示来源页未给出起止年份，按原文保留。"
+    if digest["year_notes"]["institution_based"]:
+        year_note += ("† 表示年份取自该机构的起始表述（如「2012 年加入上海交通大学」），"
+                      "不是该头衔单独的授予年。")
     note = (
         f"核验时间 {_esc(digest['verification_time'][:10] or digest['generated_at'][:10] or '—')}　·　"
         f"数据源：{source_text}"
@@ -504,6 +541,7 @@ def render_identity_section(payload: dict) -> str:
         f'<p class="enh-lead">{_esc(digest["lead"])}</p>'
         f'<div class="enh-kpis">{kpis}</div>'
         + "".join(blocks)
+        + f'<p class="enh-note">{year_note}</p>'
         + f'<p class="enh-note">{note}</p>'
         "</div></section>"
     )

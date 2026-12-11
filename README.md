@@ -99,8 +99,17 @@ python -m citationclaw --host 127.0.0.1 --port 8000 --no-browser
 原五阶段流水线回答"这篇论文被谁引用了"。`enhance/` 增加的是相反方向的问题：
 **"这个人是谁，他最有代表性的工作是哪几篇，判断依据是否站得住"**。
 
-新增代码全部在独立目录，**不修改** `citationclaw/core/`、`citationclaw/skills/`、`citationclaw/app/`
-与 `pyproject.toml`，因此原命令（`scripts/run_scholar.py` 等）行为不变。
+新代码集中在 `citationclaw/enhance/`。`citationclaw/core/` 只改了三个判定点，原因是
+**学者层级原先有三份互不一致的实现**（解析阶段、导出阶段、看板显示各一套关键词匹配），
+无论在哪一处单独打补丁，另外两处仍会产出矛盾结果：
+
+| 文件 | 改动 | 理由 |
+|---|---|---|
+| `core/exporter.py` | `tag_scholar` 改为调用 `enhance.scholars.level_for` | 层级列是 xlsx、院士/Fellow 人数、层级图的唯一来源，在这里归一，下游自动一致 |
+| `core/scholar_search_agent.py` | 解析时校验姓名；分级改为调用同一规则 | 模型的行文（如"经逐条网络搜索核实"）原先会被当成学者写入结果 |
+| `core/dashboard_generator.py` | 空层级显示为"未达判定标准"；图表增加该档位 | 原先把"没有证据"默认显示成"知名学者"，是误标的直接原因 |
+
+`skills/`、`app/`、`pyproject.toml` 未改动。
 
 ```
 citationclaw/enhance/
@@ -110,6 +119,9 @@ citationclaw/enhance/
 ├── papers.py     版本去重、六路候选池、100 分多维评分、MMR 选样
 ├── evidence.py   开放全文贡献句抽取 + 复用 Baseline 的段落级施引证据
 ├── wording.py    表述修补（奖项名、任职机构、教育误抽）与 dashboard 区块渲染
+├── scholars.py   学者层级判定唯一实现：姓名校验、荣誉拆分、否定感知、中英文重名合并
+├── scholar_table.py  「知名学者画像一览」重建与计数/层级图同步
+├── pipeline.py   一条命令的编排入口（主流程调用）
 └── reports.py    身份核验报告与选样报告渲染
 
 scripts/
@@ -123,7 +135,8 @@ scripts/
 ### 依赖变更说明
 
 `pyproject.toml` 的 `dependencies` **未改动**——身份消歧与代表作评估只用标准库与原项目已有依赖。
-只有画图需要 `matplotlib` / `numpy`，测试需要 `pytest`，因此单独放在 `requirements-enhance.txt`：
+画图需要 `matplotlib` / `numpy`，中英文重名合并建议装 `pypinyin`（缺失时该功能自动关闭，
+不影响其余判定），测试需要 `pytest`，一并放在 `requirements-enhance.txt`：
 
 ```bash
 python -m pip install -r requirements-enhance.txt
@@ -241,26 +254,80 @@ python scripts/merge_into_baseline.py \
 同机构的 `Professor` 与 `Distinguished Professor` 合并为一条。每处修改都进
 `expression_repairs.json`，可逐条回查。
 
-### 5. 测试
+### 5. 一条命令跑完
+
+主流程在 Baseline 产出结果目录后自动接上增强，不必再手工执行四个脚本：
+
+```bash
+python scripts/run_scholar_pipeline.py \
+  --selection-file "data/scholar-result-xxx/selected_publications.json"
+```
+
+- 默认执行：身份核验 → 代表作评价 → 图表 → 并回看板（含「知名学者画像一览」重建），
+  产物写入 `<result-dir>/enhancement/`，过程文件在 `<result-dir>/_enhance/`；
+- `--no-enhance` 只跑 Baseline；
+- `--target-homepage https://…` 提供主页时身份核验多一路来源；不提供则只用 OpenAlex / ORCID / S2，
+  报告里会注明来源范围，不臆测头衔；
+- `--enhance-papers 7` 调整代表作篇数；
+- 增强阶段出错不推翻 Baseline 结果，原因写进 `run_manifest.json` 的 `enhancement` 字段。
+
+### 学者层级判定口径
+
+层级判定只有一份实现（`enhance/scholars.py`），解析、导出、看板三处共用：
+
+| 层级 | 判定依据（荣誉原文命中即成立） |
+|---|---|
+| 两院院士 | 中国科学院院士、中国工程院院士（含外籍）、两院院士 |
+| 其他院士 | 其他国家级科学院/工程院院士、`Fellow of the … Academy`、NAE / NAS / FRS |
+| 重大奖项 | 图灵奖、诺贝尔奖、菲尔兹奖、沃尔夫奖、阿贝尔奖、国家三大奖、Best Paper（入围不计） |
+| Fellow | IEEE / ACM / ACL / AAAI / ISCA / IAPR / CCF 等学会 Fellow，兼容 `Fellow of the IEEE` 语序 |
+| 国家级人才 | 杰青、优青、长江学者、万人计划（全称与简称都认；省市级不计） |
+| 知名机构核心 | 顶级机构的首席科学家、研究副总裁、实验室主任 |
+| 大学领导层 | 校长、院长、系主任、Dean |
+| 未达判定标准 | 以上都不成立，或荣誉串本身是否定句 |
+
+- 否定感知：`无 / 未 / 不符合 / 未确认 / 已排除` 所在子句不产生正向层级；
+- 同一人多条荣誉取优先级最高的一项；中英文写法按拼音归一键 + 机构一致性合并，
+  展示为 `张亚勤（Ya-Qin Zhang）`，同一拼音但机构不同的按两个人处理；
+- 空层级不再写成"知名学者"，一律显示"未达判定标准"，且不计入院士/Fellow 人数；
+- 已有结果目录可用 `python scripts/merge_into_baseline.py … --sync-scholars` 重建表格、
+  层级图与页面上的人数，不重跑大模型。
+
+### 年份与状态口径
+
+- 年份按原文读：`2019–2024`、`2019–present`、`2019 年至今` 都算区间；教育经历只写授予年（`2006`）；
+- “2012 年加入/创立某机构”记为该机构的起始年，挂到同机构的现任职位上，页面显示 `2012 起†`，
+  脚注说明它不是头衔单独的授予年；来源页没写年份的记 `未载`，不做推算；
+- 状态列按类别给词：职位为在任/已结束，荣誉为获得，奖项为获奖，学位为已毕业；
+  来源既无时态也无年份的记“未载明”；
+- 奖项按原文还原全名（`ISCA Computer Speech and Language Best Paper Award`），
+  不被压缩成统一的 `Paper Award`。
+
+### 6. 测试
 
 ```bash
 # 把测试目录指向仓库根（或设 CITATIONCLAW_ROOT 环境变量）
 python -m pytest test_enhance -q
 ```
 
-覆盖九项：中英文身份合并、相似姓名不误合并、当前/历史职位区分、荣誉不误归职位、
-论文版本去重、评分可追溯、代表作方向覆盖、API 失败降级、原流水线未被破坏。
-其中最后一项会实际执行 `scripts/run_scholar.py --help` 并用 `git status` 断言
-`core/`、`skills/`、`app/`、`pyproject.toml` 无修改。
-`test_06_wording.py` 另有 9 项，覆盖表述修补规则、HTML 转义与注入幂等。
+当前 95 项：中英文身份合并、相似姓名不误合并、当前/历史职位区分、荣誉不误归职位、
+论文版本去重、评分可追溯、代表作方向覆盖、API 失败降级、表述修补与注入幂等，
+以及学者层级判定（非人名剔除、否定句、`Fellow of X` 语序、人才计划全称、
+省级人才不计、导出与看板的交接、编排命令拼装）、年份口径（机构起始年标注依据、
+头衔前年份回填、招生语句剔除、奖项全名还原）。
+`test_05_baseline.py` 会实际执行 `scripts/run_scholar.py --help`，并用 `git status`
+断言除上表三个文件外 `core/`、`skills/`、`app/`、`pyproject.toml` 无改动。
 
-### 6. 已知限制
+### 7. 已知限制
 
 - 引用数据是 OpenAlex 快照，分数只在同一批次内可比；跨时间点做绝对比较没有意义。
 - 仅依靠开放获取全文判断原创性，拿不到全文的论文该维度为 N/A（本期 25 篇候选里 14 篇可得）。
 - 方向标签由主题关键词规则映射，不做语义聚类；未命中的主题保留 OpenAlex 原始英文名。
 - 姓名匹配沿用 Baseline 的 `names_match`（姓氏取末词），因此 `"Kai Yu"` 与 `"Yu Kai"` 不匹配；
   enhance 层通过别名表覆盖倒装写法，而不是改动 Baseline 函数。
+- 机构识别对英文机构是通用规则，中文机构仍以已知名单为主：无约束的中文通配会把
+  "他在清华大学"整段吞进来，抽错比抽不到更糟，缺机构时回落到目标学者的已知机构。
+- 中英文重名合并依赖 `pypinyin`；未安装时只合并同名同机构的记录，不做跨语种合并。
 
 ## 附录：Git 协作
 

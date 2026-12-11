@@ -142,7 +142,7 @@ def render_identity_report(payload: dict) -> str:
             ["职位/称谓", "机构", "状态", "起", "止", "来源", "置信度", "证据原文"],
             [[
                 row["title"], row["institution"] or "—",
-                {"current": "现任", "former": "历任", "unverified": "待核验"}.get(row["status"], row["status"]),
+                {"current": "现任", "former": "历任", "unverified": "未载明"}.get(row["status"], row["status"]),
                 row["start_year"] or "—", row["end_year"] or "—",
                 row["source_url"], _fmt(row["confidence"], 2), row["evidence_quote"],
             ] for row in subset],
@@ -178,7 +178,7 @@ def render_identity_report(payload: dict) -> str:
     lines.append("\n## 8. 方法与局限\n")
     for note in payload.get("notes", []):
         lines.append(f"- {note}")
-    lines.append("- 本报告不包含任何未经来源支持的推断；标注「待核验」的条目需要人工确认后才能当作现任职位使用。")
+    lines.append("- 本报告不包含任何未经来源支持的推断；标注「未载明」的条目表示来源未给出时效或年份，未做推算。")
     lines.append("- 个人主页为学者自述来源，机构页为第三方佐证；两者冲突时以机构页为准并计入冲突数。\n")
     return "\n".join(lines)
 

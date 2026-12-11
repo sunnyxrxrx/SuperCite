@@ -173,7 +173,12 @@ class ScholarSearchAgent:
                 r.honors = self._clean_field(lines[4]) if len(lines) > 4 else ""
 
                 # Skip if name looks like an explanation, not a person
+                from citationclaw.enhance import scholars as _scholars
+
                 if not r.name or any(k in r.name for k in ["判定", "说明", "理由", "注："]):
+                    continue
+                if not _scholars.is_person_name(r.name):
+                    self._log(f"    ⚠ 跳过非人名记录: {r.name[:30]}")
                     continue
 
                 r.tier = self._determine_tier(r)
@@ -341,34 +346,27 @@ class ScholarSearchAgent:
         return keys
 
     def _determine_tier(self, scholar: ScholarResult) -> str:
-        """Determine scholar tier from their honors and position."""
-        text = f"{scholar.honors} {scholar.position}".lower()
-        if any(k in text for k in ["院士", "academician", "nae", "nas member", "frs",
-                                    "fellow of the royal society", "欧洲科学院"]):
-            return "Academician"
-        if any(k in text for k in ["ieee fellow", "acm fellow", "acl fellow", "aaai fellow",
-                                    "aps fellow", "rsc fellow", "acs fellow",
-                                    "ifac fellow", "asme fellow", "aaas fellow",
-                                    "iapr fellow", "isca fellow", "incose fellow",
-                                    "iet fellow", "aaia fellow"]):
-            return "Fellow"
-        if any(k in text for k in ["turing", "图灵", "nobel", "诺贝尔", "fields medal",
-                                    "国家最高科学技术奖", "国家科技进步", "国家自然科学奖",
-                                    "国家技术发明奖", "wolf prize", "沃尔夫奖",
-                                    "abel prize", "阿贝尔奖"]):
-            return "Major Award Winner"
-        if any(k in text for k in ["杰青", "长江", "优青", "万人计划"]):
-            return "National Talent (China)"
-        if any(k in text for k in ["chief scientist", "首席科学家", "vp of research",
-                                    "研究副总裁", "lab director", "实验室主任",
-                                    "distinguished scientist"]):
-            return "Industry Leader"
-        if any(k in text for k in ["校长", "院长", "president", "dean"]):
-            return "University Leadership"
-        # If we got this far with honors text, it's likely notable
-        if scholar.honors and len(scholar.honors) > 5:
-            return "Notable Scholar"
-        return ""
+        """Determine scholar tier from their honors and position.
+
+        判定交给 ``enhance.scholars``：带否定感知、兼容 ``Fellow of the X`` 语序、
+        识别人才计划全称。返回值沿用本模块原有词汇，避免影响下游字段。
+        """
+        from citationclaw.enhance import scholars as _scholars
+
+        tier, _ = _scholars.derive_tier(scholar.honors or "", scholar.position or "")
+        mapping = {
+            _scholars.TIER_ACADEMICIAN_CN: "Academician",
+            _scholars.TIER_ACADEMICIAN_OTHER: "Academician",
+            _scholars.TIER_FELLOW: "Fellow",
+            _scholars.TIER_AWARD: "Major Award Winner",
+            _scholars.TIER_TALENT: "National Talent (China)",
+            _scholars.TIER_INDUSTRY: "Industry Leader",
+            _scholars.TIER_LEADERSHIP: "University Leadership",
+        }
+        if tier in mapping:
+            return mapping[tier]
+        # 未达判定标准：保留档案以便复核，但层级交由导出环节标为“未达判定标准”。
+        return "Notable Scholar" if scholar.honors and len(scholar.honors) > 5 else ""
 
     async def close(self):
         if self._client:

@@ -403,13 +403,20 @@ CURRENT_YEAR = datetime.now(timezone.utc).year
 
 NEGATION_MARKERS = ("无", "没有", "不是", "未", "非", "not ", "no ", "n/a", "无（")
 
+# 招生/招聘语句里出现的 "PhD/master students" 不是本人的学位记录。
+RECRUITMENT_HINT = re.compile(
+    r"looking for|we are recruiting|positions? available|prospective students|"
+    r"招生|招聘|招募|欢迎.{0,10}(?:报考|申请)",
+    re.IGNORECASE,
+)
+
 POSITION_RULES = [
     # (rule_id, regex, category, 规范化标题, 优先级)
     # 优先级用于消解重叠匹配：高分规则命中的区间内，低分规则不再重复计入，
     # 避免 "Distinguished Professor" 同时产生 "Professor" 记录。
     ("distinguished_professor", r"distinguished professor|特聘教授", "current_position", "Distinguished Professor", 10),
     ("lab_head", r"head of the [^.;,]{3,60}?lab|实验室主任|实验室\s*主任", "current_position", "Head of Laboratory", 9),
-    ("institute_director", r"director of the [^.;,]{3,60}?institute|研究所所长|院长", "current_position", "Director of Institute", 9),
+    ("institute_director", r"director of (?:the )?[^.;,]{3,60}?institute|研究所所长|院长", "current_position", "Director of Institute", 9),
     ("chief_scientist", r"chief scientist|首席科学家", "current_position", "Chief Scientist", 8),
     ("co_founder", r"co-?founder|联合创始人", "current_position", "Co-founder", 8),
     ("professor", r"\bprofessor\b|教授|博导", "current_position", "Professor", 1),
@@ -424,12 +431,23 @@ POSITION_RULES = [
     ("bachelor", r"\bbachelor\b|master'?s? degree|本科学位|硕士学位", "education", "Bachelor / Master", 3),
 ]
 
-INSTITUTION_PATTERN = re.compile(
-    r"((?:Shanghai Jiao Tong University|University of Cambridge|Cambridge University|Tsinghua University|"
+_KNOWN_INSTITUTIONS = (
+    r"Shanghai Jiao Tong University|University of Cambridge|Cambridge University|Tsinghua University|"
     r"AISpeech|Chinese Academy of Sciences|Peking University|Zhejiang University|"
     r"IEEE|ACM|ISCA|CCF|"
-    r"上海交通大学|剑桥大学|清华大学|中国科学院|北京大学|浙江大学|思必驰|中国计算机学会))"
+    r"上海交通大学|剑桥大学|清华大学|中国科学院|北京大学|浙江大学|思必驰|中国计算机学会"
 )
+# 通用机构名：英文机构不再写死名单，换目标学者后仍能认出
+# “University of Edinburgh”“Stanford University”这类写法。
+# 中文机构仍走已知名单：不加约束的通配会把“他在清华大学”整段吞进来，
+# 抽错比抽不到更糟，缺机构时回落到目标学者的已知机构。
+_GENERIC_INSTITUTION = (
+    r"(?:University|Institute|College) of [A-Z][A-Za-z&.'\-]*(?:\s[A-Z][A-Za-z&.'\-]*){0,3}"
+    r"|[A-Z][A-Za-z&.'\-]*(?:\s[A-Z][A-Za-z&.'\-]*){0,3}\s(?:University|Institute|College|Laboratory|Academy)"
+)
+_KNOWN_LIST = frozenset(_KNOWN_INSTITUTIONS.replace("\n", "").split("|"))
+INSTITUTION_PATTERN = re.compile(r"((?:" + _KNOWN_INSTITUTIONS + r")|(?:" + _GENERIC_INSTITUTION + r"))")
+
 
 INSTITUTION_CANONICAL = {
     "上海交通大学": "Shanghai Jiao Tong University",
@@ -443,11 +461,26 @@ INSTITUTION_CANONICAL = {
     "中国计算机学会": "CCF",
 }
 
-YEAR_RANGE = re.compile(r"\((?:19|20)\d{2}\s*[-–—~至]\s*(?:19|20)\d{2}\)|(?:19|20)\d{2}\s*[-–—~至]\s*(?:19|20)\d{2}")
+# 年份区间：`2019–2024`、右端开放的 `2019–present`、中文 `2019 年至今` 都算一条区间。
+YEAR_RANGE = re.compile(
+    r"\((?:19|20)\d{2}\s*[-–—~至]\s*(?:(?:19|20)\d{2}|present|now|today|至今|今)\)"
+    r"|(?:19|20)\d{2}\s*[-–—~至]\s*(?:(?:19|20)\d{2}|present|now|today|至今|今)",
+    re.IGNORECASE,
+)
 YEAR_SINGLE = re.compile(r"(?:since|from|in)\s+((?:19|20)\d{2})|((?:19|20)\d{2})\s*年(?:起|至今)?")
 
-CURRENT_MARKERS = ("currently", "is a ", "am a ", "is the ", "现任", "目前", "现为", "现担任", "现任")
-PAST_MARKERS = ("served as", "used to", "was a ", "曾任", "曾担任", "担任过", "worked as", "此前担任")
+# 机构起始年：主页常以“2012 年回国加入/创立某机构”交代任职起点，而不是逐个头衔注明授予年。
+# 这类句子可以把起始年记到机构名下，供同机构的现任职位引用；没有这类句子就留空。
+JOIN_MARKERS = re.compile(
+    r"\bjoined\b|\bfounded\b|\bfounding\b|\bestablished\b|\bmoved to\b|"
+    r"加入|入职|任教|回国|创立|创建|组建",
+    re.IGNORECASE,
+)
+
+CURRENT_MARKERS = ("currently", "is a ", "is an ", "am a ", "is the ", "am the ",
+                   "serve as", "serves as", "现任", "目前", "现为", "现担任", "任职于", "担任")
+PAST_MARKERS = ("served as", "used to", "was a ", "was an ", "曾任", "曾担任", "担任过",
+                "worked as", "此前担任")
 
 # 这些规则描述高校/研究机构内的学术职位，缺机构时可回落到目标学者已知机构；
 # 企业类头衔（首席科学家、联合创始人）不回落到高校，避免"把企业职位挂到大学名下"。
@@ -476,20 +509,34 @@ def _clauses(sentence: str) -> list[str]:
     return [" ".join(part.split()) for part in parts if part and part.strip()]
 
 
-def _status_for(category: str, sentence: str, start_year: int | None, end_year: int | None) -> tuple[str, float]:
+def _status_for(category: str, sentence: str, start_year: int | None, end_year: int | None,
+                *, context: str = "") -> tuple[str, float]:
+    """判定记录的时效状态。
+
+    ``sentence`` 是头衔所在分句，``context`` 是所在整句：分句常被连接词切走谓语
+    （"as well as the co-founder and chief scientist of AISpeech"），只看分句会把
+    现任职位误判为状态不明，因此分句判不出时回退到整句的时态。
+    """
+
     if category == "education":
         return "former", 0.9
+    if category == "award":
+        # 奖项的授予年份来源页通常不写，状态列按“获奖”渲染，不参与在任/曾任判断。
+        return "unverified", 0.6
     if end_year is not None:
         return ("former" if end_year < CURRENT_YEAR else "current"), 0.9
     lowered = normalize_text(sentence)
+    wider = normalize_text(context or "")
     if category == "honor":
         if any(marker in lowered for marker in ("无", "not ", "no ")):
             return "unverified", 0.3
         return "current", 0.75 if any(m in lowered for m in CURRENT_MARKERS) else 0.6
-    if any(marker in lowered for marker in PAST_MARKERS):
+    if any(marker in lowered or marker in wider for marker in PAST_MARKERS):
         return "former", 0.7
-    if start_year is not None or any(marker in lowered for marker in CURRENT_MARKERS):
+    if any(marker in lowered or marker in wider for marker in CURRENT_MARKERS):
         return "current", 0.85
+    if start_year is not None:
+        return "current", 0.8
     return "unverified", 0.55
 
 
@@ -533,23 +580,99 @@ def _role_matches(sentence: str) -> list[dict]:
     return sorted(kept, key=lambda m: m["start"])
 
 
-def _year_ranges(sentence: str) -> list[tuple[int, int, int]]:
+def _year_ranges(sentence: str) -> list[tuple[int, int, int | None]]:
+    """取出句子里的年份区间，返回 ``(位置, 起始年, 结束年)``。
+
+    右端开放的区间（``2019–present``）结束年为 ``None``，表示"自 2019 年起"。
+    """
+
     ranges = []
     for match in YEAR_RANGE.finditer(sentence):
         years = re.findall(r"(?:19|20)\d{2}", match.group(0))
-        if len(years) == 2:
-            ranges.append((match.start(), int(years[0]), int(years[1])))
+        if not years:
+            continue
+        end = int(years[1]) if len(years) > 1 else None
+        ranges.append((match.start(), int(years[0]), end))
     return ranges
 
 
-def _pick_years(role_start: int, ranges: list[tuple[int, int, int]]) -> tuple[int | None, int | None]:
+def _pick_years(role_start: int, ranges: list[tuple[int, int, int | None]],
+                *, allow_backward: bool = False) -> tuple[int | None, int | None]:
     following = [item for item in ranges if item[0] >= role_start]
-    if not following:
+    if following:
+        start, first, second = min(following, key=lambda item: item[0])
+        if role_start == 0 or start - role_start <= 220:
+            return first, second
         return None, None
-    start, first, second = min(following, key=lambda item: item[0])
-    if role_start == 0 or start - role_start <= 220:
-        return first, second
+    if allow_backward:
+        # 教育/过往职位常写成"2006 年毕业，随后在此任职"，年份在头衔之前。
+        previous = [item for item in ranges if item[0] < role_start]
+        if previous:
+            start, first, _ = max(previous, key=lambda item: item[0])
+            if role_start - start <= 220:
+                return first, None
     return None, None
+
+
+def _institution_years(text: str, default_institution: str) -> dict[str, int]:
+    """从"2012 年回国加入/创立某机构"这类句子取机构起始年。
+
+    机构侧同时接受全名与首字母缩写（``Shanghai Jiao Tong University`` / ``SJTU``）；
+    缩写由机构名现算，不维护缩写表，换学者后仍可用。只收句子中同时出现
+    起始动词与四位年份的情形，其余一律不推断。
+    """
+
+    target = (default_institution or "").strip()
+    if not target:
+        return {}
+    initials = "".join(word[0] for word in re.findall(r"[A-Za-z]+", target)).lower()
+    if len(initials) < 2:
+        return {}
+    abbreviation = re.compile(r"\b" + re.escape(initials) + r"\b", re.IGNORECASE)
+    years: list[int] = []
+    for sentence in _sentences(text):
+        if not JOIN_MARKERS.search(sentence):
+            continue
+        found = re.findall(r"(?:19|20)\d{2}", sentence)
+        if not found:
+            continue
+        # 中英文机构名都要认：中文页写作"在上海交通大学创立…"，英文页写作"joined SJTU"。
+        mentioned = {_canonical_institution(m.group(1)).lower()
+                     for m in INSTITUTION_PATTERN.finditer(sentence)}
+        if target.lower() in mentioned or abbreviation.search(sentence):
+            years.append(int(found[0]))
+    # 同一机构出现多次时取最早的一次，作为该机构的起始年。
+    return {target: min(years)} if years else {}
+
+
+def _award_title(clause: str, role_start: int, role_end: int, fallback: str) -> str:
+    """还原被泛化成 "Paper Award" 的奖项全名（如 ``ISCA ... Best Paper Award``）。
+
+    奖项在主页上常并列成一串、没有分隔符，只能按词形回退：从 "Best Paper Award"
+    往前连续取大写词与连接词，遇到分界词（Award/Prize/Honor…）或小写词即停，
+    这样既保留主办方，也不会把上一条奖项的尾部并进来。
+    """
+
+    base = clause[role_start:role_end].strip()
+    if not re.match(r"(?:Best|Outstanding)", base, re.IGNORECASE):
+        # 中文表述（"优秀论文奖"）本身就是奖项名，按原文保留。
+        return base or fallback
+    tokens = clause[max(0, role_start - 90): role_start].replace("/", " ").split()
+    stop = {"award", "awards", "prize", "honor", "medal", "winner", "paper", "thesis"}
+    connect = {"of", "and", "on", "for", "in"}
+    prefix: list[str] = []
+    for token in reversed(tokens):
+        word = token.strip(",;:")
+        if word.lower() in stop:
+            break
+        if word[:1].isupper() or word.lower() in connect:
+            prefix.insert(0, word)
+            if len(prefix) >= 8:
+                break
+            continue
+        break
+    label = " ".join(prefix + [base])
+    return re.sub(r"\s+", " ", label).strip(" ,;") or fallback
 
 
 def _canonical_institution(value: str) -> str:
@@ -564,18 +687,21 @@ def _institution_near(sentence: str, role_start: int) -> str:
     for match in INSTITUTION_PATTERN.finditer(sentence):
         distance = role_start - match.start() if match.start() <= role_start else match.start() - role_start
         if distance <= 240:
-            candidates.append((distance, match.start(), match.group(1)))
+            # 名单内的机构优先于自由匹配："Machine Intelligence Institute of ... at
+            # Shanghai Jiao Tong University" 应记作大学，而不是把下属实验室当成任职单位。
+            curated = 0 if match.group(1) in INSTITUTION_CANONICAL or match.group(1) in _KNOWN_LIST else 1
+            candidates.append((curated, distance, match.start(), match.group(1)))
     if not candidates:
         return ""
-    candidates.sort(key=lambda item: (item[0], item[1]))
-    return _canonical_institution(candidates[0][2])
+    candidates.sort(key=lambda item: (item[0], item[1], item[2]))
+    return _canonical_institution(candidates[0][3])
 
 
 def _window(sentence: str, start: int, end: int) -> str:
     return sentence[max(0, start - 80): min(len(sentence), end + 120)]
 
 
-def _refine_title(role: dict, window: str, institution: str = "") -> str:
+def _refine_title(role: dict, window: str, institution: str = "", clause: str = "") -> str:
     rule_id, title = role["rule_id"], role["title"]
     lowered = normalize_text(window)
     if rule_id == "fellow":
@@ -594,8 +720,12 @@ def _refine_title(role: dict, window: str, institution: str = "") -> str:
         match = re.search(r"head of the ([^,.;/]{3,60}?lab)", window, flags=re.I)
         return f"Head of {match.group(1).strip()}" if match else title
     if rule_id == "institute_director":
-        match = re.search(r"director of the ([^,.;/]{3,60}?institute)", window, flags=re.I)
+        match = re.search(r"director of (?:the )?([^,.;/]{3,60}?institute)", window, flags=re.I)
         return f"Director of {match.group(1).strip()}" if match else title
+    if rule_id == "award":
+        # 主页的奖项常并列成一串，抽取时被统一泛化为 "Paper Award"；
+        # 这里按分句内的完整名称还原，保留主办方与奖项级别。
+        return _award_title(clause or window, role["start"], role["end"], title)
     if rule_id == "committee":
         for key, label in (("council member", "Council Member"), ("coucil member", "Council Member"),
                            ("technical committee", "Technical Committee Member"),
@@ -632,6 +762,8 @@ def extract_positions(
     verified_at = verified_at or datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
     rows: list[dict] = []
     units = _sentences(text)
+    # 机构起始年只对"现任于该机构"的记录生效，且来源句子必须同时含起始动词与年份。
+    institution_years = {} if header_mode else _institution_years(text, default_institution)
     body_units = units
     if not header_mode:
         head_lines = _header_lines(units)
@@ -664,6 +796,7 @@ def extract_positions(
                     continue
                 narrow = clause[max(0, role["start"] - 8): role["start"] + 80]
                 start_year, end_year = _pick_years(role["start"], ranges)
+                year_basis = "clause" if start_year else ""
                 institution = _institution_near(clause, role["start"])
                 if not institution and not header_mode:
                     # 分句里没有机构时，回到整句范围找（处理 "worked ... there" 这类指代）
@@ -675,33 +808,49 @@ def extract_positions(
                 if not start_year:
                     if role["category"] == "education" and len(sentence_years) >= 1:
                         start_year = int(sentence_years[0])
+                        year_basis = "sentence"
                         if len(sentence_years) >= 2 and end_year is None:
                             end_year = int(sentence_years[1])
+                    elif role["category"] == "historical_position":
+                        # "2006 年毕业，随后在此任职"：年份在头衔之前，只取起始年。
+                        preceding = re.findall(r"(?:19|20)\d{2}", clause[: role["start"]])
+                        if preceding and role["start"] - clause.find(preceding[-1]) <= 90:
+                            start_year, year_basis = int(preceding[-1]), "sentence"
                     elif role["category"] == "service_role":
                         years = re.findall(r"(?:19|20)\d{2}", clause)
                         if len(years) >= 2:
                             start_year, end_year = int(years[0]), int(years[1])
                         elif years:
                             start_year = int(years[0])
+                        year_basis = "clause" if start_year else ""
+                if not start_year and role["category"] == "current_position":
+                    # "2012 年加入/创立该机构"：把机构起始年记到现任职位上，并标记依据。
+                    resolved = _canonical_institution(institution) or institution
+                    if resolved in institution_years:
+                        start_year, year_basis = institution_years[resolved], "institution"
                 if header_mode:
-                    status, confidence = "unverified", 0.6
+                    # 主页顶部的姓名+头衔块是本人对当前任职的自述，标 current 但置信度低于正文。
+                    status, confidence = "current", 0.6
                 else:
-                    status, confidence = _status_for(role["category"], wide_window, start_year, end_year)
+                    status, confidence = _status_for(role["category"], wide_window, start_year, end_year,
+                                                     context=sentence)
                 if role["category"] == "education" and not (institution or start_year):
                     continue
                 if role["category"] == "education":
-                    # 学术组织缩写被误当作机构、以及"学生名录"里的 (PhD, 2021.3-) 条目都要排除
+                    # 学术组织缩写被误当作机构、招生语句、以及"学生名录"里的 (PhD, 2021.3-) 条目都要排除
                     if institution in {"IEEE", "ISCA", "ACM", "CCF"}:
                         if stats is not None:
                             stats["education_suppressed"] = stats.get("education_suppressed", 0) + 1
                         continue
-                    if re.search(r"\((?:phd|master|bachelor|m\.s\.|ph\.d\.)[^)]{0,24}\d{4}", clause, flags=re.I):
+                    if RECRUITMENT_HINT.search(clause) or re.search(
+                            r"[\w\u4e00-\u9fff]\s*\((?:phd|ph\.d\.|master|bachelor|m\.s\.)[^)]{0,24}\)",
+                            clause, flags=re.I):
                         if stats is not None:
                             stats["education_suppressed"] = stats.get("education_suppressed", 0) + 1
                         continue
                 if role["rule_id"] == "editor" and "ieee/acm" in narrow.lower():
                     institution = "IEEE/ACM"
-                title = _refine_title(role, narrow, institution)
+                title = _refine_title(role, narrow, institution, clause)
                 if role["category"] == "honor":
                     for org in ("IEEE", "ISCA", "ACM", "CCF", "AAAI", "ACL"):
                         if title.startswith(f"{org} "):
@@ -715,6 +864,7 @@ def extract_positions(
                     "status": status,
                     "start_year": start_year,
                     "end_year": end_year,
+                    "year_basis": year_basis,
                     "source_url": source_url,
                     "verification_time": verified_at,
                     "confidence": round(confidence, 2),
@@ -723,6 +873,15 @@ def extract_positions(
                     "rule_id": role["rule_id"],
                     "evidence_quote": (wide_window if header_mode else clause)[:300],
                 })
+    if not header_mode and institution_years:
+        # 顶部头衔块走的是嵌套调用，拿不到机构起始年，这里统一补一次。
+        for row in rows:
+            if row["category"] != "current_position" or row["start_year"]:
+                continue
+            resolved = _canonical_institution(row["institution"]) or row["institution"]
+            if resolved in institution_years:
+                row["start_year"] = institution_years[resolved]
+                row["year_basis"] = "institution"
     return rows
 
 
@@ -895,6 +1054,7 @@ ALIAS_COLUMNS = [
 POSITION_COLUMNS = [
     "entity_id", "title", "institution", "category", "status", "start_year", "end_year",
     "source_url", "verification_time", "confidence", "source_type", "language", "evidence_quote",
+    "year_basis",
 ]
 
 

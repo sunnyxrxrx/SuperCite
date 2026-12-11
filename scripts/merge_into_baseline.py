@@ -150,6 +150,69 @@ def inject(html_text: str, identity_payload: dict, papers_doc: dict) -> tuple[st
     return str(soup), repairs
 
 
+def sync_scholars(html_text: str, result_dir: Path) -> tuple[str, list[dict], dict]:
+    """用归一后的学者记录重建「知名学者画像一览」，并同步计数与层级图。
+
+    Args:
+        html_text: 已注入身份 / 代表作区块的 dashboard HTML。
+        result_dir: Baseline 结果目录。
+
+    Returns:
+        ``(html, repairs, stats)``：修补清单与复算后的统计。
+
+    Raises:
+        FileNotFoundError: 目录下没有知名学者表时抛出。
+    """
+
+    import pandas as pd
+
+    from citationclaw.enhance import scholar_table, scholars
+
+    source = sorted(result_dir.glob("*_all_renowned_scholar.xlsx"))
+    if not source:
+        raise FileNotFoundError("结果目录中没有 *_all_renowned_scholar.xlsx")
+    records, report = scholars.normalize_records(
+        pd.read_excel(source[0]).fillna("").to_dict("records"))
+
+    target = result_dir / "enhancement" / "scholars"
+    target.mkdir(parents=True, exist_ok=True)
+    frame = pd.DataFrame(records)
+    frame.to_excel(target / "scholar_all_normalized.xlsx", index=False)
+    top = frame[frame["两院院士/其他院士/Fellow"].isin(scholars.TOP_TIERS)]
+    top.to_excel(target / "scholar_top_tier_normalized.xlsx", index=False)
+    report["link_repairs"] = []  # 稍后由页面修补阶段填充
+    report_path = result_dir / "enhancement" / "scholar_normalization.json"
+
+    desc_lookup = {}
+    citing_file = result_dir / "scholar_citing_desc.jsonl"
+    if citing_file.is_file():
+        rows = [json.loads(line) for line in citing_file.read_text(encoding="utf-8").splitlines()
+                if line.strip()]
+        desc_lookup = scholar_table.load_desc_lookup(rows)
+    title_to_link = scholar_table.load_title_to_link(records)
+
+    groups = scholar_table.group_records(records)
+    stats = scholar_table.summarize(records)
+
+    soup = BeautifulSoup(html_text, "html.parser")
+    replaced = scholar_table.replace_card(soup, groups, desc_lookup, title_to_link)
+    link_repairs = scholar_table.repair_search_links(soup)
+    repairs: list[dict] = scholar_table.sync_stat_items(soup, stats)
+    html = str(soup)
+
+    html, prose_repairs = scholar_table.sync_count_text(html, stats)
+    html, chart_repairs = scholar_table.sync_tier_chart(html, stats["level_counter"])
+    repairs.extend(prose_repairs)
+    repairs.extend(chart_repairs)
+    report["link_repairs"] = link_repairs
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    stats["card_replaced"] = replaced
+    stats["links_repaired"] = len(link_repairs)
+    stats["records"] = len(records)
+    stats["groups"] = len(groups)
+    return html, repairs, stats
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -162,6 +225,8 @@ def main() -> int:
                         help="覆盖 scholar_dashboard.html（原文件备份到 enhancement/）")
     parser.add_argument("--refresh-baseline", action="store_true",
                         help="重新采集基线快照（默认沿用首次运行留存的版本）")
+    parser.add_argument("--sync-scholars", action="store_true",
+                        help="按归一后的学者数据重建“知名学者画像一览”，并同步计数与层级图")
     args = parser.parse_args()
 
     result_dir = args.result_dir.resolve()
@@ -192,6 +257,11 @@ def main() -> int:
     html, scope_repairs = inject(source_html, identity_payload, papers_doc)
     repairs = scope_repairs + digest["repairs"]
 
+    scholar_stats: dict = {}
+    if args.sync_scholars:
+        html, scholar_repairs, scholar_stats = sync_scholars(html, result_dir)
+        repairs = repairs + scholar_repairs
+
     (enhancement / "expression_repairs.json").write_text(
         json.dumps({"schema_version": wording.SCHEMA_VERSION,
                     "generated_at": datetime.now().isoformat(timespec="seconds"),
@@ -219,6 +289,7 @@ def main() -> int:
         },
         "dashboard_sha256": {"before": before_hash,
                              "after": sha256(dashboard if args.replace else enhanced_copy)},
+        "scholars": scholar_stats,
         "counts": {
             "entities": digest["stats"].get("persons_after", 0),
             "positions_raw": len(identity_payload.get("positions") or []),
@@ -234,6 +305,9 @@ def main() -> int:
     print(f"增强产物：{enhancement}（{len(copied)} 个文件）")
     print(f"表述修补：{len(repairs)} 处")
     print(f"板块注入：身份 {len(digest['groups'])} 组 / 代表作 {manifest['counts']['papers']} 篇")
+    if scholar_stats:
+        print(f"学者归一：{scholar_stats['records']} 条记录 / {scholar_stats['groups']} 位学者"
+              f"（院士·Fellow {scholar_stats['fellow_count']}）")
     print(f"输出：{manifest['outputs']['dashboard']}")
     if args.replace:
         print(f"基线快照：{baseline_copy}")

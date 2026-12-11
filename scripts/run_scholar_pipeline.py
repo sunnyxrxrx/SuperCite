@@ -285,6 +285,21 @@ async def run(args):
             raise RuntimeError("Pipeline did not produce an HTML report.")
         manifest["status"] = "partial" if any(item.get("error") for item in collections) else "complete"
         add_scope_to_report(report, selection, manifest)
+        if not args.no_enhance:
+            log("=" * 50)
+            log("增强阶段 · 身份核验 / 代表作评价 / 学者表归一并回看板")
+            log("=" * 50)
+            try:
+                from citationclaw.enhance.pipeline import run as run_enhancement
+                manifest["enhancement"] = run_enhancement(
+                    output, selection, log=log,
+                    homepage=args.target_homepage, papers_k=args.enhance_papers,
+                )
+            except Exception as error:
+                # 增强失败不影响 Baseline 结果，原因记入清单供复核。
+                log(f"[enhance] 增强阶段未完成：{error}")
+                manifest["enhancement"] = {"status": "failed",
+                                           "error": redact(str(error), *secrets)}
         manifest["outputs"] = {
             "selection": str(output / "selected_publications.json"),
             "json": str(output / "scholar_results.json"),
@@ -323,6 +338,12 @@ def build_parser():
     parser.add_argument("--select-only", action="store_true")
     parser.add_argument("--output-dir", type=Path, help="New result directory (must not exist)")
     parser.add_argument("--fresh-cache", action="store_true", help="Keep downstream caches local to this run")
+    parser.add_argument("--no-enhance", action="store_true",
+                        help="Skip the enhancement stage (identity, representative papers, scholar table)")
+    parser.add_argument("--enhance-papers", type=int, default=8,
+                        help="Number of representative papers to select (7-8)")
+    parser.add_argument("--target-homepage", default="",
+                        help="Target scholar homepage; used by identity verification when provided")
     return parser
 
 

@@ -12,6 +12,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
+from urllib.parse import quote
 
 import pandas as pd
 from openai import OpenAI
@@ -32,6 +33,22 @@ def _is_truthy(val):
     if isinstance(val, str):
         return val.lower() not in ('false', '0', 'nan', 'none', '')
     return bool(val)
+
+TIER_CHART_ORDER = ["重大奖项", "两院院士", "其他院士", "Fellow", "国家级人才",
+                   "知名机构核心", "大学领导层", "未达判定标准", "其他知名学者"]
+# Distinct colors per tier (border solid, bg with alpha)
+TIER_CHART_COLORS = {
+    "重大奖项":    ("#f59e0b", "rgba(245,158,11,0.6)"),   # amber
+    "两院院士":    ("#ef4444", "rgba(239,68,68,0.6)"),     # red
+    "其他院士":    ("#f97316", "rgba(249,115,22,0.6)"),    # orange
+    "Fellow":     ("#3b82f6", "rgba(59,130,246,0.6)"),    # blue
+    "国家级人才":   ("#8b5cf6", "rgba(139,92,246,0.6)"),    # purple
+    "知名机构核心":  ("#06b6d4", "rgba(6,182,212,0.6)"),     # cyan
+    "大学领导层":   ("#ec4899", "rgba(236,72,153,0.6)"),    # pink
+    "未达判定标准":  ("#cbd5e1", "rgba(203,213,225,0.5)"),   # light gray
+    "其他知名学者":  ("#94a3b8", "rgba(148,163,184,0.5)"),   # gray
+}
+
 
 _FAMOUS_INSTITUTIONS = {
     # 国际科技企业
@@ -528,9 +545,11 @@ class DashboardGenerator:
             if s["country"] and _valid_country(s["country"]):
                 country_counter_renowned[s["country"]] += 1
             lv = str(s["level"] or "")
-            if "重大奖项" in lv:
+            if "未达" in lv:
+                level_counter["未达判定标准"] += 1
+            elif "重大奖项" in lv:
                 level_counter["重大奖项"] += 1
-            elif lv == "院士" or (lv and "院士" in lv and "其他" not in lv and "Fellow" not in lv):
+            elif lv in ("院士", "两院院士") or (lv and "院士" in lv and "其他" not in lv and "Fellow" not in lv):
                 level_counter["两院院士"] += 1
             elif "其他院士" in lv:
                 level_counter["其他院士"] += 1
@@ -543,7 +562,8 @@ class DashboardGenerator:
             elif "大学领导" in lv:
                 level_counter["大学领导层"] += 1
             else:
-                level_counter["其他知名学者"] += 1
+                # 层级缺失或无法判定，不冒充“知名学者”
+                level_counter["未达判定标准"] += 1
 
         # Country from top scholars (deduplicated)
         seen_top = set()
@@ -1272,9 +1292,11 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
     @staticmethod
     def _level_badge(level):
         lv = str(level or "")
+        if "未达" in lv:
+            return "b-nm", "未达判定标准"
         if "重大奖项" in lv:
             return "b-aw", "重大奖项"
-        if lv == "院士" or ("院士" in lv and "其他" not in lv and "Fellow" not in lv):
+        if lv in ("院士", "两院院士") or ("院士" in lv and "其他" not in lv and "Fellow" not in lv):
             return "b-ys", "两院院士"
         if "其他院士" in lv:
             return "b-ot", "其他院士"
@@ -1286,7 +1308,8 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
             return "b-il", "知名机构核心"
         if "大学领导" in lv:
             return "b-ul", "大学领导层"
-        return "b-nm", "知名学者"
+        # 没有证据就不写成“知名学者”
+        return "b-nm", "未达判定标准"
 
     @staticmethod
     @staticmethod
@@ -1509,18 +1532,8 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
         n_scholars = stats["unique_scholars"]
         lc = stats["level_counter"]
         # Build chart data from all non-zero tiers (ordered by importance)
-        _tier_order = ["重大奖项", "两院院士", "其他院士", "Fellow", "国家级人才", "知名机构核心", "大学领导层", "其他知名学者"]
-        # Distinct colors per tier (bg with alpha, border solid)
-        _tier_colors = {
-            "重大奖项":    ("#f59e0b", "rgba(245,158,11,0.6)"),   # amber
-            "两院院士":    ("#ef4444", "rgba(239,68,68,0.6)"),     # red
-            "其他院士":    ("#f97316", "rgba(249,115,22,0.6)"),    # orange
-            "Fellow":     ("#3b82f6", "rgba(59,130,246,0.6)"),    # blue
-            "国家级人才":   ("#8b5cf6", "rgba(139,92,246,0.6)"),    # purple
-            "知名机构核心":  ("#06b6d4", "rgba(6,182,212,0.6)"),     # cyan
-            "大学领导层":   ("#ec4899", "rgba(236,72,153,0.6)"),    # pink
-            "其他知名学者":  ("#94a3b8", "rgba(148,163,184,0.5)"),   # gray
-        }
+        _tier_order = TIER_CHART_ORDER
+        _tier_colors = TIER_CHART_COLORS
         _tier_labels = []
         _tier_values = []
         _tier_bg = []
