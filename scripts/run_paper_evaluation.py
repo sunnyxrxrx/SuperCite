@@ -7,8 +7,6 @@
         --baseline-dir "data/scholar-result-20261210_214932_091843" \
         --out "D:/Area_Gurking/work_file/CitationClaw分析/output/papers" \
         --k 8
-
-只新增文件；复用 OpenAlex 客户端与 Baseline 的施引证据，不修改原有模块。
 """
 from __future__ import annotations
 
