@@ -98,10 +98,11 @@ def copy_products(result_dir: Path, identity_dir: Path, papers_dir: Path,
     return sorted(set(copied))
 
 
-def inject(html_text: str, identity_payload: dict, papers_doc: dict) -> str:
-    """把两个区块与样式注入 dashboard HTML，返回新的 HTML 文本。
+def inject(html_text: str, identity_payload: dict, papers_doc: dict) -> tuple[str, list[dict]]:
+    """把两个区块与样式注入 dashboard HTML。
 
     幂等：已存在的同 id 区块与样式会先被移除，再按当前数据重新插入。
+    范围说明里的否定句一并改写，改写记录随返回值给出。
 
     Args:
         html_text: 原 dashboard 的 HTML。
@@ -109,7 +110,7 @@ def inject(html_text: str, identity_payload: dict, papers_doc: dict) -> str:
         papers_doc: ``selected_7_8_papers.json`` 的内容。
 
     Returns:
-        注入后的 HTML 文本。
+        (html, repairs)：注入后的文本与表述修补日志。
 
     Raises:
         ValueError: 输入 HTML 没有 body 时抛出。
@@ -118,6 +119,8 @@ def inject(html_text: str, identity_payload: dict, papers_doc: dict) -> str:
     soup = BeautifulSoup(html_text, "html.parser")
     if soup.body is None:
         raise ValueError("dashboard 缺少 body，无法注入")
+
+    repairs = wording.polish_scope_note(soup)
 
     for block_id in BLOCK_IDS:
         for old in soup.find_all(id=block_id):
@@ -144,7 +147,7 @@ def inject(html_text: str, identity_payload: dict, papers_doc: dict) -> str:
             soup.body.insert(0, papers)
             soup.body.insert(0, identity)
 
-    return str(soup)
+    return str(soup), repairs
 
 
 def main() -> int:
@@ -157,6 +160,8 @@ def main() -> int:
                         help="额外复制的目录（如图表目录），可重复")
     parser.add_argument("--replace", action="store_true",
                         help="覆盖 scholar_dashboard.html（原文件备份到 enhancement/）")
+    parser.add_argument("--refresh-baseline", action="store_true",
+                        help="重新采集基线快照（默认沿用首次运行留存的版本）")
     args = parser.parse_args()
 
     result_dir = args.result_dir.resolve()
@@ -175,25 +180,31 @@ def main() -> int:
     copied = copy_products(result_dir, args.identity.parent, args.papers.parent,
                            [path.resolve() for path in args.figures])
 
+    # 首次运行留存基线快照，之后始终从快照注入：重复执行结果一致，
+    # 表述修补也能稳定命中（否则第二次读到的范围说明已被改写）。
+    baseline_copy = enhancement / "scholar_dashboard.baseline.html"
+    if args.refresh_baseline or not baseline_copy.exists():
+        baseline_copy.write_bytes(dashboard.read_bytes())
+    source_html = baseline_copy.read_text(encoding="utf-8")
+
     digest = wording.identity_digest(identity_payload)
+    before_hash = sha256(baseline_copy)
+    html, scope_repairs = inject(source_html, identity_payload, papers_doc)
+    repairs = scope_repairs + digest["repairs"]
+
     (enhancement / "expression_repairs.json").write_text(
         json.dumps({"schema_version": wording.SCHEMA_VERSION,
                     "generated_at": datetime.now().isoformat(timespec="seconds"),
-                    "count": len(digest["repairs"]), "repairs": digest["repairs"]},
+                    "count": len(repairs), "repairs": repairs},
                    ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 
-    before_hash = sha256(dashboard)
-    html = inject(dashboard.read_text(encoding="utf-8"), identity_payload, papers_doc)
     enhanced_copy = result_dir / "scholar_dashboard.enhanced.html"
     enhanced_copy.write_text(html, encoding="utf-8")
 
-    backup = None
+    backup = baseline_copy
     if args.replace:
-        backup = enhancement / "scholar_dashboard.baseline.html"
-        if not backup.exists():
-            backup.write_bytes(dashboard.read_bytes())
         dashboard.write_text(html, encoding="utf-8")
 
     manifest = {
@@ -221,11 +232,11 @@ def main() -> int:
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"增强产物：{enhancement}（{len(copied)} 个文件）")
-    print(f"表述修补：{manifest['counts']['expression_repairs']} 处")
+    print(f"表述修补：{len(repairs)} 处")
     print(f"板块注入：身份 {len(digest['groups'])} 组 / 代表作 {manifest['counts']['papers']} 篇")
     print(f"输出：{manifest['outputs']['dashboard']}")
-    if backup:
-        print(f"原文件备份：{backup}")
+    if args.replace:
+        print(f"基线快照：{baseline_copy}")
     return 0
 
 

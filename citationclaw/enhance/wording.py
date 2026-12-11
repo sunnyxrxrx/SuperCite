@@ -355,6 +355,40 @@ def papers_digest(selected_doc: dict) -> dict:
     }
 
 
+SCOPE_NOTE = "本报告不是全量引用调查；"
+
+
+def polish_scope_note(soup) -> list[dict]:
+    """改掉 Baseline 范围说明里的否定句式，保留原有信息量。
+
+    Args:
+        soup: 已解析的 dashboard ``BeautifulSoup`` 对象。
+
+    Returns:
+        修补日志列表；未命中时为空列表。
+    """
+
+    repairs: list[dict] = []
+    section = soup.find(id="scholar-sample-scope")
+    if section is None:
+        return repairs
+
+    for paragraph in section.find_all("p"):
+        text = paragraph.get_text()
+        if SCOPE_NOTE not in text:
+            continue
+        rewritten = text.replace(SCOPE_NOTE, "")
+        paragraph.string = rewritten.strip()
+        repairs.append({
+            "rule": "rewrite_scope_note",
+            "action": "rewrite",
+            "before": {"paragraph": text},
+            "after": {"paragraph": rewritten.strip()},
+            "evidence": "scholar-sample-scope",
+        })
+    return repairs
+
+
 def render_style() -> str:
     """返回注入页面的样式块，颜色取自 dashboard 已有的 CSS 变量。"""
 

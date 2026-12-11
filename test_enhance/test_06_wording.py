@@ -161,23 +161,28 @@ def test_inject_is_idempotent() -> None:
     """重复注入不会产生重复区块，且原位插到范围说明之后。"""
     template = (
         '<!doctype html><html><head><title>t</title></head><body>'
-        '<section id="scholar-sample-scope"><h2>范围</h2></section>'
+        '<section id="scholar-sample-scope"><h2>范围</h2>'
+        "<p>共 98 篇独立施引论文。本报告不是全量引用调查；选择依据保存在代表作清单中。</p>"
+        "</section>"
         '<div class="main"><h1>报告</h1></div></body></html>'
     )
-    once = wording_inject(template, _identity_payload(), _papers_doc())
-    twice = wording_inject(once, _identity_payload(), _papers_doc())
+    once, repairs = wording_inject(template, _identity_payload(), _papers_doc())
+    twice, _ = wording_inject(once, _identity_payload(), _papers_doc())
 
     for html in (once, twice):
         assert html.count('id="scholar-identity"') == 1
         assert html.count('id="representative-papers"') == 1
         assert html.count('id="enhance-style"') == 1
 
+    assert any(item["rule"] == "rewrite_scope_note" for item in repairs)
+    assert "本报告不是全量引用调查" not in once
+
     soup = BeautifulSoup(twice, "html.parser")
     scope = soup.find(id="scholar-sample-scope")
     assert scope.find_next_sibling("section")["id"] == "scholar-identity"
 
 
-def wording_inject(html: str, payload: dict, papers: dict) -> str:
+def wording_inject(html: str, payload: dict, papers: dict) -> tuple[str, list[dict]]:
     """测试内联的注入实现，避免测试依赖脚本目录的导入路径。"""
 
     from scripts.merge_into_baseline import inject  # noqa: PLC0415
