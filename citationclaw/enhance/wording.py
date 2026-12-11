@@ -1,12 +1,11 @@
-"""把核验结果写成人能读的段落：表述修补、摘要提炼、HTML 渲染。
+"""表述修补、摘要提炼、HTML 渲染。
 
 职责边界：
-- 只做“表述层”处理，不改原始 JSON/CSV，也不重新推断任何事实；
+- 只做“表述层”处理；
 - 每条修补都记录命中规则与前后值，供 ``expression_repairs.json`` 审计；
 - 渲染出的区块由 ``scripts/merge_into_baseline.py`` 注入 Baseline 的
   ``scholar_dashboard.html``，样式沿用该页面的 CSS 变量。
 
-文案约定：陈述事实与口径，不使用免责、辩解式措辞（如“不构成…”“并非…”“需要说明的是”）。
 """
 from __future__ import annotations
 
@@ -45,7 +44,7 @@ GROUP_ORDER = [
     ("education", ("education",), "教育经历"),
 ]
 
-# 只能修正“抽取时的表述”，不能补出原文没有的信息
+# 只能修正“抽取时的表述”
 AWARD_TITLES = (
     (r"\bbest student paper award\b", "Best Student Paper Award"),
     (r"\bbest paper award\b", "Best Paper Award"),
@@ -71,7 +70,6 @@ COMMITTEE_ORG_PATTERN = re.compile(
     r"(?:第[一二三四五六七八九十]+届)?(?:学术委员会|理事会|技术委员会|专业委员会)"
 )
 
-# 英文表述里主办方常以 “... Committee of CIPSC” 收尾
 TAIL_ORG_PATTERN = re.compile(
     r"\bof\s+([A-Z][A-Za-z&]{1,18}(?:\s+[A-Z][A-Za-z&]{1,18}){0,3})\s*[.,]?\s*$"
 )
@@ -133,21 +131,7 @@ def _year_span(start: object, end: object, status: str = "", category: str = "",
 
 
 def polish_positions(positions: list[dict]) -> tuple[list[dict], list[dict]]:
-    """修补职位的表述，返回 (修补后的记录, 修补日志)。
-
-    三类处理：
-    1. 奖项标题泛化为 "Paper Award" 时，按证据原文还原具体奖项名；
-    2. 招生/招聘语句被误抽为教育经历时整条剔除；
-    3. 主席、理事类任职的机构缺失时，从证据原文中取出主办方。
-
-    Args:
-        positions: ``scholar_identity.json`` 中的 ``positions`` 列表。
-
-    Returns:
-        (records, log)：records 为深拷贝后的记录，log 每项含 rule/before/after/evidence。
-
-    Raises:
-        TypeError: positions 不是列表时抛出。
+    """修补职位的表述，返回 (修补记录, 修补日志)。
     """
 
     if not isinstance(positions, list):
@@ -209,7 +193,7 @@ def polish_positions(positions: list[dict]) -> tuple[list[dict], list[dict]]:
 
 
 def _merge_same_role(records: list[dict], log: list[dict]) -> list[dict]:
-    """合并同一机构下互为包含关系的职衔表述（如 Professor 与 Distinguished Professor）。"""
+    """合并同一机构下互为包含关系的职衔表述。"""
 
     kept: list[dict] = []
     for item in records:
@@ -384,14 +368,6 @@ SCOPE_NOTE = "本报告不是全量引用调查；"
 
 
 def polish_scope_note(soup) -> list[dict]:
-    """改掉 Baseline 范围说明里的否定句式，保留原有信息量。
-
-    Args:
-        soup: 已解析的 dashboard ``BeautifulSoup`` 对象。
-
-    Returns:
-        修补日志列表；未命中时为空列表。
-    """
 
     repairs: list[dict] = []
     section = soup.find(id="scholar-sample-scope")
