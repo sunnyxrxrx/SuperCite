@@ -134,8 +134,10 @@ scripts/
 主流程在 Baseline 产出结果目录后自动接上增强：
 
 ```bash
-python scripts/run_scholar_pipeline.py \
-  --selection-file "data/scholar-result-xxx/selected_publications.json"
+python scripts/run_scholar.py openalex A5043098653 --top-n 20
+# 核对作者ID等信息后，按终端打印的那行继续
+python scripts/run_scholar_pipeline.py --selection-file "data/openalex-selection-xxx/selected_publications.json" --per-paper-max 5
+
 ```
 
 - 默认执行：身份核验 → 代表作评价 → 图表 → 并回看板（含「知名学者画像一览」重建），
