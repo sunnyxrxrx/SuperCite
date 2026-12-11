@@ -1,0 +1,233 @@
+"""把增强结果并回 Baseline 结果目录，并把两个区块注入 scholar_dashboard.html。
+
+做三件事：
+1. 复制身份消歧、职位核验、代表作评价的产物到 ``<result-dir>/enhancement/``；
+2. 生成 ``expression_repairs.json``（表述修补明细）与 ``enhance_manifest.json``（来源与哈希）；
+3. 在 dashboard 顶部插入“身份核验”与“代表作评价”两个区块，样式沿用页面已有变量。
+
+默认只写 ``scholar_dashboard.enhanced.html``；加 ``--replace`` 才覆盖
+``scholar_dashboard.html``，覆盖前把原文件另存到 ``enhancement/scholar_dashboard.baseline.html``。
+重复执行会先移除旧区块再插入，结果保持一致。
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+from datetime import datetime
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from bs4 import BeautifulSoup  # noqa: E402
+
+from citationclaw.enhance import wording  # noqa: E402
+
+IDENTITY_FILES = (
+    "scholar_identity.json",
+    "scholar_aliases.csv",
+    "scholar_positions.csv",
+    "identity_verification_report.md",
+)
+PAPER_FILES = (
+    "all_papers.csv",
+    "candidate_papers.csv",
+    "paper_scores.csv",
+    "selected_7_8_papers.json",
+    "selection_report.md",
+    "figure_data.json",
+)
+BLOCK_IDS = ("scholar-identity", "representative-papers")
+STYLE_ID = "enhance-style"
+
+
+def sha256(path: Path) -> str:
+    """返回文件内容的 sha256，用于记录替换前后的指纹。"""
+
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def copy_products(result_dir: Path, identity_dir: Path, papers_dir: Path,
+                  extra_dirs: list[Path]) -> list[str]:
+    """把增强产物复制到 ``enhancement/``，返回复制的文件名列表。
+
+    Args:
+        result_dir: Baseline 结果目录。
+        identity_dir: 身份消歧输出目录。
+        papers_dir: 代表作评价输出目录。
+        extra_dirs: 额外目录（图表、报告），内容各复制到同名子目录。
+
+    Returns:
+        相对 ``enhancement/`` 的文件路径列表。
+
+    Raises:
+        FileNotFoundError: 必需文件缺失时抛出。
+    """
+
+    target = result_dir / "enhancement"
+    target.mkdir(parents=True, exist_ok=True)
+    copied: list[str] = []
+
+    for source_dir, names in ((identity_dir, IDENTITY_FILES), (papers_dir, PAPER_FILES)):
+        for name in names:
+            source = source_dir / name
+            if not source.is_file():
+                if name in {"scholar_identity.json", "selected_7_8_papers.json"}:
+                    raise FileNotFoundError(f"缺少必需文件：{source}")
+                continue
+            shutil.copy2(source, target / name)
+            copied.append(name)
+
+    for directory in extra_dirs:
+        if not directory.is_dir():
+            continue
+        bucket = target / directory.name
+        bucket.mkdir(exist_ok=True)
+        for source in sorted(directory.iterdir()):
+            if source.is_file() and source.suffix.lower() in {".png", ".html", ".md"}:
+                shutil.copy2(source, bucket / source.name)
+                copied.append(f"{directory.name}/{source.name}")
+
+    return sorted(set(copied))
+
+
+def inject(html_text: str, identity_payload: dict, papers_doc: dict) -> str:
+    """把两个区块与样式注入 dashboard HTML，返回新的 HTML 文本。
+
+    幂等：已存在的同 id 区块与样式会先被移除，再按当前数据重新插入。
+
+    Args:
+        html_text: 原 dashboard 的 HTML。
+        identity_payload: ``scholar_identity.json`` 的内容。
+        papers_doc: ``selected_7_8_papers.json`` 的内容。
+
+    Returns:
+        注入后的 HTML 文本。
+
+    Raises:
+        ValueError: 输入 HTML 没有 body 时抛出。
+    """
+
+    soup = BeautifulSoup(html_text, "html.parser")
+    if soup.body is None:
+        raise ValueError("dashboard 缺少 body，无法注入")
+
+    for block_id in BLOCK_IDS:
+        for old in soup.find_all(id=block_id):
+            old.decompose()
+    for old in soup.find_all(id=STYLE_ID):
+        old.decompose()
+
+    head = soup.head or soup.new_tag("head")
+    head.append(BeautifulSoup(wording.render_style(), "html.parser").find("style"))
+
+    identity = BeautifulSoup(wording.render_identity_section(identity_payload), "html.parser").find("section")
+    papers = BeautifulSoup(wording.render_papers_section(papers_doc), "html.parser").find("section")
+
+    anchor = soup.find(id="scholar-sample-scope")
+    if anchor is not None:
+        anchor.insert_after(papers)
+        anchor.insert_after(identity)
+    else:
+        main = soup.select_one("div.main")
+        if main is not None:
+            main.insert_before(identity)
+            identity.insert_after(papers)
+        else:
+            soup.body.insert(0, papers)
+            soup.body.insert(0, identity)
+
+    return str(soup)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--result-dir", required=True, type=Path, help="Baseline 结果目录")
+    parser.add_argument("--identity", required=True, type=Path, help="scholar_identity.json")
+    parser.add_argument("--papers", required=True, type=Path, help="selected_7_8_papers.json")
+    parser.add_argument("--figures", type=Path, action="append", default=[],
+                        help="额外复制的目录（如图表目录），可重复")
+    parser.add_argument("--replace", action="store_true",
+                        help="覆盖 scholar_dashboard.html（原文件备份到 enhancement/）")
+    args = parser.parse_args()
+
+    result_dir = args.result_dir.resolve()
+    dashboard = result_dir / "scholar_dashboard.html"
+    if not dashboard.is_file():
+        print(f"找不到 dashboard：{dashboard}", file=sys.stderr)
+        return 2
+    if not args.identity.is_file() or not args.papers.is_file():
+        print("身份或代表作结果文件不存在", file=sys.stderr)
+        return 2
+
+    identity_payload = json.loads(args.identity.read_text(encoding="utf-8"))
+    papers_doc = json.loads(args.papers.read_text(encoding="utf-8"))
+
+    enhancement = result_dir / "enhancement"
+    copied = copy_products(result_dir, args.identity.parent, args.papers.parent,
+                           [path.resolve() for path in args.figures])
+
+    digest = wording.identity_digest(identity_payload)
+    (enhancement / "expression_repairs.json").write_text(
+        json.dumps({"schema_version": wording.SCHEMA_VERSION,
+                    "generated_at": datetime.now().isoformat(timespec="seconds"),
+                    "count": len(digest["repairs"]), "repairs": digest["repairs"]},
+                   ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    before_hash = sha256(dashboard)
+    html = inject(dashboard.read_text(encoding="utf-8"), identity_payload, papers_doc)
+    enhanced_copy = result_dir / "scholar_dashboard.enhanced.html"
+    enhanced_copy.write_text(html, encoding="utf-8")
+
+    backup = None
+    if args.replace:
+        backup = enhancement / "scholar_dashboard.baseline.html"
+        if not backup.exists():
+            backup.write_bytes(dashboard.read_bytes())
+        dashboard.write_text(html, encoding="utf-8")
+
+    manifest = {
+        "schema_version": wording.SCHEMA_VERSION,
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "result_dir": str(result_dir),
+        "inputs": {"identity": str(args.identity.resolve()), "papers": str(args.papers.resolve())},
+        "outputs": {
+            "dashboard": str(dashboard if args.replace else enhanced_copy),
+            "enhanced_copy": str(enhanced_copy),
+            "backup": str(backup) if backup else "",
+        },
+        "dashboard_sha256": {"before": before_hash,
+                             "after": sha256(dashboard if args.replace else enhanced_copy)},
+        "counts": {
+            "entities": digest["stats"].get("persons_after", 0),
+            "positions_raw": len(identity_payload.get("positions") or []),
+            "positions_displayed": sum(len(v) for v in digest["groups"].values()),
+            "expression_repairs": len(digest["repairs"]),
+            "papers": len(papers_doc.get("selected") or []),
+        },
+        "files": copied,
+    }
+    (enhancement / "enhance_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(f"增强产物：{enhancement}（{len(copied)} 个文件）")
+    print(f"表述修补：{manifest['counts']['expression_repairs']} 处")
+    print(f"板块注入：身份 {len(digest['groups'])} 组 / 代表作 {manifest['counts']['papers']} 篇")
+    print(f"输出：{manifest['outputs']['dashboard']}")
+    if backup:
+        print(f"原文件备份：{backup}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -109,13 +109,15 @@ citationclaw/enhance/
 ├── identity.py   身份消歧、职位与荣誉抽取、S/A/B/C 分级
 ├── papers.py     版本去重、六路候选池、100 分多维评分、MMR 选样
 ├── evidence.py   开放全文贡献句抽取 + 复用 Baseline 的段落级施引证据
+├── wording.py    表述修补（奖项名、任职机构、教育误抽）与 dashboard 区块渲染
 └── reports.py    身份核验报告与选样报告渲染
 
 scripts/
 ├── run_identity_resolution.py   身份消歧（TASK1）
 ├── run_paper_evaluation.py      代表作评估（TASK2）
 ├── make_figures.py              六张图表（TASK3）
-└── make_report.py               图表解读报告 HTML + Markdown（TASK3）
+├── make_report.py               图表解读报告 HTML + Markdown（TASK3）
+└── merge_into_baseline.py       并回结果目录并注入 dashboard
 ```
 
 ### 依赖变更说明
@@ -145,7 +147,7 @@ OPENALEX_API_KEY=你的实际密钥
 python scripts/run_identity_resolution.py \
   --author-id A5043098653 \
   --name "Kai Yu" --name-zh 俞凯 \
-  --orcid 0000-0001-9615-3147 \
+  --orcid 0000-0002-7102-9826 \
   --homepage "https://x-lance.sjtu.edu.cn/~kaiyu/" \
   --affiliation "Shanghai Jiao Tong University" \
   --direction "speech recognition" \
@@ -211,7 +213,35 @@ python scripts/make_report.py \
 解读报告 `report.html` / `report.md`。图与报告中的数字全部由真实运行结果现算，无模拟数据；
 Windows 下若中文显示为方块，脚本会自动在 `Microsoft YaHei / SimHei / Noto Sans CJK` 中挑选可用字体。
 
-### 4. 测试
+### 4. 并回 Baseline 结果目录
+
+```bash
+python scripts/merge_into_baseline.py \
+  --result-dir "data/scholar-result-20261210_214932_091843" \
+  --identity   "output/identity/scholar_identity.json" \
+  --papers     "output/papers/selected_7_8_papers.json" \
+  --figures    "output/plot" \
+  --replace
+```
+
+三件事：
+
+1. 把身份与代表作产物复制到 `<result-dir>/enhancement/`，图表进 `enhancement/plot/`；
+2. 生成 `expression_repairs.json`（每条修补的规则、前后值、证据原句）与
+   `enhance_manifest.json`（输入输出路径、替换前后的 sha256、文件清单）；
+3. 在 `scholar_dashboard.html` 顶部注入“身份核验”与“代表作评价”两个区块，
+   颜色与字号取自该页已有的 CSS 变量，不引入第二套主题。
+
+不加 `--replace` 时只写 `scholar_dashboard.enhanced.html`，原文件不动；加了则先把原文件
+存到 `enhancement/scholar_dashboard.baseline.html` 再覆盖。重复执行会先删旧区块再插入，
+多次运行结果一致（`enhance_manifest.json` 的 `dashboard_sha256.before` 记录被替换的版本）。
+
+表述修补只改写法、不改事实：`Paper Award` 按证据句还原为 `Best Paper Award`，
+招生语句不再被算成本人教育经历，主席与理事任职的机构从证据句补齐，
+同机构的 `Professor` 与 `Distinguished Professor` 合并为一条。每处修改都进
+`expression_repairs.json`，可逐条回查。
+
+### 5. 测试
 
 ```bash
 # 把测试目录指向仓库根（或设 CITATIONCLAW_ROOT 环境变量）
@@ -222,8 +252,9 @@ python -m pytest test_enhance -q
 论文版本去重、评分可追溯、代表作方向覆盖、API 失败降级、原流水线未被破坏。
 其中最后一项会实际执行 `scripts/run_scholar.py --help` 并用 `git status` 断言
 `core/`、`skills/`、`app/`、`pyproject.toml` 无修改。
+`test_06_wording.py` 另有 9 项，覆盖表述修补规则、HTML 转义与注入幂等。
 
-### 5. 已知限制
+### 6. 已知限制
 
 - 引用数据是 OpenAlex 快照，分数只在同一批次内可比；跨时间点做绝对比较没有意义。
 - 仅依靠开放获取全文判断原创性，拿不到全文的论文该维度为 N/A（本期 25 篇候选里 14 篇可得）。
