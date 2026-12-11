@@ -1,6 +1,6 @@
 """学者身份消歧、职位/荣誉核验与影响力分级。
 
-核心约束（与任务书一致）
+核心约束
 ------------------------
 * 姓名相似度只作为辅助信号，权重上限 0.10，且单独不足以触发合并。
 * 触发合并必须满足：命中确定性锚点（ORCID / OpenAlex ID / 个人主页 / 论文署名 ID），
@@ -45,7 +45,7 @@ def is_han(value: str) -> bool:
 
 @dataclass
 class TargetProfile:
-    """待核验学者的输入画像。全部字段来自用户输入或权威来源，不含推测。"""
+    """待核验学者的输入画像。全部字段来自用户输入或权威来源。"""
 
     canonical_name: str
     name_variants: list[str] = field(default_factory=list)
@@ -92,7 +92,6 @@ class TargetProfile:
 
 @dataclass
 class IdentityRecord:
-    """一条来源独立的身份观测。一个真人可能对应多条记录，这正是需要消歧的原因。"""
 
     record_id: str
     source: str                      # openalex | orcid | homepage | semantic_scholar | paper_signature
@@ -216,7 +215,6 @@ def _coauthor_hit(record: IdentityRecord, target: TargetProfile) -> list[str]:
 
 
 def evaluate_pair(record: IdentityRecord, target: TargetProfile) -> MergeEdge:
-    """判定一条观测是否属于目标学者。返回可解释的边。"""
 
     anchors: list[str] = []
     conflicts: list[str] = []
@@ -437,10 +435,7 @@ _KNOWN_INSTITUTIONS = (
     r"IEEE|ACM|ISCA|CCF|"
     r"上海交通大学|剑桥大学|清华大学|中国科学院|北京大学|浙江大学|思必驰|中国计算机学会"
 )
-# 通用机构名：英文机构不再写死名单，换目标学者后仍能认出
-# “University of Edinburgh”“Stanford University”这类写法。
-# 中文机构仍走已知名单：不加约束的通配会把“他在清华大学”整段吞进来，
-# 抽错比抽不到更糟，缺机构时回落到目标学者的已知机构。
+# 通用机构名
 _GENERIC_INSTITUTION = (
     r"(?:University|Institute|College) of [A-Z][A-Za-z&.'\-]*(?:\s[A-Z][A-Za-z&.'\-]*){0,3}"
     r"|[A-Z][A-Za-z&.'\-]*(?:\s[A-Z][A-Za-z&.'\-]*){0,3}\s(?:University|Institute|College|Laboratory|Academy)"
@@ -461,7 +456,6 @@ INSTITUTION_CANONICAL = {
     "中国计算机学会": "CCF",
 }
 
-# 年份区间：`2019–2024`、右端开放的 `2019–present`、中文 `2019 年至今` 都算一条区间。
 YEAR_RANGE = re.compile(
     r"\((?:19|20)\d{2}\s*[-–—~至]\s*(?:(?:19|20)\d{2}|present|now|today|至今|今)\)"
     r"|(?:19|20)\d{2}\s*[-–—~至]\s*(?:(?:19|20)\d{2}|present|now|today|至今|今)",
@@ -469,8 +463,6 @@ YEAR_RANGE = re.compile(
 )
 YEAR_SINGLE = re.compile(r"(?:since|from|in)\s+((?:19|20)\d{2})|((?:19|20)\d{2})\s*年(?:起|至今)?")
 
-# 机构起始年：主页常以“2012 年回国加入/创立某机构”交代任职起点，而不是逐个头衔注明授予年。
-# 这类句子可以把起始年记到机构名下，供同机构的现任职位引用；没有这类句子就留空。
 JOIN_MARKERS = re.compile(
     r"\bjoined\b|\bfounded\b|\bfounding\b|\bestablished\b|\bmoved to\b|"
     r"加入|入职|任教|回国|创立|创建|组建",
@@ -482,14 +474,12 @@ CURRENT_MARKERS = ("currently", "is a ", "is an ", "am a ", "is the ", "am the "
 PAST_MARKERS = ("served as", "used to", "was a ", "was an ", "曾任", "曾担任", "担任过",
                 "worked as", "此前担任")
 
-# 这些规则描述高校/研究机构内的学术职位，缺机构时可回落到目标学者已知机构；
-# 企业类头衔（首席科学家、联合创始人）不回落到高校，避免"把企业职位挂到大学名下"。
 ACADEMIC_RULES = {"distinguished_professor", "professor", "lab_head", "institute_director", "phd", "bachelor"}
 
 
 def _sentences(text: str) -> list[str]:
     text = text or ""
-    # 保护常见缩写，避免 "U.K. in 2006" 被切成两句而丢失年份
+    # 保护常见缩写
     for pattern, replacement in (
         (r"\bU\.K\.", "UK"), (r"\bU\.S\.A?\.", "USA"), (r"\bPh\.D\.", "PhD"),
         (r"\bet al\.", "et al"), (r"\be\.g\.", "eg"), (r"\bi\.e\.", "ie"), (r"\bvs\.", "vs"),
@@ -500,7 +490,7 @@ def _sentences(text: str) -> list[str]:
 
 
 def _clauses(sentence: str) -> list[str]:
-    """把长句按并列关系切成分句，使"头衔—机构"在分句内配对，避免整句共用第一个机构。"""
+    """把长句按并列关系切成分句，使"头衔—机构"在分句内配对。"""
 
     parts = re.split(
         r"，|；|;|,\s*(?:as well as|and also|while)\s+|,\s*(?=(?:a|an|the)\s+[a-z])",
@@ -512,16 +502,12 @@ def _clauses(sentence: str) -> list[str]:
 def _status_for(category: str, sentence: str, start_year: int | None, end_year: int | None,
                 *, context: str = "") -> tuple[str, float]:
     """判定记录的时效状态。
-
-    ``sentence`` 是头衔所在分句，``context`` 是所在整句：分句常被连接词切走谓语
-    （"as well as the co-founder and chief scientist of AISpeech"），只看分句会把
-    现任职位误判为状态不明，因此分句判不出时回退到整句的时态。
+    
     """
 
     if category == "education":
         return "former", 0.9
     if category == "award":
-        # 奖项的授予年份来源页通常不写，状态列按“获奖”渲染，不参与在任/曾任判断。
         return "unverified", 0.6
     if end_year is not None:
         return ("former" if end_year < CURRENT_YEAR else "current"), 0.9
@@ -582,8 +568,7 @@ def _role_matches(sentence: str) -> list[dict]:
 
 def _year_ranges(sentence: str) -> list[tuple[int, int, int | None]]:
     """取出句子里的年份区间，返回 ``(位置, 起始年, 结束年)``。
-
-    右端开放的区间（``2019–present``）结束年为 ``None``，表示"自 2019 年起"。
+    
     """
 
     ranges = []
@@ -615,11 +600,8 @@ def _pick_years(role_start: int, ranges: list[tuple[int, int, int | None]],
 
 
 def _institution_years(text: str, default_institution: str) -> dict[str, int]:
-    """从"2012 年回国加入/创立某机构"这类句子取机构起始年。
-
-    机构侧同时接受全名与首字母缩写（``Shanghai Jiao Tong University`` / ``SJTU``）；
-    缩写由机构名现算，不维护缩写表，换学者后仍可用。只收句子中同时出现
-    起始动词与四位年份的情形，其余一律不推断。
+    """机构侧同时接受全名与首字母缩写（``Shanghai Jiao Tong University`` / ``SJTU``）；
+    缩写由机构名现算，不维护缩写表，换学者后仍可用。
     """
 
     target = (default_institution or "").strip()
@@ -648,9 +630,6 @@ def _institution_years(text: str, default_institution: str) -> dict[str, int]:
 def _award_title(clause: str, role_start: int, role_end: int, fallback: str) -> str:
     """还原被泛化成 "Paper Award" 的奖项全名（如 ``ISCA ... Best Paper Award``）。
 
-    奖项在主页上常并列成一串、没有分隔符，只能按词形回退：从 "Best Paper Award"
-    往前连续取大写词与连接词，遇到分界词（Award/Prize/Honor…）或小写词即停，
-    这样既保留主办方，也不会把上一条奖项的尾部并进来。
     """
 
     base = clause[role_start:role_end].strip()
@@ -681,7 +660,7 @@ def _canonical_institution(value: str) -> str:
 
 
 def _institution_near(sentence: str, role_start: int) -> str:
-    """取离头衔关键词最近的机构提及（前后都看，按字符距离排序）。"""
+    """取离头衔关键词最近的机构提及（按字符距离排序）。"""
 
     candidates = []
     for match in INSTITUTION_PATTERN.finditer(sentence):
@@ -753,16 +732,13 @@ def extract_positions(
 ) -> list[dict]:
     """从权威页面文本中抽取职位/荣誉记录。
 
-    每条记录都带 ``evidence_quote``（原文句子），便于人工复核；抽不到的字段留空而不是猜测。
-    头衔与年份采用"就近配对"：年份区间归属于其前面最近的头衔关键词，
-    因此"技术委员会(2017-2019)、理事(2024-2025)、副主编(2019-2024)"这类长句不会被错配。
+    每条记录都带 ``evidence_quote``（原文句子），便于人工复核；抽不到的字段留空。
     带否定语义的句子（如"无（未检索到院士）"）会被显式抑制并计数，不产生荣誉记录。
     """
 
     verified_at = verified_at or datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
     rows: list[dict] = []
     units = _sentences(text)
-    # 机构起始年只对"现任于该机构"的记录生效，且来源句子必须同时含起始动词与年份。
     institution_years = {} if header_mode else _institution_years(text, default_institution)
     body_units = units
     if not header_mode:
@@ -774,7 +750,6 @@ def extract_positions(
                 verified_at=verified_at, default_institution=default_institution, stats=stats,
                 header_mode=True,
             ))
-            # 头衔块已单独处理过的行不再逐句重复抽取，避免同一头衔出现两条记录
             body_units = units[len(head_lines):]
     for sentence in body_units:
         if len(sentence) < 6:
@@ -874,7 +849,6 @@ def extract_positions(
                     "evidence_quote": (wide_window if header_mode else clause)[:300],
                 })
     if not header_mode and institution_years:
-        # 顶部头衔块走的是嵌套调用，拿不到机构起始年，这里统一补一次。
         for row in rows:
             if row["category"] != "current_position" or row["start_year"]:
                 continue
@@ -915,7 +889,7 @@ def positions_from_orcid(
 
 
 def detect_position_conflicts(rows: list[dict]) -> list[dict]:
-    """可解释的职位冲突检测（不猜测，只报告）。"""
+    """可解释的职位冲突检测"""
 
     conflicts: list[dict] = []
     by_title: dict[tuple, list[dict]] = {}
