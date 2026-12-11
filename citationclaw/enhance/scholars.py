@@ -1,11 +1,5 @@
 """学者记录归一：姓名校验、荣誉拆分、层级判定、跨语种重名合并。
 
-判定规则只在本模块实现一次。baseline 的解析（``scholar_search_agent``）、
-导出（``exporter``）、看板（``dashboard_generator``）三处都调用这里，
-避免同一份荣誉在不同环节被贴上不同标签。
-
-所有判定都带证据：``derive_tier`` 返回命中的原文片段，``normalize_records``
-返回被剔除、被合并、被改判的逐条明细，供写盘复核。
 """
 from __future__ import annotations
 
