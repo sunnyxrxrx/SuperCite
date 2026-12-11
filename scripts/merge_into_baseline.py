@@ -223,7 +223,7 @@ def main() -> int:
             "entities": digest["stats"].get("persons_after", 0),
             "positions_raw": len(identity_payload.get("positions") or []),
             "positions_displayed": sum(len(v) for v in digest["groups"].values()),
-            "expression_repairs": len(digest["repairs"]),
+            "expression_repairs": len(repairs),
             "papers": len(papers_doc.get("selected") or []),
         },
         "files": copied,
