@@ -1,13 +1,5 @@
 """重建 dashboard 的「知名学者画像一览」，并同步依赖学者数据的计数与图表。
 
-两处用途：
-
-1. 新跑：数据在导出阶段已归一（``enhance.scholars``），本节由看板自身渲染，
-   本模块用于核对与复算；
-2. 老结果：在不重跑 LLM 的前提下，用归一后的记录替换原有表格、层级图与计数，
-   使页面自洽。
-
-表格 markup、徽章与国别标签沿用 ``dashboard_generator`` 的实现，不另写一套样式。
 """
 from __future__ import annotations
 
@@ -52,12 +44,6 @@ def _valid_country(value: str) -> str:
 def group_records(records: Sequence[dict]) -> list[dict]:
     """把逐（学者, 施引论文）的记录按学者合并成表格行。
 
-    Args:
-        records: 已归一的学者记录，字段为 ``Name`` / ``Institution`` / ``Country`` /
-            ``Title`` / ``PaperTitle`` / ``PaperLink`` / ``两院院士/其他院士/Fellow``。
-
-    Returns:
-        每位学者一条，含合并后的论文列表与最完整的荣誉原文。
     """
 
     groups: dict[str, dict] = {}
@@ -190,7 +176,7 @@ def render_card(groups: Sequence[dict], desc_lookup: dict, title_to_link: dict) 
 
 
 def replace_card(soup, groups: Sequence[dict], desc_lookup: dict, title_to_link: dict) -> bool:
-    """把页面里的学者卡片换成按归一数据渲染的版本。
+    """ 把页面里的学者卡片换成按归一数据渲染的版本。
 
     Args:
         soup: BeautifulSoup 文档（原地修改）。
