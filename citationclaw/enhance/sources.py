@@ -1,7 +1,5 @@
 """外部数据源适配器：OpenAlex / ORCID / 个人主页 / arXiv / Semantic Scholar。
 
-每个适配器只做"取数 + 解析成中性结构"，不做任何合并或打分判断。
-任何一次失败都会抛 :class:`citationclaw.enhance.net.FetchError`，由调用方记录并降级。
 """
 from __future__ import annotations
 
