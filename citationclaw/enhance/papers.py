@@ -1,6 +1,6 @@
 """论文规范化、版本去重、候选池构造、多维评分与代表作选择。
 
-关键立场
+关键约束
 --------
 * 引用量、年均引用、领域归一化引用高度相关，因此"学术影响力"维度只使用一个复合指标，
   不把三者相加，避免相关性导致的重复计分。
@@ -180,8 +180,6 @@ DOMAIN_RULES = [
 def domain_label(paper: "Paper") -> str:
     """把 OpenAlex 主题映射成可读的研究方向标签（用于多样性约束与覆盖统计）。
 
-    OpenAlex 的 subfield 粒度过粗（多数语音/NLP 论文都归入 Artificial Intelligence），
-    因此这里用"主题名 + 标题 + venue"的关键词规则给出更细的方向标签；匹配不到时退回 OpenAlex 主题名。
     """
 
     haystack = " ".join([
@@ -262,8 +260,6 @@ def build_paper(raw: dict) -> Paper:
 def deduplicate(papers: list[Paper]) -> tuple[list[Paper], list[dict]]:
     """保守去重：DOI / arXiv 一致，或标题高度相似且作者高度重合。
 
-    返回 (canonical_papers, dedup_log)。去重只做"同一个作品的不同版本/重复条目"，
-    不做"主题相似"的合并，避免把不同论文当成一篇。
     """
 
     log: list[dict] = []
