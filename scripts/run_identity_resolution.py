@@ -474,6 +474,58 @@ def _dedupe_positions(rows: list[dict]) -> list[dict]:
         if rank(row) > rank(existing):
             best_by_title[key] = row
     kept = list(best_by_title.values())
+
+    # 同一句证据里因多条规则同时命中而产生的近重复：保留更具体（标题更长）的一条。
+    # 例："Board Member" 与 "Council Member" 同指一个 2024-2025 理事职位；
+    #     "Editor" 因 IEEE/ACM 与 ACM 两种机构写法各留一条。
+    def _squash(rows: list[dict], key_fn) -> list[dict]:
+        best: dict[tuple, dict] = {}
+        for row in rows:
+            key = key_fn(row)
+            existing = best.get(key)
+            if existing is None:
+                best[key] = row
+                continue
+            better = max((existing, row), key=lambda r: (len(r["title"]), r["confidence"],
+                                                        1 if r["status"] != "unverified" else 0))
+            best[key] = better
+        return list(best.values())
+
+    kept = _squash(
+        kept,
+        lambda r: (identity_lib.normalize_text(r.get("evidence_quote", ""))[:120], r["category"],
+                   identity_lib.normalize_text(r["title"])),
+    )
+
+    # 学术组织任职的"同一职位多种叫法"：同一年份区间、机构相同（或一个是另一个的子集，
+    # 如 IEEE/ACM 与 ACM）时只保留更具体的一条。注意**只对 service_role 生效**——
+    # 教职/企业职位即使同句出现也不许互相吞并（"Co-founder" 与 "Chief Scientist" 是两个职位）。
+    def _org_set(value: str) -> frozenset:
+        tokens = {t.strip().lower() for t in re.split(r"[/,;、]", value or "") if t.strip()}
+        return frozenset(tokens)
+
+    service_rows: list[dict] = []
+    other_rows: list[dict] = []
+    for row in kept:
+        (service_rows if row["category"] == "service_role" else other_rows).append(row)
+
+    squashed: list[dict] = []
+    for row in service_rows:
+        for index, existing in enumerate(squashed):
+            same_years = (existing.get("start_year"), existing.get("end_year")) == \
+                         (row.get("start_year"), row.get("end_year"))
+            orgs_a, orgs_b = _org_set(existing["institution"]), _org_set(row["institution"])
+            same_org = bool(orgs_a & orgs_b) and (orgs_a <= orgs_b or orgs_b <= orgs_a)
+            if same_years and same_org:
+                squashed[index] = max(
+                    (existing, row),
+                    key=lambda r: (len(r["institution"]), len(r["title"]), r["confidence"]),
+                )
+                break
+        else:
+            squashed.append(row)
+    kept = squashed + other_rows
+
     order = {"current_position": 0, "historical_position": 1, "honor": 2, "award": 3, "service_role": 4, "education": 5}
     return sorted(kept, key=lambda r: (order.get(r["category"], 9), -(r.get("start_year") or 0), r["title"]))
 
