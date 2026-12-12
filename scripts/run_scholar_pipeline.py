@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from collections import Counter
 from datetime import datetime
 import json
 from pathlib import Path
@@ -321,6 +322,8 @@ async def run(args):
         ] if descriptions_file.exists() else []
         manifest.update({
             "citation_relations": len(rows),
+            "location_statuses": dict(Counter(row.get("location_status", "unknown") for row in rows)),
+            "analysis_statuses": dict(Counter(row.get("analysis_status", "unknown") for row in rows)),
             "reviewed_citation_paragraphs": sum(len(row.get("Citation_Descriptions") or []) for row in rows),
             "unique_citing_papers": len({document_key(row) for row in rows}),
             "pdf_relations": sum(bool(row.get("PDF_Download")) for row in rows),

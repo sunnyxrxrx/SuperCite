@@ -5,9 +5,11 @@ Supports both [N] and (Author, Year) citation formats.
 Tags each paragraph with its section before searching.
 """
 import re
+from bisect import bisect_right
+from difflib import SequenceMatcher
 import unicodedata
 from pathlib import Path
-from typing import Optional, List, Tuple
+from typing import List
 
 try:
     import pymupdf as fitz
@@ -45,6 +47,8 @@ def _extract_first_author_surname(authors: List[dict]) -> str:
     if any('\u4e00' <= c <= '\u9fff' for c in name):
         return name[0]
     # Western name: last word is surname
+    if "," in name:
+        return name.split(",")[0].strip()
     parts = name.split()
     return parts[-1] if parts else ""
 
@@ -58,647 +62,289 @@ def has_numbered_citation(text: str, number: int) -> bool:
     return False
 
 
+
+_HEADER = re.compile(r"(?im)^[ \t#]*(?:\d+[. \t]*)?(?:references|bibliography)[ \t]*$")
+_APPENDIX = re.compile(
+    r"(?m)^[ #\t]*(?:(?i:appendix|appendices|supplementary (?:material|information))\b[^\n]{0,80}"
+    r"|[A-Z]\.?(?:[ \t]+|\n)[A-Z][A-Z \-]{5,80})[ \t]*$"
+)
+_NUMBER = re.compile(r"(?m)^[ \t]*(?:\[(\d{1,3})\]|\((\d{1,3})\)|(\d{1,3})\.)[ \t]*(?=\n|[A-ZÀ-Ž])")
+_YEAR = re.compile(r"\b(?:19|20)\d{2}[a-z]?\b")
+_GROUP = re.compile(r"\[[\d,;\s–—-]+\]|\([\d,;\s–—-]+\)")
+_BREAK = re.compile(r'(?<=[.!?])\s+(?=[A-Z0-9“"(])|\n\s*\n')
+_ABBREV = re.compile(r"(?:\b[A-Z]|\bet al|\bFig|\bEq|\be\.g|\bi\.e|\bDr|\bvs)\.$", re.I)
+
+
+def clean(text):
+    text = unicodedata.normalize("NFKC", text).replace("\u00ad", "")
+    return " ".join(re.sub(r"(?<=\w)[‐‑-]\s*\n\s*(?=\w)", "", text).split())
+
+
+def compact(text):
+    return re.sub(r"[\W_]+", "", clean(text).casefold())
+
+
+def bibliography(text):
+    """Prefer a heading followed by bibliographic entries over a table column."""
+    headings = list(_HEADER.finditer(text))
+    if not headings:
+        # Numbered lists occasionally have no heading in extracted text.
+        starts = list(_NUMBER.finditer(text))
+        if len(starts) >= 3 and starts[0].start() > len(text) * .35:
+            return starts[0].start(), len(text)
+        return len(text), len(text)
+
+    def score(h):
+        sample = _HEADER.split(text[h.end():h.end()+1800], maxsplit=1)[0]
+        return (min(4, len(_YEAR.findall(sample))) + min(4, len(_NUMBER.findall(sample))),
+                h.start())
+    header = max(headings, key=score)
+    tail = _APPENDIX.search(text, header.end())
+    return header.start(), tail.start() if tail else len(text)
+
+
+def number_entries(refs):
+    refs = _HEADER.sub("", refs, count=1)
+    markers = list(_NUMBER.finditer(refs))
+    if not markers or markers[0].start() > 400:
+        return
+    style = markers[0].lastindex
+    markers = [m for m in markers if m.lastindex == style]
+    # Bare page numbers like "568. IEEE." require neighbouring list evidence.
+    markers = [m for m in markers if not m[3] or any(
+        n[3] and abs(int(n[3])-int(m[3])) == 1 for n in markers if n is not m)]
+    for i, m in enumerate(markers):
+        end = markers[i+1].start() if i+1 < len(markers) else len(refs)
+        yield int(m[1] or m[2] or m[3]), clean(refs[m.start():end])
+
+
+def identifier_match(entry, identifiers):
+    ids = re.findall(r"(?i)\b10\.\d{4,9}/[^\s]+|(?:arxiv[:/]\s*|abs/)\d{4}\.\d{4,5}", entry)
+    normalize = lambda v: re.sub(r"^.*?(?:doi\.org/|arxiv[:/]\s*|abs/)", "", v.casefold()).rstrip(".,;)")
+    found = {normalize(v) for v in ids}
+    wanted = {normalize(v) for v in identifiers if v}
+    if found & wanted:
+        return 1
+    if any(a.startswith("10.") == b.startswith("10.") for a in found for b in wanted):
+        return -1
+    return 0
+
+
+def author_entries(refs, surname, title):
+    """Anchor an unnumbered entry on its title, then recover its local year."""
+    flat = clean(refs)
+    words = re.findall(r"[^\W_]+", clean(title))
+    if not words or not surname:
+        return
+    pattern = r"\b" + r"[\W_]*".join(re.escape(c) for w in words for c in w) + r"\b"
+    for match in re.finditer(pattern, flat, re.I):
+        left = flat[max(0, match.start()-1200):match.start()]
+        right = flat[match.end():match.end()+250]
+        people = list(re.finditer(rf"\b{re.escape(surname)}\b", left, re.I))
+        if not people:
+            continue
+        start = people[-1].start()
+        years = _YEAR.findall(left[start:])
+        year = years[-1] if years else next(iter(_YEAR.findall(re.sub(r"\d{4}\.\d{4,5}", "", right))), "")
+        if year:
+            yield f"{surname}, {year}", left[max(0,start-22):]+match[0]+right[:110]
+
+
+def reference_candidates(refs, title, surname, year, identifiers):
+    wanted = compact(title)
+    title_pattern = r"\b" + r"[\W_]*".join(re.escape(c) for c in wanted) + r"\b"
+    entries = list(number_entries(refs))
+    hits = []
+    for number, entry in entries:
+        identity = identifier_match(entry, identifiers)
+        if identity < 0:
+            continue
+        exact = re.search(title_pattern, entry, re.I)
+        if identity or exact:
+            hits.append((3 if identity else 2, f"[{number}]", entry))
+        elif surname and re.search(rf"\b{re.escape(surname)}\b", entry, re.I) and (
+                not year or str(year) in entry):
+            words = set(re.findall(r"\w{4,}", clean(title).lower()))
+            overlap = len(words & set(re.findall(r"\w{4,}", entry.lower())))
+            if overlap >= max(2, len(words)*.55):
+                hits.append((1, f"[{number}]", entry))
+    if not entries:
+        for key, entry in author_entries(refs, surname, title):
+            identity = identifier_match(entry, identifiers)
+            if identity >= 0:
+                hits.append((3 if identity else 2, key, entry))
+        if not hits and identifiers and surname:
+            for block in re.split(r"\n\s*\n", refs):
+                entry = clean(block)
+                years = set(_YEAR.findall(entry))
+                if (len(years) == 1 and len(entry) <= 1200 and identifier_match(entry, identifiers) == 1
+                        and re.search(rf"\b{re.escape(surname)}\b", entry, re.I)):
+                    hits.append((3, f"{surname}, {next(iter(years))}", entry))
+    if not hits and not entries and surname and year:
+        for line in re.split(r"\n\s*\n", refs):
+            entry = clean(line)
+            if (re.search(rf"\b{re.escape(surname)}\b", entry, re.I) and str(year) in entry
+                    and identifier_match(entry, identifiers) >= 0
+                    and len(entry) < 1200 and SequenceMatcher(None, compact(entry), wanted).ratio() >= .4):
+                hits.append((1, f"{surname}, {year}", entry))
+    if not hits:
+        return []
+    best = max(h[0] for h in hits)
+    hits = [h for h in hits if h[0] == best]
+    confirmed = best >= 2 and len(hits) == 1
+    if confirmed and entries:
+        number = int(hits[0][1][1:-1])
+        confirmed = sum(n == number for n, _ in entries) == 1
+    if not entries and confirmed:
+        key = hits[0][1]
+        suffix = key.rsplit(", ", 1)[1]
+        starts = re.findall(rf"(?m)^(?:[\w.-]+ +|(?={re.escape(surname)}, [A-Z]\.)){re.escape(surname)}\b[^\n]{{0,160}}?\b{suffix}\b", refs)
+        if len(starts) > 1:
+            confirmed = False
+    return [dict(section="References", text=entry, source="pdf", citation_key=key,
+                 reference_match="confirmed" if confirmed else "ambiguous",
+                 match_type="matched_reference" if confirmed else "ref_entry")
+            for _, key, entry in hits[:3]]
+
+
+def citation_matches(text, key, entry):
+    if key.startswith("["):
+        bracket = "(" if entry.startswith("(") else "["
+        # IEEE citations may express a single range as [3]–[9].
+        for match in re.finditer(r"\[(\d+)\]\s*[-–—]\s*\[(\d+)\]", text):
+            if bracket == "[" and int(match[1]) < int(key[1:-1]) < int(match[2]):
+                yield match
+        for match in _GROUP.finditer(text):
+            if match[0][0] != bracket:
+                continue
+            if has_numbered_citation(match[0], int(key[1:-1])):
+                yield match
+    else:
+        name, year = key.rsplit(", ", 1)
+        yield from re.finditer(rf"\b{re.escape(name)}\b(?:\s+et\s+al\.?|\s+(?:and|&)\s+\w+)?"
+                               rf"\s*[,(\[]?\s*{year}\b", text, re.I)
+
+
+def sentence_spans(text):
+    start = 0
+    for split in _BREAK.finditer(text):
+        if _ABBREV.search(text[max(start,split.start()-12):split.start()]):
+            continue
+        yield start, split.start()
+        start = split.end()
+    if start < len(text):
+        yield start, len(text)
+
+
 class PDFCitationParser:
-    """Parse PDF and find paragraphs citing the target paper.
+    def __init__(self):
+        self.documents = {}
 
-    Improvements over v1:
-    - Supports both [N] and (Author, Year) citation formats
-    - Section tagging upfront (not after-the-fact detection)
-    - Context window: includes surrounding paragraphs for fuller context
-    - Better paragraph splitting (handles PyMuPDF line break artifacts)
-    """
+    def document(self, path):
+        path = Path(path)
+        if path not in self.documents:
+            with fitz.open(path) as doc:
+                text = "\n\f\n".join(page.get_text().replace("\f", " ") for page in doc)
+            self.documents[path] = (text, bibliography(text))
+        return self.documents[path]
 
-    def extract_citation_contexts(
-        self,
-        pdf_path: Path,
-        target_title: str,
-        target_authors: List[dict],
-        target_year: Optional[int] = None,
-        context_window: int = 1,
-    ) -> List[dict]:
-        """Parse PDF and find paragraphs citing the target paper.
-
-        Args:
-            pdf_path: Path to PDF file
-            target_title: Title of the target (cited) paper
-            target_authors: Authors of the target paper [{name, affiliation}]
-            target_year: Publication year of the target paper
-            context_window: Number of surrounding paragraphs to include (default 1)
-
-        Returns: [{section, text, source, match_type}]
-        """
-        if fitz is None:
+    def extract_citation_contexts(self, pdf_path, target_title, target_authors, target_year=None,
+                                  context_window=1, identifiers=()):
+        if not fitz or not pdf_path or not Path(pdf_path).exists():
             return []
-        if not pdf_path or not pdf_path.exists():
-            return []
+        text, bounds = self.document(pdf_path)
+        return self.extract_from_text(text, target_title, target_authors, target_year,
+                                      context_window, identifiers, bounds)
 
-        # Suppress MuPDF C-level stderr noise (zlib errors from corrupted PDFs)
-        import os, sys
-        stderr_fd = sys.stderr.fileno()
-        old_stderr = os.dup(stderr_fd)
-        devnull = os.open(os.devnull, os.O_WRONLY)
-        os.dup2(devnull, stderr_fd)
-        try:
-            doc = fitz.open(str(pdf_path))
-            full_text = "\n".join(page.get_text() for page in doc)
-            doc.close()
-        finally:
-            os.dup2(old_stderr, stderr_fd)
-            os.close(old_stderr)
-            os.close(devnull)
-
-        return self.extract_from_text(
-            full_text, target_title, target_authors, target_year, context_window
-        )
-
-    def extract_from_text(
-        self,
-        full_text: str,
-        target_title: str,
-        target_authors: List[dict],
-        target_year: Optional[int] = None,
-        context_window: int = 1,
-    ) -> List[dict]:
-        """Extract citation contexts from pre-parsed text (MinerU or PyMuPDF).
-
-        This is the core method — can be called with text from any source.
-        """
-        if not full_text or not target_title:
-            return []
-
-        first_surname = _extract_first_author_surname(target_authors)
-
-        # Step 1: Split body from references
-        body_text, ref_text = self._split_references(full_text)
-        references = self._reference_contexts(ref_text, target_title, first_surname)
-
-        # Step 2: Find reference ID [N] in references section
-        ref_id = self._find_reference_id(ref_text, target_title, target_authors)
-
-        # Step 2b: Find (Author, Year[a/b]) citation key for author-year format papers
-        author_year_key = self._find_author_year_key(
-            ref_text, target_title, target_authors, target_year
-        )
-
-        # Step 3: Build section-tagged paragraphs from body
-        tagged_paras = self._tag_paragraphs_with_sections(body_text)
-
-        # Step 4: Find all paragraphs containing citations to target
-        hit_indices = self._find_citing_paragraphs(
-            tagged_paras, ref_id, target_title, first_surname, target_year,
-            author_year_key=author_year_key,
-        )
-
-        if not hit_indices:
-            # Step 4b: Fallback — collect candidate paragraphs for LLM-based extraction
-            # When rule-based matching fails (e.g., author-year format without known year,
-            # unusual citation style, or title with special characters), provide the LLM
-            # with the reference entry + any paragraphs mentioning author surnames
-            return self._build_llm_fallback(
-                tagged_paras, references, target_title, target_authors, first_surname
-            )
-
-        # Step 5: Expand context window and deduplicate
-        expanded = set()
-        for idx in hit_indices:
-            for offset in range(-context_window, context_window + 1):
-                neighbor = idx + offset
-                if 0 <= neighbor < len(tagged_paras):
-                    expanded.add(neighbor)
-
-        # Build results in order
-        results = []
-        for idx in sorted(expanded):
-            section, text = tagged_paras[idx]
-            match_type = "direct" if idx in hit_indices else "context"
-            results.append({
-                "section": section,
-                "text": text.strip(),
-                "source": "pdf",
-                "match_type": match_type,
-            })
-
-        return references + results
-
-    def _split_references(self, text: str) -> Tuple[str, str]:
-        """Split full text into body and references section."""
-        match = re.search(
-            r'(?:^|\n)\s*(?:\d+[\.\s]*)?(?:References|Bibliography|REFERENCES)\s*\n',
-            text, re.MULTILINE
-        )
-        if match:
-            return text[:match.start()], text[match.start():]
-        return text, ""
-
-    @staticmethod
-    def _merge_ref_entries(ref_text: str) -> List[Tuple[Optional[str], str]]:
-        """Merge multi-line reference entries into single strings.
-
-        Returns: [(ref_id_or_None, full_entry_text), ...]
-        e.g., [("[1]", "Smith J. et al. Title of paper..."), ("[2]", "...")]
-        or [("1", "Smith J. et al. ..."), ...] for "1." format
-        """
-        if not ref_text:
-            return []
-
-        lines = ref_text.split('\n')
-        entries: List[Tuple[Optional[str], str]] = []
-        current_id: Optional[str] = None
-        current_lines: List[str] = []
-
-        # Skip "References" / "Bibliography" header line
-        header_pat = re.compile(r'^\s*(?:\d+[\.\s]*)?(?:References|Bibliography|REFERENCES)\s*$', re.IGNORECASE)
-        lines = [l for l in lines if not header_pat.match(l.strip())]
-
-        # Detect reference entry boundary patterns
-        # Pattern 1: [N] — e.g., "[1] Smith, J. ..."
-        # Pattern 2: N. — e.g., "1. Smith, J. ..."
-        # Pattern 3: (N) — e.g., "(1) Smith, J. ..."
-        bracket_pat = re.compile(r'^\s*\[(\d+)\]')
-        dot_pat = re.compile(r'^\s*(\d+)\.\s+[A-Z]')
-        paren_pat = re.compile(r'^\s*\((\d+)\)')
-
-        def _flush():
-            if current_lines:
-                text = ' '.join(l.strip() for l in current_lines if l.strip())
-                if text:
-                    entries.append((current_id, text))
-
-        # First pass: try to detect numbered format
-        has_numbered = False
-        for line in lines:
-            stripped = line.strip()
-            if not stripped:
-                continue
-            if bracket_pat.match(stripped) or dot_pat.match(stripped) or paren_pat.match(stripped):
-                has_numbered = True
-                break
-
-        if has_numbered:
-            # Parse numbered entries (may span multiple lines)
-            for line in lines:
-                stripped = line.strip()
-                if not stripped:
-                    continue
-
-                new_id = None
-                m = bracket_pat.match(stripped)
-                if m:
-                    new_id = f"[{m.group(1)}]"
-                else:
-                    m = dot_pat.match(stripped)
-                    if m:
-                        new_id = m.group(1)
-                    else:
-                        m = paren_pat.match(stripped)
-                        if m:
-                            new_id = m.group(1)
-
-                if new_id is not None:
-                    _flush()
-                    current_id = new_id
-                    current_lines = [stripped]
-                else:
-                    current_lines.append(stripped)
-
-            _flush()
-        else:
-            # Fallback: blank-line separated entries (author-year format)
-            for line in lines:
-                stripped = line.strip()
-                if not stripped:
-                    if current_lines:
-                        text = ' '.join(current_lines)
-                        entries.append((None, text))
-                        current_lines = []
-                else:
-                    current_lines.append(stripped)
-            if current_lines:
-                entries.append((None, ' '.join(current_lines)))
-
-        return entries
-
-    def _find_reference_id(
-        self, ref_text: str, target_title: str, target_authors: List[dict]
-    ) -> Optional[str]:
-        """Find the reference number [N] for the target paper in references section."""
-        if not ref_text:
-            return None
-
-        entries = self._merge_ref_entries(ref_text)
-        title_words = [w for w in target_title.lower().split() if len(w) > 2][:6]
-
-        # Strategy 1: Match by title keywords (first 6 significant words)
-        if len(title_words) >= 3:
-            title_pattern = r'\W+(?:\w+\W+)*?'.join(re.escape(w) for w in title_words)
-            for ref_id, entry_text in entries:
-                if re.search(title_pattern, entry_text, re.IGNORECASE):
-                    if ref_id and ref_id.startswith('['):
-                        return ref_id
-                    elif ref_id:
-                        return f"[{ref_id}]"
-
-        # Strategy 2: First author surname + partial title
-        first_surname = _extract_first_author_surname(target_authors)
-        if first_surname and len(title_words) >= 2:
-            partial_pattern = r'\W+(?:\w+\W+)*?'.join(re.escape(w) for w in title_words[:3])
-            for ref_id, entry_text in entries:
-                entry_lower = entry_text.lower()
-                if (first_surname.lower() in entry_lower
-                        and re.search(partial_pattern, entry_text, re.IGNORECASE)):
-                    if ref_id and ref_id.startswith('['):
-                        return ref_id
-                    elif ref_id:
-                        return f"[{ref_id}]"
-
-        # Strategy 3: Author surname + at least 2 title words
-        if first_surname:
-            for ref_id, entry_text in entries:
-                entry_lower = entry_text.lower()
-                if first_surname.lower() in entry_lower:
-                    if sum(1 for w in title_words[:2] if w in entry_lower) >= 2:
-                        if ref_id and ref_id.startswith('['):
-                            return ref_id
-                        elif ref_id:
-                            return f"[{ref_id}]"
-
+    def _find_reference_id(self, ref_text, target_title, target_authors):
+        refs = reference_candidates(ref_text, target_title, _extract_first_author_surname(target_authors), None, ())
+        if refs and refs[0]["match_type"] == "matched_reference":
+            key = refs[0]["citation_key"]
+            if key.startswith("["):
+                return key
         return None
 
-    def _tag_paragraphs_with_sections(self, body_text: str) -> List[Tuple[str, str]]:
-        """Split body text into paragraphs, each tagged with its section name.
-
-        Returns: [(section_name, paragraph_text), ...]
-        """
-        # Section header keywords for quick detection
-        SECTION_KEYWORDS = [
-            ("abstract", "Abstract"),
-            ("introduction", "Introduction"),
-            ("related work", "Related Work"),
-            ("background", "Background"),
-            ("preliminar", "Preliminaries"),
-            ("methodology", "Method"), ("methods", "Method"), ("method", "Method"),
-            ("approach", "Method"),
-            ("framework", "Method"), ("model", "Method"),
-            ("experiment", "Experiments"), ("evaluation", "Experiments"),
-            ("result", "Results"),
-            ("discussion", "Discussion"),
-            ("conclusion", "Conclusion"),
-            ("acknowledg", "Acknowledgements"),
-            ("references", "References"), ("bibliography", "References"),
-        ]
-
-        def _detect_section_header(text: str) -> Optional[str]:
-            """Check if text is a section header. Returns section name or None."""
-            # Strip Markdown heading prefix (# ## ###) and numbering (1. 2.1 etc.)
-            clean = re.sub(r'^#{1,4}\s*', '', text).strip()
-            clean = re.sub(r'^\s*\d+[\.\d]*\.?\s*', '', clean).strip().lower()
-            if len(clean) > 40:  # Too long to be a header
-                return None
-            for keyword, section in SECTION_KEYWORDS:
-                if clean.startswith(keyword):
-                    return section
-            return None
-
-        # Merge lines into paragraphs
-        lines = body_text.split('\n')
-        merged_lines = []
-        current = []
-
-        for line in lines:
-            stripped = line.strip()
-            if not stripped:
-                if current:
-                    merged_lines.append(' '.join(current))
-                    current = []
+    def extract_from_text(self, full_text, target_title, target_authors, target_year=None,
+                          context_window=1, identifiers=(), bounds=None):
+        if not full_text or not compact(target_title):
+            return []
+        left, right = bounds or bibliography(full_text)
+        surname = _extract_first_author_surname(target_authors)
+        refs = reference_candidates(full_text[left:right], target_title, surname, target_year, identifiers)
+        if not refs:
+            return []
+        context_window = max(1, context_window)
+        pages = [m.start() for m in re.finditer("\f", full_text)]
+        results = list(refs)
+        for base, text in [(0, full_text[:left]), (right, full_text[right:])]:
+            if not text.strip():
                 continue
-            # Check if this line is a section header → always start new paragraph
-            # Also detect Markdown headers (# Section) from MinerU output
-            if _detect_section_header(stripped) or re.match(r'^#{1,4}\s+\w', stripped):
-                if current:
-                    merged_lines.append(' '.join(current))
-                merged_lines.append(stripped)
-                current = []
-                continue
-            current.append(stripped)
+            spans = list(sentence_spans(text))
+            starts = [lo for lo, hi in spans]
+            sections = [(m.start(), label) for pattern, label in SECTION_PATTERNS if label != "References"
+                        for m in re.finditer(pattern, text, re.I)]
+            sections.sort()
+            seen = set()
+            for ref in refs:
+                key = ref["citation_key"]
+                for marker in citation_matches(text, key, ref["text"]):
+                    i = bisect_right(starts, marker.start()) - 1
+                    if i < 0:
+                        continue
 
-        if current:
-            merged_lines.append(' '.join(current))
-
-        # Tag each paragraph with its current section
-        tagged = []
-        current_section = "Body"
-        for para in merged_lines:
-            # Check if this paragraph is/starts with a section header
-            header = _detect_section_header(para)
-            if header:
-                current_section = header
-                if len(para) < 50:
-                    continue  # Pure header line, skip it
-                # If header is embedded (e.g., "1. Introduction The transformer..."),
-                # strip the header prefix from the paragraph text
-                stripped = re.sub(r'^\s*\d*\.?\s*\w[\w\s]*?(?=\s[A-Z])', '', para, count=1).strip()
-                if stripped and len(stripped) > 20:
-                    para = stripped
-            tagged.append((current_section, para))
-
-        # Post-pass: infer section for "Body" paragraphs from content clues
-        # This handles PDFs where section headers weren't detected properly
-        for i, (section, text) in enumerate(tagged):
-            if section != "Body":
-                continue
-            text_lower = text.lower()[:200]
-            if any(k in text_lower for k in ["we propose", "our approach", "our method", "our framework",
-                                               "we design", "we introduce our", "architecture"]):
-                tagged[i] = ("Method", text)
-            elif any(k in text_lower for k in ["we evaluate", "experiment", "we compare", "benchmark",
-                                                 "evaluation", "ablation", "we test", "table "]):
-                tagged[i] = ("Experiments", text)
-            elif any(k in text_lower for k in ["related work", "prior work", "previous work",
-                                                 "existing method", "literature"]):
-                tagged[i] = ("Related Work", text)
-            elif any(k in text_lower for k in ["in this paper", "we present", "this work",
-                                                 "the main contribution", "motivation"]):
-                tagged[i] = ("Introduction", text)
-            elif any(k in text_lower for k in ["in conclusion", "we conclude", "in summary",
-                                                 "future work"]):
-                tagged[i] = ("Conclusion", text)
-
-        return tagged
-
-    def _find_author_year_key(
-        self, ref_text: str, target_title: str, target_authors: List[dict],
-        target_year: Optional[int],
-    ) -> Optional[str]:
-        """Find the (Author, Year) citation key for the target paper in references.
-
-        Handles year-disambiguated keys like (Wang et al., 2022a).
-        Returns the exact citation key string used in the body, or None.
-        """
-        if not ref_text or not target_year:
-            return None
-
-        first_surname = _extract_first_author_surname(target_authors)
-        if not first_surname:
-            return None
-
-        title_words = [w for w in target_title.lower().split() if len(w) > 2][:4]
-        surname_lower = first_surname.lower()
-        year_str = str(target_year)
-
-        entries = self._merge_ref_entries(ref_text)
-        for _ref_id, entry_text in entries:
-            entry_lower = entry_text.lower()
-            if surname_lower not in entry_lower:
-                continue
-            if year_str not in entry_lower:
-                continue
-            if sum(1 for w in title_words if w in entry_lower) < min(2, len(title_words)):
-                continue
-
-            year_match = re.search(rf'({year_str}[a-z]?)', entry_lower)
-            if year_match:
-                exact_year = year_match.group(1)
-                return f"{surname_lower}.*{exact_year}"
-
-        return None
-
-    def _find_citing_paragraphs(
-        self,
-        tagged_paras: List[Tuple[str, str]],
-        ref_id: Optional[str],
-        target_title: str,
-        first_surname: str,
-        target_year: Optional[int],
-        author_year_key: Optional[str] = None,
-    ) -> List[int]:
-        """Find paragraph indices that contain citations to the target paper.
-
-        Matching strategies (in priority order):
-        1. Reference ID [N] match (most precise)
-        2. Exact (Author, Year[a/b]) match using key from references section
-        3. (Author, Year) pattern match (with same-surname safeguards)
-        4. Direct title mention (partial, ≥3 consecutive words)
-        """
-        hits = []
-        title_words = [w for w in target_title.lower().split() if len(w) > 2]
-
-        for idx, (section, text) in enumerate(tagged_paras):
-            if section == "References":
-                continue  # Skip references section
-
-            text_lower = text.lower()
-            matched = False
-
-            # Strategy 1: [N] reference ID (most precise)
-            if ref_id and has_numbered_citation(text, int(ref_id.strip("[]"))):
-                matched = True
-
-            # Strategy 2: Exact (Author, Year[a/b]) match from references section
-            # This handles disambiguation: Wang 2022a vs Wang 2022b
-            if not matched and author_year_key:
-                # author_year_key is like "wang.*2022a"
-                if re.search(author_year_key, text_lower):
-                    matched = True
-
-            # Strategy 3: (Author, Year) pattern match with safeguards
-            if not matched and first_surname and target_year:
-                surname_lower = first_surname.lower()
-                year_str = str(target_year)
-
-                # Build precise patterns that require surname + year in citation context
-                # Handle: (Wang et al., 2023), Wang et al. (2023), (Wang, 2023)
-                # Also handle year-suffixed: (Wang et al., 2023a)
-                patterns = [
-                    # Inside parentheses: (Wang et al., 2023[a])
-                    rf'\({surname_lower}\s+et\s+al\.?\s*,?\s*{year_str}[a-z]?\)',
-                    rf'\({surname_lower}\s*,?\s*{year_str}[a-z]?\)',
-                    # Outside parentheses: Wang et al. (2023[a])
-                    rf'{surname_lower}\s+et\s+al\.?\s*\({year_str}[a-z]?\)',
-                    rf'{surname_lower}\s*\({year_str}[a-z]?\)',
-                    # With co-author: (Wang and Li, 2023)
-                    rf'\({surname_lower}\s+(?:and|&)\s+\w+\s*,?\s*{year_str}[a-z]?\)',
-                    rf'{surname_lower}\s+(?:and|&)\s+\w+\s*\({year_str}[a-z]?\)',
-                ]
-
-                for pat in patterns:
-                    match = re.search(pat, text_lower)
-                    if match:
-                        # SAME-SURNAME SAFEGUARD: if the match includes a year suffix
-                        # (e.g., 2022a), verify it matches OUR target paper's suffix
-                        matched_text = match.group(0)
-                        # Extract matched year+suffix
-                        yr_match = re.search(rf'({year_str}[a-z]?)', matched_text)
-                        if yr_match and author_year_key:
-                            # We have a known key — verify suffix matches
-                            matched_yr = yr_match.group(1)
-                            # author_year_key contains the exact year like "2022a"
-                            if matched_yr != year_str:
-                                # Has a suffix — must match our key
-                                key_yr = re.search(rf'({year_str}[a-z]?)', author_year_key)
-                                if key_yr and key_yr.group(1) != matched_yr:
-                                    continue  # Different paper by same author!
-                        matched = True
-                        break
-
-            # Strategy 4: Direct title mention (≥3 consecutive significant words)
-            # Use flexible gap pattern to handle stop words between significant words
-            if not matched and len(title_words) >= 3:
-                for start in range(len(title_words) - 2):
-                    chunk = title_words[start:start + 3]
-                    chunk_pattern = r'\W+(?:\w+\W+)*?'.join(re.escape(w) for w in chunk)
-                    if re.search(chunk_pattern, text_lower):
-                        matched = True
-                        break
-
-            if matched:
-                hits.append(idx)
-
-        return hits
-
-    def _reference_contexts(
-        self, ref_text: str, target_title: str, first_surname: str,
-    ) -> List[dict]:
-        """Provide a unique full-title match or bounded reference candidates."""
-        def normalize(text):
-            text = unicodedata.normalize("NFKC", text).casefold()
-            text = re.sub(r"[-\u2010\u2011]\s*", "", text)
-            return " ".join(re.findall(r"[^\W_]+", text))
-
-        entries = self._merge_ref_entries(ref_text)
-        normalized = [normalize(text) for _, text in entries]
-        title = normalize(target_title)
-        matches = [i for i, text in enumerate(normalized) if title and f" {title} " in f" {text} "]
-        surname = normalize(first_surname)
-        years_pattern = r"\b(?:19|20)\d{2}[a-z]?\b"
-
-        if len(matches) == 1:
-            index = matches[0]
-            ref_id, text = entries[index]
-            key = ""
-            if ref_id and sum(other == ref_id for other, _ in entries) == 1:
-                key = f"[{ref_id.strip('[]')}]"
-            elif not ref_id and surname:
-                # Unnumbered PDF references can be merged into one block. Do not
-                # infer an author-year key from a block containing several works.
-                years = set(re.findall(years_pattern, normalized[index]))
-                if len(years) == 1 and f" {surname} " in f" {normalized[index]} ":
-                    year = next(iter(years))
-                    if not any(
-                        i != index and f" {surname} " in f" {entry} "
-                        and year in re.findall(years_pattern, entry)
-                        for i, entry in enumerate(normalized)
-                    ):
-                        key = f"{first_surname}, {year}"
-            if key and len(text) <= 1200:
-                return [{
-                    "section": "References", "text": text, "source": "pdf",
-                    "match_type": "matched_reference", "citation_key": key,
-                }]
-
-        title_words = {word for word in title.split() if len(word) > 3}
-        relevance = [
-            len(title_words.intersection(entry.split()))
-            + int(bool(surname) and f" {surname} " in f" {entry} ")
-            for entry in normalized
-        ]
-        ranked = sorted(range(len(entries)), key=lambda i: (i not in matches, -relevance[i], i))
-        candidates = []
-        for i in ranked[:6]:
-            if not relevance[i] and i not in matches:
-                continue
-            _, text = entries[i]
-            if len(text) > 2400:
-                # Preserve the relevant region of an unsegmented bibliography.
-                anchor = re.search(rf"\b{re.escape(first_surname)}\b", text, re.IGNORECASE) if surname else None
-                start = max(0, anchor.start() - 240) if anchor else 0
-                text = text[start:start + 2400]
-            candidates.append({
-                "section": "References", "text": text, "source": "pdf",
-                "match_type": "ref_entry",
-            })
-        return candidates
-
-    def _build_llm_fallback(
-        self,
-        tagged_paras: List[Tuple[str, str]],
-        references: List[dict],
-        target_title: str,
-        target_authors: List[dict],
-        first_surname: str,
-    ) -> List[dict]:
-        """When rule-based matching fails, provide candidate text for LLM extraction.
-
-        Provides the reference entry (for key identification) + body candidate paragraphs.
-        The LLM uses the reference entry to identify the citation key, then finds
-        that key in the body paragraphs.
-        """
-        results = []
-        citation_key = next((entry["citation_key"] for entry in references
-                             if entry["match_type"] == "matched_reference"), "")
-
-        # Build search keys from citation_key, surnames, and title
-        search_keys = set()
-        citation_number = None
-
-        # Citation key parts (e.g., "[62]" or "Fan")
-        if citation_key:
-            # For [N], search for the number in brackets
-            m = re.match(r'\[(\d+)\]', citation_key)
-            if m:
-                citation_number = int(m.group(1))
-            else:
-                # For author-year, search for surname
-                if first_surname:
-                    search_keys.add(first_surname.lower())
-
-        # Author surnames
-        if first_surname:
-            search_keys.add(first_surname.lower())
-        for a in target_authors:
-            name = a.get("name", "") if isinstance(a, dict) else str(a)
-            parts = name.strip().split()
-            if parts:
-                if any('\u4e00' <= c <= '\u9fff' for c in name):
-                    search_keys.add(name.strip()[0])
-                else:
-                    search_keys.add(parts[-1].lower())
-
-        # Distinctive title keywords (e.g., "Interleave-VLA")
-        title_keys = set()
-        stop_words = {'with', 'from', 'that', 'this', 'their', 'these', 'about',
-                       'through', 'based', 'using', 'towards', 'model', 'models',
-                       'learning', 'method', 'approach', 'paper', 'novel'}
-        for w in target_title.split():
-            w_clean = w.strip(':,.()[]')
-            if len(w_clean) > 4 and w_clean.lower() not in stop_words:
-                title_keys.add(w_clean.lower())
-                if '-' in w_clean:
-                    for part in w_clean.split('-'):
-                        if len(part) > 3:
-                            title_keys.add(part.lower())
-
-        # Search body paragraphs
-        for section, text in tagged_paras:
-            if section == "References":
-                continue
-            text_lower = text.lower()
-
-            # Match by citation key (most precise)
-            has_key = (
-                citation_number is not None and has_numbered_citation(text, citation_number)
-            ) or any(k in text_lower if len(k) > 2 else k in text for k in search_keys)
-            # Match by distinctive title words (at least 1)
-            title_hits = sum(1 for w in title_keys if w in text_lower)
-
-            if has_key or title_hits >= 1:
-                results.append({
-                    "section": section,
-                    "text": text.strip(),
-                    "source": "pdf",
-                    "match_type": "llm_candidate",
-                })
-
-        return references + results[:12] if results else []
+                    lo, hi = spans[i]
+                    before = text[starts[max(0,i-3)]:lo]
+                    after = text[hi:spans[min(len(spans)-1,i+3)][1]]
+                    # Tables and math often have no sentence terminators.
+                    table = False
+                    if hi-lo > 450 and "\n" in text[lo:hi]:
+                        near = text[max(lo,marker.start()-200):min(hi,marker.end()+200)]
+                        table = len(re.findall(r"\d+\.\d+", near)) >= 3 or (hi-lo > 1100 and near.count("\n") > 10)
+                        if table:
+                            lo = max(lo, text.rfind("\n", lo, marker.start()) + 1)
+                            end = text.find("\n", marker.end(), hi)
+                            hi = end if end > 0 else hi
+                            if hi-lo < 25:
+                                lo = max(0, text.rfind("\n", 0, max(0,lo-1))+1)
+                                end = text.find("\n", hi+1)
+                                if end > 0:
+                                    hi = end
+                            before = text[max(0,lo-380):lo]
+                            after = text[hi:hi+380]
+                    if (lo, ref["text"]) in seen:
+                        continue
+                    seen.add((lo, ref["text"]))
+                    raw = text[lo:hi].rstrip()
+                    sentence = clean(raw)
+                    if not sentence:
+                        continue
+                    remaining = max(0, (800-len(sentence))//2)
+                    prev = clean(text[starts[max(0,i-context_window)]:lo])
+                    following = clean(text[hi:spans[min(len(spans)-1,i+context_window)][1]])
+                    if table:
+                        prev, following = clean(before), clean(after)
+                    section = next((name for pos,name in reversed(sections) if pos <= marker.start()), "Body")
+                    if base:
+                        section = "Appendix"
+                    eid = f"E{len(results)-len(refs)+1:03d}"
+                    header = ""
+                    if table:
+                        titles = list(re.finditer(r"(?im)^\s*table\s+[\dIVX]+\b[^\n]*", text[max(0, lo-1800):lo]))
+                        if titles:
+                            header = clean(titles[-1][0])[:160]
+                    results.append(dict(
+                        section=section, source="pdf", match_type="direct", evidence_id=eid,
+                        paragraph_id=eid, sentence=sentence, raw_sentence=raw, citation_key=key,
+                        ref_entry=ref["text"], reference_match=ref["reference_match"],
+                        match_method="numbered" if key.startswith("[") else "author_year",
+                        page=bisect_right(pages, base+marker.start())+1 if bounds else None,
+                        evidence_type="table" if table else "sentence", table_caption=header,
+                        offset=base+lo, marker_offset=base+marker.start(),
+                        text=clean(" ".join([header, prev[-remaining:] if remaining else "", sentence, following[:remaining]])),
+                        expanded_text=clean(" ".join([header, clean(before)[-600:], sentence, clean(after)[:600]])),
+                        context_expanded=False,
+                    ))
+        return results
 
     def _detect_section(self, text: str) -> str:
         """Legacy method — detect section from text content (fallback)."""
