@@ -126,7 +126,11 @@ async def run(args):
     from citationclaw.app.config_manager import ConfigManager, DATA_DIR
     from citationclaw.app.log_manager import LogManager
     from citationclaw.app.task_executor import TaskExecutor
+    from citationclaw.app.token_meter import METER, installed as meter_installed, install as install_meter
     from citationclaw.core.s2_client import S2Client
+
+    # 计量 chat.completions 的 usage；不改变请求与返回，只累加统计。
+    install_meter()
 
     manager = ConfigManager()
     config = manager.get().model_copy(update={
@@ -295,6 +299,20 @@ async def run(args):
         analysis_file = report.with_suffix(".analysis.json")
         if analysis_file.is_file():
             manifest["outputs"]["report_analysis"] = str(analysis_file)
+        token_summary = METER.summary()
+        if token_summary["totals"]["calls"]:
+            manifest["token_usage"] = token_summary["totals"]
+            log(METER.render_terminal())
+            log(f"Token 明细：{output / 'token_usage.json'}")
+            if not args.no_token_panel:
+                try:
+                    from citationclaw.app.token_panel import inject as inject_token_panel
+                    inject_token_panel(report, token_summary)
+                    manifest["outputs"]["token_panel"] = str(report)
+                except Exception as error:
+                    # 板块注入失败不影响报告本身，原因写进清单。
+                    manifest["token_panel_error"] = redact(str(error), *secrets)
+                    log(f"[token] 板块注入未完成：{error}")
         log(f"Report: {report}")
         return 2 if manifest["status"] == "partial" else 0
     except asyncio.CancelledError:
@@ -305,6 +323,11 @@ async def run(args):
         log(f"Failed: {manifest['error']}")
         return 2
     finally:
+        if meter_installed():
+            try:
+                METER.write_json(output / "token_usage.json")
+            except Exception as error:
+                print(f"Token 用量写入失败：{error}", flush=True)
         write_json(output / "run_manifest.json", manifest)
         print(json.dumps(manifest, ensure_ascii=False), flush=True)
 
@@ -323,6 +346,8 @@ def build_parser():
     parser.add_argument("--select-only", action="store_true")
     parser.add_argument("--output-dir", type=Path, help="New result directory (must not exist)")
     parser.add_argument("--fresh-cache", action="store_true", help="Keep downstream caches local to this run")
+    parser.add_argument("--no-token-panel", action="store_true",
+                        help="不往 scholar_dashboard.html 注入 Token 用量板块（仍写 token_usage.json 并在终端汇总）")
     return parser
 
 

@@ -94,6 +94,32 @@ python -m citationclaw --host 127.0.0.1 --port 8000 --no-browser
 
 最终报告在 `data/scholar-result-*/`。浏览器打开 `scholar_dashboard.html`；执行状态和失败原因见 `run_manifest.json` 与 `run.log`。
 
+## Token 用量统计
+
+主流程运行时会在进程内拦截 `chat.completions.create`，把每次响应自带的 `usage` 累加下来。
+它不改请求、不改返回、不吞异常；供应商标没有返回 usage（流式调用）时只记次数，不推算 token。
+
+- 终端：运行结束打印「Token 用量汇总」，含 prompt / completion / 合计 / 均次，按模型和业务阶段两块分布；
+- 文件：结果目录写 `token_usage.json`（`totals`、`by_model`、`by_stage`、逐次 `records`），`run_manifest.json` 里同时有 `token_usage` 摘要；
+- 看板：默认在 `scholar_dashboard.html` 末尾追加「Token 用量 · 模型与阶段分布」板块——
+  5 个指标卡、按阶段/按模型切换的堆叠条形图、模型占比环形图、可排序可筛选的逐次明细；
+  加 `--no-token-panel` 则只保留终端汇总与 `token_usage.json`；
+- 板块注入失败不影响报告本身，原因写进 `run_manifest.json` 的 `token_panel_error`；
+- 已有结果目录可单独补板块，不重跑流程：
+
+```bash
+python scripts/inject_token_panel.py --result-dir "data/scholar-result-xxx"
+```
+
+- 想先看板块长什么样，可用示例数据注入到看板副本（不会写进真实结果）：
+
+```bash
+python scripts/inject_token_panel.py --demo --dashboard "<任意看板副本>.html" --out-usage token_usage_demo.json
+```
+
+口径与边界：token 数来自供应商返回的 `usage`，本页不折算金额；明细最多保留最近 1500 条，
+汇总数字按完整样本计算；重复注入只保留一份板块。
+
 ## 附录：Git 协作
 
 **首次开始任务：** 先更新 `main`，再创建自己的分支。把 `my-branch` 换成你的分支名。
