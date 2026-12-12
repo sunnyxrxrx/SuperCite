@@ -1,8 +1,5 @@
 """把 Token 用量板块注入 scholar_dashboard.html。
 
-默认读 ``<result-dir>/token_usage.json`` 写回 ``<result-dir>/scholar_dashboard.html``；
-也可用 ``--usage`` / ``--dashboard`` 单独指定。``--demo`` 生成一份示例用量并注入到
-指定的看板副本，用于先看效果，不代表真实运行数据。
 """
 from __future__ import annotations
 
