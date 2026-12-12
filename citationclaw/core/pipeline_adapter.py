@@ -1,3 +1,7 @@
+from functools import cached_property
+
+from .academic_registry import AcademicRegistry
+
 """Bridge between new structured-API outputs and legacy export format."""
 import json
 from typing import Optional, List
@@ -25,6 +29,10 @@ def _format_pdf_failures(failures) -> str:
 
 class PipelineAdapter:
     """Convert between new pipeline data and legacy record format."""
+
+    @cached_property
+    def registry(self):
+        return AcademicRegistry()
 
     def flatten_phase1_line(self, line_data: dict) -> list:
         """Flatten one Phase 1 JSONL line (page-based) into individual papers."""
@@ -207,6 +215,23 @@ class PipelineAdapter:
                 "position": s.get("position", "") or s.get("tier", ""),
                 "titles": honors_str,
             })
+
+        if paper.get("source") == "openalex" and (metadata or {}).get("authors"):
+            formatted_scholars = []
+            for author in metadata["authors"]:
+                matches = self.registry.match_author(author)
+                if not matches:
+                    continue
+                verified = [m for m in matches if m["match_status"] == "verified"]
+                evidence = verified or matches
+                formatted_scholars.append({
+                    "name": author.get("name", ""),
+                    "institution": author.get("affiliation", ""),
+                    "country": author.get("country", ""),
+                    "titles": " / ".join(dict.fromkeys(m["honor"] for m in evidence)),
+                    "match_status": "verified" if verified else "pending",
+                    "source_urls": " / ".join(dict.fromkeys(m["source_url"] for m in evidence)),
+                })
 
         # Authors with profile (preserve original GS format)
         authors_with_profile = json.dumps(

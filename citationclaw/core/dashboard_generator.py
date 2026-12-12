@@ -33,6 +33,10 @@ def _is_truthy(val):
         return val.lower() not in ('false', '0', 'nan', 'none', '')
     return bool(val)
 
+SCHOLAR_LEVELS = ("重大奖项", "两院院士", "其他院士", "Fellow", "国家级人才",
+                  "知名机构核心", "大学领导层", "待核验", "未达判定标准")
+
+
 _FAMOUS_INSTITUTIONS = {
     # 国际科技企业
     "Google":              {"keywords": ["google", "alphabet inc"],                     "category": "国际科技企业"},
@@ -517,46 +521,26 @@ class DashboardGenerator:
             p["country"] for p in papers if p.get("country") and _valid_country(p["country"])
         )
 
-        # Country from all renowned scholars (deduplicated)
-        seen_renowned = set()
-        country_counter_renowned = Counter()
-        level_counter = Counter()
-        for s in all_scholars:
-            if s["name"] in seen_renowned:
-                continue
-            seen_renowned.add(s["name"])
-            if s["country"] and _valid_country(s["country"]):
-                country_counter_renowned[s["country"]] += 1
-            lv = str(s["level"] or "")
-            if "重大奖项" in lv:
-                level_counter["重大奖项"] += 1
-            elif lv == "院士" or (lv and "院士" in lv and "其他" not in lv and "Fellow" not in lv):
-                level_counter["两院院士"] += 1
-            elif "其他院士" in lv:
-                level_counter["其他院士"] += 1
-            elif lv == "Fellow" or "fellow" in lv.lower():
-                level_counter["Fellow"] += 1
-            elif "国家级人才" in lv:
-                level_counter["国家级人才"] += 1
-            elif "知名机构" in lv:
-                level_counter["知名机构核心"] += 1
-            elif "大学领导" in lv:
-                level_counter["大学领导层"] += 1
-            else:
-                level_counter["其他知名学者"] += 1
+        # Keep one level per scholar, preferring the highest recorded level.
+        scholars = {}
+        for scholar in all_scholars:
+            name = scholar["name"].strip().casefold()
+            level = self._level_badge(scholar["level"])[1]
+            prior = scholars.get(name)
+            if prior is None or SCHOLAR_LEVELS.index(level) < SCHOLAR_LEVELS.index(prior[0]):
+                scholars[name] = (level, scholar["country"])
 
-        # Country from top scholars (deduplicated)
-        seen_top = set()
-        country_counter_top = Counter()
-        for s in top_scholars:
-            if s["name"] in seen_top:
-                continue
-            seen_top.add(s["name"])
-            if s["country"] and _valid_country(s["country"]):
-                country_counter_top[s["country"]] += 1
-
-        unique_scholars = len(set(s["name"] for s in all_scholars))
-        fellow_count = len(set(s["name"] for s in top_scholars))
+        level_counter = Counter(level for level, _ in scholars.values())
+        country_counter_renowned = Counter(
+            country for level, country in scholars.values()
+            if level not in SCHOLAR_LEVELS[-2:] and _valid_country(country)
+        )
+        fellow_levels = {"两院院士", "其他院士", "Fellow"}
+        fellow_count = len({s["name"].strip().casefold() for s in all_scholars
+                            if self._level_badge(s["level"])[1] in fellow_levels})
+        top_countries = {s["name"].strip().casefold(): s["country"] for s in top_scholars}
+        country_counter_top = Counter(c for c in top_countries.values() if _valid_country(c))
+        unique_scholars = len(scholars) - sum(level_counter[level] for level in SCHOLAR_LEVELS[-2:])
         # Prefer scholar countries (more reliable than paper-level first author country)
         country_count = len(country_counter_renowned) or len(country_counter_papers)
         max_cit = max((p["citations"] for p in papers), default=0)
@@ -1286,7 +1270,9 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
             return "b-il", "知名机构核心"
         if "大学领导" in lv:
             return "b-ul", "大学领导层"
-        return "b-nm", "知名学者"
+        if lv == "待核验":
+            return "b-nm", lv
+        return "b-nm", "未达判定标准"
 
     @staticmethod
     @staticmethod
@@ -1509,7 +1495,7 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
         n_scholars = stats["unique_scholars"]
         lc = stats["level_counter"]
         # Build chart data from all non-zero tiers (ordered by importance)
-        _tier_order = ["重大奖项", "两院院士", "其他院士", "Fellow", "国家级人才", "知名机构核心", "大学领导层", "其他知名学者"]
+        _tier_order = SCHOLAR_LEVELS
         # Distinct colors per tier (bg with alpha, border solid)
         _tier_colors = {
             "重大奖项":    ("#f59e0b", "rgba(245,158,11,0.6)"),   # amber
@@ -1519,7 +1505,8 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
             "国家级人才":   ("#8b5cf6", "rgba(139,92,246,0.6)"),    # purple
             "知名机构核心":  ("#06b6d4", "rgba(6,182,212,0.6)"),     # cyan
             "大学领导层":   ("#ec4899", "rgba(236,72,153,0.6)"),    # pink
-            "其他知名学者":  ("#94a3b8", "rgba(148,163,184,0.5)"),   # gray
+            "待核验": ("#64748b", "rgba(100,116,139,0.5)"),
+            "未达判定标准": ("#94a3b8", "rgba(148,163,184,0.5)"),
         }
         _tier_labels = []
         _tier_values = []
@@ -1787,6 +1774,9 @@ a.author-pill:hover { background: var(--teal-light); border-color: var(--teal); 
                 if en and len(en) >= 4:
                     seen_en[en] = group_idx
             else:
+                group = scholar_groups[group_idx]
+                if SCHOLAR_LEVELS.index(self._level_badge(s["level"])[1]) < SCHOLAR_LEVELS.index(self._level_badge(group["level"])[1]):
+                    group.update(s)
                 pt = s.get("paper_title", "").strip()
                 if pt and pt not in scholar_groups[group_idx]["_paper_titles"]:
                     scholar_groups[group_idx]["_paper_titles"].append(pt)
