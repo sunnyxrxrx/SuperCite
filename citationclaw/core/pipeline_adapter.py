@@ -205,7 +205,7 @@ class PipelineAdapter:
         # Build renowned scholar fields
         renowned_text = ""
         formatted_scholars = []
-        for s in renowned_scholars:
+        for s in renowned_scholars or []:
             honors_str = ", ".join(s.get("honors", []))
             renowned_text += f"{s.get('name', '')} ({s.get('tier', '')}: {honors_str})\n"
             formatted_scholars.append({
@@ -216,7 +216,7 @@ class PipelineAdapter:
                 "titles": honors_str,
             })
 
-        if paper.get("source") == "openalex" and (metadata or {}).get("authors"):
+        if renowned_scholars is not None and paper.get("source") == "openalex" and (metadata or {}).get("authors"):
             formatted_scholars = []
             for author in metadata["authors"]:
                 matches = self.registry.match_author(author)

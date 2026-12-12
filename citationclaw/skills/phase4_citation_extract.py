@@ -23,7 +23,7 @@ from citationclaw.core.pdf_mineru_parser import MinerUParser
 from citationclaw.core.pdf_parse_cache import PDFParseCache
 from citationclaw.config.prompt_loader import PromptLoader
 
-_EXTRACTION_SOURCE = "pdf_marker_windows_v4"
+_EXTRACTION_SOURCE = "pdf_impact_v5"
 _PURPOSES = ("背景综述", "方法采用", "方法扩展", "资源复用", "评测协议", "实验比较",
              "论据支撑", "局限讨论", "简要提及", "其他")
 _SENTIMENTS = ("正面", "中性", "负面")
@@ -51,7 +51,15 @@ class CitationExtractSkill:
         prompt_loader = PromptLoader()
 
         fingerprints = {}
-        papers = self._read_jsonl(input_file)
+        if kwargs.get("phase2_records"):
+            from citationclaw.core.scholar_investigation import base_rows
+            from citationclaw.core.pipeline_records import read_records
+            records = read_records(input_file)
+            papers = base_rows(records)
+            abstracts = {r["relation_id"]: (r.get("metadata") or {}).get("abstract") for r in records}
+        else:
+            papers = self._read_jsonl(input_file)
+            abstracts = {}
         total = len(papers)
         results = []
         stats = {"total": total, "pdf_found": 0, "pdf_missing": 0, "reviewed_paragraphs": 0,
@@ -97,6 +105,9 @@ class CitationExtractSkill:
                     )
                     current_authors = current_target.get("authors", target_authors)
                     current_year = current_target.get("year", target_year)
+                    profile = {"summary": current_target.get("contribution_summary"),
+                               "contributions": current_target.get("contributions") or []}
+                    abstract = abstracts.get(paper.get("Citation_Relation_ID"))
                     cache_ids = {}
                     if paper.get("Target_Paper_ID") and paper.get("Citing_Paper_ID"):
                         cache_ids = {
@@ -122,7 +133,8 @@ class CitationExtractSkill:
                             except OSError:
                                 fingerprints[pdf] = None
                         if fingerprints[pdf]:
-                            version = f"{_EXTRACTION_SOURCE}:{fingerprints[pdf]}"
+                            inputs = json.dumps([profile, abstract, llm_model], sort_keys=True).encode()
+                            version = f"{_EXTRACTION_SOURCE}:{fingerprints[pdf]}:{hashlib.sha256(inputs).hexdigest()}"
                     if version:
                         cached_desc = cache.get(
                             paper.get("Paper_Link", ""),
@@ -178,12 +190,12 @@ class CitationExtractSkill:
 
                     items = []
                     if contexts and any(c.get("section") != "References" for c in contexts):
-                        if current_target.get("contribution_summary"):
-                            contexts[0]["contribution_summary"] = current_target["contribution_summary"]
+                        contexts[0]["_impact_input"] = (profile, abstract)
                         items = await self._llm_extract(
                             ctx, prompt_loader, llm_model,
                             citing_title, current_target_title, contexts,
                         )
+                        contexts[0].pop("_impact_input", None)
                         if items is None:
                             paper["Citing_Description"] = "LLM提取失败"
                             paper["citing_desc_source"] = "llm_failed"
@@ -264,6 +276,8 @@ class CitationExtractSkill:
                 analysis = "completed"
             else:
                 analysis = "not_run"
+            from citationclaw.core.citation_impact import relation_summary
+            paper["Citation_Impact"] = relation_summary(paper.get("Citation_Descriptions") or [])
             paper["location_status"] = location
             paper["analysis_status"] = analysis
             if source == "pdf_no_context":
@@ -295,6 +309,7 @@ class CitationExtractSkill:
                     "citing_title": paper.get("Paper_Title", ""),
                     "pdf_path": paper.get("PDF_Path", ""),
                     "status": paper.get("Citation_Evidence_Status") or paper.get("citing_desc_source", ""),
+                    "impact": paper["Citation_Impact"],
                     "location_status": paper["location_status"],
                     "analysis_status": paper["analysis_status"],
                     "contexts": paper.get("Citation_Evidence", []),
@@ -507,7 +522,7 @@ class CitationExtractSkill:
                 return self._parse_json(response.choices[0].message.content or "") or {}
 
             if all(row.get("evidence_id") for row in by_id.values()):
-                from citationclaw.core.citation_analysis import analyze
+                from citationclaw.core.citation_impact import classify
 
                 rows = list(by_id.values())
                 if not matched:
@@ -529,8 +544,8 @@ class CitationExtractSkill:
                     for row in rows:
                         row["reference_match"] = "confirmed"
                         row["match_method"] = "model_disambiguation"
-                found = await analyze(rows, ask, citing_title, target_title,
-                                      contexts[0].get("contribution_summary"), _PURPOSES, _SENTIMENTS)
+                profile, abstract = contexts[0].get("_impact_input", ({"contributions": []}, None))
+                found = await classify(rows, ask, citing_title, target_title, profile, abstract)
                 if not found and any(r.get("analysis_status") == "analysis_failed" for r in rows):
                     return None
                 return found

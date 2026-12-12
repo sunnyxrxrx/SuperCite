@@ -320,7 +320,11 @@ async def run(args):
             json.loads(line) for line in descriptions_file.read_text(encoding="utf-8").splitlines()
             if line.strip()
         ] if descriptions_file.exists() else []
+        verification_stats = output / "phase3/stats.json"
+        if verification_stats.is_file():
+            manifest["scholar_verification"] = json.loads(verification_stats.read_text(encoding="utf8"))
         manifest.update({
+            "impact_counts": dict(Counter((row.get("Citation_Impact") or {}).get("impact", "未知") for row in rows)),
             "citation_relations": len(rows),
             "location_statuses": dict(Counter(row.get("location_status", "unknown") for row in rows)),
             "analysis_statuses": dict(Counter(row.get("analysis_status", "unknown") for row in rows)),

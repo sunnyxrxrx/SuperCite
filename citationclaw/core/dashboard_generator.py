@@ -3099,6 +3099,11 @@ new Chart(document.getElementById('cTrend'), {{
         self.log("Dashboard: 加载数据...")
         self.log("📂 加载 citing_with_description 数据...")
         frame = pd.read_excel(citing_desc_excel)
+        from .verification_report import render
+        report_json = citing_desc_excel.with_name(citing_desc_excel.stem.removesuffix("_with_citing_desc") + ".json")
+        evidence_html = ""
+        if report_json.is_file() and "Pending_Scholars" in frame:
+            evidence_html = render(json.loads(report_json.read_text(encoding="utf8")))
         papers, total_papers, descriptions, citing_pairs, unique_citing_papers, self_citation_count = \
             self._load_citing_data(citing_desc_excel, frame=frame)
         self.log(f"   → {total_papers} 篇论文 / {len(descriptions)} 条有效引用描述")
@@ -3176,7 +3181,7 @@ new Chart(document.getElementById('cTrend'), {{
             citation_summary=citation_summary,
             self_citation_count=self_citation_count,
             institution_stats=institution_stats,
-            work_analyses_html=render_work_analyses(work_analyses, topic_analyses),
+            work_analyses_html=evidence_html + render_work_analyses(work_analyses, topic_analyses),
         )
 
         # Global nan cleanup — replace all "nan" artifacts with "-"

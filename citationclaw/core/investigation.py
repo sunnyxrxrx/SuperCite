@@ -155,6 +155,7 @@ async def plan_phase1(collections, result_dir, config, cfg, cache, log):
         reasons = [REASONS[k] + "直通" for k in target["direct"]]
         reasons.append(f"综合第 {target['rank']} 名")
         meta = dict(source["target_metadata"], contribution_summary=target.get("summary"),
+                    contributions=(features[t].get("profile") or {}).get("contributions", []),
                     selection_reason="、".join(reasons))
         path = output / f"paper{i}_citing.jsonl"
         rows = [records[t, r["citing_id"]] for r in plan["relations"] if r["target_id"] == t]

@@ -94,6 +94,7 @@ class TaskExecutor:
         canonical_titles: List[str] = None,
         target_metadata_map: Optional[dict] = None,
         cache_dir: Optional[Path] = None,
+        desc_cache=None,
     ) -> Optional[Tuple[Path, Path, Path, list]]:
         """Connect metadata preparation, PDF authors, assessment and export skills."""
         cache_args = {"cache_dir": cache_dir} if cache_dir is not None else {}
@@ -114,10 +115,23 @@ class TaskExecutor:
         )
         if self.should_cancel or pdf_result["cancelled"]:
             return None
+        if metadata_result["relation_ids"] != pdf_result["relation_ids"]:
+            raise ValueError("Phase 2 changed citation-relation order.")
+        descriptions = None
+        if config.enable_citing_description:
+            descriptions = result_dir / f"{output_prefix}_citing_desc.jsonl"
+            await self._run_skill(
+                "phase4_citation_extract", config, phase2_records=True,
+                input_file=pdf_result["output_file"], output_file=descriptions,
+                target_title=(canonical_titles or [""])[0], target_metadata_map=target_metadata_map,
+                pdf_paths=pdf_result["pdf_paths"], citation_desc_cache=desc_cache, **cache_args,
+            )
+            if self.should_cancel:
+                return None
         merged_file = result_dir / "merged_authors.jsonl"
         assessed = await self._run_skill(
             "phase3_scholar_assess", config,
-            input_file=pdf_result["output_file"], output_file=merged_file,
+            input_file=pdf_result["output_file"], output_file=merged_file, descriptions=descriptions,
             **cache_args,
         )
         if self.should_cancel or assessed["cancelled"]:
@@ -132,6 +146,9 @@ class TaskExecutor:
             "phase3_export", config, input_file=merged_file,
             excel_output=excel_file, json_output=json_file,
         )
+        if descriptions:
+            import shutil
+            shutil.copyfile(excel_file, result_dir / f"{output_prefix}_results_with_citing_desc.xlsx")
         pdf_paths = [Path(path) if path else None for path in pdf_result["pdf_paths"]]
         return merged_file, excel_file, json_file, pdf_paths
 
@@ -614,6 +631,7 @@ class TaskExecutor:
 
             # ── New Pipeline: Phase 2 (API metadata) + Phase 3 (scholar assess + export) ──
             pipeline_result = await self._run_new_phase2_and_3(
+                desc_cache=desc_cache,
                 citing_files=citing_files,
                 result_dir=result_dir,
                 output_prefix=output_prefix,
@@ -634,74 +652,8 @@ class TaskExecutor:
                 return
             merged_file, excel_file, json_file, phase2_pdf_paths = pipeline_result
 
-            # —— Phase 4：引文语境提取（可选，PDF 下载 + 本地解析）——
-            citing_desc_excel = excel_file
-            if config.enable_citing_description:
-                import pandas as pd
-
-                self.log_manager.info("=" * 50)
-                self.log_manager.info("Phase 4 · 引文语境提取: PDF 解析 + 轻量 LLM (复用 Phase 2 PDF)")
-                self.log_manager.info("=" * 50)
-
-                phase4_output_jsonl = result_dir / f"{output_prefix}_citing_desc.jsonl"
-                target_title = canonical_titles[0] if canonical_titles else ""
-
-                await self._run_skill(
-                    "phase4_citation_extract",
-                    config,
-                    input_file=merged_file,
-                    output_file=phase4_output_jsonl,
-                    target_title=target_title,
-                    target_authors=[],
-                    target_metadata_map=target_metadata_map,
-                    pdf_paths=phase2_pdf_paths,
-                    citation_desc_cache=desc_cache,
-                    **({"cache_dir": fresh_dir} if fresh_dir else {}),
-                )
-                if self.should_cancel:
-                    message = "任务已取消"
-                    self.log_manager.warning(message)
-                    await self._broadcast_task_finished("cancelled", message)
-                    return
-
-                # Merge descriptions back into Excel
-                if phase4_output_jsonl.exists():
-                    descriptions = []
-                    with open(phase4_output_jsonl, encoding="utf-8") as f:
-                        for line in f:
-                            line = line.strip()
-                            if not line:
-                                continue
-                            try:
-                                rec = _json.loads(line)
-                                # Extract from legacy wrapped format {idx: {fields}}
-                                if isinstance(rec, dict):
-                                    inner = rec
-                                    for v in rec.values():
-                                        if isinstance(v, dict) and "Paper_Title" in v:
-                                            inner = v
-                                            break
-                                    descriptions.append(inner)
-                            except Exception:
-                                continue
-
-                    if descriptions:
-                        from citationclaw.core.citation_identity import merge_descriptions
-                        df = pd.read_excel(excel_file)
-                        df = merge_descriptions(df, descriptions)
-                        json_file.write_text(
-                            _json.dumps(descriptions, ensure_ascii=False, indent=2),
-                            encoding="utf-8",
-                        )
-                        citing_desc_excel = result_dir / f"{output_prefix}_results_with_citing_desc.xlsx"
-                        df.to_excel(citing_desc_excel, index=False)
-                        n_with = sum(
-                            record.get("citing_desc_source") in ("pdf", "cache")
-                            for record in descriptions
-                        )
-                        self.log_manager.success(
-                            f"Phase 4 完成: {n_with}/{len(df)} 篇有引文语境描述"
-                        )
+            citing_desc_excel = (result_dir / f"{output_prefix}_results_with_citing_desc.xlsx"
+                                 if config.enable_citing_description else excel_file)
 
             # —— Phase 5：生成 HTML 画像报告（可选）——
             html_file = None

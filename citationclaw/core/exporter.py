@@ -173,7 +173,17 @@ class ResultExporter:
         # 导出Excel
         self.log_callback("正在生成Excel文件...")
         try:
-            df = pd.DataFrame(flattened)
+            # Full evidence and attempt traces remain in JSON. Avoid Excel's cell limit.
+            df = pd.DataFrame(flattened).drop(columns=["Citation_Evidence"], errors="ignore")
+            if "Citation_Descriptions" in df:
+                df["Citation_Paragraph_Count"] = df["Citation_Descriptions"].map(
+                    lambda v: len(v) if isinstance(v, list) else 0)
+            for field in ("Citation_Descriptions", "Citation_Impact", "Formated Renowned Scholar", "Pending_Scholars"):
+                if field in df:
+                    df[field] = df[field].map(lambda v: json.dumps(v, ensure_ascii=False)
+                                               if isinstance(v, (list, dict)) else v)
+            # XML forbids control bytes from PDF math fonts. Keep JSON verbatim.
+            df = df.replace(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", regex=True)
             df.to_excel(excel_output, index=False)
             self.log_callback(f"Excel文件已保存: {excel_output}")
         except Exception as e:
