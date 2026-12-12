@@ -23,6 +23,7 @@ env/
 data/models/
 
 # Runtime outputs (keep result-template examples)
+data/oa*
 data/result-*/
 data/scholar-result-*/
 data/openalex*/
@@ -54,3 +55,4 @@ run_benchmark_baseline.py
 ~$*
 
 test/
+model/
