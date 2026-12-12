@@ -1,12 +1,5 @@
 """Token 用量计量。
 
-在进程内拦截 ``OpenAI`` / ``AsyncOpenAI`` 的 ``chat.completions.create``，
-把每次响应自带的 ``usage`` 记下来，按「模型」和「调用方模块（业务阶段）」
-聚合，供终端汇总与看板板块使用。
-
-只有显式调用 :func:`install` 后才生效；包装器不改变返回值、不吞异常，
-也不修改请求参数。供应商没有返回 ``usage``（流式、部分中转站）时只记
-调用次数，不推算 token 数。
 """
 from __future__ import annotations
 
@@ -247,9 +240,6 @@ _installed = False
 def _caller_module() -> str:
     """取真正的业务调用方模块。
 
-    ``asyncio.wait_for`` / ``create_task`` 会把协程包成 Task，帧链上先出现
-    ``asyncio.events``；因此优先返回 ``citationclaw.`` 的帧，找不到才退回
-    第一个非框架模块，最后才用调度器模块。
     """
 
     frame = inspect.currentframe()
@@ -298,7 +288,6 @@ def _capture(response, kwargs: dict, module: str, started: float, stream: bool) 
 
 
 def install() -> bool:
-    """给 OpenAI 客户端打补丁。重复调用只生效一次，返回是否本次安装。"""
 
     global _installed
     if _installed:
