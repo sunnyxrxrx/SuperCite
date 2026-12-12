@@ -310,7 +310,6 @@ async def run(args):
                     inject_token_panel(report, token_summary)
                     manifest["outputs"]["token_panel"] = str(report)
                 except Exception as error:
-                    # 板块注入失败不影响报告本身，原因写进清单。
                     manifest["token_panel_error"] = redact(str(error), *secrets)
                     log(f"[token] 板块注入未完成：{error}")
         log(f"Report: {report}")
