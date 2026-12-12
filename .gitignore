@@ -23,11 +23,7 @@ env/
 data/models/
 
 # Runtime outputs (keep result-template examples)
-data/oa*
-data/result-*/
-data/scholar-result-*/
-data/openalex*/
-data/disambiguation-*/
+data/*
 !data/result-template1/
 !data/result-template2/
 runtime/

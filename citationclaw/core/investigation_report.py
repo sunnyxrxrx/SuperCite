@@ -100,7 +100,7 @@ def make_plan(targets, citing, relations, cfg):
 def review(plan):
     papers = {p["id"]: p for p in plan["citing_papers"]}
     def link(p):
-        base = "https://openalex.org/" if plan["config"]["author_id"].startswith("A") else "https://www.semanticscholar.org/paper/"
+        base = "https://openalex.org/" if p["id"].startswith("W") else "https://www.semanticscholar.org/paper/"
         return f"[{p['title']}]({base}{p['id']})"
 
     def venue(p):

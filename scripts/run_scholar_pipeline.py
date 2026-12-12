@@ -232,9 +232,13 @@ async def run(args):
 
         planner_config = None
         if not args.skip_planning:
-            author_id = str(selection["author"]["authorId"])
+            author_id = selection["author"].get("authorId")
+            if source == "openalex":
+                author_id = parse_openalex_author_id(author_id) if author_id else None
+            else:
+                author_id = parse_author_id(str(author_id))
             planner_config = PlannerConfig(
-                author_id=parse_openalex_author_id(author_id) if source == "openalex" else parse_author_id(author_id),
+                author_id=author_id,
                 target_count=args.target_count, budget=args.budget, downstream_top_k=args.downstream_top_k,
                 direct_top_n=args.direct_top_n, max_per_target=args.max_per_target, year=datetime.now().year,
             )

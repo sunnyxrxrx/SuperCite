@@ -24,14 +24,16 @@ def main() -> int:
     s2.add_argument("author_id_or_resume", metavar="AUTHOR_ID_OR_RESUME")
     s2.add_argument("--top-n", type=int, default=30)
     s2.add_argument("args", nargs="*", metavar="REVIEW_ARG")
-    openalex = routes.add_parser("openalex", help="Prepare works from an OpenAlex author ID")
-    openalex.add_argument("author_id")
+    openalex = routes.add_parser("openalex", help="Prepare works by OpenAlex author ID or byline")
+    who = openalex.add_mutually_exclusive_group(required=True)
+    who.add_argument("author_id", nargs="?")
+    who.add_argument("--name", help="Published name, e.g. Lu Chen")
+    openalex.add_argument("--institution", help="OpenAlex institution ID or exact institution name")
+    openalex.add_argument("--direction", help="Research interests for two-stage screening")
     openalex.add_argument("--top-n", type=int, help="Number of candidate works to inspect (default: 30)")
     command = parser.parse_args()
     if command.source == "openalex":
-        args = [command.author_id]
-        if command.top_n is not None:
-            args.extend(("--top-n", str(command.top_n)))
+        args = sys.argv[2:]
         return subprocess.run(
             [sys.executable, str(ROOT / "scripts/prepare_openalex_selection.py"), *args], cwd=ROOT,
         ).returncode

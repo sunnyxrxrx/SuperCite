@@ -12,7 +12,7 @@ class PlannerConfig:
     direct_top_n: int = 2
     max_per_target: int = 10
     year: int = 2026
-    author_id: str = "A5043098653"
+    author_id: str | None = "A5043098653"
     # citation percentile, author signal, venue
     target_weights: tuple = (0.7, 0.2, 0.1)
     citing_weights: tuple = (0.7, 0.2, 0.1)
@@ -70,8 +70,13 @@ def prepare(targets, works, registry, cfg):
     for w in targets:
         row = describe(w)
         tid = row["id"]
-        role = next((a for a in w.get("authorships") or []
-                     if short_id((a.get("author") or {}).get("id")) == cfg.author_id), {})
+        roles = w.get("authorships") or []
+        if cfg.author_id:
+            role = next((a for a in roles
+                         if short_id((a.get("author") or {}).get("id")) == cfg.author_id), {})
+        else:
+            role = roles[w["target_author_index"]]
+        target_id = cfg.author_id or short_id((role.get("author") or {}).get("id"))
         pos, corr = role.get("author_position"), bool(role.get("is_corresponding"))
         year = row["year"]
         target[tid] = dict(row, position=pos, corresponding=corr,
@@ -79,7 +84,7 @@ def prepare(targets, works, registry, cfg):
                            annual=row["cited_by_count"] / max(1, cfg.year - year + 1) if year else None)
         for c in works[tid]:
             cid = short_id(c["id"])
-            if cfg.author_id in author_ids(c):
+            if target_id and target_id in author_ids(c):
                 continue
             edges.add((tid, cid))
             if cid not in citing:

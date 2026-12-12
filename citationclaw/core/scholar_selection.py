@@ -91,7 +91,12 @@ def validate_selection(data: dict) -> dict:
     if not isinstance(data, dict) or not isinstance(data.get("author"), dict):
         raise ValueError("Selection file must contain author and selected_publications.")
     author = data["author"]
-    if author.get("source") == "openalex":
+    byline = author.get("source") == "openalex" and author.get("identity_status") == "byline_candidates"
+    if byline:
+        if (author.get("authorId") or not str(author.get("name") or "").strip()
+                or not re.fullmatch(r"I[0-9]+", str(author.get("institution_id")))):
+            raise ValueError("Byline selections require a name and an OpenAlex institution ID.")
+    elif author.get("source") == "openalex":
         parse_openalex_author_id(str(author.get("authorId", "")))
     else:
         parse_author_id(str(author.get("authorId", "")))
@@ -124,6 +129,10 @@ def validate_selection(data: dict) -> dict:
         if paper_id in seen:
             raise ValueError("Selection contains duplicate paper IDs.")
         seen.add(paper_id)
+        if byline:
+            index = paper.get("target_author_index")
+            if type(index) is not int or not 0 <= index < len(paper["authors"]):
+                raise ValueError("Missing or invalid target_author_index for byline selection.")
         for author in paper["authors"]:
             if not isinstance(author, dict) or not isinstance(author.get("name"), str):
                 raise ValueError("Selected authors must contain name strings.")

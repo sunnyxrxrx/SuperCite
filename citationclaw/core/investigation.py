@@ -30,6 +30,7 @@ def as_work(meta):
     if pdf.startswith("https://doi.org/"):
         pdf = ""
     return dict(id=work_key(meta), title=meta["title"], publication_year=meta.get("year"),
+                target_author_index=meta.get("target_author_index"),
                 cited_by_count=meta.get("cited_by_count") or 0, authorships=roles,
                 doi=meta.get("doi"), abstract=meta.get("abstract") or "",
                 primary_location=meta.get("primary_location"), best_oa_location={"pdf_url": pdf})

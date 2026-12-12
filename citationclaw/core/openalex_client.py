@@ -151,11 +151,11 @@ class OpenAlexClient:
     def _parse_work(self, work: dict) -> dict:
         authors = []
         for authorship in work.get("authorships", []):
-            author = authorship.get("author", {})
-            institutions = authorship.get("institutions", [])
+            author = authorship.get("author") or {}
+            institutions = authorship.get("institutions") or []
             inst = institutions[0] if institutions else {}
             authors.append({
-                "name": author.get("display_name", ""),
+                "name": author.get("display_name") or authorship.get("raw_author_name") or "",
                 "openalex_id": author.get("id", ""),
                 "author_position": authorship.get("author_position"),
                 "is_corresponding": authorship.get("is_corresponding"),

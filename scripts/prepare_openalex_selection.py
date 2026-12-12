@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from citationclaw.core.citation_identity import openalex_work_id
+from citationclaw.core.byline_search import find_works, institution_id, screen
 from citationclaw.core.openalex_client import OpenAlexClient, parse_openalex_author_id
 from citationclaw.core.scholar_selection import validate_selection
 
@@ -20,23 +21,43 @@ def write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-async def prepare(author_id: str, top_n: int) -> int:
+async def prepare(author_id: str | None, top_n: int, *, name="", institution="", direction="") -> int:
     from citationclaw.app.config_manager import ConfigManager, DATA_DIR
 
-    catalog = OpenAlexClient(api_key=ConfigManager().get().openalex_api_key)
+    config = ConfigManager().get()
+    if top_n < 1:
+        raise ValueError("--top-n 必须为正整数。")
+    if not author_id and not config.openai_api_key:
+        raise ValueError("请先配置主模型 API Key，以便筛选研究方向。")
+    catalog = OpenAlexClient(api_key=config.openalex_api_key)
     try:
-        author, works = await catalog.get_author_work_candidates(author_id, top_n)
+        if author_id:
+            author, works = await catalog.get_author_work_candidates(author_id, top_n)
+            name = author.get("display_name") or author_id
+            identity = {"authorId": author_id, "name": name, "source": "openalex", "url": author["id"],
+                        "orcid": author.get("orcid"), "identity_status": "openalex_candidates_for_investigation"}
+        else:
+            inst = await institution_id(catalog, institution)
+            works = await find_works(catalog, name, inst)
+            identity = {"name": name, "source": "openalex", "institution_id": inst,
+                        "direction": direction, "identity_status": "byline_candidates"}
     finally:
         await catalog.close()
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     output = Path(mkdtemp(prefix="openalex-selection-", dir=DATA_DIR))
     write_json(output / "openalex_candidates.json", works)
-    name = author.get("display_name") or author_id
-    print(f"OpenAlex：{name}（{author_id}），本轮检查被引量排名靠前的 {len(works)} 篇候选。", flush=True)
+    if not author_id and works:
+        await screen(works, direction, config, DATA_DIR / "cache" / "phase0_direction")
+        write_json(output / "openalex_candidates.json", works)
+        counts = [sum(w["direction_label"] == i for w in works) for i in range(3)]
+        print(f"相关 {counts[2]} 篇，待确认 {counts[1]} 篇，无关 {counts[0]} 篇。")
+        print(f"全部筛选记录：{output / 'openalex_candidates.json'}")
+        works = [w for w in works if w["direction_label"] != 0]
+    print(f"OpenAlex：{name}，按被引量从 {len(works)} 篇中选取至多 {top_n} 篇。", flush=True)
     selected, seen = [], set()
     for rank, raw in enumerate(works, 1):
-        work = catalog._parse_work(raw)
+        work = catalog._parse_work(raw) if author_id else raw
         paper_id = openalex_work_id(work.get("openalex_id"))
         if not work.get("title") or not paper_id or paper_id in seen:
             continue
@@ -45,15 +66,17 @@ async def prepare(author_id: str, top_n: int) -> int:
             **work, "selection_rank": rank, "citation_index": "openalex",
             "selection_reason": f"OpenAlex 候选被引排名第 {rank}（{work['cited_by_count']} 次）。",
         })
-        print(f"{rank}. {work['title']}（OpenAlex 被引 {work['cited_by_count']} 次）", flush=True)
+        flag = "【方向待确认】" if work.get("direction_label") == 1 else ""
+        print(f"{rank}. {flag}{work['title']}（OpenAlex 被引 {work['cited_by_count']} 次）", flush=True)
+        if len(selected) == top_n:
+            break
     if not selected:
         print(f"没有可选论文。查看：{output / 'openalex_candidates.json'}", file=sys.stderr)
         return 2
     selection = validate_selection({
         "schema_version": 1,
         "citation_source": "openalex",
-        "author": {"authorId": author_id, "name": name, "source": "openalex", "url": author["id"],
-                   "orcid": author.get("orcid"), "identity_status": "openalex_candidates_for_investigation"},
+        "author": identity,
         "filters": {"source": "openalex", "ranking": "openalex_cited_by_count", "top_n": top_n,
                     "candidate_count": len(works)},
         "selected_publications": selected,
@@ -67,11 +90,22 @@ async def prepare(author_id: str, top_n: int) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("author_id", help="OpenAlex author ID, e.g. A5043098653")
+    who = parser.add_mutually_exclusive_group(required=True)
+    who.add_argument("author_id", nargs="?", help="OpenAlex author ID, e.g. A5043098653")
+    who.add_argument("--name", type=str.strip)
+    parser.add_argument("--institution", type=str.strip)
+    parser.add_argument("--direction", type=str.strip)
     parser.add_argument("--top-n", type=int, default=30, help="Number of OpenAlex candidates to inspect (default: 30)")
     args = parser.parse_args()
     try:
-        return asyncio.run(prepare(parse_openalex_author_id(args.author_id), args.top_n))
+        if args.author_id:
+            if args.institution is not None or args.direction is not None:
+                parser.error("--institution 和 --direction 仅用于 --name 路线。")
+            return asyncio.run(prepare(parse_openalex_author_id(args.author_id), args.top_n))
+        if not (args.name and args.institution and args.direction):
+            parser.error("姓名检索需要 --name、--institution 和 --direction。")
+        return asyncio.run(prepare(None, args.top_n, name=args.name,
+                                   institution=args.institution, direction=args.direction))
     except (RuntimeError, ValueError) as error:
         print(str(error), file=sys.stderr)
         return 2
