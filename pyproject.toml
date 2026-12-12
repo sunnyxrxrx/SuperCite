@@ -54,6 +54,9 @@ dependencies = [
   "huggingface_hub<2.0",
 ]
 
+[project.optional-dependencies]
+planning = ["torch>=2.2", "transformers==4.51.3", "adapters==1.2.0"]
+
 [project.urls]
 Homepage = "https://visionxlab.github.io/CitationClaw/"
 Repository = "https://github.com/VisionXLab/CitationClaw"

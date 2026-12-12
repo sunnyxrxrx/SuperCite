@@ -2,18 +2,16 @@
 import csv
 import json
 import os
-import time
+import sys
 from pathlib import Path
 
 os.environ["HF_HUB_OFFLINE"] = "1"
 import numpy as np
-import torch
-from adapters import AutoAdapterModel
-from transformers import AutoTokenizer
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/oa_pilot_ky"
-BASE = ROOT / "model/specter2_base"
+sys.path.insert(0, str(ROOT))
+from citationclaw.core.specter_encoder import encode as encode_works
 
 
 def read(name):
@@ -31,33 +29,10 @@ def abstract(work):
     ))
 
 
-@torch.inference_mode()
 def encode(docs):
-    device = "cuda" if torch.cuda.is_available() else "cpu"
-    print(torch.__version__, torch.cuda.get_device_name() if device == "cuda" else device)
-    tokenizer = AutoTokenizer.from_pretrained(BASE, local_files_only=True)
-    model = AutoAdapterModel.from_pretrained(BASE, local_files_only=True)
-    model.load_adapter(str(ROOT / "model/specter2"), load_as="specter2", set_active=True)
-    assert "specter2" in model.active_adapters.flatten()
-    model.eval().to(device)
-    if device == "cuda":
-        model.half()
-    texts = [w["title"] + tokenizer.sep_token + abstract(w) for w in docs.values()]
-    order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
-    vectors = np.empty((len(texts), 768), dtype=np.float32)
-    start = time.perf_counter()
-    for i in range(0, len(order), 16):
-        ids = order[i:i+16]
-        batch = tokenizer([texts[j] for j in ids], padding=True, truncation=True,
-                          max_length=512, return_tensors="pt").to(device)
-        cls = model(**batch).last_hidden_state[:, 0, :].float()
-        vectors[ids] = torch.nn.functional.normalize(cls, dim=1).cpu().numpy()
-        if i % 512 == 0:
-            print(i + len(ids), "/", len(texts), flush=True)
-    assert np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-5)
-    print(vectors.shape, "encoding seconds", round(time.perf_counter()-start, 2))
-    np.savez(DATA / "specter2.npz", ids=list(docs), vectors=vectors)
-    return dict(zip(docs, vectors))
+    features = encode_works({k: {"title": w["title"], "abstract": abstract(w)} for k,w in docs.items()})
+    np.savez(DATA / "specter2.npz", ids=list(docs), vectors=np.stack(list(features.values())))
+    return features
 
 
 def main():

@@ -22,10 +22,11 @@ def main() -> int:
     s2 = routes.add_parser("s2", help="Group and review works from a Semantic Scholar author ID",
                            usage="%(prog)s AUTHOR_ID | %(prog)s resume RESULT_DIR CLUSTER_ID [CLUSTER_ID ...]")
     s2.add_argument("author_id_or_resume", metavar="AUTHOR_ID_OR_RESUME")
+    s2.add_argument("--top-n", type=int, default=30)
     s2.add_argument("args", nargs="*", metavar="REVIEW_ARG")
     openalex = routes.add_parser("openalex", help="Prepare works from an OpenAlex author ID")
     openalex.add_argument("author_id")
-    openalex.add_argument("--top-n", type=int, help="Number of candidate works to inspect (default: 20)")
+    openalex.add_argument("--top-n", type=int, help="Number of candidate works to inspect (default: 30)")
     command = parser.parse_args()
     if command.source == "openalex":
         args = [command.author_id]
@@ -44,7 +45,7 @@ def main() -> int:
         result_dir = Path(directory).resolve()
         confirmed = subprocess.run(
             [*disambiguate, "confirm", "--result-dir", str(result_dir),
-             *(f"--cluster-id={cluster}" for cluster in clusters)], cwd=ROOT,
+             "--top-n", str(command.top_n), *(f"--cluster-id={cluster}" for cluster in clusters)], cwd=ROOT,
         )
         if confirmed.returncode:
             return confirmed.returncode

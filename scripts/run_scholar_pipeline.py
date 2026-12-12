@@ -15,6 +15,8 @@ from citationclaw.core.scholar_selection import (
     collect_publications, parse_author_id, select_publications, selection_citation_source, validate_selection,
 )
 from citationclaw.core.citation_identity import document_key, index_work_id
+from citationclaw.core.investigation_planner import PlannerConfig
+from citationclaw.core.openalex_client import parse_openalex_author_id
 from scripts.setup_deepseek import redact
 
 
@@ -44,6 +46,13 @@ def add_scope_to_report(path, selection, manifest):
         f"{manifest['citation_relations']} 条引用关系。"
         "本报告不是全量引用调查；选择依据保存在代表作清单中。"
     )
+    if manifest.get("planning"):
+        paragraph.string = (
+            f"目标学者：{selection['author'].get('name') or selection['author']['authorId']}。"
+            f"从 {manifest['candidate_count']} 篇候选中选取 {manifest['selected_count']} 篇作品。"
+            f"每篇按{sampling}采集至多 {manifest['per_paper_max']} 条候选，过滤目标作者 ID 明确匹配的自引后，"
+            f"按调查计划分析 {manifest['unique_citing_papers']} 篇独立施引论文、{manifest['citation_relations']} 条关系。"
+        )
     section.append(paragraph)
     if using_openalex:
         source = soup.new_tag("p")
@@ -218,9 +227,20 @@ async def run(args):
         if args.select_only:
             manifest["status"] = "selection_complete"
             return 0
-        if not config.openai_api_key or not config.effective_light_api_key():
-            raise ValueError("Configure the existing model API before running PDF analysis.")
+        if not config.openai_api_key or (not args.plan_only and not config.effective_light_api_key()):
+            raise ValueError("请在项目配置中填写模型 API Key，供贡献提取和正文分析使用。")
 
+        planner_config = None
+        if not args.skip_planning:
+            author_id = str(selection["author"]["authorId"])
+            planner_config = PlannerConfig(
+                author_id=parse_openalex_author_id(author_id) if source == "openalex" else parse_author_id(author_id),
+                target_count=args.target_count, budget=args.budget, downstream_top_k=args.downstream_top_k,
+                direct_top_n=args.direct_top_n, max_per_target=args.max_per_target, year=datetime.now().year,
+            )
+            manifest.update(planning=True, candidate_count=len(selection["selected_publications"]),
+                            scope="Phase 1.5 joint selection after indexed self-citation filtering")
+            write_json(output / "candidate_publications.json", selection)
         logger = LogManager()
         original_log = logger._log
         events = []
@@ -246,7 +266,7 @@ async def run(args):
                 for paper in selection["selected_publications"]
             ],
             config=config, output_prefix="scholar", result_dir=output, allow_partial=True,
-            fresh_cache=args.fresh_cache,
+            fresh_cache=args.fresh_cache, planner_config=planner_config, plan_only=args.plan_only,
         )
         collections = []
         for index, paper in enumerate(selection["selected_publications"], 1):
@@ -257,7 +277,22 @@ async def run(args):
                 continue
             summary = json.loads(summary_file.read_text(encoding="utf-8"))
             collections.append({key: value for key, value in summary.items() if key != "raw_pages"})
+        partial = any(item.get("error") for item in collections)
+        if planner_config is not None:
+            folder = output / "phase1_5"
+            manifest["candidate_collections"] = collections
+            collections = json.loads((folder / "collections.json").read_text(encoding="utf8"))
+            selection = {**selection, "selected_publications": [c["target_metadata"] for c in collections]}
+            write_json(output / "selected_publications.json", selection)
+            manifest.update(selected_count=len(collections), plan=str(folder / "investigation_plan.json"),
+                            review=str(folder / "investigation_review.md"))
+            planned = json.loads((folder / "investigation_plan.json").read_text(encoding="utf8"))
+            manifest.update(planned_citing=planned["selected_citing_papers"],
+                            planned_relations=len(planned["relations"]))
         manifest["source_collections"] = collections
+        if args.plan_only:
+            manifest["status"] = "partial" if partial else "plan_complete"
+            return 2 if partial else 0
         descriptions_file = output / "scholar_citing_desc.jsonl"
         rows = [
             json.loads(line) for line in descriptions_file.read_text(encoding="utf-8").splitlines()
@@ -283,7 +318,13 @@ async def run(args):
         report = output / "scholar_dashboard.html"
         if not report.is_file():
             raise RuntimeError("Pipeline did not produce an HTML report.")
-        manifest["status"] = "partial" if any(item.get("error") for item in collections) else "complete"
+        if planner_config is not None:
+            expected = {(item["target_id"], item["citing_id"]) for item in planned["relations"]}
+            actual = {(str(row["Target_Paper_ID"]).removeprefix("openalex:"),
+                       str(row["Citing_Paper_ID"]).removeprefix("openalex:")) for row in rows}
+            if expected != actual or len(rows) != len(expected):
+                raise RuntimeError("报告引用关系与 Phase 1.5 计划不一致，请检查阶段输出。")
+        manifest["status"] = "partial" if partial else "complete"
         add_scope_to_report(report, selection, manifest)
         manifest["outputs"] = {
             "selection": str(output / "selected_publications.json"),
@@ -306,7 +347,9 @@ async def run(args):
         return 2
     finally:
         write_json(output / "run_manifest.json", manifest)
-        print(json.dumps(manifest, ensure_ascii=False), flush=True)
+        # Keep the CLI machine readable without printing every abstract and author.
+        summary = {k: v for k, v in manifest.items() if k not in ("source_collections", "candidate_collections")}
+        print(json.dumps(summary, ensure_ascii=False), flush=True)
 
 
 def build_parser():
@@ -315,8 +358,16 @@ def build_parser():
     source.add_argument("--author-id")
     source.add_argument("--author-url")
     source.add_argument("--selection-file", type=Path)
-    parser.add_argument("--top-n", type=int, default=5)
-    parser.add_argument("--per-paper-max", type=int, default=20)
+    parser.add_argument("--top-n", type=int, default=30)
+    parser.add_argument("--per-paper-max", type=int, default=100)
+    planning = parser.add_mutually_exclusive_group()
+    planning.add_argument("--skip-planning", action="store_true", help="Send unfiltered Phase 1 files to Phase 2")
+    planning.add_argument("--plan-only", action="store_true", help="Stop before PDF analysis")
+    parser.add_argument("--target-count", type=int, default=10)
+    parser.add_argument("--budget", type=int, default=50, help="Unique citing papers")
+    parser.add_argument("--downstream-top-k", type=int, default=10)
+    parser.add_argument("--direct-top-n", type=int, default=2)
+    parser.add_argument("--max-per-target", type=int, default=10)
     parser.add_argument("--year-from", type=int)
     parser.add_argument("--year-to", type=int)
     parser.add_argument("--publication-types", nargs="+", default=[])
@@ -329,6 +380,10 @@ def build_parser():
 def main():
     parser = build_parser()
     args = parser.parse_args()
+    if args.select_only and args.plan_only:
+        parser.error("Choose either --select-only or --plan-only.")
+    if min(args.target_count, args.budget, args.downstream_top_k, args.max_per_target) < 1 or args.direct_top_n < 0:
+        parser.error("Planning counts must be positive and --direct-top-n nonnegative.")
     if args.top_n < 1 or args.per_paper_max < 1:
         parser.error("--top-n and --per-paper-max must be positive.")
     if args.year_from is not None and args.year_to is not None and args.year_from > args.year_to:

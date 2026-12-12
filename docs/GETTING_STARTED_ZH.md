@@ -88,6 +88,7 @@ run_scholar_pipeline.py::run()
   -> 读取配置和代表作清单
   -> TaskExecutor.execute_for_titles()
      -> phase1_citation_fetch                 # 逐篇查施引
+     -> plan_phase1                          # Phase 1.5 联合选择目标作和施引论文
      -> _run_new_phase2_and_3()
         -> phase2_metadata
         -> phase2_pdf_authors
@@ -206,7 +207,7 @@ run_scholar_pipeline.py::run()
 
 ## 第四步：搜索施引论文
 
-学者命令行支持 Semantic Scholar 和 OpenAlex 两个引用索引。Semantic Scholar 用目标作品的 S2 ID 请求 `/paper/{id}/citations`；OpenAlex 用作品 ID 请求 `/works?filter=cites:W…`，按施引论文被引量降序取样。两条路线在 Phase 1 输出相同结构的关系记录，从 Phase 2 开始共用元数据、自引、PDF 和正文核查流程。OpenAlex 记录的 S2 引用片段与用途标签留空。
+学者命令行支持 Semantic Scholar 和 OpenAlex 两个引用索引。Semantic Scholar 用目标作品的 S2 ID 请求 `/paper/{id}/citations`；OpenAlex 用作品 ID 请求 `/works?filter=cites:W…`，按施引论文被引量降序取样。两条路线在 Phase 1 输出相同结构的关系记录，从 Phase 1.5 开始共用调查规划、元数据、自引、PDF 和正文核查流程。OpenAlex 记录的 S2 引用片段与用途标签留空。
 
 - [skills/phase1_citation_fetch.py](../citationclaw/skills/phase1_citation_fetch.py#L104)，`_run_s2()`。
 
@@ -257,6 +258,42 @@ S2 客户端遇到 429 或若干服务端错误会重试，总共最多尝试 3 
 学者命令行使用 `allow_partial=True`：一篇目标作品的施引请求失败，可以保留已取数据并继续其他作品。最终运行清单会标记 `partial`，命令返回非零退出码。
 
 
+
+## 第四步补充 · Phase 1.5 联合调查规划
+
+学者命令行 `run_scholar_pipeline.py` 默认对 OpenAlex 和 S2 启用[联合规划](plans/2026-12-12-phase1-5-investigation-design.md)。普通按标题查询、Google Scholar 和仅选作模式不经过该步骤。
+
+### 运行
+
+沿用 citationclaw 环境和现有模型 API 配置。若环境缺少 SPECTER2 依赖，在项目根目录运行 `python -m pip install -e ".[planning]"`。编码器使用本地 `model/specter2_base/` 和 `model/specter2/`，不在线下载权重。目标论文有摘要且未命中缓存时，会调用配置的主模型提取贡献。缓存位于 `data/cache/phase1_5/profiles/`，`--fresh-cache` 改用本次运行目录内的缓存。
+
+```powershell
+# 先生成候选清单，核对作品归属
+python scripts/run_scholar.py openalex A5043098653 --top-n 30
+
+# 将路径换成上一步打印的清单，S2 确认后的清单也可用
+python scripts/run_scholar_pipeline.py --selection-file "data/具体目录/selected_publications.json" --per-paper-max 100 --target-count 10 --budget 50
+```
+
+- `--select-only` 仅准备候选，不查施引。已有清单决定候选范围。
+- `--plan-only` 运行到调查计划生成后停止，不下载 PDF。去掉该参数按原候选清单重新运行会重新采集施引，结果可能随索引更新。
+- `--skip-planning` 直接向 Phase 2 传递原始 Phase 1 结果。
+- 每篇采集上限 `--per-paper-max` 默认 100，涵盖自引。精读预算 `--budget` 默认 50 篇独立施引论文。同一篇引用多个目标作时只计一次预算，保留全部关系。
+- 默认三组各直通 2 篇，取下游价值最高的 10 条关系求和，每篇目标作最多主动选 10 篇。分别用 `--direct-top-n`、`--downstream-top-k`、`--max-per-target` 调整。
+
+### 字段和输出
+
+| 特征 | OpenAlex | Semantic Scholar |
+|---|---|---|
+| 标题、年份、累计被引、作者 ID | 使用作品和署名字段 | 使用论文和作者列表 |
+| 摘要 | 从倒排索引还原 | 使用 abstract |
+| 作者角色 | 作者位次和通讯标记 | 根据署名顺序取首末位，通讯身份未知 |
+| 发表来源与学者线索 | 来源 ID、ISSN、名称、机构和 ORCID | 主要依赖期刊会议名、学者姓名和 S2 ID，机构不足时不推定身份 |
+| 引用上下文 | 留空 | 原样传递 contexts、intents、isInfluential |
+
+旧清单缺少摘要字段时先按原索引 ID 尝试补全目标元数据。无摘要时用标题计算语义向量，目标作缺少摘要时跳过贡献提取。仅排除作者 ID 明确匹配的自引，其他身份问题继续由 Phase 2 复核。
+
+结果目录的 `candidate_publications.json` 和根目录 `paperN_citing.jsonl` 保留候选，`selected_publications.json` 保存最终目标作。先看 `phase1_5/investigation_review.md` 和 `phase1_5/investigation_plan.json`。Phase 2 仅读取 `phase1_5/paperN_citing.jsonl`，编号沿用原候选序号，可能不连续。报告按原清单顺序展示入选作品。原始采集数量与入选数量分开记录在 `run_manifest.json`。
 
 ## 第五步：整理元数据与标注自引（phase2）
 

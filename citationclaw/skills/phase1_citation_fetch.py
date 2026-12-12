@@ -114,6 +114,14 @@ class CitationFetchSkill:
                   else S2Client(api_key=ctx.config.s2_api_key or None))
         try:
             target = kwargs.get("target_metadata")
+            if target and kwargs.get("planning") and "abstract" not in target:
+                # Older selection files predate the planning metadata.
+                try:
+                    detail = await (client.get_work(identifier) if openalex else client.get_paper(identifier))
+                    if index_work_id(detail) == index_work_id(target):
+                        target = {**detail, **target, "authors": detail.get("authors") or target.get("authors", [])}
+                except Exception as error:
+                    ctx.log(f"Phase 1.5 · 旧清单元数据补全失败 {type(error).__name__}，使用已有字段")
             if not target:
                 target = await (client.get_work(identifier) if openalex else client.resolve_paper(identifier))
             if openalex:

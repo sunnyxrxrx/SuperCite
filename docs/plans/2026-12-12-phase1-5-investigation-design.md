@@ -1,6 +1,6 @@
 # Phase 1.5 目标论文与施引论文联合调查规划
 
-> **状态**　已实现离线实验，尚未接入主流水线。下文的权重是首轮实验假设。可直接查看[调查清单](../../data/oa_pilot_ky/investigation_review.md)和[对照结果](../../data/oa_pilot_ky/investigation_stats.json)，这两个文件由本地实验生成。
+> **状态**　学者命令行已接入 OpenAlex 和 S2，详见[运行说明](../GETTING_STARTED_ZH.md)。本文保留首次离线实验的固定快照口径。下文的权重是首轮实验假设。可直接查看[调查清单](../../data/oa_pilot_ky/investigation_review.md)和[对照结果](../../data/oa_pilot_ky/investigation_stats.json)，这两个文件由本地实验生成。
 
 ## 1. 要解决的问题
 
@@ -24,7 +24,7 @@ Phase 1.5
     │
 人工检查调查计划
     │
-后续接入 Phase 2，继续整理元数据、核验自引、定位正文和分析用途
+进入 Phase 2，继续整理元数据、核验自引、定位正文和分析用途
 ```
 
 **解释边界**　高分表示值得优先阅读。正文分析才能判断施引论文是否采用、比较、肯定或批评目标成果。知名学者参与署名，也不能证明该学者本人作出了某项评价。
@@ -209,7 +209,7 @@ python scripts/pilot_investigation_planning.py `
 |---|---|
 | `target_ranking.csv` | 目标论文的累计及年均被引量、作者角色、发表来源与加分、三组排名、全部直通理由、S、D、综合分、排名和名额分配 |
 | `relation_ranking.csv` | 全部有效关系的论文 ID、各项特征、I、R、V、排名和入选状态 |
-| `investigation_plan.json` | 参数、目标论文、去重施引论文、关系及入选原因，供后续对接 Phase 2 |
+| `investigation_plan.json` | 参数、目标论文、去重施引论文、关系及入选原因，记录送入 Phase 2 的目标作与引用关系 |
 | `investigation_review.md` | 按目标论文分组的人工检查清单 |
 | `investigation_stats.json` | 样本规模、过滤数量、覆盖率、预算使用和策略对比 |
 

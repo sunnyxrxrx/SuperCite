@@ -350,6 +350,8 @@ class TaskExecutor:
         result_dir: Optional[Path] = None,
         allow_partial: bool = False,
         fresh_cache: bool = False,
+        planner_config=None,
+        plan_only: bool = False,
     ):
         """
         全自动多论文流水线：
@@ -491,6 +493,7 @@ class TaskExecutor:
                             "phase1_citation_fetch", config,
                             title=title, paper_id=search_inputs[i].get("paper_id", ""),
                             target_metadata=search_inputs[i].get("target_metadata"),
+                            planning=planner_config is not None,
                             allow_partial=allow_partial,
                             output_file=citing_file,
                             publication_year=citation_years.get(title),
@@ -560,6 +563,22 @@ class TaskExecutor:
                         break
                     citing_files.append((citing_file, canonical))
 
+            if planner_config is not None and not self.should_cancel:
+                from citationclaw.core.investigation import plan_phase1
+                source_collections = await plan_phase1(
+                    source_collections, result_dir, config, planner_config,
+                    fresh_dir or DATA_DIR / "cache" / "phase1_5", self.log_manager.info,
+                )
+                targets = [s["target_metadata"] for s in source_collections]
+                citing_files = [(Path(s["output_file"]), s["target_metadata"]["title"]) for s in source_collections]
+                paper_groups = [{"title": t["title"], "paper_id": index_work_id(t), "target_metadata": t}
+                                for t in targets]
+                target_metadata_map = {key: t for t in targets for key in (t["title"], index_work_id(t))}
+                (result_dir / "phase1_5" / "collections.json").write_text(
+                    _json.dumps(source_collections, ensure_ascii=False, indent=2), encoding="utf8")
+                if plan_only:
+                    return
+
             if config.citation_source in ("semantic_scholar", "openalex"):
                 canonical_titles = list(dict.fromkeys(canonical for _, canonical in citing_files))
 
@@ -569,7 +588,7 @@ class TaskExecutor:
                 await self._broadcast_task_finished("cancelled", message)
                 return
 
-            # Guard: 检查 Phase 1 是否爬取到任何引用文献
+            # Both flat planned records and original paginated records are supported.
             _total_citing = 0
             for _cf, _ in citing_files:
                 if not _cf.exists():
@@ -580,6 +599,9 @@ class TaskExecutor:
                         continue
                     try:
                         _data = _json.loads(_line)
+                        if "paper_title" in _data:
+                            _total_citing += 1
+                            continue
                         for _page_data in _data.values():
                             _total_citing += len(_page_data.get("paper_dict", {}))
                     except Exception:

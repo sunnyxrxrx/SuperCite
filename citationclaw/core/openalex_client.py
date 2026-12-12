@@ -13,7 +13,7 @@ from citationclaw.core.http_utils import make_async_client
 from citationclaw.core.citation_identity import openalex_work_id
 
 BASE_URL = "https://api.openalex.org"
-WORK_FIELDS = "id,title,doi,publication_year,cited_by_count,authorships,best_oa_location,primary_location,type"
+WORK_FIELDS = "id,title,doi,publication_year,cited_by_count,authorships,best_oa_location,primary_location,type,abstract_inverted_index"
 
 
 def parse_openalex_author_id(value: str) -> str:
@@ -157,21 +157,30 @@ class OpenAlexClient:
             authors.append({
                 "name": author.get("display_name", ""),
                 "openalex_id": author.get("id", ""),
+                "author_position": authorship.get("author_position"),
+                "is_corresponding": authorship.get("is_corresponding"),
+                "orcid": author.get("orcid") or authorship.get("raw_orcid"),
+                "institutions": institutions,
                 "affiliation": inst.get("display_name", ""),
                 # OpenAlex may include the key with a JSON null value.
                 "country": inst.get("country_code") or "",
             })
         oa_loc = work.get("best_oa_location") or {}
-        venue = ((work.get("primary_location") or {}).get("source") or {}).get("display_name", "")
+        primary = work.get("primary_location") or {}
+        venue = (primary.get("source") or {}).get("display_name", "")
         return {
             "title": work.get("title", ""),
+            "abstract": " ".join(word for _, word in sorted(
+                (i, word) for word, positions in (work.get("abstract_inverted_index") or {}).items()
+                for i in positions)),
+            "primary_location": primary,
             "year": work.get("publication_year"),
             "doi": re.sub(r"^https?://(?:dx\.)?doi\.org/", "", work.get("doi") or "", flags=re.I),
             "cited_by_count": work.get("cited_by_count", 0),
             "openalex_id": work.get("id", ""),
             "authors": authors,
             "oa_pdf_url": oa_loc.get("pdf_url", ""),
-            "pdf_url": oa_loc.get("pdf_url") or "",
+            "pdf_url": oa_loc.get("pdf_url") or primary.get("pdf_url") or "",
             "url": work.get("id") or "",
             "publication_types": [work["type"]] if work.get("type") else [],
             "venue": venue,

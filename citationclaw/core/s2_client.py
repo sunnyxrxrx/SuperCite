@@ -14,7 +14,7 @@ from citationclaw.core.http_utils import make_async_client
 BASE_URL = "https://api.semanticscholar.org/graph/v1"
 PAPER_FIELDS = (
     "title,year,authors,citationCount,influentialCitationCount,externalIds,"
-    "openAccessPdf,venue,url"
+    "openAccessPdf,venue,url,abstract"
 )
 
 _s2_global_sem: Optional[asyncio.Semaphore] = None  # Initialized per-client
@@ -304,6 +304,7 @@ class S2Client:
         return {
             "title": paper.get("title", ""),
             "year": paper.get("year"),
+            "abstract": paper.get("abstract") or "",
             "doi": doi,
             "arxiv_id": arxiv_id,
             "cited_by_count": paper.get("citationCount", 0),

@@ -61,14 +61,14 @@ async def prepare(author_id: str, top_n: int) -> int:
     path = output / "selected_publications.json"
     write_json(path, selection)
     print(f"已选入 {len(selected)}/{len(works)} 篇论文。请核对清单中的作品归属：{path}")
-    print(f'核对后运行：python scripts/run_scholar_pipeline.py --selection-file "{path.as_posix()}" --per-paper-max 5')
+    print(f'核对后运行：python scripts/run_scholar_pipeline.py --selection-file "{path.as_posix()}" --per-paper-max 100')
     return 0
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("author_id", help="OpenAlex author ID, e.g. A5043098653")
-    parser.add_argument("--top-n", type=int, default=20, help="Number of OpenAlex candidates to inspect (default: 20)")
+    parser.add_argument("--top-n", type=int, default=30, help="Number of OpenAlex candidates to inspect (default: 30)")
     args = parser.parse_args()
     try:
         return asyncio.run(prepare(parse_openalex_author_id(args.author_id), args.top_n))

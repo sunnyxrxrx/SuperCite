@@ -58,6 +58,7 @@ def normalize_paper(raw: dict) -> dict:
     return {
         "s2_id": raw.get("paperId", ""), "title": raw.get("title", ""),
         "year": raw.get("year"), "venue": raw.get("venue", ""),
+        **({"abstract": raw.get("abstract") or ""} if "abstract" in raw else {}),
         "cited_by_count": raw.get("citationCount") or 0,
         "influential_citation_count": raw.get("influentialCitationCount") or 0,
         "doi": ext.get("DOI", ""), "arxiv_id": ext.get("ArXiv", ""),

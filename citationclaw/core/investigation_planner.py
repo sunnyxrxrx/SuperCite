@@ -60,7 +60,7 @@ def prepare(targets, works, registry, cfg):
         ids = author_ids(w)
         return dict(id=key, title=w.get("title") or key, year=w.get("publication_year"),
                     cited_by_count=w["cited_by_count"], doi=w.get("doi"),
-                    has_abstract=bool(w.get("abstract_inverted_index")),
+                    has_abstract=bool(w.get("abstract") or w.get("abstract_inverted_index")),
                     incomplete_authors=not ids or not all(ids),
                     pdf_url=next((s["pdf_url"] for s in sources if s.get("pdf_url")), None),
                     venue=venue.get("name") or source, ccf_rank=venue.get("ccf_rank"),
