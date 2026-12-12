@@ -94,6 +94,12 @@ python -m citationclaw --host 127.0.0.1 --port 8000 --no-browser
 
 最终报告在 `data/scholar-result-*/`。浏览器打开 `scholar_dashboard.html`；执行状态和失败原因见 `run_manifest.json` 与 `run.log`。
 
+## Token 用量统计
+
+主流程运行时会在进程内拦截 `chat.completions.create`，把每次响应自带的 `usage` 累加下来。
+口径与边界：token 数来自供应商返回的 `usage`，本页不折算金额；明细最多保留最近 1500 条，
+汇总数字按完整样本计算；重复注入只保留一份板块。
+
 ## 附录：Git 协作
 
 **首次开始任务：** 先更新 `main`，再创建自己的分支。把 `my-branch` 换成你的分支名。
