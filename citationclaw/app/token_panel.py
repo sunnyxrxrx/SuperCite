@@ -1,7 +1,5 @@
 """Token 用量板块：生成可交互的看板区块并幂等注入 ``scholar_dashboard.html``。
 
-区块自带样式与脚本，数据以 JSON 内嵌，不依赖 CDN，也不改动看板已有区块。
-重复注入时先删掉旧的 ``#token-usage-panel``，保证页面里始终只有一份。
 """
 from __future__ import annotations
 
@@ -450,8 +448,6 @@ def render(summary: dict, title: str = "Token 用量 · 模型与阶段分布") 
 def relabel(summary: dict, mapping: dict) -> dict:
     """按显式映射改写阶段名，并重算按阶段汇总。
 
-    只用于「某一轮的调用方被事件循环遮住、但有独立日志可核对」时的事后修正；
-    映射必须由调用方给出，不做任何推断。
     """
 
     if not mapping:
