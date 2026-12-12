@@ -28,10 +28,10 @@ def main():
          (DATA / "entity_hits.csv").open("w", newline="", encoding="utf-8-sig") as review:
         writer = csv.writer(review)
         writer.writerow(["target_id", "citing_id", "rank", "name", "type", "ambiguous",
-                         "field", "match_type", "matched_text", "context", "citing_title"])
+                         "field", "match_type", "matched_text", "context", "citing_title", "evidence"])
         for target in read("paper_profiles"):
             tid = target["id"].split("/")[-1]
-            matcher = EntityMatcher(target.get("profile") or {})
+            matcher = EntityMatcher(target.get("profile") or {}, target.get("title"))
             stats["entities"] += len(matcher.rules)
             for work in read(tid):
                 cid = work["id"].split("/")[-1]
@@ -58,7 +58,7 @@ def main():
                     for m in hit["mentions"]:
                         writer.writerow([tid, cid, rank, hit["name"], hit["type"], hit["ambiguous"],
                                          m["field"], m["match_type"], m["matched_text"],
-                                         m["context"], work["title"]])
+                                         m["context"], work["title"], m.get("evidence")])
     print(dict(stats))
     print(dict(names))
 
