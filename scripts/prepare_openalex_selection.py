@@ -5,6 +5,7 @@ import argparse
 import asyncio
 import json
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import mkdtemp
 
@@ -22,7 +23,8 @@ def write_json(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-async def prepare(author_id: str | None, top_n: int, *, name="", institution="", direction="") -> int:
+async def prepare(author_id: str | None, top_n: int, *, name="", institution="", direction="",
+                  auto: bool = False) -> int:
     from citationclaw.app.config_manager import ConfigManager, DATA_DIR
 
     config = ConfigManager().get()
@@ -91,6 +93,13 @@ async def prepare(author_id: str | None, top_n: int, *, name="", institution="",
     })
     path = output / "selected_publications.json"
     write_json(path, selection)
+    if auto:
+        print(f"已选入 {len(selected)}/{len(works)} 篇论文，使用清单继续生成报告：{path}", flush=True)
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts/run_scholar_pipeline.py"),
+             "--selection-file", str(path.resolve())],
+            cwd=ROOT,
+        ).returncode
     print(f"已选入 {len(selected)}/{len(works)} 篇论文。请核对清单中的作品归属：{path}")
     print(f'核对后运行：python scripts/run_scholar_pipeline.py --selection-file "{path.as_posix()}" --per-paper-max 100')
     return 0
@@ -104,16 +113,17 @@ def main() -> int:
     parser.add_argument("--institution", type=str.strip)
     parser.add_argument("--direction", type=str.strip)
     parser.add_argument("--top-n", type=int, default=30, help="Number of OpenAlex candidates to inspect (default: 30)")
+    parser.add_argument("--auto", action="store_true", help="Continue from the candidate list to the final report")
     args = parser.parse_args()
     try:
         if args.author_id:
             if args.institution is not None or args.direction is not None:
                 parser.error("--institution 和 --direction 仅用于 --name 路线。")
-            return asyncio.run(prepare(parse_openalex_author_id(args.author_id), args.top_n))
+            return asyncio.run(prepare(parse_openalex_author_id(args.author_id), args.top_n, auto=args.auto))
         if not (args.name and args.institution and args.direction):
             parser.error("姓名检索需要 --name、--institution 和 --direction。")
         return asyncio.run(prepare(None, args.top_n, name=args.name,
-                                   institution=args.institution, direction=args.direction))
+                                   institution=args.institution, direction=args.direction, auto=args.auto))
     except (RuntimeError, ValueError) as error:
         print(str(error), file=sys.stderr)
         return 2

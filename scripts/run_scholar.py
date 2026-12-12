@@ -31,6 +31,7 @@ def main() -> int:
     openalex.add_argument("--institution", help="OpenAlex institution ID or exact institution name")
     openalex.add_argument("--direction", help="Research interests for two-stage screening")
     openalex.add_argument("--top-n", type=int, help="Number of candidate works to inspect (default: 30)")
+    openalex.add_argument("--auto", action="store_true", help="Continue from the candidate list to the final report")
     command = parser.parse_args()
     if command.source == "openalex":
         args = sys.argv[2:]
