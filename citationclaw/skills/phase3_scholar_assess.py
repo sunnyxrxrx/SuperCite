@@ -6,6 +6,7 @@ import json as _json
 from pathlib import Path
 
 from citationclaw.core.author_record_postprocess import AuthorRecordPostprocessor
+from citationclaw.core.citation_identity import document_key
 from citationclaw.core.pipeline_adapter import PipelineAdapter
 from citationclaw.core.pipeline_records import read_records
 from citationclaw.core.scholar_prefilter import ScholarPreFilter
@@ -89,26 +90,31 @@ class ScholarAssessSkill:
             log_callback=ctx.log,
         )
 
+        search_agent.distinguish_failures = True
         candidate_names = {c.get("name", "").strip().lower() for c in candidates}
-        papers_with_candidates = []
+        papers_with_candidates = {}
         for paper, metadata, canonical in non_self_cite_records:
             if not metadata:
                 continue
             paper_authors = metadata.get("authors", [])
             if any(a.get("name", "").strip().lower() in candidate_names for a in paper_authors):
-                papers_with_candidates.append((paper, metadata, canonical))
+                key = document_key(paper, metadata)
+                if key and (key not in papers_with_candidates or
+                            len(paper_authors) > len(papers_with_candidates[key][1].get("authors", []))):
+                    papers_with_candidates[key] = (paper, metadata)
 
         n_search = len(papers_with_candidates)
-        ctx.log(f"[搜索LLM] {n_search} 篇非自引论文含候选学者，并行搜索 (10 workers)...")
+        ctx.log(f"[搜索LLM] {n_search} 篇独立非自引论文含候选学者，并发 {max(1, config.parallel_author_search)}")
 
         # Parallel search LLM calls with retry + real-time logging
         search_sem = asyncio.Semaphore(max(1, config.parallel_author_search))
-        paper_scholar_map: dict = {}  # paper_title_lower → list of scholar dicts
+        paper_scholar_map: dict = {}
+        failures = set()
         global_seen_keys: set = set()
         global_unique_count = 0
         search_done = 0
 
-        async def _search_one(idx: int, paper: dict, metadata: dict):
+        async def _search_one(idx: int, key: str, paper: dict, metadata: dict):
             nonlocal search_done, global_unique_count
             title = paper.get("paper_title", "")
 
@@ -117,11 +123,13 @@ class ScholarAssessSkill:
                     return
 
                 # Check cache first
-                cached_scholars = scholar_cache.get(title)
+                # Old title-only negatives could include transient API failures.
+                cache_key = f"work:v2:{key}"
+                cached_scholars = scholar_cache.get(cache_key)
                 if cached_scholars is not None:
                     search_done += 1
                     if cached_scholars:
-                        paper_scholar_map[title.lower().strip()] = cached_scholars
+                        paper_scholar_map[key] = cached_scholars
                         for s in cached_scholars:
                             name_keys = ScholarSearchAgent._extract_name_keys(s.get("name", ""))
                             if not (name_keys & global_seen_keys):
@@ -147,11 +155,15 @@ class ScholarAssessSkill:
                             await asyncio.sleep(3 * (attempt + 1))  # 3s, 6s backoff
                         else:
                             ctx.log(f"  [{idx+1}/{n_search}] {title[:45]}... → ⚠ 失败: {str(e)[:40]}")
-                            raw = []
+                            raw = None
 
                 search_done += 1
 
                 # Process results immediately (real-time logging)
+                if raw is None:
+                    failures.add(key)
+                    ctx.log(f"  [{search_done}/{n_search}] {title[:45]}... → 核验未完成，未缓存")
+                    return
                 found = []
                 if raw:
                     for r in raw:
@@ -167,20 +179,24 @@ class ScholarAssessSkill:
                                 global_unique_count += 1
                             global_seen_keys.update(name_keys)
 
+                if raw and not found:
+                    failures.add(key)
+                    ctx.log(f"  [{search_done}/{n_search}] {title[:45]}... → 学者信息不完整，未缓存")
+                    return
                 if found:
-                    paper_scholar_map[title.lower().strip()] = found
+                    paper_scholar_map[key] = found
                     labels = "; ".join(f"{s['tier']}: {s['name']}" for s in found)
                     ctx.log(f"  [{search_done}/{n_search}] {title[:45]}... → {labels}")
                 else:
                     ctx.log(f"  [{search_done}/{n_search}] {title[:45]}... → 无知名学者")
 
                 # Store to cache (both found and not-found)
-                await scholar_cache.update(title, found)
+                await scholar_cache.update(cache_key, found)
 
         try:
             await asyncio.gather(*[
-                _search_one(idx, paper, metadata)
-                for idx, (paper, metadata, canonical) in enumerate(papers_with_candidates)
+                _search_one(idx, key, paper, metadata)
+                for idx, (key, (paper, metadata)) in enumerate(papers_with_candidates.items())
             ])
         finally:
             await search_agent.close()
@@ -202,9 +218,8 @@ class ScholarAssessSkill:
             for i, (paper, metadata, canonical) in enumerate(records_data):
                 is_self = self_cite_map.get(i, False)
 
-                # Look up scholars by paper title (not by author name matching)
-                paper_title_key = paper.get("paper_title", "").lower().strip()
-                paper_scholars = [] if is_self else paper_scholar_map.get(paper_title_key, [])
+                key = document_key(paper, metadata)
+                paper_scholars = [] if is_self else paper_scholar_map.get(key, [])
 
                 self_cite_result = {"is_self_citation": is_self, "method": "pre-checked"}
 
@@ -226,6 +241,10 @@ class ScholarAssessSkill:
                     pdf_downloaded=_pdf_ok,
                     pdf_path=_pdf_rel,
                 )
+                status = ("self_citation" if is_self else "search_failed" if key in failures
+                          else "matched" if paper_scholars else "not_found" if key in papers_with_candidates
+                          else "not_searched")
+                next(iter(record.values()))["scholar_search_status"] = status
                 f.write(_json.dumps(record, ensure_ascii=False) + "\n")
 
         # ── Affiliation enrichment: fill 未知机构 for top-tier scholars only ──
@@ -246,6 +265,7 @@ class ScholarAssessSkill:
         return SkillResult(name=self.name, data={
             "output_file": str(output_file), "total": len(records),
             "total_authors": len(unique_non_self_authors),
+            "candidate_papers": n_search, "search_failures": len(failures),
             "candidates_searched": len(candidates), "scholars_found": global_unique_count,
             "relation_ids": [record["Citation_Relation_ID"] for record in exported],
             "cancelled": bool(ctx.cancel_check and ctx.cancel_check()),

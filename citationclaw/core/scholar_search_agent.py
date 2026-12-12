@@ -84,7 +84,10 @@ class ScholarSearchAgent:
                 http_client=make_async_client(timeout=300.0),
             )
 
-    async def search_paper_authors(self, paper_title: str, authors: List[dict]) -> List[ScholarResult]:
+    # Legacy callers iterate the returned list even when the service is unavailable.
+    distinguish_failures = False
+
+    async def search_paper_authors(self, paper_title: str, authors: List[dict]) -> Optional[List[ScholarResult]]:
         """Search for renowned scholars among a paper's authors.
 
         Args:
@@ -93,12 +96,13 @@ class ScholarSearchAgent:
                      Each dict has: name, affiliation, country, h_index, citation_count, etc.
 
         Returns:
-            List of ScholarResult for identified top scholars (may be empty)
+            Empty list for explicit negatives. With distinguish_failures enabled,
+            unavailable or malformed responses return None instead of an empty list.
         """
         self._ensure_client()
         if not self._client:
             self._log("    ⚠ 搜索LLM未配置，跳过学者搜索")
-            return []
+            return None if self.distinguish_failures else []
 
         # Build structured author data string
         author_lines = []
@@ -136,13 +140,17 @@ class ScholarSearchAgent:
                 timeout=300.0,  # Hard asyncio timeout as safety net
             )
             text = response.choices[0].message.content.strip()
-            return self._parse_response(text)
+            parsed = self._parse_response(text)
+            if not parsed and text.strip("。 .") != "无":
+                self._log("    ⚠ 学者核验结果无法解析，本次不缓存")
+                return None if self.distinguish_failures else []
+            return parsed
         except _aio.TimeoutError:
             self._log("    ⚠ 搜索LLM超时 (300s)")
-            return []
+            return None if self.distinguish_failures else []
         except Exception as e:
             self._log(f"    ⚠ 搜索LLM调用失败: {e}")
-            return []
+            return None if self.distinguish_failures else []
 
     def _parse_response(self, text: str) -> List[ScholarResult]:
         """Parse the LLM response into ScholarResult list."""

@@ -1,7 +1,7 @@
 """Persistent cache for Phase 3 scholar search results.
 
 Avoids re-querying the search LLM for papers already analyzed.
-Cache key: paper_title (lowercased, stripped).
+Cache key: normalized versioned document key (legacy callers used paper titles).
 Cache value: list of scholar dicts [{name, tier, honors, affiliation, country, position}].
 """
 import json

@@ -249,7 +249,7 @@ class PDFCitationParser:
         return self.documents[path]
 
     def extract_citation_contexts(self, pdf_path, target_title, target_authors, target_year=None,
-                                  context_window=1, identifiers=()):
+                                  context_window=2, identifiers=()):
         if not fitz or not pdf_path or not Path(pdf_path).exists():
             return []
         text, bounds = self.document(pdf_path)
@@ -265,7 +265,7 @@ class PDFCitationParser:
         return None
 
     def extract_from_text(self, full_text, target_title, target_authors, target_year=None,
-                          context_window=1, identifiers=(), bounds=None):
+                          context_window=2, identifiers=(), bounds=None):
         if not full_text or not compact(target_title):
             return []
         left, right = bounds or bibliography(full_text)
@@ -318,7 +318,9 @@ class PDFCitationParser:
                     sentence = clean(raw)
                     if not sentence:
                         continue
-                    remaining = max(0, (800-len(sentence))//2)
+                    budget = 1200 if context_window >= 2 else 800
+                    remaining = max(0, (budget - len(sentence)) // 2)
+                    expanded = max(0, (2000 - len(sentence)) // 2)
                     prev = clean(text[starts[max(0,i-context_window)]:lo])
                     following = clean(text[hi:spans[min(len(spans)-1,i+context_window)][1]])
                     if table:
@@ -341,7 +343,8 @@ class PDFCitationParser:
                         evidence_type="table" if table else "sentence", table_caption=header,
                         offset=base+lo, marker_offset=base+marker.start(),
                         text=clean(" ".join([header, prev[-remaining:] if remaining else "", sentence, following[:remaining]])),
-                        expanded_text=clean(" ".join([header, clean(before)[-600:], sentence, clean(after)[:600]])),
+                        expanded_text=clean(" ".join([header, clean(before)[-expanded:] if expanded else "",
+                                                      sentence, clean(after)[:expanded]])),
                         context_expanded=False,
                     ))
         return results
