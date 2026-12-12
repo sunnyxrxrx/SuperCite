@@ -85,6 +85,32 @@ def add_scope_to_report(path, selection, manifest):
             "未开展施引作者荣誉与额外作者资料查询。知名学者指标未调查，不能把空记录解读为没有知名学者。"
         )
         section.append(mode)
+    scope = soup.find(id="investigation-scope")
+    if scope is not None:
+        author = selection["author"]
+        name = author.get("name") or author.get("authorId") or "学者"
+        institution = author.get("institution_name") or author.get("affiliation")
+        institution_id = str(author.get("institution_id") or "").split("/")[-1]
+        if not institution and institution_id:
+            institution = next((
+                inst.get("display_name") for work in selection["selected_publications"]
+                for a in work.get("authors") or [] for inst in a.get("institutions") or []
+                if isinstance(inst, dict) and str(inst.get("id")).split("/")[-1] == institution_id
+            ), institution_id)
+        soup.title.string = f"{name} · 引用调查"
+        soup.find(id="identity").string = name
+        soup.find(id="profile").string = " · ".join(str(v) for v in (institution, author.get("direction")) if v)
+        warnings = []
+        if author.get("identity_status") in ("candidate_group_for_investigation", "byline_candidates"):
+            warnings.append("候选作品归属尚未逐篇确认")
+        if manifest.get("run_mode") == "existing_pdfs_only":
+            warnings.append("仅复用已有 PDF，未开展学者核验")
+        if manifest.get("status") == "partial":
+            warnings.append("部分数据未采集完成")
+        soup.find(id="warnings").string = " · ".join(warnings)
+        scope.append(section)
+        path.write_text(str(soup), encoding="utf-8")
+        return
     table = soup.new_tag("table")
     table["style"] = "width:100%;border-collapse:collapse"
     for paper in selection["selected_publications"]:
@@ -110,7 +136,8 @@ def add_scope_to_report(path, selection, manifest):
 
 def empty_outputs(output, selection, collections):
     import pandas as pd
-    from citationclaw.core.work_citation_report import build_topic_analyses, build_work_analyses, render_work_analyses
+    from citationclaw.core.work_citation_report import build_topic_analyses, build_work_analyses
+    from citationclaw.core.scholar_dashboard import render_report
 
     columns = [
         "Citation_Relation_ID", "Target_Paper_ID", "Citing_Paper_ID",
@@ -124,10 +151,7 @@ def empty_outputs(output, selection, collections):
     topics = build_topic_analyses(works)
     write_json(output / "scholar_dashboard.analysis.json", {"work_analyses": works, "topic_analyses": topics})
     (output / "scholar_dashboard.html").write_text(
-        '<!doctype html><html lang="zh"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<title>学者施引调查</title></head><body><main><h1>学者施引调查</h1>'
-        '<p>本次未取得施引论文。</p>' + render_work_analyses(works, topics) + '</main></body></html>',
+        render_report([], works),
         encoding="utf-8",
     )
 

@@ -3099,14 +3099,42 @@ new Chart(document.getElementById('cTrend'), {{
         self.log("Dashboard: 加载数据...")
         self.log("📂 加载 citing_with_description 数据...")
         frame = pd.read_excel(citing_desc_excel)
-        from .verification_report import render
         report_json = citing_desc_excel.with_name(citing_desc_excel.stem.removesuffix("_with_citing_desc") + ".json")
-        evidence_html = ""
+        structured = None
         if report_json.is_file() and "Pending_Scholars" in frame:
-            evidence_html = render(json.loads(report_json.read_text(encoding="utf8")))
+            structured = json.loads(report_json.read_text(encoding="utf8"))
+            frame = pd.DataFrame.from_records(structured)
+            if "Citation_Descriptions" in frame:
+                frame["Citation_Descriptions"] = frame["Citation_Descriptions"].map(
+                    lambda items: json.dumps(items, ensure_ascii=False)
+                )
+        output_html.parent.mkdir(parents=True, exist_ok=True)
         papers, total_papers, descriptions, citing_pairs, unique_citing_papers, self_citation_count = \
             self._load_citing_data(citing_desc_excel, frame=frame)
         self.log(f"   → {total_papers} 篇论文 / {len(descriptions)} 条有效引用描述")
+        if structured is not None:
+            from .scholar_dashboard import render_report
+
+            # Use full JSON evidence rather than potentially truncated Excel cells.
+            works = build_work_analyses(
+                structured, citing_pairs,
+                targets=target_works or [{"title": title} for title in canonical_titles or []],
+                collections=source_collections or [], ask_json=None,
+            )
+            topics = build_topic_analyses(works, ask_json=None)
+            output_html.with_suffix(".analysis.json").write_text(json.dumps({
+                "model": self.model, "test_mode": self.test_mode, "work_analyses": works,
+                "topic_analyses": topics, "prediction_analysis_skipped": True,
+                "citation_analysis": {}, "citation_summary": "",
+                "analyzed_relation_ids": list(dict.fromkeys(p.get("relation_id", "") for p in citing_pairs)),
+                "analyzed_paragraphs": [
+                    {k: p[k] for k in ("relation_id", "paragraph_id", "purpose")}
+                    for p in citing_pairs if p.get("paragraph_id")
+                ],
+            }, ensure_ascii=False, indent=2), encoding="utf8")
+            output_html.write_text(render_report(structured, works, download_filenames), encoding="utf8")
+            self.log(f"调查报告已生成: {output_html}")
+            return output_html
         self.log("Dashboard: 逐作品分析引用用途...")
         work_analyses = build_work_analyses(
             frame.astype(object).where(frame.notna(), None).to_dict("records"), citing_pairs,
@@ -3181,7 +3209,7 @@ new Chart(document.getElementById('cTrend'), {{
             citation_summary=citation_summary,
             self_citation_count=self_citation_count,
             institution_stats=institution_stats,
-            work_analyses_html=evidence_html + render_work_analyses(work_analyses, topic_analyses),
+            work_analyses_html=render_work_analyses(work_analyses, topic_analyses),
         )
 
         # Global nan cleanup — replace all "nan" artifacts with "-"
