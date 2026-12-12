@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from citationclaw.core.citation_identity import openalex_work_id
+from citationclaw.app.token_meter import METER, install as install_meter
 from citationclaw.core.byline_search import find_works, institution_id, screen
 from citationclaw.core.openalex_client import OpenAlexClient, parse_openalex_author_id
 from citationclaw.core.scholar_selection import validate_selection
@@ -48,7 +49,14 @@ async def prepare(author_id: str | None, top_n: int, *, name="", institution="",
     output = Path(mkdtemp(prefix="openalex-selection-", dir=DATA_DIR))
     write_json(output / "openalex_candidates.json", works)
     if not author_id and works:
-        await screen(works, direction, config, DATA_DIR / "cache" / "phase0_direction")
+        METER.reset()
+        install_meter()
+        try:
+            await screen(works, direction, config, DATA_DIR / "cache" / "phase0_direction")
+        finally:
+            path = METER.write_json(output / "phase0_token_usage.json")
+            print(METER.render_terminal())
+            print(f"Phase 0 Token 明细：{path}")
         write_json(output / "openalex_candidates.json", works)
         counts = [sum(w["direction_label"] == i for w in works) for i in range(3)]
         print(f"相关 {counts[2]} 篇，待确认 {counts[1]} 篇，无关 {counts[0]} 篇。")

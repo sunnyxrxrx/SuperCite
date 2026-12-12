@@ -13,6 +13,7 @@ import unicodedata
 
 # 调用方模块 -> 业务阶段名。未列出的模块回退到模块路径末两段。
 STAGE_LABELS = {
+    "citationclaw.core.byline_search": "Phase 0 · 研究方向筛选",
     "citationclaw.app.task_executor": "施引分析与描述抽取",
     "citationclaw.app.main": "Web 会话",
     "citationclaw.core.dashboard_generator": "看板洞察与问答语料",
@@ -109,9 +110,10 @@ class TokenMeter:
                 "stream": bool(stream),
             })
 
-    def _aggregate(self, key: str) -> list[dict]:
+    @staticmethod
+    def _aggregate(records: list[dict], key: str) -> list[dict]:
         buckets: dict[str, dict] = {}
-        for record in self._records:
+        for record in records:
             name = record[key]
             bucket = buckets.setdefault(name, {
                 key: name, "calls": 0, "prompt_tokens": 0,
@@ -126,7 +128,7 @@ class TokenMeter:
         rows.sort(key=lambda item: (-item["total_tokens"], -item["calls"], item[key]))
         return rows
 
-    def summary(self) -> dict:
+    def summary(self, prior: dict | None = None) -> dict:
         """当前累计结果的快照。"""
 
         with self._lock:
@@ -134,8 +136,15 @@ class TokenMeter:
             unmetered = list(self._unmetered)
             started_at = self._started_at
 
-        by_stage = self._aggregate("stage")
-        by_model = self._aggregate("model")
+        duration = time.time() - started_at
+        if prior is not None:
+            offset = prior["duration_seconds"]
+            records = prior["records"] + [dict(item, t=item["t"] + offset) for item in records]
+            unmetered = prior["unmetered"] + unmetered
+            duration += offset
+
+        by_stage = self._aggregate(records, "stage")
+        by_model = self._aggregate(records, "model")
         # 明细里带上阶段中文名，看板直接消费
         detail = sorted(records, key=lambda item: item["t"])
         totals = {
@@ -152,7 +161,7 @@ class TokenMeter:
         return {
             "schema_version": 1,
             "generated_at": datetime.now().isoformat(timespec="seconds"),
-            "duration_seconds": round(time.time() - started_at, 1),
+            "duration_seconds": round(duration, 1),
             "totals": totals,
             "by_stage": by_stage,
             "by_model": by_model,
@@ -171,10 +180,10 @@ class TokenMeter:
         )
         return path
 
-    def render_terminal(self, width: int = 74) -> str:
+    def render_terminal(self, width: int = 74, *, summary: dict | None = None) -> str:
         """终端汇总块。"""
 
-        data = self.summary()
+        data = self.summary() if summary is None else summary
         totals = data["totals"]
 
         def comma(value) -> str:

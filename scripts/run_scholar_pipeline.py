@@ -139,6 +139,7 @@ async def run(args):
     from citationclaw.core.s2_client import S2Client
 
     # 计量 chat.completions 的 usage；不改变请求与返回，只累加统计。
+    METER.reset()
     install_meter()
 
     manager = ConfigManager()
@@ -182,10 +183,22 @@ async def run(args):
         with (output / "run.log").open("a", encoding="utf-8") as stream:
             stream.write(message + "\n")
 
+    phase0_usage = None
+    report = None
     write_json(output / "run_manifest.json", manifest)
     try:
         if args.selection_file:
             selection = validate_selection(json.loads(args.selection_file.read_text(encoding="utf-8")))
+            if selection["author"].get("identity_status") == "byline_candidates":
+                usage_file = args.selection_file.with_name("phase0_token_usage.json")
+                if usage_file.is_file():
+                    try:
+                        prior = json.loads(usage_file.read_text(encoding="utf-8"))
+                        METER.summary(prior)
+                        phase0_usage = prior
+                        manifest["phase0_token_usage_source"] = str(usage_file.resolve())
+                    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+                        log("无法读取选作 Token 明细，本次仅统计当前流水线。")
             source = selection_citation_source(selection)
             if source == "openalex":
                 selection["selected_publications"] = [
@@ -344,19 +357,6 @@ async def run(args):
         analysis_file = report.with_suffix(".analysis.json")
         if analysis_file.is_file():
             manifest["outputs"]["report_analysis"] = str(analysis_file)
-        token_summary = METER.summary()
-        if token_summary["totals"]["calls"]:
-            manifest["token_usage"] = token_summary["totals"]
-            log(METER.render_terminal())
-            log(f"Token 明细：{output / 'token_usage.json'}")
-            if not args.no_token_panel:
-                try:
-                    from citationclaw.app.token_panel import inject as inject_token_panel
-                    inject_token_panel(report, token_summary)
-                    manifest["outputs"]["token_panel"] = str(report)
-                except Exception as error:
-                    manifest["token_panel_error"] = redact(str(error), *secrets)
-                    log(f"[token] 板块注入未完成：{error}")
         log(f"Report: {report}")
         return 2 if manifest["status"] == "partial" else 0
     except asyncio.CancelledError:
@@ -369,9 +369,30 @@ async def run(args):
     finally:
         if meter_installed():
             try:
-                METER.write_json(output / "token_usage.json")
+                current = METER.summary()
+                totals = METER.summary(phase0_usage) if phase0_usage is not None else current
+                totals["current_run_totals"] = current["totals"]
+                manifest["current_run_token_usage"] = current["totals"]
+                if phase0_usage is not None:
+                    totals["phase0_totals"] = phase0_usage["totals"]
+                    manifest["phase0_token_usage"] = phase0_usage["totals"]
+                manifest["token_usage"] = totals["totals"]
+                write_json(output / "token_usage.json", totals)
+                if totals["totals"]["calls"]:
+                    log(METER.render_terminal(summary=totals))
+                    log(f"Token 明细：{output / 'token_usage.json'}")
             except Exception as error:
                 print(f"Token 用量写入失败：{error}", flush=True)
+            else:
+                if (report and manifest.get("outputs", {}).get("html")
+                        and not getattr(args, "no_token_panel", False) and totals["totals"]["calls"]):
+                    try:
+                        from citationclaw.app.token_panel import inject as inject_token_panel
+                        inject_token_panel(report, totals)
+                        manifest["outputs"]["token_panel"] = str(report)
+                    except Exception as error:
+                        manifest["token_panel_error"] = redact(str(error), *secrets)
+                        log(f"[token] 板块注入未完成：{manifest['token_panel_error']}")
         write_json(output / "run_manifest.json", manifest)
         # Keep the CLI machine readable without printing every abstract and author.
         summary = {k: v for k, v in manifest.items() if k not in ("source_collections", "candidate_collections")}
