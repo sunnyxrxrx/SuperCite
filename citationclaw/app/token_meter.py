@@ -30,8 +30,8 @@ STAGE_LABELS = {
     "citationclaw.core.scholar_verification": "知名学者评估",
     "citationclaw.core.scholar_investigation": "知名学者评估",
     "citationclaw.core.citation_impact": "施引抽取",
-    "citationclaw.skills.phase3_scholar_assess": "知名学者评估",
-    "citationclaw.skills.phase4_citation_extract": "施引抽取",
+    "citationclaw.skills.phase4_scholar_assess": "知名学者评估",
+    "citationclaw.skills.phase3_citation_extract": "施引抽取",
     "citationclaw.skills.phase5_report": "报告生成",
 }
 

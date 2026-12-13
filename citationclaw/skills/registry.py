@@ -6,9 +6,9 @@ from citationclaw.skills.phase1_citation_fetch import CitationFetchSkill
 from citationclaw.skills.phase2_author_intel import AuthorIntelSkill
 from citationclaw.skills.phase2_metadata import MetadataCollectionSkill
 from citationclaw.skills.phase2_pdf_authors import PDFAuthorsSkill
-from citationclaw.skills.phase3_export import ExportSkill
-from citationclaw.skills.phase3_scholar_assess import ScholarAssessSkill
-from citationclaw.skills.phase4_citation_extract import CitationExtractSkill
+from citationclaw.skills.phase3_citation_extract import CitationExtractSkill
+from citationclaw.skills.phase4_export import ExportSkill
+from citationclaw.skills.phase4_scholar_assess import ScholarAssessSkill
 from citationclaw.skills.phase5_report import ReportGenerateSkill
 
 
@@ -40,11 +40,11 @@ def build_default_registry() -> SkillRegistry:
     reg.register(AuthorIntelSkill())
     reg.register(MetadataCollectionSkill())
     reg.register(PDFAuthorsSkill())
-    # Phase 3: 学者影响力评估 + 导出
-    reg.register(ExportSkill())
-    reg.register(ScholarAssessSkill())
-    # Phase 4: 引文语境提取 (PDF parse + lightweight LLM)
+    # Phase 3: 正文定位、引用用途、影响与态度
     reg.register(CitationExtractSkill())
+    # Phase 4: 施引学者核验与结果导出
+    reg.register(ScholarAssessSkill())
+    reg.register(ExportSkill())
     # Phase 5: 报告生成与导出
     reg.register(ReportGenerateSkill())
     return reg

@@ -14,13 +14,6 @@ from citationclaw.app.cost_tracker import CostTracker
 from citationclaw.skills.runtime import SkillsRuntime
 
 
-def _mask_token(token: str) -> str:
-    """Fully mask a token for safe logging."""
-    if not token:
-        return "''"
-    return f"***({len(token)} chars)"
-
-
 class TaskExecutor:
     def __init__(self, log_manager: LogManager, config_manager: ConfigManager):
         """
@@ -85,7 +78,7 @@ class TaskExecutor:
                     self.log_manager.warning(f"Skill {skill_name} reported {key}={p} but file does not exist")
         return result
 
-    async def _run_new_phase2_and_3(
+    async def _run_phases_2_to_4(
         self,
         citing_files: List[Tuple[Path, str]],
         result_dir: Path,
@@ -96,7 +89,7 @@ class TaskExecutor:
         cache_dir: Optional[Path] = None,
         desc_cache=None,
     ) -> Optional[Tuple[Path, Path, Path, list]]:
-        """Connect metadata preparation, PDF authors, assessment and export skills."""
+        """Run metadata and PDF collection, citation analysis, scholar verification and export."""
         cache_args = {"cache_dir": cache_dir} if cache_dir is not None else {}
         metadata_result = await self._run_skill(
             "phase2_metadata", config,
@@ -121,7 +114,7 @@ class TaskExecutor:
         if config.enable_citing_description:
             descriptions = result_dir / f"{output_prefix}_citing_desc.jsonl"
             await self._run_skill(
-                "phase4_citation_extract", config, phase2_records=True,
+                "phase3_citation_extract", config, phase2_records=True,
                 input_file=pdf_result["output_file"], output_file=descriptions,
                 target_title=(canonical_titles or [""])[0], target_metadata_map=target_metadata_map,
                 pdf_paths=pdf_result["pdf_paths"], citation_desc_cache=desc_cache, **cache_args,
@@ -130,7 +123,7 @@ class TaskExecutor:
                 return None
         merged_file = result_dir / "merged_authors.jsonl"
         assessed = await self._run_skill(
-            "phase3_scholar_assess", config,
+            "phase4_scholar_assess", config,
             input_file=pdf_result["output_file"], output_file=merged_file, descriptions=descriptions,
             **cache_args,
         )
@@ -139,11 +132,11 @@ class TaskExecutor:
         if metadata_result["relation_ids"] != pdf_result["relation_ids"] or (
             pdf_result["relation_ids"] != assessed["relation_ids"]
         ):
-            raise ValueError("Phase 2/3 changed citation-relation order.")
+            raise ValueError("Phase 2/4 changed citation-relation order.")
         excel_file = result_dir / f"{output_prefix}_results.xlsx"
         json_file = result_dir / f"{output_prefix}_results.json"
         await self._run_skill(
-            "phase3_export", config, input_file=merged_file,
+            "phase4_export", config, input_file=merged_file,
             excel_output=excel_file, json_output=json_file,
         )
         if descriptions:
@@ -287,7 +280,7 @@ class TaskExecutor:
 
     async def execute_stage2_and_3(self):
         """
-        执行阶段2和3: 搜索作者信息 + 导出结果
+        执行阶段2和4: 搜索作者信息 + 导出结果
         需要先执行阶段1，或者有保存的阶段1结果
         """
         if not self.stage1_result:
@@ -326,16 +319,16 @@ class TaskExecutor:
 
             self.log_manager.success("Phase 2 · 作者信息采集 完成")
 
-            # ==================== 阶段3: 导出结果 ====================
+            # ==================== 阶段4: 导出结果 ====================
             self.log_manager.info("=" * 50)
-            self.log_manager.info("Phase 3 · 导出结果")
+            self.log_manager.info("Phase 4 · 导出结果")
             self.log_manager.info("=" * 50)
 
             excel_file = DATA_DIR / "excel" / f"{file_prefix}_author_information.xlsx"
             json_file = DATA_DIR / "json" / f"{file_prefix}_author_information.json"
 
             await self._run_skill(
-                "phase3_export",
+                "phase4_export",
                 config,
                 input_file=author_info_file,
                 excel_output=excel_file,
@@ -352,7 +345,7 @@ class TaskExecutor:
             self.stage1_result = None
 
         except Exception as e:
-            self.log_manager.error(f"阶段2/3执行错误: {str(e)}")
+            self.log_manager.error(f"阶段2/4执行错误: {str(e)}")
             import traceback
             self.log_manager.error(traceback.format_exc())
             raise
@@ -375,7 +368,7 @@ class TaskExecutor:
           paper_groups: [{title: str, aliases: [str]}]
           对每篇论文（含曾用名）：Phase 1 + Phase 2
           合并时把曾用名归一化到正式标题 + 去重
-          → Phase 3（导出 Excel/JSON）
+          → Phase 4（导出 Excel/JSON）
         """
         import json as _json
         from citationclaw.core.url_finder import PaperURLFinder
@@ -403,11 +396,7 @@ class TaskExecutor:
             self.log_manager.info(f"结果目录: {result_dir}")
             fresh_dir = result_dir / "cache" if fresh_cache else None
 
-            # 运行前快照 LLM 额度 (token masked in logs)
-            self.log_manager.info(
-                f"[DEBUG] api_access_token={_mask_token(config.api_access_token)}, "
-                f"api_user_id={repr(config.api_user_id)}"
-            )
+            # 运行前快照 LLM 额度
             if config.api_access_token and config.api_user_id:
                 self.log_manager.info("正在查询 LLM API 额度（运行前）...")
                 await cost_tracker.snapshot_before(
@@ -629,8 +618,8 @@ class TaskExecutor:
                 await self._broadcast_task_finished("no_results", message)
                 return
 
-            # ── New Pipeline: Phase 2 (API metadata) + Phase 3 (scholar assess + export) ──
-            pipeline_result = await self._run_new_phase2_and_3(
+            # ── New Pipeline: Phase 2 metadata & PDFs → Phase 3 citations → Phase 4 scholars & export ──
+            pipeline_result = await self._run_phases_2_to_4(
                 desc_cache=desc_cache,
                 citing_files=citing_files,
                 result_dir=result_dir,

@@ -1,4 +1,4 @@
-"""Replay localized Phase 4 evidence against Phase 1.5 profiles, without touching the pipeline."""
+"""Replay localized Phase 3 evidence against Phase 1.5 profiles, without touching the pipeline."""
 import argparse
 import asyncio
 from collections import Counter, defaultdict
@@ -139,7 +139,7 @@ async def run(args):
     cfg = ConfigManager().get()
     model = cfg.dashboard_model or cfg.openai_model
     url = cfg.effective_light_base_url().rstrip("/")
-    out = Path(tempfile.mkdtemp(prefix="phase4-impact-", dir=args.source.parent.parent))
+    out = Path(tempfile.mkdtemp(prefix="phase3-impact-", dir=args.source.parent.parent))
     print(out, flush=True)
     install()
     limit = asyncio.Semaphore(6)
@@ -170,7 +170,7 @@ async def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, required=True, help="Phase 4 results JSONL")
+    parser.add_argument("--source", type=Path, required=True, help="Phase 3 results JSONL")
     parser.add_argument("--run", type=Path, required=True, help="Original survey directory")
     parser.add_argument("--check", action="store_true", help="Validate joins without model calls")
     asyncio.run(run(parser.parse_args()))

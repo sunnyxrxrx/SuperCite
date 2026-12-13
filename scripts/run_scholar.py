@@ -11,10 +11,14 @@ from tempfile import mkdtemp
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 ASSETS = ROOT / "data/cache/s2and_assets"
 
 
 def main() -> int:
+    from scripts.cli_stdio import configure_stdio
+    configure_stdio()
+
     parser = argparse.ArgumentParser(
         description=__doc__,
     )
@@ -36,10 +40,10 @@ def main() -> int:
     if command.source == "openalex":
         args = sys.argv[2:]
         return subprocess.run(
-            [sys.executable, str(ROOT / "scripts/prepare_openalex_selection.py"), *args], cwd=ROOT,
+            [sys.executable, "-X", "utf8", str(ROOT / "scripts/prepare_openalex_selection.py"), *args], cwd=ROOT,
         ).returncode
 
-    disambiguate = [sys.executable, str(ROOT / "scripts/disambiguate_authors.py")]
+    disambiguate = [sys.executable, "-X", "utf8", str(ROOT / "scripts/disambiguate_authors.py")]
 
     if command.author_id_or_resume == "resume":
         if len(command.args) < 2:
@@ -53,7 +57,7 @@ def main() -> int:
         if confirmed.returncode:
             return confirmed.returncode
         return subprocess.run(
-            [sys.executable, str(ROOT / "scripts/run_scholar_pipeline.py"),
+            [sys.executable, "-X", "utf8", str(ROOT / "scripts/run_scholar_pipeline.py"),
              "--selection-file", str(result_dir / "selected_publications.json")], cwd=ROOT,
         ).returncode
 

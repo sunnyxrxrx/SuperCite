@@ -96,7 +96,7 @@ async def prepare(author_id: str | None, top_n: int, *, name="", institution="",
     if auto:
         print(f"已选入 {len(selected)}/{len(works)} 篇论文，使用清单继续生成报告：{path}", flush=True)
         return subprocess.run(
-            [sys.executable, str(ROOT / "scripts/run_scholar_pipeline.py"),
+            [sys.executable, "-X", "utf8", str(ROOT / "scripts/run_scholar_pipeline.py"),
              "--selection-file", str(path.resolve())],
             cwd=ROOT,
         ).returncode
@@ -106,6 +106,9 @@ async def prepare(author_id: str | None, top_n: int, *, name="", institution="",
 
 
 def main() -> int:
+    from scripts.cli_stdio import configure_stdio
+    configure_stdio()
+
     parser = argparse.ArgumentParser(description=__doc__)
     who = parser.add_mutually_exclusive_group(required=True)
     who.add_argument("author_id", nargs="?", help="OpenAlex author ID, e.g. A5043098653")

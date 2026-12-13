@@ -97,7 +97,7 @@ def select(records, rows, enabled, registry=None):
     for r, row in zip(records, rows, strict=True):
         rid = r["relation_id"]
         if rid != row["Citation_Relation_ID"]:
-            raise ValueError("Phase 4 changed citation-relation order.")
+            raise ValueError("Phase 3 changed citation-relation order.")
         if r["self_citation"].get("is_self_citation"):
             continue
         for i, a in enumerate((r["metadata"] or {}).get("authors") or []):
@@ -276,7 +276,7 @@ async def run_assessment(records, output, descriptions, ctx, cache):
         rows = base_rows(records)
     candidates = select(records, rows, bool(descriptions))
     ctx.log(f"[学者初筛] {len(candidates)} 个候选，按作者核验")
-    profiles, stats = await investigate(candidates, ctx, output.parent / "phase3", cache)
+    profiles, stats = await investigate(candidates, ctx, output.parent / "phase4", cache)
     if ctx.cancel_check and ctx.cancel_check():
         return dict(cancelled=True, total=0, relation_ids=[], output_file=str(output))
     attach(rows, records, profiles)

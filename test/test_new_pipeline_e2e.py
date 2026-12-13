@@ -9,16 +9,30 @@ from citationclaw.core.metadata_collector import MetadataCollector
 from citationclaw.core.self_citation import SelfCitationDetector
 from citationclaw.core.scholar_prefilter import ScholarPreFilter
 from citationclaw.skills.phase2_metadata import MetadataCollectionSkill
-from citationclaw.skills.phase3_scholar_assess import ScholarAssessSkill
-from citationclaw.skills.phase4_citation_extract import CitationExtractSkill
+from citationclaw.skills.phase4_scholar_assess import ScholarAssessSkill
+from citationclaw.skills.phase3_citation_extract import CitationExtractSkill
 from citationclaw.skills.registry import build_default_registry
 
 
 def test_all_new_skills_registered():
     reg = build_default_registry()
     assert reg.get("phase2_metadata") is not None
-    assert reg.get("phase3_scholar_assess") is not None
-    assert reg.get("phase4_citation_extract") is not None
+    assert isinstance(reg.get("phase3_citation_extract"), CitationExtractSkill)
+    assert isinstance(reg.get("phase4_scholar_assess"), ScholarAssessSkill)
+    assert reg.get("phase4_export").name == "phase4_export"
+
+
+def test_windows_pipe_writes_unicode(monkeypatch):
+    import io
+    from types import SimpleNamespace
+    from scripts import cli_stdio
+
+    buffer = io.BytesIO()
+    stream = io.TextIOWrapper(buffer, encoding="gbk")
+    monkeypatch.setattr(cli_stdio, "sys", SimpleNamespace(platform="win32", stdout=stream, stderr=None))
+    cli_stdio.configure_stdio()
+    print("⚪ 引用分析", file=stream, flush=True)
+    assert buffer.getvalue().decode("utf8").strip() == "⚪ 引用分析"
 
 
 def test_adapter_full_flow():
@@ -116,7 +130,7 @@ def test_legacy_format_jsonl_roundtrip(tmp_path):
     with open(jsonl_file, "w") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
-    # Read back and verify format matches what Phase 3 export expects
+    # Read back and verify format matches what Phase 4 export expects
     with open(jsonl_file) as f:
         line = f.readline()
         data = json.loads(line)

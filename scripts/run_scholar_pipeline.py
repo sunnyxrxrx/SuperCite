@@ -344,7 +344,7 @@ async def run(args):
             json.loads(line) for line in descriptions_file.read_text(encoding="utf-8").splitlines()
             if line.strip()
         ] if descriptions_file.exists() else []
-        verification_stats = output / "phase3/stats.json"
+        verification_stats = output / "phase4/stats.json"
         if verification_stats.is_file():
             manifest["scholar_verification"] = json.loads(verification_stats.read_text(encoding="utf8"))
         manifest.update({
@@ -458,6 +458,9 @@ def build_parser():
 
 
 def main():
+    from scripts.cli_stdio import configure_stdio
+    configure_stdio()
+
     parser = build_parser()
     args = parser.parse_args()
     if args.select_only and args.plan_only:

@@ -121,7 +121,7 @@ class PipelineAdapter:
     ) -> dict:
         """Convert new pipeline data into legacy {index: record} format.
 
-        This produces the exact format Phase 3 Export expects:
+        This produces the exact format Phase 4 Export expects:
           {"1": {"Paper_Title": ..., "Searched Author-Affiliation": ..., ...}}
 
         api_authors_snapshot / pdf_authors_snapshot: original data before merge,

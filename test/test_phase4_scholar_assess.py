@@ -2,12 +2,12 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.skills.phase3_scholar_assess import ScholarAssessSkill
+from citationclaw.skills.phase4_scholar_assess import ScholarAssessSkill
 
 
 def test_skill_name():
     skill = ScholarAssessSkill()
-    assert skill.name == "phase3_scholar_assess"
+    assert skill.name == "phase4_scholar_assess"
 
 
 def test_deduplicate_authors():

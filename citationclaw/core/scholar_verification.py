@@ -185,7 +185,12 @@ async def verify(c, client, cfg, audit):
             queries, sources = extract_response(msg)
             record.update(queries=queries, sources=list(sources.values()), usage=res.usage.model_dump() if res.usage else {})
             if not sources:
-                raise ValueError("missing web sources")
+                # A fluent answer without server-side search cannot establish identity.
+                record["error"] = "missing_web_sources" if queries else "no_web_search"
+                query = json.dumps([c["name"], c["paper"]], ensure_ascii=False)
+                prompt = (f"请先调用联网搜索工具，检索 {query}，再查官方学者简介和荣誉名录。"
+                          "上次未返回可核对的搜索来源，不能凭已有知识作答。\n" + prompt)
+                continue
             answer = parse(msg.content or "")
             record["answer"] = answer
             current = assess(c, answer, sources, rules)
@@ -198,4 +203,9 @@ async def verify(c, client, cfg, audit):
         except Exception as exc:
             record["error"] = type(exc).__name__
             prompt += "\n上次请求无可用联网结果或结构不完整，请实际联网并返回完整 JSON。"
-    return decision or dict(verification_status="search_failed", identity_reason="无可用联网来源或结果格式错误", honors=[])
+    if decision is not None:
+        return decision
+    error = record.get("error")
+    reason = {"no_web_search": "模型未返回联网检索记录",
+              "missing_web_sources": "检索未返回可核对的来源"}.get(error, f"联网核验失败（{error}）")
+    return dict(verification_status="search_failed", identity_reason=reason, honors=[])

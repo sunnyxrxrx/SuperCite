@@ -128,13 +128,13 @@ class AppConfig(BaseModel):
     )
 
     # 引用描述搜索配置
-    enable_citing_description: bool = Field(default=True, description="是否搜索引用描述（Phase 4）")
+    enable_citing_description: bool = Field(default=True, description="是否搜索引用描述（Phase 3）")
     enable_dashboard: bool = Field(default=True, description="是否生成 HTML 画像报告（Phase 5）")
 
     # 服务分层
     service_tier: str = Field(default="basic", description="服务层级预置: full/advanced/basic")
     citing_description_scope: str = Field(default="all",
-        description="Phase 4 引用描述搜索范围: all=全部, renowned_only=仅院士/Fellow, specified_only=仅指定学者")
+        description="Phase 3 引用描述搜索范围: all=全部, renowned_only=仅院士/Fellow, specified_only=仅指定学者")
     skip_author_search: bool = Field(default=False, description="是否跳过 Phase 2+3（作者搜索和导出）")
     specified_scholars: str = Field(default="", description="指定学者名单，逗号分隔")
     dashboard_skip_citing_analysis: bool = Field(default=False, description="Dashboard 是否跳过引用描述分析部分")

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -55,6 +55,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+test = ["pytest>=8", "pytest-asyncio>=0.23"]
 planning = ["torch>=2.2", "transformers==4.51.3", "adapters==1.2.0"]
 
 [project.urls]

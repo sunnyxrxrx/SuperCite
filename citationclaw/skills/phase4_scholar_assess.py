@@ -1,4 +1,4 @@
-"""Phase 3: assess notable citing authors and prepare export-compatible records."""
+"""Phase 4: assess notable citing authors and prepare export-compatible records."""
 from __future__ import annotations
 
 import asyncio
@@ -16,7 +16,7 @@ from citationclaw.skills.base import SkillContext, SkillResult
 
 
 class ScholarAssessSkill:
-    name = "phase3_scholar_assess"
+    name = "phase4_scholar_assess"
 
     async def run(self, ctx: SkillContext, **kwargs) -> SkillResult:
         records = read_records(Path(kwargs["input_file"]))
@@ -31,6 +31,7 @@ class ScholarAssessSkill:
         if kwargs.get("scholar_cache") is None:
             from citationclaw.core.scholar_investigation import run_assessment
             cache_dir = Path(kwargs.get("cache_dir") or "data/cache") / "verified_authors_v1"
+            ctx.log("Phase 4 · 施引学者身份与荣誉核验")
             data = await run_assessment(records, output_file, kwargs.get("descriptions"), ctx, cache_dir)
             return SkillResult(name=self.name, data=data)
 
@@ -58,9 +59,9 @@ class ScholarAssessSkill:
             if not self_cite_map.get(i, False)
         ]
 
-        # ── Phase 3: 学者影响力评估（仅非自引论文）──
+        # ── Phase 4: 学者影响力评估（仅非自引论文）──
         ctx.log("=" * 50)
-        ctx.log("Phase 3 · 学者影响力评估: 预过滤 + 搜索候选学者")
+        ctx.log("Phase 4 · 学者影响力评估: 预过滤 + 搜索候选学者")
         ctx.log("=" * 50)
 
         # Collect authors from NON-self-cite papers only
@@ -211,7 +212,7 @@ class ScholarAssessSkill:
 
         cache_final = scholar_cache.stats()
         ctx.log(
-            f"Phase 3 完成: {global_unique_count} 位知名学者（去重）/ {n_search} 篇论文"
+            f"Phase 4 完成: {global_unique_count} 位知名学者（去重）/ {n_search} 篇论文"
             f"（缓存命中 {cache_final['hits']} / 新查询 {cache_final['misses']}）"
         )
 

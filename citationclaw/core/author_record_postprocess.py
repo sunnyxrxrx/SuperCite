@@ -18,7 +18,7 @@ class AuthorRecordPostprocessor:
         if not config.openai_api_key:
             return
 
-        # Collect scholar names from paper_scholar_map (Phase 3 results)
+        # Collect scholar names from paper_scholar_map (Phase 4 results)
         scholar_names = set()
         if paper_scholar_map:
             for scholars in paper_scholar_map.values():

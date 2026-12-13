@@ -160,6 +160,9 @@ async def run(args):
 
 
 def main():
+    from scripts.cli_stdio import configure_stdio
+    configure_stdio()
+
     parser = build_parser()
     args = parser.parse_args()
     if args.command in ("cluster", "guided") and (args.limit < 0 or args.worker_timeout < 1):

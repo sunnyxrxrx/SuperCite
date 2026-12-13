@@ -1,4 +1,4 @@
-"""Persistent cache for Phase 3 scholar search results.
+"""Persistent cache for Phase 4 scholar search results.
 
 Avoids re-querying the search LLM for papers already analyzed.
 Cache key: normalized versioned document key (legacy callers used paper titles).

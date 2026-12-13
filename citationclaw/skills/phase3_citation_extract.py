@@ -1,4 +1,4 @@
-"""Phase 4: 引文语境提取 — PDF parse + lightweight LLM extract.
+"""Phase 3: 引文语境提取 — PDF parse + lightweight LLM extract.
 
 Rewritten for accuracy:
 - Reuses PDFs already downloaded in Phase 2 (no re-download)
@@ -30,9 +30,10 @@ _SENTIMENTS = ("正面", "中性", "负面")
 
 
 class CitationExtractSkill:
-    name = "phase4_citation_extract"
+    name = "phase3_citation_extract"
 
     async def run(self, ctx: SkillContext, **kwargs) -> SkillResult:
+        ctx.log("Phase 3 · 正文引用定位与用途、影响、态度分析")
         input_file = Path(kwargs["input_file"])
         output_file = Path(kwargs["output_file"])
         target_title = kwargs["target_title"]
@@ -69,8 +70,8 @@ class CitationExtractSkill:
         # Determine LLM model: prefer lightweight (dashboard_model), fallback to openai_model
         llm_model = getattr(ctx.config, 'dashboard_model', '') or ctx.config.openai_model
 
-        # Prepare downloader only for standalone Phase 4 runs.
-        # In the normal pipeline, Phase 4 must reuse Phase 2's PDF paths and
+        # Prepare downloader only for standalone Phase 3 runs.
+        # In the normal pipeline, Phase 3 must reuse Phase 2's PDF paths and
         # should not backfill missing paths with a second download attempt.
         downloader = None
         if phase2_pdf_paths is None:
@@ -343,9 +344,9 @@ class CitationExtractSkill:
         """Get citation contexts from PDF — reuse Phase 2 downloads where possible."""
         pkey = mineru_parser.paper_key(paper)
 
-        # In the normal pipeline, Phase 4 is constrained by Phase 2's PDF list:
-        # no Phase 2 path means no Phase 4 PDF work for that paper. This avoids
-        # older parse cache entries making Phase 4 process papers Phase 2 did
+        # In the normal pipeline, Phase 3 is constrained by Phase 2's PDF list:
+        # no Phase 2 path means no Phase 3 PDF work for that paper. This avoids
+        # older parse cache entries making Phase 3 process papers Phase 2 did
         # not download in the current run.
         pdf_path = None
         if phase2_pdf_paths is not None:

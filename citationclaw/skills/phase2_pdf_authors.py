@@ -478,8 +478,8 @@ class PDFAuthorsSkill:
                     # Keep PDF affiliation (more reliable), don't overwrite
 
             ctx.log(
-                f"  → {pdf_only_enriched} 位 PDF-only 作者补充了 h-index"
-                f"（共查到 {len(pdf_only_details)} 位）"
+                f"  → 查到 {len(pdf_only_details)} 个不同署名的候选档案，"
+                f"为 {pdf_only_enriched} 条 PDF 作者记录补充了 h-index"
             )
         for index, record in enumerate(records):
             record["pdf_path"] = str(pdf_paths[index]) if pdf_paths[index] else None

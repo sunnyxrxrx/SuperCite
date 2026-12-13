@@ -55,7 +55,7 @@ def test_agent_without_config():
     """Agent without API key should return empty results gracefully."""
     agent = ScholarSearchAgent()  # no api_key
     import asyncio
-    results = asyncio.get_event_loop().run_until_complete(
+    results = asyncio.run(
         agent.search_paper_authors("Test Paper", [{"name": "Alice"}])
     )
     assert results == []

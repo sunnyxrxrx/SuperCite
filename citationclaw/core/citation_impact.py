@@ -1,4 +1,4 @@
-"""Evidence-level and relation-level citation impact shared by replay and Phase 4."""
+"""Evidence-level and relation-level citation impact shared by replay and Phase 3."""
 import json
 import re
 from citationclaw.core.citation_analysis import batches, payload

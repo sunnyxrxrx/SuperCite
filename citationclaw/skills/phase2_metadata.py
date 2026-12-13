@@ -72,7 +72,7 @@ class MetadataCollectionSkill:
             )
             ctx.log(f"📋 WOS 结构化作者提取已启用（WOS + S2 双源融合）")
         else:
-            ctx.log("⚪ 未配置 WOS Key，使用默认 S2+OpenAlex 流程")
+            ctx.log(f"Phase 2 · 元数据与自引检测，施引来源 {config.citation_source}，未启用 WOS")
         self_cite_detector = SelfCitationDetector()
 
         # ── Phase 2a: 查询目标论文作者（用于自引检测）──
@@ -277,7 +277,7 @@ class MetadataCollectionSkill:
                 f"  [{idx+1}/{total}] [{src_tag}] {paper['paper_title'][:55]}... ({n_authors} 位作者)"
             )
 
-            # Collect authors + IDs for Phase 3 enrichment
+            # Collect authors + IDs for Phase 4 enrichment
             for a in (metadata or {}).get("authors", []):
                 all_author_dicts.append(a)
                 name_lower = a.get("name", "").lower()
