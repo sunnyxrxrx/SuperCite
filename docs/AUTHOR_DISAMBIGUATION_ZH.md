@@ -2,7 +2,7 @@
 
 核对日期：2026-12-09。代码参考 `third-party/S2AND`，运行时使用固定的 PyPI 包 `s2and==0.51.2` 和随包提供的 `production_model_v1.21`。不直接加载克隆仓库中的 Git LFS 指针文件。
 
-真实小样本、全量运行、独立核对及文件入口见 [本轮验证结果](S2AND_VERIFICATION_ZH.md)。
+只需运行主线时，先看[分步运行](GETTING_STARTED_ZH.md#分步运行)。以下命令供单独调试 S2AND 使用。
 
 ## 1. 整个流程
 
@@ -48,7 +48,7 @@ conda activate citationclaw
 python scripts/setup_s2and_assets.py
 ```
 
-主程序和 S2AND 统一使用 Python 3.11，依赖见 `pyproject.toml`，不再创建独立虚拟环境。S2AND 仍在子进程中运行，但使用当前环境的解释器。详见 [Conda 配置](CONDA_SETUP_ZH.md)。
+主程序和 S2AND 统一使用 Python 3.11，依赖见 `pyproject.toml`，不再创建独立虚拟环境。S2AND 仍在子进程中运行，但使用当前环境的解释器。详见 [Conda 配置](../README.md#一次性准备)。
 
 消歧阶段不调用 DeepSeek，也不需要 ScraperAPI。需要 S2 获取论文元数据和 `embedding.specter_v2`；程序读取 `config.json` 中的 `s2_api_key`，也可无 key 请求。已有有效特征缓存时不重复查询。
 
@@ -64,10 +64,10 @@ python scripts/setup_s2and_assets.py --workers 128
 
 ## 4. 先跑 100 条
 
-已有俞凯的候选快照。该作者记录混有别人的论文，不能直接把全部论文作为俞凯作品：
+以下例子中的快照和身份文件需自行提供，路径仅为示例。该作者记录混有别人的论文，不能直接把全部论文作为俞凯作品：
 
 ```bash
-.venv/bin/python scripts/disambiguate_authors.py guided \
+python scripts/disambiguate_authors.py guided \
   --candidate-file runtime/kai_yu_author_batch.json \
   --profile-file examples/author_profiles/kai_yu.json \
   --limit 100
@@ -78,7 +78,7 @@ python scripts/setup_s2and_assets.py --workers 128
 不提供目标身份，直接分组：
 
 ```bash
-.venv/bin/python scripts/disambiguate_authors.py cluster \
+python scripts/disambiguate_authors.py cluster \
   --candidate-file runtime/kai_yu_author_batch.json \
   --limit 100
 ```
@@ -86,7 +86,7 @@ python scripts/setup_s2and_assets.py --workers 128
 重新从 S2 获取候选：
 
 ```bash
-.venv/bin/python scripts/disambiguate_authors.py guided \
+python scripts/disambiguate_authors.py guided \
   --author-id 47841301 \
   --profile-file examples/author_profiles/kai_yu.json \
   --limit 100
@@ -97,7 +97,7 @@ python scripts/setup_s2and_assets.py --workers 128
 只准备特征，不运行模型：
 
 ```bash
-.venv/bin/python scripts/disambiguate_authors.py guided \
+python scripts/disambiguate_authors.py guided \
   --candidate-file runtime/kai_yu_author_batch.json \
   --profile-file examples/author_profiles/kai_yu.json \
   --limit 100 --prepare-only
@@ -181,12 +181,12 @@ unresolved.json
 接受论文 ID 表示接受该论文中被抽取的目标署名。有同篇多位同名作者时，用 `accepted_signature_ids` 指定位置。拒绝具体论文/署名会覆盖接受整组。
 
 ```bash
-.venv/bin/python scripts/disambiguate_authors.py confirm \
+python scripts/disambiguate_authors.py confirm \
   --result-dir data/disambiguation-本轮目录 \
   --review-file data/disambiguation-本轮目录/review.template.json \
   --top-n 5
 
-.venv/bin/python scripts/run_scholar_pipeline.py \
+python scripts/run_scholar_pipeline.py \
   --selection-file data/disambiguation-本轮目录/selected_publications.json \
   --per-paper-max 2
 ```
@@ -222,19 +222,19 @@ unresolved.json
 | 命令行参数、确认后的文件写入 | [disambiguate_authors.py](../scripts/disambiguate_authors.py) |
 | 阶段编排、快照、取消/超时、模型进程 | [phase0_author_disambiguate.py](../citationclaw/skills/phase0_author_disambiguate.py) |
 | 作者位置、约束、特征适配、分组摘要、确认检查 | [author_disambiguation.py](../citationclaw/core/author_disambiguation.py) |
-| 独立环境中的实际模型调用 | [s2and_worker.py](../scripts/s2and_worker.py) |
+| 当前环境的模型子进程 | [s2and_worker.py](../scripts/s2and_worker.py) |
 | 作者/论文 POST 批量查询 | [s2_client.py](../citationclaw/core/s2_client.py)，`get_author_batch()` / `get_papers_batch()` |
 | 阶段注册 | [registry.py](../citationclaw/skills/registry.py) |
 | Conda 环境 | [environment.yml](../environment.yml) |
 | 官方预处理资源下载与校验 | [setup_s2and_assets.py](../scripts/setup_s2and_assets.py) |
-| 俞凯身份资料与已确认论文 | [kai_yu.json](../examples/author_profiles/kai_yu.json) |
+| 俞凯身份资料与已确认论文 | 自备的 `examples/author_profiles/kai_yu.json` |
 | 原有代表作排序与输入校验 | [scholar_selection.py](../citationclaw/core/scholar_selection.py) |
 | 原有报告流程入口 | [run_scholar_pipeline.py](../scripts/run_scholar_pipeline.py) |
-| 接入测试 | [test_author_disambiguation.py](../test/test_author_disambiguation.py) |
+| 接入测试 | 本地 `test/test_author_disambiguation.py` |
 
 ## 9. 验证与边界
 
-项目自身测试使用 `.venv/bin/python -m pytest test -q`。不要把 `third-party` 下所有项目的测试一起收集到主环境；它们使用不同依赖。
+项目自身测试使用 `python -m pytest test -q`。不要把 `third-party` 下所有项目的测试一起收集到主环境；它们使用不同依赖。
 
 分组数量不是准确率。要衡量同人分组，需要人工标注作者记录之间的真实归属，才可计算两两准确率或 B³ 等指标。没有完整真值时，不报告这些指标。
 
