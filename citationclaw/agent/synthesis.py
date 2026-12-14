@@ -103,7 +103,9 @@ async def synthesize(t, model, state, limited=False):
         overview, n = await summarize(
             model,
             dict(
-                goals=t.task.goals, findings=works, instruction="跨作品归纳，保留每条结论的原始引用编号。"
+                goals=t.task.goals,
+                findings=works,
+                instruction="跨作品归纳，保留每条结论的原始引用编号。",
             ),
             valid,
         )
@@ -123,13 +125,20 @@ async def synthesize(t, model, state, limited=False):
                 refs=[r for group in background.values() for r in group],
             )
         )
+    from .candidates import named_works
+
     result = dict(
         works=works,
         overview=overview,
         evidence=sources,
         discarded=rejected,
         verified_participants=scholars,
-        limitations=state.get("finish", {}).get("unresolved", []),
+        limitations=state.get("finish", {}).get("unresolved", [])
+        + [
+            f"{name} 未选入，记录年份 {info['excluded'][0]['year']} 不符合限定年份。"
+            for name, info in named_works(t).items()
+            if info["status"] == "excluded" and info["excluded"][0]["reason"] == "year"
+        ],
         stop=state["stop"],
     )
     save(t.folder / "synthesis.json", result)
@@ -164,7 +173,9 @@ def render(t, findings, state):
             for ref in claim["refs"]:
                 item = findings["evidence"][ref]
                 add(
-                    "p", f'{item["title"]} · {item["section"] or ""} · {item["page"] or ""} · {ref}', detail
+                    "p",
+                    f'{item["title"]} · {item["section"] or ""} · {item["page"] or ""} · {ref}',
+                    detail,
                 )
                 add("blockquote", item["quote"], detail)
     add("h3", "覆盖与局限")

@@ -9,6 +9,8 @@ from .state import TOOLS, Decision
 from .decision import POLICY, dump
 from .budget import active
 from .runtime import require, pair
+from . import candidates
+from .progress import feedback, page_key, snapshot
 
 
 def save(path, value):
@@ -64,7 +66,8 @@ class Supervisor:
             if self.state["history"]:
                 events = runtime.folder / "events.jsonl"
                 committed = [
-                    load(runtime.folder / f"turn-{row['turn']}.json") for row in self.state["history"]
+                    load(runtime.folder / f"turn-{row['turn']}.json")
+                    for row in self.state["history"]
                 ]
                 tmp = events.with_suffix(".tmp")
                 tmp.write_text("".join(dump(ev) + "\n" for ev in committed), encoding="utf8")
@@ -90,14 +93,49 @@ class Supervisor:
                 read=len(rows),
                 judged=sum(bool(x.get("Citation_Descriptions")) for x in rows),
                 impact=Counter(x["Citation_Impact"]["impact"] for x in rows),
-                missing=Counter(x["location_status"] for x in rows if not x.get("Citation_Descriptions")),
+                missing=Counter(
+                    x["location_status"] for x in rows if not x.get("Citation_Descriptions")
+                ),
             )
         authors = [
             {k: p[k] for k in ("key", "name", "relations", "reasons")}
             for p in t.candidates()
             if p["key"] not in t.profiles
         ]
-        steps = 0 if t.rows else 1 if t.queue else 2 if t.edges else 3 if t.works else 4
+        steps = (
+            0
+            if t.positions()
+            else 1 if t.queue else 2 if t.edges.keys() - t.rows.keys() else 3 if t.works else 4
+        )
+        remaining = t.task.rounds - len(s["history"])
+        budget = active.get()
+        warnings = []
+        if steps and remaining <= steps + 1:
+            warnings.append("预算紧张，优先取得正文或说明缺口")
+        if s["history"]:
+            prev = s["history"][-1]
+            outcome = prev.get("progress", {}).get("outcome")
+            if (
+                outcome
+                in (
+                    "failed",
+                    "rejected",
+                    "no_gain",
+                    "revisit",
+                    "background_only",
+                    "missing_text_or_location",
+                )
+                or prev["status"] == "partial"
+            ):
+                warnings.append(outcome or prev["status"])
+        retry = [k for k, v in t.sources.items() if not v.get("complete") and not v["collected"]]
+        if retry:
+            warnings.append(f"采集未完成，0条不代表无引用，可重试原目标 {retry}")
+        named = candidates.named_works(t)
+        if len(set(t.attempts)) >= t.task.paper_limit:
+            warnings.append("精读名额已用完，失败也计入。核验已有署名或结束，不再选新论文")
+        if any(x["status"] == "excluded" for x in named.values()) and not t.sources:
+            warnings.append("指定作品被硬条件排除，禁止放宽条件")
         rejected = [
             load(t.folder / f"turn-{h['turn']}.json")
             for h in s["history"][-2:]
@@ -105,12 +143,39 @@ class Supervisor:
         ]
         return dict(
             minimum_actions_to_first_read=steps,
+            evidence_ids=list(t.positions())[-10:],
+            attempted_papers=t.attempts,
+            named_works=named,
+            reflection=warnings,
+            goal_progress={g: s.get("goal_progress", {}).get(g, "open") for g in self.goals},
+            remaining_requests=(
+                max(0, t.task.request_limit - (budget.requests if budget else 0))
+                if t.task.request_limit
+                else None
+            ),
+            remaining_tokens=(
+                max(
+                    0,
+                    t.task.token_limit
+                    - METER.summary(budget.prior if budget else None)["totals"]["total_tokens"],
+                )
+                if t.task.token_limit
+                else None
+            ),
+            obstacles=s.get("obstacles", [])[-5:],
+            alternatives=(
+                [
+                    dict(id=k, title=v["title"], year=v.get("year"))
+                    for k, v in t.cards.items()
+                    if k not in t.sources
+                ][:8]
+                if not t.task.fetch_target_limit or len(t.sources) < t.task.fetch_target_limit
+                else []
+            ),
             latest_rejection=compact(rejected[-1:], 1500),
             allowed_target_ids=list(t.sources),
             recent_queries=[
-                load(t.folder / f"turn-{h['turn']}.json")["args"].get("keywords")
-                for h in s["history"][-5:]
-                if h["tool"] == "inspect_candidates"
+                h.get("query", {}) for h in s["history"][-5:] if h["tool"] == "inspect_candidates"
             ],
             original_request=self.request,
             task=t.task.model_dump(exclude={"provenance", "goals"}),
@@ -118,34 +183,85 @@ class Supervisor:
             targets=summaries,
             candidates=len(t.cards),
             fetched={k: v["collected"] for k, v in t.sources.items()},
-            remaining_papers=t.task.paper_limit - len(t.attempts),
+            remaining_papers=t.task.paper_limit - len(set(t.attempts)),
             remaining_rounds=t.task.rounds - len(s["history"]),
             queue=t.queue,
             notebook=compact(s["notebook"], 3500),
             recent=s["history"][-3:],
             latest=compact(s["last"]),
             eligible_authors=compact(authors[:10], 3000),
-            verified=[x["name"] for x in t.profiles.values() if x["verification_status"] == "verified"],
+            verified=[
+                x["name"] for x in t.profiles.values() if x["verification_status"] == "verified"
+            ],
         )
 
     def validate(self, name, a):
         t, s = self.t, self.state
-        require(set(a.goal_ids) <= self.goals.keys(), "Unknown goal")
+        require(set(a.goal_ids) | set(a.goal_progress) <= self.goals.keys(), "Unknown goal")
         refs = set(t.works) | set(t.edges) | set(t.rows) | set(t.positions()) | set(t.profiles)
-        require(set(a.based_on) <= refs, "Unknown basis")
+        require(
+            set(a.based_on) <= refs,
+            "based_on 必须是可用ID，finding需要 evidence_ids 里的完整位置ID，否则删除 finding 和 based_on",
+        )
         if a.finding:
-            require(set(a.based_on) & t.positions().keys(), "未取得原文时请删除finding和based_on参数")
+            require(
+                set(a.based_on) & t.positions().keys(), "未取得原文时请删除finding和based_on参数"
+            )
+        if name == "discover_scholar":
+            alias = (a.alias or t.task.published_name or t.task.name).strip().casefold()
+            if a.alias:
+                require(
+                    not any(c.isdigit() for c in alias)
+                    and not any(
+                        candidates.matches(w, alias)
+                        for w in t.task.preferred_works + t.task.required_works
+                    ),
+                    "alias只填写真实署名，不能拼入作品名",
+                )
+            key = "byline:" + " ".join(alias.split())
+            require(key not in s["repeats"], "已查过此署名，请使用已有作品或其他真实署名")
+            return key
+        if name == "inspect_candidates":
+            page = candidates.query(t, a)
+            key = "page:" + page_key(a.kind, page)
+            if not page["items"]:
+                key += page_key(
+                    a.kind,
+                    [
+                        a.keywords,
+                        a.filters,
+                        a.target_ids,
+                        a.offset,
+                        a.include_reserve,
+                        len(t.cards),
+                        len(t.edges),
+                    ],
+                )
+            require(
+                key not in s["repeats"],
+                "这页结果已经查看过，改变limit无新增信息。请直接用已有关系入队、换范围或结束",
+            )
+            return key
         if name == "fetch_citations":
+            pending = set()
+            for info in candidates.named_works(t).values():
+                if info["required"]:
+                    require(info["hits"], "必须调查的作品不在合格范围，请说明冲突或补充真实署名")
+                    if not {h["id"] for h in info["hits"]}.intersection(t.sources):
+                        pending.update(h["id"] for h in info["hits"])
+            require(not pending or pending.intersection(a.target_ids), "优先采集尚未调查的必须作品")
             require(set(a.target_ids) <= t.works.keys(), "Only known work IDs are allowed")
             if t.task.fetch_target_limit:
                 require(
-                    len(set(a.target_ids) | set(t.sources)) <= t.task.fetch_target_limit, "Retrieval limit"
+                    len(set(a.target_ids) | set(t.sources)) <= t.task.fetch_target_limit,
+                    f"采集原作名额已满，只能继续采集 {list(t.sources)} 或结束",
                 )
         if name == "review_evidence":
             require(a.evidence_id in t.positions(), "Position not found")
         if name == "inspect_evidence":
             require(
-                set(a.ids) <= set(t.positions()) | set(t.profiles) | set(t.rows), "Unknown evidence IDs"
+                set(a.ids) <= set(t.positions()) | set(t.profiles) | set(t.rows),
+                "Unknown evidence IDs",
             )
         if name == "verify_scholars":
             people = t.candidates()
@@ -158,19 +274,27 @@ class Supervisor:
         if name == "update_queue":
             t.set_queue(a, check_only=True)
         args = a.model_dump(exclude=set(Decision.model_fields))
-        key = json.dumps([name, args, len(t.edges), len(t.rows), len(t.profiles), t.queue], sort_keys=True)
+        key = json.dumps(
+            [name, args, len(t.edges), len(t.rows), len(t.profiles), t.queue], sort_keys=True
+        )
         require(s["repeats"].get(key, 0) < 2, "No further identical attempts")
         if name == "finish_investigation":
             require(
                 a.goals.keys() == self.goals.keys() and all(x.strip() for x in a.goals.values()),
                 "Explain every goal",
             )
+            if any(
+                info["required"] and not any(h["id"] in t.selected for h in info["hits"])
+                for info in candidates.named_works(t).values()
+            ):
+                require(a.unresolved, "必须调查的作品未完成，请在unresolved说明")
             require((t.rows and t.positions()) or a.unresolved, "Report insufficient evidence")
             require(not t.rows or t.selected, "Missing representative works")
         if name == "investigate_papers":
             keys = t.batch_keys(a)
             require(
-                len(set(t.attempts) | {c for _, c in keys}) <= t.task.paper_limit, "Paper budget exceeded"
+                len(set(t.attempts) | {c for _, c in keys}) <= t.task.paper_limit,
+                "Paper budget exceeded",
             )
         return key
 
@@ -181,18 +305,28 @@ class Supervisor:
                 raw = await self.model.request(POLICY, context, names)
                 name = raw["tool"]
                 save(
-                    self.t.folder / "contexts" / f"{len(self.state['history'])+1}-decision-{attempt}.json",
+                    self.t.folder
+                    / "contexts"
+                    / f"{len(self.state['history'])+1}-decision-{attempt}.json",
                     raw,
                 )
                 require(name in names, "Unavailable tool")
-                a = TOOLS[name].model_validate(raw["arguments"])
+                args = raw["arguments"]
+                if name == "finish_investigation" and isinstance(args, dict):
+                    # Final claims are rebuilt by synthesis from verified positions.
+                    args = {k: v for k, v in args.items() if k not in ("finding", "based_on")}
+                if name == "update_queue" and isinstance(args, dict) and "targets" in args:
+                    raise ValueError("请保留原relation_ids，删除targets字段，直接重新入队")
+                a = TOOLS[name].model_validate(args)
                 key = self.validate(name, a)
                 return name, a, key
             except Exception as exc:
-                if isinstance(exc, (KeyError, ValueError)) and hasattr(self.model, "native"):
-                    self.model.native = False
+                if isinstance(exc, (KeyError, ValueError)) and "raw" in locals():
+                    context["invalid_action"] = raw
                 context["correction"] = (
-                    str(exc)[:450] if isinstance(exc, (KeyError, ValueError)) else type(exc).__name__
+                    str(exc)[:450]
+                    if isinstance(exc, (KeyError, ValueError))
+                    else type(exc).__name__
                 )
         if active.get() and active.get().exhausted():
             self.state["stop"] = active.get().exhausted()
@@ -239,6 +373,7 @@ class Supervisor:
                 if name == "investigate_papers":
                     t.attempts = list(dict.fromkeys(t.attempts + [c for _, c in t.batch_keys(a)]))
                 self.checkpoint()
+            prior = snapshot(t)
             t.log(f"第 {turn} 轮 {name} · {a.reason}")
             try:
                 if name == "finish_investigation":
@@ -254,7 +389,12 @@ class Supervisor:
                 result = dict(issue=type(exc).__name__)
                 status = "failed"
             after = METER.summary()["totals"]
-            s["repeats"][key] = s["repeats"].get(key, 0) + 1
+            progress = feedback(t, prior, name, result, status, s)
+            if status == "ok":
+                s["repeats"][key] = s["repeats"].get(key, 0) + 1
+            s.setdefault("goal_progress", {}).update(a.goal_progress)
+            if status != "ok" or progress["outcome"] in ("no_gain", "missing_text_or_location"):
+                s.setdefault("obstacles", []).append(dict(turn=turn, tool=name, result=progress))
             note = s["notebook"]
             if status not in ("failed", "rejected"):
                 for field in ("strategy", "open_questions"):
@@ -266,6 +406,7 @@ class Supervisor:
                 turn=turn,
                 tool=name,
                 args=a.model_dump(),
+                progress=progress,
                 result=result,
                 status=status,
                 seconds=round(monotonic() - start, 2),
@@ -274,12 +415,31 @@ class Supervisor:
                 requests=active.get().requests - requests if active.get() else 0,
             )
             save(t.folder / f"turn-{turn}.json", event)
-            s["history"].append(dict(tool=name, reason=a.reason, status=status, turn=turn))
+            s["history"].append(
+                dict(
+                    tool=name,
+                    reason=a.reason,
+                    status=status,
+                    turn=turn,
+                    expected_gain=a.expected_gain,
+                    goal_ids=a.goal_ids,
+                    progress=progress,
+                    query=(
+                        a.model_dump(exclude=set(Decision.model_fields))
+                        if name == "inspect_candidates"
+                        else {}
+                    ),
+                )
+            )
             s.update(last=result, pending=None)
             self.checkpoint()
             with (t.folder / "events.jsonl").open("a", encoding="utf8") as out:
                 print(dump(event), file=out)
-            if status == "rejected" and len(s["history"]) >= 2 and s["history"][-2]["status"] == "rejected":
+            if (
+                status == "rejected"
+                and len(s["history"]) >= 2
+                and s["history"][-2]["status"] == "rejected"
+            ):
                 self.pause("连续两轮执行被拒绝，请检查参数和候选范围")
         s["status"] = "stopped"
         self.checkpoint()

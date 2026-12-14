@@ -22,6 +22,8 @@ class Task(Schema):
     citing_years: list[int] = []
     required_topics: list[str] = []
     publication_types: list[str] = []
+    preferred_works: list[str] = []
+    required_works: list[str] = []
     preferences: list[str] = []
     goals: list[str] = Field(min_length=1)
     provenance: dict[str, str] = {}
@@ -38,6 +40,7 @@ class Decision(Schema):
     reason: str = Field(min_length=1, max_length=500)
     goal_ids: list[str] = []
     based_on: list[str] = []
+    goal_progress: dict[str, Literal["open", "partial", "resolved"]] = {}
     expected_gain: str = ""
     strategy: str | None = None
     open_questions: list[str] | None = None
@@ -58,7 +61,7 @@ class Fetch(Decision):
 
 
 class Inspect(Decision):
-    """分页查询。字段 cited_by_count annual year position corresponding venue ccf_rank H J cosine entity_count topic_match has_pdf。"""
+    """仅查询已有候选池，不联网。分页查询。字段 cited_by_count annual year position corresponding venue ccf_rank H J cosine entity_count topic_match has_pdf。"""
 
     kind: Literal["target", "citing"]
     target_ids: list[str] = []
@@ -72,10 +75,9 @@ class Inspect(Decision):
 
 
 class Queue(Decision):
-    """整体替换待读关系列表。默认由关系左端推导代表作，可省略targets。若填写targets只能用已抓施引的原作ID，绝不能填施引论文ID。"""
+    """整体替换待读关系列表。仅提供relation_ids和理由，自动推导代表作。"""
 
-    targets: dict[str, str] = {}
-    relation_ids: list[str]
+    relation_ids: list[str] = Field(min_length=1)
 
 
 class Read(Decision):

@@ -74,18 +74,34 @@ class Runtime(InvestigationTools):
 
     def available(self):
         names = ["finish_investigation"]
-        if not self.seed:
+        room = len(set(self.attempts)) < self.task.paper_limit
+        more_targets = (
+            not self.task.fetch_target_limit or len(self.sources) < self.task.fetch_target_limit
+        )
+        if not self.seed and room and more_targets:
             names.append("discover_scholar")
         if not self.works and not self.filters and not self.seed:
             return ["discover_scholar"]
-        if self.works:
-            names += ["inspect_candidates", "fetch_citations"]
-        if self.sources and self.sources.keys() <= self.features.keys():
+        if self.works and room:
+            if more_targets or self.edges.keys() - self.rows.keys():
+                names.append("inspect_candidates")
+            if more_targets or any(
+                not src.get("complete") and src["collected"] < self.task.per_target
+                for src in self.sources.values()
+            ):
+                names.append("fetch_citations")
+        if (
+            room
+            and self.edges.keys() - self.rows.keys()
+            and self.sources.keys() <= self.features.keys()
+        ):
             names.append("update_queue")
         if self.queue or self.rows:
             names.append("investigate_papers")
         if self.rows:
-            names += ["inspect_evidence", "verify_scholars"]
+            names.append("inspect_evidence")
+            if any(p["key"] not in self.profiles for p in self.candidates()):
+                names.append("verify_scholars")
         if self.positions():
             names.append("review_evidence")
         return names
@@ -106,7 +122,9 @@ class Runtime(InvestigationTools):
                     dirty.append(prev)
                 result.append(dict(target=k, issue="complete_or_capped"))
                 continue
-            result.append(await self.fetch_citations(self.works[k], list(self.works).index(k) + 1, a.limit))
+            result.append(
+                await self.fetch_citations(self.works[k], list(self.works).index(k) + 1, a.limit)
+            )
             dirty.append(self.sources[k])
         if dirty:
             self.refresh()
@@ -153,35 +171,42 @@ class Runtime(InvestigationTools):
             self.refresh()
         return dict(
             results=result,
+            issues=[r for r in result if r.get("issue")],
             summaries=[self.cards[k] for k in a.target_ids],
             sample=[x for x in self.edges.values() if x["target_id"] in a.target_ids][:12],
         )
 
     def set_queue(self, a, check_only=False):
         require(set(a.relation_ids) <= self.edges.keys(), "unknown relation")
-        if not a.targets:
-            a.targets = {
-                **self.reasons,
-                **{self.edge(r)[0]: self.reasons.get(self.edge(r)[0], a.reason) for r in a.relation_ids},
-            }
+        # Preserve targets already investigated, replace unstarted selections.
+        targets = {
+            pair(row)[0]: self.reasons.get(pair(row)[0], a.reason) for row in self.rows.values()
+        }
+        for rid in a.relation_ids:
+            key = self.edge(rid)[0]
+            targets[key] = self.reasons.get(key, a.reason)
         require(
-            0 < len(a.targets) <= self.task.target_limit and a.targets.keys() <= self.sources.keys(),
-            f"targets只能从已采集原作{list(self.sources)}选取，最多{self.task.target_limit}篇。请保留relation_ids并删除targets字段。",
+            0 < len(targets) <= self.task.target_limit and targets.keys() <= self.sources.keys(),
+            f"已读和待查原作合计最多{self.task.target_limit}篇，请减少关系涉及的原作。",
         )
-        require(all(v.strip() for v in a.targets.values()), "missing selection reasons")
+        require(all(v.strip() for v in targets.values()), "missing selection reasons")
         require(set(a.relation_ids) <= self.edges.keys(), "unknown relation")
         require(
-            all(self.edge(r)[0] in a.targets and self.edge(r) not in self.choices for r in a.relation_ids),
+            all(
+                self.edge(r)[0] in targets and self.edge(r) not in self.choices
+                for r in a.relation_ids
+            ),
             "outside target list or already read",
         )
         require(
-            len(set(self.attempts) | {self.edge(r)[1] for r in a.relation_ids}) <= self.task.paper_limit,
-            "over paper budget",
+            len(set(self.attempts) | {self.edge(r)[1] for r in a.relation_ids})
+            <= self.task.paper_limit,
+            f"入队超过精读预算。只保留你决定精读的{self.task.paper_limit - len(set(self.attempts))}篇施引论文的关系，删除所有备选项，再调用update_queue。",
         )
         if check_only:
             return
-        self.reasons = a.targets
-        self.selected = list(a.targets)
+        self.reasons = targets
+        self.selected = list(targets)
         self.queue = list(dict.fromkeys(a.relation_ids))
         return dict(selected=self.selected, queue=self.queue)
 
@@ -220,20 +245,30 @@ class Runtime(InvestigationTools):
                 self.queue = [r for r in self.queue if self.edge(r) not in self.choices]
             for rid in result["relations"]:
                 self.versions[rid] = result["batch"]
-            return dict(items=[self.describe(r) for r in result["relations"]], issues=result["issues"])
+            return dict(
+                items=[self.describe(r) for r in result["relations"]], issues=result["issues"]
+            )
         if name == "review_evidence":
             require(a.evidence_id in self.positions(), "unknown position")
             rid, x = self.positions()[a.evidence_id]
             return await self.review_evidence(rid, x["evidence_id"], a.reason)
         if name == "inspect_evidence":
-            index = {**self.evidence, **self.profiles, **{k: x for k, (_, x) in self.positions().items()}}
+            index = {
+                **self.evidence,
+                **self.profiles,
+                **{k: x for k, (_, x) in self.positions().items()},
+            }
             require(set(a.ids) <= index.keys(), "unknown evidence")
             return {k: index[k] for k in a.ids}
         if name == "verify_scholars":
             people = self.candidates()
-            keys = set(a.keys) | {c["key"] for c in people if set(c["relations"]) & set(a.relation_ids)}
+            keys = set(a.keys) | {
+                c["key"] for c in people if set(c["relations"]) & set(a.relation_ids)
+            }
             require(
-                set(a.relation_ids) <= self.rows.keys() and keys and keys <= {c["key"] for c in people},
+                set(a.relation_ids) <= self.rows.keys()
+                and keys
+                and keys <= {c["key"] for c in people},
                 "no eligible authors",
             )
             await self.verify_scholars(keys)
