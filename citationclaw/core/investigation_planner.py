@@ -176,20 +176,20 @@ def rank_citing(citing, relations, field="V"):
     return ranks
 
 
-def select_citing(selected, citing, relations, cfg, field="V"):
+def select_citing(selected, citing, relations, cfg, field="V", *, previous=None, focus=None):
     ranks = rank_citing(citing, relations, field)
     selected_set = set(selected)
     pool = [k for k in ranks if k[0] in selected_set]
     groups = defaultdict(list)
     for t, c in pool:
         groups[t].append(c)
-    active = {}
-    used = Counter()
-    seen = set()
+    active = {k: v for k, v in (previous or {}).items() if v != "shared"}
+    used = Counter(t for t, c in active)
+    seen = {c for t, c in (previous or {})}
     for t in selected:
         if len(seen) >= cfg.budget:
             break
-        if groups[t] and seen.isdisjoint(groups[t]):
+        if (focus is None or t == focus) and groups[t] and seen.isdisjoint(groups[t]):
             c = groups[t][0]
             active[t, c] = "coverage"
             seen.add(c)
@@ -197,7 +197,7 @@ def select_citing(selected, citing, relations, cfg, field="V"):
     for t, c in pool:
         if len(seen) >= cfg.budget:
             break
-        if c not in seen and used[t] < cfg.max_per_target:
+        if (focus is None or t == focus) and c not in seen and used[t] < cfg.max_per_target:
             active[t, c] = "global"
             seen.add(c)
             used[t] += 1

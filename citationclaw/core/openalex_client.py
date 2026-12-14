@@ -64,11 +64,22 @@ class OpenAlexClient:
 
     async def get_author_work_candidates(self, author_id: str, limit: int) -> tuple[dict, list]:
         author_id = parse_openalex_author_id(author_id)
-        if not 1 <= limit <= 100:
+        if limit is not None and not 1 <= limit <= 100:
             raise ValueError("Request between 1 and 100 OpenAlex candidates.")
         author = await self._catalog_json(f"/authors/{author_id}", select="id,display_name,orcid,works_count")
         if author.get("id") != f"https://openalex.org/{author_id}":
             raise RuntimeError("OpenAlex returned a different author ID.")
+        if limit is None:
+            cursor, seen, works = "*", set(), []
+            while cursor:
+                if cursor in seen:
+                    raise RuntimeError("Repeated works cursor")
+                seen.add(cursor)
+                page = await self._catalog_json("/works", filter=f"author.id:{author_id}",
+                    sort="cited_by_count:desc", per_page=100, cursor=cursor, select=WORK_FIELDS)
+                works.extend(page["results"])
+                cursor = (page.get("meta") or {}).get("next_cursor") if page["results"] else None
+            return author, works
         page = await self._catalog_json(
             "/works", filter=f"author.id:{author_id}", sort="cited_by_count:desc", per_page=limit,
             select=WORK_FIELDS,
@@ -82,6 +93,16 @@ class OpenAlexClient:
         if not work_id:
             raise ValueError("Provide an OpenAlex work ID such as W4226132755.")
         return self._parse_work(await self._catalog_json(f"/works/{work_id}", select=WORK_FIELDS))
+
+    async def get_public_pdf_urls(self, work_id: str) -> list[str]:
+        key = openalex_work_id(work_id)
+        if not key:
+            raise ValueError("Invalid OpenAlex work ID")
+        work = await self._catalog_json(f"/works/{key}", select="id,locations")
+        if openalex_work_id(work.get("id")) != key:
+            return []
+        return [loc["pdf_url"] for loc in work.get("locations") or []
+                if loc.get("is_oa") and loc.get("pdf_url")]
 
     async def get_citing_works_page(self, work_id: str, *, cursor: str, limit: int,
                                     publication_year: Optional[int] = None) -> dict:

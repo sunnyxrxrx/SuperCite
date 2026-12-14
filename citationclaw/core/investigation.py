@@ -76,21 +76,41 @@ async def profiles(targets, config, cache, log):
         return dict(await asyncio.gather(*(one(t, w) for t, w in targets.items())))
 
 
-def similarities(docs, edges):
+def similarities(docs, edges, cache=None):
     if not edges:
         return {}
     try:
         from .specter_encoder import encode
     except ImportError as exc:
-        raise RuntimeError("请运行 python -m pip install -e .[planning] 或使用 --skip-planning") from exc
+        raise RuntimeError("请运行 python -m pip install -e .[planning]") from exc
     models = Path(__file__).resolve().parents[2] / "model"
     if not all((models / name).is_dir() for name in ("specter2", "specter2_base")):
-        raise RuntimeError("Phase 1.5 需要 model/specter2 和 model/specter2_base，或使用 --skip-planning")
-    vectors = encode(docs)
+        raise RuntimeError("Phase 1.5 需要 model/specter2 和 model/specter2_base")
+    if cache is None:
+        vectors = encode(docs)
+    else:
+        import numpy as np
+        cache.mkdir(exist_ok=True,parents=True)
+        paths = {k: cache / (hashlib.sha256(json.dumps(
+            ["specter2-v1", k, w["title"], w.get("abstract")]).encode()).hexdigest()+".npy")
+            for k,w in docs.items()}
+        vectors = {}
+        for k,path in paths.items():
+            if path.is_file():
+                try:
+                    vectors[k]=np.load(path,allow_pickle=False)
+                except (OSError,ValueError,EOFError):
+                    pass
+        missing={k:w for k,w in docs.items() if k not in vectors}
+        if missing:
+            new=encode(missing)
+            vectors.update(new)
+            for k,vector in new.items():
+                np.save(paths[k],vector,allow_pickle=False)
     return {(t, c): round(float(vectors[t] @ vectors[c]), 6) for t, c in edges}
 
 
-def score(targets, citing, docs, edges, profiles_by_id, cfg):
+def score(targets, citing, docs, edges, profiles_by_id, cfg, vector_cache=None):
     matchers = {}
     for t, row in targets.items():
         profile = profiles_by_id[t].get("profile") or {}
@@ -102,15 +122,17 @@ def score(targets, citing, docs, edges, profiles_by_id, cfg):
         matcher = matchers[t]
         hits[t, c] = dict(has_entities=bool(matcher.rules),
                           entity_matches=matcher.match(docs[c]["title"], docs[c]["abstract"]))
-    cosines = similarities(docs, edges)
+    cosines = similarities(docs, edges, vector_cache) if vector_cache else similarities(docs, edges)
+    if cfg is None:
+        return targets, citing, {(t,c): dict(cosine=cosines[t,c], **hits[t,c]) for t,c in edges}
     targets = planner.score_papers(targets, cfg.target_weights, "A", "S")
     citing = planner.score_papers(citing, cfg.citing_weights, "H", "I")
     relations = planner.score_relations(edges, citing, cosines, hits, cfg)
     return planner.aggregate(targets, relations, cfg), citing, relations
 
 
-async def plan_phase1(collections, result_dir, config, cfg, cache, log):
-    """Return only planned files/collections. Never overwrite the original candidate pages."""
+async def rank_candidates(collections, result_dir, config, cfg, cache, log, *, signals_only=False, years=()):
+    """Score the complete pool and keep indexed records for later batches."""
     registry = AcademicRegistry()
     adapter = PipelineAdapter()
     all_targets, works, entries, records, sources = {}, {}, {}, {}, {}
@@ -123,6 +145,8 @@ async def plan_phase1(collections, result_dir, config, cfg, cache, log):
         works[t] = []
         for record in adapter.flatten_phase1_file(source["output_file"]):
             paper = record["metadata"]
+            if years and not years[0] <= (paper.get("year") or 0) <= years[1]:
+                continue
             c = work_key(paper)
             if c not in entries:
                 entries[c] = registry_entry(paper, registry)
@@ -141,8 +165,20 @@ async def plan_phase1(collections, result_dir, config, cfg, cache, log):
         t: dict(status="no_candidates") for t in targets}
     (output / "profiles.json").write_text(json.dumps(features, ensure_ascii=False, indent=2), encoding="utf8")
     log(f"Phase 1.5 · {len(docs)} 篇论文中 {sum(bool(w['abstract']) for w in docs.values())} 篇有摘要，计算 SPECTER2 相似度")
-    scores = await asyncio.to_thread(score, targets, citing, docs, edges, features, cfg)
-    plan = export_plan(output, cfg, *scores, sample)
+    scores = await asyncio.to_thread(score, targets, citing, docs, edges, features, None if signals_only else cfg,
+                                     cache / "vectors" if signals_only else None)
+    return scores, sample, sources, records, features
+
+
+async def plan_phase1(collections, result_dir, config, cfg, cache, log):
+    pool = await rank_candidates(collections, result_dir, config, cfg, cache, log)
+    output = Path(result_dir) / "phase1_5"
+    plan = export_plan(output, cfg, *pool[0], pool[1])
+    return materialize(pool, plan, output, log)
+
+
+def materialize(pool, plan, output, log):
+    _, _, sources, records, features = pool
     filtered = []
     # Preserve the reviewed Phase 1 order for Phase 2 and the final report.
     picked = {row["id"]: row for row in plan["targets"]}
@@ -152,8 +188,8 @@ async def plan_phase1(collections, result_dir, config, cfg, cache, log):
         target = picked[tid]
         t = target["id"]
         source = sources[t]
-        reasons = [REASONS[k] + "直通" for k in target["direct"]]
-        reasons.append(f"综合第 {target['rank']} 名")
+        reasons = [target["selection_reason"]] if "selection_reason" in target else [
+            *[REASONS[k] + "直通" for k in target["direct"]], f"综合第 {target['rank']} 名"]
         meta = dict(source["target_metadata"], contribution_summary=target.get("summary"),
                     contributions=(features[t].get("profile") or {}).get("contributions", []),
                     selection_reason="、".join(reasons))
@@ -166,5 +202,5 @@ async def plan_phase1(collections, result_dir, config, cfg, cache, log):
                              candidate_count=source["collected"], collected=len(rows),
                              complete=source["complete"] and len(rows) == source["collected"]))
     log(f"Phase 1.5 · 入选 {len(filtered)} 篇目标作、{len(plan['citing_papers'])} 篇施引论文、"
-        f"{len(plan['relations'])} 条关系。审阅清单 {output / 'investigation_review.md'}")
+        f"{len(plan['relations'])} 条关系。输出目录 {output}")
     return filtered

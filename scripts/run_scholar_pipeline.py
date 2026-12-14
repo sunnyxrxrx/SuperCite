@@ -39,22 +39,39 @@ def add_scope_to_report(path, selection, manifest):
     paragraph = soup.new_tag("p")
     using_openalex = manifest.get("citation_source") == "openalex"
     sampling = "OpenAlex 被引量降序" if using_openalex else "S2 返回顺序"
+    count = len(selection["selected_publications"])
+    selection_scope = (f"从 {manifest['candidate_count']} 篇候选中选取 {count} 篇作品。"
+                       if "candidate_count" in manifest else f"调查 {count} 篇所选作品。")
     paragraph.string = (
-        f"目标学者：{selection['author'].get('name') or selection['author']['authorId']}。"
-        f"调查 {len(selection['selected_publications'])} 篇所选作品；"
-        f"每篇最多取得 {manifest['per_paper_max']} 条按{sampling}选取的施引样本（包含自引）。"
-        f"共 {manifest['unique_citing_papers']} 篇独立施引论文、"
-        f"{manifest['citation_relations']} 条引用关系。"
-        "本报告不是全量引用调查；选择依据保存在代表作清单中。"
+        f"目标学者为{selection['author'].get('name') or selection['author']['authorId']}。"
+        f"{selection_scope}"
+        f"每篇按{sampling}采集至多 {manifest['per_paper_max']} 条候选，过滤可识别的自引后，"
+        f"实际调查 {manifest['unique_citing_papers']} 篇独立施引论文、{manifest['citation_relations']} 条关系。"
     )
-    if manifest.get("planning"):
-        paragraph.string = (
-            f"目标学者：{selection['author'].get('name') or selection['author']['authorId']}。"
-            f"从 {manifest['candidate_count']} 篇候选中选取 {manifest['selected_count']} 篇作品。"
-            f"每篇按{sampling}采集至多 {manifest['per_paper_max']} 条候选，过滤目标作者 ID 明确匹配的自引后，"
-            f"按调查计划分析 {manifest['unique_citing_papers']} 篇独立施引论文、{manifest['citation_relations']} 条关系。"
-        )
     section.append(paragraph)
+    agent = manifest.get("agent")
+    if agent:
+        stops = {"policy_finish": "调度器建议结束", "round_limit": "达到决策轮数上限",
+                 "no_more_actions": "当前没有可继续的补查动作", "batch_failed": "补读失败，保留已有结果"}
+        actions = {"read": "按排名补读", "focus": "补查代表作", "fetch": "续取施引",
+                   "alternate": "查找其他公开版本", "review": "复核引用", "verify": "核验作者",
+                   "finish": "结束调查"}
+        details = soup.new_tag("details", id="investigation-decisions")
+        summary = soup.new_tag("summary")
+        summary.string = (f"调查记录 · {len(agent['decisions'])} 轮决策 · 剩余 {agent['remaining']} 篇名额"
+                          f" · {stops.get(agent['stop'], agent['stop'])}")
+        details.append(summary)
+        history = soup.new_tag("ol")
+        for step in agent["decisions"]:
+            action = step["action"]
+            label = actions[action["tool"]]
+            scope = action.get("target") or action.get("name") or action.get("relation") or ""
+            status = "（执行失败）" if step.get("error") else ""
+            item = soup.new_tag("li")
+            item.string = f"{label} {scope}{status} · {step['reason']}"
+            history.append(item)
+        details.append(history)
+        section.append(details)
     if using_openalex:
         source = soup.new_tag("p")
         source.string = "候选代表作和施引记录均来自 OpenAlex。作品归属的核验范围由本轮选作清单决定。"
@@ -210,6 +227,7 @@ async def run(args):
 
     phase0_usage = None
     report = None
+    delegated = False
     write_json(output / "run_manifest.json", manifest)
     try:
         if args.selection_file:
@@ -272,24 +290,28 @@ async def run(args):
         if not config.openai_api_key or (not args.plan_only and not config.effective_light_api_key()):
             raise ValueError("请在项目配置中填写模型 API Key，供贡献提取和正文分析使用。")
 
-        planner_config = None
-        if not args.skip_planning:
-            author_id = selection["author"].get("authorId")
-            if source == "openalex":
-                author_id = parse_openalex_author_id(author_id) if author_id else None
-            else:
-                author_id = parse_author_id(str(author_id))
-            planner_config = PlannerConfig(
-                author_id=author_id,
-                target_count=args.target_count, budget=args.budget, downstream_top_k=args.downstream_top_k,
-                direct_top_n=args.direct_top_n, max_per_target=args.max_per_target, year=datetime.now().year,
-            )
-            manifest.update(planning=True, candidate_count=len(selection["selected_publications"]),
-                            scope="Phase 1.5 joint selection after indexed self-citation filtering")
-            write_json(output / "candidate_publications.json", selection)
+        if not args.plan_only:
+            from citationclaw.agent.cli import investigate
+            delegated = True
+            return await investigate("根据给定作品清单调查学术影响力", seed=selection, output=output,
+                options=dict(paper_limit=args.budget,target_limit=args.target_count,rounds=args.max_rounds,
+                             per_target=args.per_paper_max,fresh=args.fresh_cache,
+                             no_token_panel=args.no_token_panel,phase0=phase0_usage))
+        author_id = selection["author"].get("authorId")
+        if source == "openalex":
+            author_id = parse_openalex_author_id(author_id) if author_id else None
+        else:
+            author_id = parse_author_id(str(author_id))
+        planner_config = PlannerConfig(
+            author_id=author_id,
+            target_count=args.target_count, budget=args.budget, downstream_top_k=args.downstream_top_k,
+            direct_top_n=args.direct_top_n, max_per_target=args.max_per_target, year=datetime.now().year,
+        )
+        manifest.update(planning=True, candidate_count=len(selection["selected_publications"]),
+                        scope="Phase 1.5 joint selection after indexed self-citation filtering")
+        write_json(output / "candidate_publications.json", selection)
         logger = LogManager()
         original_log = logger._log
-        events = []
 
         def pipeline_log(level, message):
             safe = redact(str(message), *secrets)
@@ -297,99 +319,32 @@ async def run(args):
             log(f"[{level}] {safe}", echo=False)
 
         async def broadcast(event):
-            events.append(event)
+            pass
 
         logger._log = pipeline_log
         logger._broadcast = broadcast
         executor = TaskExecutor(logger, manager)
         executor.is_running = True
-        await executor.execute_for_titles(
-            paper_groups=[
-                {
-                    "title": paper["title"], "aliases": [], "paper_id": index_work_id(paper),
-                    "target_metadata": paper,
-                }
-                for paper in selection["selected_publications"]
-            ],
-            config=config, output_prefix="scholar", result_dir=output, allow_partial=True,
-            fresh_cache=args.fresh_cache, planner_config=planner_config, plan_only=args.plan_only,
-        )
-        collections = []
-        for index, paper in enumerate(selection["selected_publications"], 1):
-            suffix = "openalex" if source == "openalex" else "s2"
-            summary_file = output / f"paper{index}_citing.{suffix}.json"
-            if not summary_file.exists():
-                collections.append({"target_id": index_work_id(paper), "error": "Collection did not finish"})
-                continue
-            summary = json.loads(summary_file.read_text(encoding="utf-8"))
-            collections.append({key: value for key, value in summary.items() if key != "raw_pages"})
-        partial = any(item.get("error") for item in collections)
-        if planner_config is not None:
-            folder = output / "phase1_5"
-            manifest["candidate_collections"] = collections
-            collections = json.loads((folder / "collections.json").read_text(encoding="utf8"))
-            selection = {**selection, "selected_publications": [c["target_metadata"] for c in collections]}
-            write_json(output / "selected_publications.json", selection)
-            manifest.update(selected_count=len(collections), plan=str(folder / "investigation_plan.json"),
-                            review=str(folder / "investigation_review.md"))
-            planned = json.loads((folder / "investigation_plan.json").read_text(encoding="utf8"))
-            manifest.update(planned_citing=planned["selected_citing_papers"],
-                            planned_relations=len(planned["relations"]))
+        from citationclaw.app.investigation_tools import InvestigationTools
+        from citationclaw.app.supervisor import InvestigationSupervisor
+        tools = InvestigationTools(executor, config, output, planner_config, args.fresh_cache)
+        supervisor = InvestigationSupervisor(tools, rounds=args.max_rounds)
+        manifest["agent"] = await supervisor.run(selection, plan_only=args.plan_only)
+        collections = list(tools.sources.values())
+        partial = any(item.get("error") for item in collections) or bool(supervisor.failures)
+        folder = output / "phase1_5"
+        manifest["candidate_collections"] = collections
+        collections = json.loads((folder / "collections.json").read_text(encoding="utf8"))
+        selection = {**selection, "selected_publications": [c["target_metadata"] for c in collections]}
+        write_json(output / "selected_publications.json", selection)
+        manifest.update(selected_count=len(collections), plan=str(folder / "investigation_plan.json"),
+                        review=str(folder / "investigation_review.md"))
+        planned = json.loads((folder / "investigation_plan.json").read_text(encoding="utf8"))
+        manifest.update(planned_citing=planned["selected_citing_papers"],
+                        planned_relations=len(planned["relations"]))
         manifest["source_collections"] = collections
-        if args.plan_only:
-            manifest["status"] = "partial" if partial else "plan_complete"
-            return 2 if partial else 0
-        descriptions_file = output / "scholar_citing_desc.jsonl"
-        rows = [
-            json.loads(line) for line in descriptions_file.read_text(encoding="utf-8").splitlines()
-            if line.strip()
-        ] if descriptions_file.exists() else []
-        verification_stats = output / "phase4/stats.json"
-        if verification_stats.is_file():
-            manifest["scholar_verification"] = json.loads(verification_stats.read_text(encoding="utf8"))
-        manifest.update({
-            "impact_counts": dict(Counter((row.get("Citation_Impact") or {}).get("impact", "未知") for row in rows)),
-            "citation_relations": len(rows),
-            "location_statuses": dict(Counter(row.get("location_status", "unknown") for row in rows)),
-            "analysis_statuses": dict(Counter(row.get("analysis_status", "unknown") for row in rows)),
-            "reviewed_citation_paragraphs": sum(len(row.get("Citation_Descriptions") or []) for row in rows),
-            "unique_citing_papers": len({document_key(row) for row in rows}),
-            "pdf_relations": sum(bool(row.get("PDF_Download")) for row in rows),
-            "unique_pdfs": len({row.get("PDF_Path") for row in rows if row.get("PDF_Path")}),
-            "pdf_description_relations": sum(row.get("citing_desc_source") == "pdf" for row in rows),
-            "cached_description_relations": sum(row.get("citing_desc_source") == "cache" for row in rows),
-            "missing_pdf_relations": sum(row.get("citing_desc_source") == "unavailable" for row in rows),
-            "no_context_relations": sum(row.get("citing_desc_source") == "pdf_no_context" for row in rows),
-            "model_failure_relations": sum(row.get("citing_desc_source") == "llm_failed" for row in rows),
-            "parse_failure_relations": sum(row.get("citing_desc_source") == "pdf_parse_failed" for row in rows),
-        })
-        if not rows and all(not item.get("collected", 0) for item in collections):
-            empty_outputs(output, selection, collections)
-        elif not any(event.get("type") == "all_done" for event in events):
-            raise RuntimeError("Pipeline did not finish; inspect run.log.")
-        report = output / "scholar_dashboard.html"
-        if not report.is_file():
-            raise RuntimeError("Pipeline did not produce an HTML report.")
-        if planner_config is not None:
-            expected = {(item["target_id"], item["citing_id"]) for item in planned["relations"]}
-            actual = {(str(row["Target_Paper_ID"]).removeprefix("openalex:"),
-                       str(row["Citing_Paper_ID"]).removeprefix("openalex:")) for row in rows}
-            if expected != actual or len(rows) != len(expected):
-                raise RuntimeError("报告引用关系与 Phase 1.5 计划不一致，请检查阶段输出。")
-        manifest["status"] = "partial" if partial else "complete"
-        add_scope_to_report(report, selection, manifest)
-        manifest["outputs"] = {
-            "selection": str(output / "selected_publications.json"),
-            "json": str(output / "scholar_results.json"),
-            "excel": str(output / "scholar_results_with_citing_desc.xlsx"),
-            "evidence": str(output / "scholar_citing_desc.evidence.jsonl"),
-            "html": str(report),
-        }
-        analysis_file = report.with_suffix(".analysis.json")
-        if analysis_file.is_file():
-            manifest["outputs"]["report_analysis"] = str(analysis_file)
-        log(f"Report: {report}")
-        return 2 if manifest["status"] == "partial" else 0
+        manifest["status"] = "partial" if partial else "plan_complete"
+        return 2 if partial else 0
     except asyncio.CancelledError:
         manifest["status"] = "cancelled"
         raise
@@ -398,36 +353,41 @@ async def run(args):
         log(f"Failed: {manifest['error']}")
         return 2
     finally:
-        if meter_installed():
-            try:
-                current = METER.summary()
-                totals = METER.summary(phase0_usage) if phase0_usage is not None else current
-                totals["current_run_totals"] = current["totals"]
-                manifest["current_run_token_usage"] = current["totals"]
-                if phase0_usage is not None:
-                    totals["phase0_totals"] = phase0_usage["totals"]
-                    manifest["phase0_token_usage"] = phase0_usage["totals"]
-                manifest["token_usage"] = totals["totals"]
-                write_json(output / "token_usage.json", totals)
-                if totals["totals"]["calls"]:
-                    log(METER.render_terminal(summary=totals))
-                    log(f"Token 明细：{output / 'token_usage.json'}")
-            except Exception as error:
-                print(f"Token 用量写入失败：{error}", flush=True)
-            else:
-                if (report and manifest.get("outputs", {}).get("html")
-                        and not getattr(args, "no_token_panel", False) and totals["totals"]["calls"]):
-                    try:
-                        from citationclaw.app.token_panel import inject as inject_token_panel
-                        inject_token_panel(report, totals)
-                        manifest["outputs"]["token_panel"] = str(report)
-                    except Exception as error:
-                        manifest["token_panel_error"] = redact(str(error), *secrets)
-                        log(f"[token] 板块注入未完成：{manifest['token_panel_error']}")
-        write_json(output / "run_manifest.json", manifest)
-        # Keep the CLI machine readable without printing every abstract and author.
-        summary = {k: v for k, v in manifest.items() if k not in ("source_collections", "candidate_collections")}
-        print(json.dumps(summary, ensure_ascii=False), flush=True)
+        if not delegated:
+            finalize_run(output,manifest,report,args,phase0_usage,log,meter_installed,METER,secrets)
+
+
+def finalize_run(output,manifest,report,args,phase0_usage,log,meter_installed,METER,secrets):
+    if meter_installed():
+        try:
+            current = METER.summary()
+            totals = METER.summary(phase0_usage) if phase0_usage is not None else current
+            totals["current_run_totals"] = current["totals"]
+            manifest["current_run_token_usage"] = current["totals"]
+            if phase0_usage is not None:
+                totals["phase0_totals"] = phase0_usage["totals"]
+                manifest["phase0_token_usage"] = phase0_usage["totals"]
+            manifest["token_usage"] = totals["totals"]
+            write_json(output / "token_usage.json", totals)
+            if totals["totals"]["calls"]:
+                log(METER.render_terminal(summary=totals))
+                log(f"Token 明细：{output / 'token_usage.json'}")
+        except Exception as error:
+            print(f"Token 用量写入失败：{error}", flush=True)
+        else:
+            if (report and manifest.get("outputs", {}).get("html")
+                    and not getattr(args, "no_token_panel", False) and totals["totals"]["calls"]):
+                try:
+                    from citationclaw.app.token_panel import inject as inject_token_panel
+                    inject_token_panel(report, totals)
+                    manifest["outputs"]["token_panel"] = str(report)
+                except Exception as error:
+                    manifest["token_panel_error"] = redact(str(error), *secrets)
+                    log(f"[token] 板块注入未完成：{manifest['token_panel_error']}")
+    write_json(output / "run_manifest.json", manifest)
+    # Keep the CLI machine readable without printing every abstract and author.
+    summary = {k: v for k, v in manifest.items() if k not in ("source_collections", "candidate_collections")}
+    print(json.dumps(summary, ensure_ascii=False), flush=True)
 
 
 def build_parser():
@@ -438,9 +398,8 @@ def build_parser():
     source.add_argument("--selection-file", type=Path)
     parser.add_argument("--top-n", type=int, default=30)
     parser.add_argument("--per-paper-max", type=int, default=100)
-    planning = parser.add_mutually_exclusive_group()
-    planning.add_argument("--skip-planning", action="store_true", help="Send unfiltered Phase 1 files to Phase 2")
-    planning.add_argument("--plan-only", action="store_true", help="Stop before PDF analysis")
+    parser.add_argument("--plan-only", action="store_true", help="Preview full-budget ranking without reading")
+    parser.add_argument("--max-rounds", type=int, default=30, help="Maximum investigation decisions")
     parser.add_argument("--target-count", type=int, default=10)
     parser.add_argument("--budget", type=int, default=50, help="Unique citing papers")
     parser.add_argument("--downstream-top-k", type=int, default=10)
@@ -467,6 +426,8 @@ def main():
         parser.error("Choose either --select-only or --plan-only.")
     if min(args.target_count, args.budget, args.downstream_top_k, args.max_per_target) < 1 or args.direct_top_n < 0:
         parser.error("Planning counts must be positive and --direct-top-n nonnegative.")
+    if args.max_rounds < 1:
+        parser.error("--max-rounds must be positive")
     if args.top_n < 1 or args.per_paper_max < 1:
         parser.error("--top-n and --per-paper-max must be positive.")
     if args.year_from is not None and args.year_to is not None and args.year_from > args.year_to:

@@ -221,17 +221,23 @@ async def investigate(candidates, ctx, out, cache):
         if client:
             await client.close()
         dump_lines(out / "search_evidence.jsonl", audit)
+    stats = save_results(out, candidates, profiles, audit, time.monotonic()-start)
+    ctx.log(f"[学者核验] {stats}")
+    return profiles, stats
+
+
+def save_results(out, candidates, profiles, audit, elapsed):
+    dump_lines(out / "search_evidence.jsonl", audit)
     dump_lines(out / "scholar_profiles.jsonl", profiles)
     counts = Counter(p["verification_status"] for p in profiles)
     stats = dict(candidates=len(candidates),
                  selection_reasons=dict(Counter(reason for c in candidates for reason in c["reasons"])), cached=sum(p["cached"] for p in profiles),
-                 requests=len(audit), statuses=dict(counts), elapsed_seconds=round(time.monotonic()-start,2),
+                 requests=len(audit), statuses=dict(counts), elapsed_seconds=round(elapsed,2),
                  verified_fraction=counts["verified"]/len(profiles) if profiles else 0,
                  tokens=sum((r.get("usage") or {}).get("total_tokens",0) for r in audit))
     (out / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf8")
     write_review(out, profiles, stats)
-    ctx.log(f"[学者核验] {stats}")
-    return profiles, stats
+    return stats
 
 
 def attach(rows, records, profiles):

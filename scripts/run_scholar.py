@@ -23,6 +23,13 @@ def main() -> int:
         description=__doc__,
     )
     routes = parser.add_subparsers(dest="source", required=True)
+    agent = routes.add_parser("investigate", help="自然语言学者调查")
+    agent.add_argument("request")
+    agent.add_argument("--budget", type=int)
+    agent.add_argument("--target-count", type=int)
+    agent.add_argument("--max-rounds", type=int)
+    agent.add_argument("--per-paper-max", type=int)
+    routes.add_parser("resume", help="恢复主 Agent 调查").add_argument("directory")
     s2 = routes.add_parser("s2", help="Group and review works from a Semantic Scholar author ID",
                            usage="%(prog)s AUTHOR_ID | %(prog)s resume RESULT_DIR CLUSTER_ID [CLUSTER_ID ...]")
     s2.add_argument("author_id_or_resume", metavar="AUTHOR_ID_OR_RESUME")
@@ -37,6 +44,13 @@ def main() -> int:
     openalex.add_argument("--top-n", type=int, help="Number of candidate works to inspect (default: 30)")
     openalex.add_argument("--auto", action="store_true", help="Continue from the candidate list to the final report")
     command = parser.parse_args()
+    if command.source in ("investigate", "resume"):
+        import asyncio
+        from citationclaw.agent.cli import investigate
+        if command.source == "resume":
+            return asyncio.run(investigate(resume=command.directory))
+        return asyncio.run(investigate(command.request, options=dict(paper_limit=command.budget,
+            target_limit=command.target_count, rounds=command.max_rounds, per_target=command.per_paper_max)))
     if command.source == "openalex":
         args = sys.argv[2:]
         return subprocess.run(

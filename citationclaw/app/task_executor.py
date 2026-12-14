@@ -78,7 +78,7 @@ class TaskExecutor:
                     self.log_manager.warning(f"Skill {skill_name} reported {key}={p} but file does not exist")
         return result
 
-    async def _run_phases_2_to_4(
+    async def read_citation_batch(
         self,
         citing_files: List[Tuple[Path, str]],
         result_dir: Path,
@@ -88,8 +88,7 @@ class TaskExecutor:
         target_metadata_map: Optional[dict] = None,
         cache_dir: Optional[Path] = None,
         desc_cache=None,
-    ) -> Optional[Tuple[Path, Path, Path, list]]:
-        """Run metadata and PDF collection, citation analysis, scholar verification and export."""
+    ):
         cache_args = {"cache_dir": cache_dir} if cache_dir is not None else {}
         metadata_result = await self._run_skill(
             "phase2_metadata", config,
@@ -121,6 +120,28 @@ class TaskExecutor:
             )
             if self.should_cancel:
                 return None
+        return metadata_result, pdf_result, descriptions
+
+    async def _run_phases_2_to_4(
+        self,
+        citing_files: List[Tuple[Path, str]],
+        result_dir: Path,
+        output_prefix: str,
+        config: AppConfig,
+        canonical_titles: List[str] = None,
+        target_metadata_map: Optional[dict] = None,
+        cache_dir: Optional[Path] = None,
+        desc_cache=None,
+    ) -> Optional[Tuple[Path, Path, Path, list]]:
+        """Run metadata and PDF collection, citation analysis, scholar verification and export."""
+        batch = await self.read_citation_batch(
+            citing_files, result_dir, output_prefix, config, canonical_titles,
+            target_metadata_map, cache_dir, desc_cache,
+        )
+        if batch is None:
+            return None
+        metadata_result, pdf_result, descriptions = batch
+        cache_args = {"cache_dir": cache_dir} if cache_dir is not None else {}
         merged_file = result_dir / "merged_authors.jsonl"
         assessed = await self._run_skill(
             "phase4_scholar_assess", config,

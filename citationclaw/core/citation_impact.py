@@ -40,7 +40,7 @@ def valid(item):
             and isinstance(item.get("reason"), str))
 
 
-async def judge(rows, abstract, ask):
+async def judge(rows, abstract, ask, *, review_reason=None):
     first = rows[0]
     matcher = EntityMatcher(first["profile"], first["target"])
     by_id = {r["evidence_id"]: r for r in rows}
@@ -51,12 +51,14 @@ async def judge(rows, abstract, ask):
                                         reason="编号仅出现在数值向量中，排除该位置"))
         else:
             todo.append(row["evidence"])
-    for expanded in (False, True):
+    for expanded in ((True,) if review_reason else (False, True)):
         retry = []
         for batch in batches(todo, expanded):
             body = json.loads(payload(batch, expanded))
             body.update(target=first["target"], profile=first["profile"], citing=first["citing"],
                         expanded=expanded)
+            if review_reason:
+                body["review_reason"] = review_reason[:300]
             if expanded and abstract:
                 body["citing_abstract"] = abstract
             for item, x in zip(body["evidence"], batch):
@@ -138,12 +140,12 @@ def aggregate(rows):
                 evidence_ids=[r["evidence_id"] for r in rows])
 
 
-async def classify(evidence, ask, citing, target, profile, abstract):
+async def classify(evidence, ask, citing, target, profile, abstract, *, review_reason=None):
     rows = [dict(evidence=x, evidence_id=x["evidence_id"], profile=profile, target=target,
                  citing=citing, attempts=[], new=None) for x in evidence]
     if not rows:
         return []
-    await judge(rows, abstract, lambda prompt: ask(prompt, 0))
+    await judge(rows, abstract, lambda prompt: ask(prompt, 0), review_reason=review_reason)
     results = []
     for row in rows:
         check_attribution(row)

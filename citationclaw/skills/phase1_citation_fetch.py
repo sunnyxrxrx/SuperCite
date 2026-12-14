@@ -144,7 +144,7 @@ class CitationFetchSkill:
             position = (kwargs.get("start_cursor") or "*") if openalex else int(kwargs.get("start_offset", 0))
             next_position = position
             pagination_key = "next_cursor" if openalex else "next_offset"
-            pages, seen, visited = [], set(), set()
+            pages, seen, visited = [], set(kwargs.get("exclude_ids", ())), set()
             collected, complete, collection_error = 0, False, None
 
             with out.open("w", encoding="utf-8") as stream:

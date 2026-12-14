@@ -476,7 +476,7 @@ class CitationExtractSkill:
     async def _llm_extract(
         self, ctx: SkillContext, prompt_loader: PromptLoader,
         model: str, citing_title: str, target_title: str,
-        contexts: List[dict],
+        contexts: List[dict], *, review_reason=None,
     ) -> Optional[list[dict]]:
         """Extract at most one item per block and review the list in one request."""
         accepted = {}
@@ -526,7 +526,7 @@ class CitationExtractSkill:
                 from citationclaw.core.citation_impact import classify
 
                 rows = list(by_id.values())
-                if not matched:
+                if not matched and not review_reason:
                     # Choose only among actual bibliography entries, once per relation.
                     choices = [r["text"] for r in references]
                     prompt = (
@@ -546,7 +546,7 @@ class CitationExtractSkill:
                         row["reference_match"] = "confirmed"
                         row["match_method"] = "model_disambiguation"
                 profile, abstract = contexts[0].get("_impact_input", ({"contributions": []}, None))
-                found = await classify(rows, ask, citing_title, target_title, profile, abstract)
+                found = await classify(rows, ask, citing_title, target_title, profile, abstract, review_reason=review_reason)
                 if not found and any(r.get("analysis_status") == "analysis_failed" for r in rows):
                     return None
                 return found

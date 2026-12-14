@@ -61,9 +61,13 @@ def compare(targets, citing, relations, cfg):
                                 selected_overlap=overlap(selected_full, strategies["joint"]["target_ids"])))
 
 
-def make_plan(targets, citing, relations, cfg):
+def make_plan(targets, citing, relations, cfg, *, executed=None):
     selected, direct, ranks = planner.select_targets(targets, cfg)
-    chosen, edge_ranks = planner.select_citing(selected, citing, relations, cfg)
+    if executed is None:
+        chosen, edge_ranks = planner.select_citing(selected, citing, relations, cfg)
+    else:
+        selected, chosen = executed
+        edge_ranks = planner.rank_citing(citing, relations)
     active = Counter(t for (t, c), stage in chosen.items() if stage != "shared")
     covered = Counter(t for t, c in chosen)
     target_rows = {}
@@ -80,7 +84,9 @@ def make_plan(targets, citing, relations, cfg):
     notes = []
     if len(selected) < cfg.target_count:
         notes.append("目标候选不足")
-    if len(ids) < cfg.budget:
+    if executed is not None and len(ids) < cfg.budget:
+        notes.append("按实际调查范围导出，剩余预算与停止原因见 agent/state.json")
+    elif len(ids) < cfg.budget:
         notes.append("可选施引论文已耗尽或已达每篇主动上限")
     plan = dict(config=asdict(cfg), notes=notes, selected_targets=len(selected),
                 selected_citing_papers=len(ids), targets=[target_rows[t] for t in selected],
@@ -161,8 +167,8 @@ def review(plan):
     return "\n".join(lines) + "\n"
 
 
-def export_plan(path, cfg, targets, citing, relations, sample):
-    plan, target_rows, edge_rows = make_plan(targets, citing, relations, cfg)
+def export_plan(path, cfg, targets, citing, relations, sample, *, executed=None):
+    plan, target_rows, edge_rows = make_plan(targets, citing, relations, cfg, executed=executed)
     stats = dict(sample=sample, config=asdict(cfg), notes=plan["notes"],
                  **compare(targets, citing, relations, cfg))
     for name, data in [("investigation_plan", plan), ("investigation_stats", stats)]:

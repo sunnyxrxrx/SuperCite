@@ -14,8 +14,8 @@ sys.path.insert(0, str(ROOT))
 
 from citationclaw.core.citation_identity import openalex_work_id
 from citationclaw.app.token_meter import METER, install as install_meter
-from citationclaw.core.byline_search import find_works, institution_id, screen
-from citationclaw.core.openalex_client import OpenAlexClient, parse_openalex_author_id
+from citationclaw.core.byline_search import discover_scholar, screen
+from citationclaw.core.openalex_client import parse_openalex_author_id
 from citationclaw.core.scholar_selection import validate_selection
 
 
@@ -32,21 +32,8 @@ async def prepare(author_id: str | None, top_n: int, *, name="", institution="",
         raise ValueError("--top-n 必须为正整数。")
     if not author_id and not config.openai_api_key:
         raise ValueError("请先配置主模型 API Key，以便筛选研究方向。")
-    catalog = OpenAlexClient(api_key=config.openalex_api_key)
-    try:
-        if author_id:
-            author, works = await catalog.get_author_work_candidates(author_id, top_n)
-            name = author.get("display_name") or author_id
-            identity = {"authorId": author_id, "name": name, "source": "openalex", "url": author["id"],
-                        "orcid": author.get("orcid"), "identity_status": "openalex_candidates_for_investigation"}
-        else:
-            inst = await institution_id(catalog, institution)
-            works = await find_works(catalog, name, inst)
-            identity = {"name": name, "source": "openalex", "institution_id": inst,
-                        "direction": direction, "identity_status": "byline_candidates"}
-    finally:
-        await catalog.close()
-
+    identity, works = await discover_scholar(config, author_id, top_n, name, institution, direction)
+    name = identity["name"]
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     output = Path(mkdtemp(prefix="openalex-selection-", dir=DATA_DIR))
     write_json(output / "openalex_candidates.json", works)
@@ -66,8 +53,7 @@ async def prepare(author_id: str | None, top_n: int, *, name="", institution="",
         works = [w for w in works if w["direction_label"] != 0]
     print(f"OpenAlex：{name}，按被引量从 {len(works)} 篇中选取至多 {top_n} 篇。", flush=True)
     selected, seen = [], set()
-    for rank, raw in enumerate(works, 1):
-        work = catalog._parse_work(raw) if author_id else raw
+    for rank, work in enumerate(works, 1):
         paper_id = openalex_work_id(work.get("openalex_id"))
         if not work.get("title") or not paper_id or paper_id in seen:
             continue

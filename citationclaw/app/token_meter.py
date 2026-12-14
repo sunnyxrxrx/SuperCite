@@ -19,6 +19,8 @@ STAGE_LABELS = {
     "citationclaw.core.dashboard_generator": "看板洞察与问答语料",
     "citationclaw.core.scholar_search_agent": "知名学者检索",
     "citationclaw.core.author_searcher": "学者深度检索",
+    "citationclaw.agent.decision": "任务理解、调查决策与整合",
+    "citationclaw.app.decision": "调查调度",
     "citationclaw.core.paper_profiler": "论文画像",
     "citationclaw.core.pdf_author_extractor": "PDF 作者抽取",
     "citationclaw.core.pdf_downloader": "PDF 获取与补全",
