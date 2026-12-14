@@ -52,6 +52,9 @@ def feedback(t, before, name, result, status, memory):
     if name == "inspect_candidates" and not change:
         outcome = "revisit" if result["items"] else "no_gain"
     if name == "investigate_papers":
+        change.update(
+            effective_reads=len(t.effective()), remaining_papers=t.slots(), attempts=len(t.attempts)
+        )
         located = [x for x in result.get("items", []) if x.get("positions")]
         purposes = Counter(
             (x.get("impact") or {}).get("primary_purpose") or "未知" for x in located

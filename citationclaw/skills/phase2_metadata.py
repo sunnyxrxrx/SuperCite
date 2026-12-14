@@ -335,6 +335,7 @@ class MetadataCollectionSkill:
         # ── Self-citation detection (BEFORE PDF download — skip downloading self-citations) ──
         ctx.log("[自引检测] 标记自引论文...")
         self_cite_map: dict = {}  # index → bool
+        self_checks = {}
         self_cite_count = 0
         for i, (paper, metadata, canonical) in enumerate(records_data):
             target_authors = (
@@ -342,7 +343,11 @@ class MetadataCollectionSkill:
                 or target_authors_map.get(canonical, [])
             )
             paper_authors = (metadata or {}).get("authors", [])
-            result = self_cite_detector.check(target_authors, paper_authors)
+            if (paper.get("target_metadata") or {}).get("authors") and (paper.get("metadata") or {}).get("authors"):
+                result = self_cite_detector.indexed(target_authors, paper["metadata"]["authors"])
+            else:
+                result = self_cite_detector.check(target_authors, paper_authors)
+            self_checks[i] = result
             is_self = result.get("is_self_citation", False)
             self_cite_map[i] = is_self
             if is_self:
@@ -463,7 +468,7 @@ class MetadataCollectionSkill:
                 "paper": paper,
                 "metadata": metadata,
                 "canonical_title": canonical,
-                "self_citation": {"is_self_citation": self_cite_map.get(index, False), "method": "pre-checked"},
+                "self_citation": self_checks[index],
                 "api_authors_snapshot": api_snapshots.get(index, []),
                 "pdf_path": None,
                 "pdf_authors_snapshot": [],

@@ -104,7 +104,7 @@ class Supervisor:
         ]
         steps = (
             0
-            if t.positions()
+            if t.effective()
             else 1 if t.queue else 2 if t.edges.keys() - t.rows.keys() else 3 if t.works else 4
         )
         remaining = t.task.rounds - len(s["history"])
@@ -132,8 +132,10 @@ class Supervisor:
         if retry:
             warnings.append(f"采集未完成，0条不代表无引用，可重试原目标 {retry}")
         named = candidates.named_works(t)
-        if len(set(t.attempts)) >= t.task.paper_limit:
-            warnings.append("精读名额已用完，失败也计入。核验已有署名或结束，不再选新论文")
+        if not t.slots():
+            warnings.append("有效精读或尝试已达上限，核验已有证据或结束")
+        elif t.attempts and len(t.effective()) < len(set(t.attempts)):
+            warnings.append("有未获得有效证据的精读尝试，可从unread自主补位或说明停止理由")
         if any(x["status"] == "excluded" for x in named.values()) and not t.sources:
             warnings.append("指定作品被硬条件排除，禁止放宽条件")
         rejected = [
@@ -183,7 +185,14 @@ class Supervisor:
             targets=summaries,
             candidates=len(t.cards),
             fetched={k: v["collected"] for k, v in t.sources.items()},
-            remaining_papers=t.task.paper_limit - len(set(t.attempts)),
+            remaining_papers=t.slots(),
+            effective_reads=len(t.effective()),
+            remaining_attempts=max(0, t.task.attempt_cap - len(set(t.attempts))),
+            unread=(
+                [v for k, v in t.edges.items() if k not in t.rows and v["id"] not in t.attempts][:8]
+                if t.attempts and t.slots()
+                else []
+            ),
             remaining_rounds=t.task.rounds - len(s["history"]),
             queue=t.queue,
             notebook=compact(s["notebook"], 3500),
@@ -292,14 +301,14 @@ class Supervisor:
             require(not t.rows or t.selected, "Missing representative works")
         if name == "investigate_papers":
             keys = t.batch_keys(a)
-            require(
-                len(set(t.attempts) | {c for _, c in keys}) <= t.task.paper_limit,
-                "Paper budget exceeded",
-            )
+            t.check_budget(c for _, c in keys)
         return key
 
     async def choose(self, context):
         names = self.t.available()
+        trace = getattr(self.model, "trace", None)
+        if trace:
+            trace.step = str(len(self.state["history"]) + 1)
         for attempt in range(2):
             try:
                 raw = await self.model.request(POLICY, context, names)
@@ -328,6 +337,8 @@ class Supervisor:
                     if isinstance(exc, (KeyError, ValueError))
                     else type(exc).__name__
                 )
+                if trace:
+                    trace.record("rejection", context["correction"])
         if active.get() and active.get().exhausted():
             self.state["stop"] = active.get().exhausted()
             return None
@@ -374,6 +385,8 @@ class Supervisor:
                     t.attempts = list(dict.fromkeys(t.attempts + [c for _, c in t.batch_keys(a)]))
                 self.checkpoint()
             prior = snapshot(t)
+            logs = getattr(t.executor.log_manager, "logs", ())
+            last_log = logs[-1] if logs else None
             t.log(f"第 {turn} 轮 {name} · {a.reason}")
             try:
                 if name == "finish_investigation":
@@ -402,7 +415,10 @@ class Supervisor:
                         note[field] = getattr(a, field)
                 if a.finding:
                     note["findings"].append(dict(content=a.finding, refs=a.based_on))
+            entries = list(logs)
+            first = next((i + 1 for i, item in enumerate(entries) if item is last_log), 0)
             event = dict(
+                logs=entries[first:],
                 turn=turn,
                 tool=name,
                 args=a.model_dump(),
@@ -432,6 +448,8 @@ class Supervisor:
                 )
             )
             s.update(last=result, pending=None)
+            if getattr(self.model, "trace", None):
+                self.model.trace.render("running")
             self.checkpoint()
             with (t.folder / "events.jsonl").open("a", encoding="utf8") as out:
                 print(dump(event), file=out)

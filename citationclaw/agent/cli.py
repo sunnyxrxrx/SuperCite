@@ -41,7 +41,9 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
         output = Path(resume).resolve()
         origin = load(output / "agent" / "input.json")
         request, seed, options = origin["request"], origin["seed"], origin["options"]
-        if (output / "run_manifest.json").exists() and load(output / "run_manifest.json")["status"] in (
+        if (output / "run_manifest.json").exists() and load(output / "run_manifest.json")[
+            "status"
+        ] in (
             "complete",
             "partial",
         ):
@@ -57,11 +59,18 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
     print(f"调查目录 {output}", flush=True)
     folder = output / "agent"
     model = Model(config)
+    from .timeline import Trace
+
+    model.trace = Trace(output, config)
+    print(f"调查过程 {output / 'investigation.html'}", flush=True)
+    model.trace.render("running")
     manifest = dict(status="running", result_dir=str(output), model=config.openai_model)
     prior = load(output / "token_usage.json") if (output / "token_usage.json").exists() else None
     if not resume and options.get("phase0"):
         prior = options["phase0"]
-    budget = Budget(prior, load(folder / "requests.json") if (folder / "requests.json").exists() else 0)
+    budget = Budget(
+        prior, load(folder / "requests.json") if (folder / "requests.json").exists() else 0
+    )
     token = active.set(budget)
     try:
         if (folder / "task.json").exists():
@@ -93,7 +102,7 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
             author_id=task.author_id or None,
             year=date.today().year,
             target_count=task.target_limit,
-            budget=task.paper_limit,
+            budget=task.attempt_cap,
         )
         config = config.model_copy(
             update=dict(
@@ -112,6 +121,7 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
         t = Runtime(executor, config, output, cfg, task, seed, options.get("fresh", False))
         sup = Supervisor(t, model, request)
         state = await sup.run()
+        model.trace.step = "summary"
         # Archive excluded targets in the checkpoint, never include them in final statistics.
         for mapping in (t.rows, t.metadata, t.records, t.evidence):
             for rid in list(mapping):
@@ -160,6 +170,8 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
             per_paper_max=task.per_target,
             stop=state["stop"],
             attempted=len(t.attempts),
+            effective_reads=len(t.effective()),
+            attempt_limit=task.attempt_cap,
             rounds=len(state["history"]),
             outputs=dict(html=str(report), synthesis=str(folder / "synthesis.json")),
         )
@@ -169,10 +181,14 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
         return 0 if manifest["status"] == "complete" else 2
     except Exception as exc:
         manifest.update(status="paused", error=type(exc).__name__)
-        print(f'暂停 {type(exc).__name__}。恢复命令 python scripts/run_scholar.py resume "{output}"')
+        print(
+            f'暂停 {type(exc).__name__}。恢复命令 python scripts/run_scholar.py resume "{output}"'
+        )
         from scripts.run_scholar_pipeline import redact
 
-        secrets = [str(v) for k, v in config.model_dump().items() if v and ("key" in k or "token" in k)]
+        secrets = [
+            str(v) for k, v in config.model_dump().items() if v and ("key" in k or "token" in k)
+        ]
         manifest["message"] = redact(str(exc), *secrets)[:400]
         print(manifest["message"])
         return 2
@@ -183,8 +199,10 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
         totals = METER.summary(prior)
         save(output / "token_usage.json", totals)
         manifest["token_usage"] = totals["totals"]
+        manifest.setdefault("outputs", {})["timeline"] = str(output / "investigation.html")
         save(output / "run_manifest.json", manifest)
-        if manifest.get("outputs") and not options.get("no_token_panel"):
+        model.trace.render(manifest["status"])
+        if manifest.get("outputs", {}).get("html") and not options.get("no_token_panel"):
             from citationclaw.app.token_panel import inject
 
             try:

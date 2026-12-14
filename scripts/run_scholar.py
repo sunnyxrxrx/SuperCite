@@ -25,7 +25,8 @@ def main() -> int:
     routes = parser.add_subparsers(dest="source", required=True)
     agent = routes.add_parser("investigate", help="自然语言学者调查")
     agent.add_argument("request")
-    agent.add_argument("--budget", type=int)
+    agent.add_argument("--budget", type=int, help="有效精读篇数上限")
+    agent.add_argument("--attempt-limit", type=int, help="尝试的不同施引论文上限，默认有效精读篇数的两倍")
     agent.add_argument("--target-count", type=int)
     agent.add_argument("--max-rounds", type=int)
     agent.add_argument("--per-paper-max", type=int)
@@ -49,7 +50,7 @@ def main() -> int:
         from citationclaw.agent.cli import investigate
         if command.source == "resume":
             return asyncio.run(investigate(resume=command.directory))
-        return asyncio.run(investigate(command.request, options=dict(paper_limit=command.budget,
+        return asyncio.run(investigate(command.request, options=dict(paper_limit=command.budget, attempt_limit=command.attempt_limit,
             target_limit=command.target_count, rounds=command.max_rounds, per_target=command.per_paper_max)))
     if command.source == "openalex":
         args = sys.argv[2:]

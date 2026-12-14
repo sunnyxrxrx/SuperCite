@@ -29,11 +29,17 @@ class Task(Schema):
     provenance: dict[str, str] = {}
     target_limit: PositiveInt = 10
     paper_limit: PositiveInt = 50
+    attempt_limit: PositiveInt | None = None
+
     fetch_target_limit: PositiveInt | None = None
     per_target: PositiveInt = 100
     rounds: PositiveInt = 30
     token_limit: PositiveInt | None = None
     request_limit: PositiveInt | None = None
+
+    @property
+    def attempt_cap(self):
+        return self.attempt_limit or 2 * self.paper_limit
 
 
 class Decision(Schema):

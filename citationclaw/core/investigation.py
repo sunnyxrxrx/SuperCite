@@ -10,6 +10,7 @@ from .citation_identity import index_work_id
 from .entity_matcher import EntityMatcher
 from .investigation_report import export_plan, REASONS
 from .pipeline_adapter import PipelineAdapter
+from .self_citation import SelfCitationDetector
 
 
 def work_key(meta):
@@ -135,6 +136,8 @@ async def rank_candidates(collections, result_dir, config, cfg, cache, log, *, s
     """Score the complete pool and keep indexed records for later batches."""
     registry = AcademicRegistry()
     adapter = PipelineAdapter()
+    excluded = []
+    detector = SelfCitationDetector()
     all_targets, works, entries, records, sources = {}, {}, {}, {}, {}
     for source in collections:
         meta = source["target_metadata"]
@@ -148,14 +151,20 @@ async def rank_candidates(collections, result_dir, config, cfg, cache, log, *, s
             if years and not years[0] <= (paper.get("year") or 0) <= years[1]:
                 continue
             c = work_key(paper)
+            check = detector.indexed(meta.get("authors"), paper.get("authors"))
+            if check["is_self_citation"]:
+                excluded.append(dict(target_id=t, citing_id=c, title=paper.get("title"), **check))
+                continue
             if c not in entries:
                 entries[c] = registry_entry(paper, registry)
             works[t].append(as_work(paper))
             records[t, c] = record
 
     targets, citing, edges = planner.prepare(all_targets.values(), works, entries, cfg)
-    sample = dict(targets=len(targets), raw_citing=len({c for t, c in records}), raw_edges=len(records),
-                  self_edges=len(records)-len(edges), citing=len(citing), edges=len(edges))
+    sample = dict(targets=len(targets), raw_citing=len({c for t, c in records} | {x["citing_id"] for x in excluded}), raw_edges=len(records)+len(excluded),
+                  self_edges=len(records)+len(excluded)-len(edges), citing=len(citing), edges=len(edges))
+    if signals_only:
+        sample["excluded_self"] = excluded
     log(f"Phase 1.5 · {len(targets)} 篇候选目标作，过滤 {sample['self_edges']} 条明确自引，剩余 {len(edges)} 条关系")
     output = Path(result_dir) / "phase1_5"
     output.mkdir(exist_ok=True)

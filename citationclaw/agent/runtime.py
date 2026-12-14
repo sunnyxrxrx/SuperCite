@@ -72,9 +72,48 @@ class Runtime(InvestigationTools):
             if x.get("evidence_id")
         }
 
+    def effective(self):
+        """One distinct paper with at least one confirmed, analysed non-self citation."""
+        return {
+            pair(row)[1]
+            for row in self.rows.values()
+            if not row.get("Is_Self_Citation")
+            and any(
+                pos.get("reference_match") == "confirmed"
+                and pos.get("analysis_status") == "completed"
+                and pos.get("sentence")
+                and pos.get("evidence_id")
+                and any(
+                    d.get("evidence_id") == pos["evidence_id"] and d.get("impact") != "未知"
+                    for d in row.get("Citation_Descriptions") or []
+                )
+                for pos in row.get("Citation_Evidence") or []
+            )
+        }
+
+    def slots(self):
+        return max(
+            0,
+            min(
+                self.task.paper_limit - len(self.effective()),
+                self.task.attempt_cap - len(set(self.attempts)),
+            ),
+        )
+
+    def check_budget(self, documents):
+        docs = set(documents)
+        require(
+            len(self.effective() | docs) <= self.task.paper_limit,
+            f"有效精读还可选{self.task.paper_limit - len(self.effective())}篇，删除备选项再提交",
+        )
+        require(
+            len(set(self.attempts) | docs) <= self.task.attempt_cap,
+            f"最多尝试{self.task.attempt_cap}篇不同论文，减少新论文数量或结束",
+        )
+
     def available(self):
         names = ["finish_investigation"]
-        room = len(set(self.attempts)) < self.task.paper_limit
+        room = self.slots() > 0
         more_targets = (
             not self.task.fetch_target_limit or len(self.sources) < self.task.fetch_target_limit
         )
@@ -115,6 +154,7 @@ class Runtime(InvestigationTools):
             )
         result = []
         dirty = []
+        sample = {}
         for k in dict.fromkeys(a.target_ids):
             prev = self.sources.get(k)
             if prev and (prev["complete"] or prev["collected"] >= self.task.per_target):
@@ -128,7 +168,7 @@ class Runtime(InvestigationTools):
             dirty.append(self.sources[k])
         if dirty:
             self.refresh()
-            scores, _, _, _, features = await rank_candidates(
+            scores, sample, _, _, features = await rank_candidates(
                 dirty,
                 self.output,
                 self.config,
@@ -171,6 +211,7 @@ class Runtime(InvestigationTools):
             self.refresh()
         return dict(
             results=result,
+            excluded_self=sample.get("excluded_self", []),
             issues=[r for r in result if r.get("issue")],
             summaries=[self.cards[k] for k in a.target_ids],
             sample=[x for x in self.edges.values() if x["target_id"] in a.target_ids][:12],
@@ -198,11 +239,7 @@ class Runtime(InvestigationTools):
             ),
             "outside target list or already read",
         )
-        require(
-            len(set(self.attempts) | {self.edge(r)[1] for r in a.relation_ids})
-            <= self.task.paper_limit,
-            f"入队超过精读预算。只保留你决定精读的{self.task.paper_limit - len(set(self.attempts))}篇施引论文的关系，删除所有备选项，再调用update_queue。",
-        )
+        self.check_budget(self.edge(r)[1] for r in a.relation_ids)
         if check_only:
             return
         self.reasons = targets

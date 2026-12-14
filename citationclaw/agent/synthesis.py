@@ -190,6 +190,9 @@ def render(t, findings, state):
     for line in findings["limitations"]:
         add("p", line)
     details = soup.new_tag("details", id="investigation-decisions")
+    link = soup.new_tag("a", href="investigation.html")
+    link.string = "查看完整调查过程 · 模型决策与工具调用 →"
+    section.append(link)
     section.append(details)
     add("summary", "调查记录 · " + state["stop"], details)
     for step in state["history"]:
