@@ -168,7 +168,7 @@ class CachedParser:
     def __init__(self,inner,cache,fetcher,metrics,version_tag=""):
         self.inner,self.cache,self.fetcher,self.metrics=inner,cache,fetcher,metrics
         module=Path(__import__(type(inner).__module__,fromlist=['x']).__file__)
-        dependencies=[module,module.parent/'unified_document.py',module.parent/'document_schema.py',module.parent/'pdf_parser.py']
+        dependencies=[module,module.parent/'community_links.py',module.parent/'unified_document.py',module.parent/'document_schema.py',module.parent/'pdf_parser.py']
         import importlib.metadata
         libraries={}
         for name in ('beautifulsoup4','lxml','PyMuPDF'):

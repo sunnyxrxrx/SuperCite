@@ -56,3 +56,5 @@ run_benchmark_baseline.py
 
 test/
 model/
+/data/community_*/
+/data/community_snapshots_*.json

@@ -67,6 +67,13 @@ class HTMLFullTextParser:
         locator_for = lambda n: original_locators[id(n)]
         for node in soup.select("script, style, nav, footer, header:not(.ltx_titlepage), .advertisement, .ads, .cookie-banner"):
             node.decompose()
+        # Capture code links even in title notes and non-URL anchor text.
+        from citationclaw.core.community_links import repository
+        for anchor in root.select("a[href]"):
+            repo = repository(anchor["href"])
+            if repo and not anchor.find_parent(class_=re.compile(r"ltx_bibitem|ref-list|references")):
+                doc.parser_metadata.setdefault("github_links", []).append(
+                    {"url": "https://github.com/" + repo, "source_locator": locator_for(anchor)})
         meta = lambda name: [m.get("content", "").strip() for m in soup.find_all("meta", attrs={"name": name}) if m.get("content")]
         doc.title = next(iter(meta("citation_title")), "") or (
             arxiv_heading(soup, root) if profile == "arxiv" else text(soup.select_one(".ltx_title_document, h1"))

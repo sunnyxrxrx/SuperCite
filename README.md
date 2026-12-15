@@ -130,3 +130,13 @@ git push -u origin my-branch
 同一个分支首次推送用 `-u`，之后直接 `git push`。
 
 **提 PR：** 到团队仓库网页创建 Pull Request，来源选 `my-branch`，目标选 `main`，请队友审阅，审阅通过后合并到主分支 `main`。
+
+## GitHub 开源社区调查
+
+在 Stage 4 后独立提取仓库链接，复用已有正文，不再次下载论文或调用模型。以下命令从项目根目录运行，输出路径由程序打印。
+
+```powershell
+python scripts/run_community.py --projects examples/community/f5_projects.json --snapshot examples/community/f5_snapshot.json
+```
+
+将示例快照换成 `--live --budget 10` 可查询公开 GitHub 仓库。另加 `--input` 指向已有批量目录即可同时检查施引文献。详见 [社区调查说明](docs/GITHUB_COMMUNITY.md)。

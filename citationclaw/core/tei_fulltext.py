@@ -46,6 +46,12 @@ class TEIFullTextParser:
         if body is None:
             doc.parse_status = "not_fulltext"
             return doc
+        from citationclaw.core.community_links import repository
+        for ref in body.xpath(".//t:ref[@target] | .//t:ptr[@target]", namespaces=NS):
+            repo = repository(ref.get("target"))
+            if repo:
+                doc.parser_metadata.setdefault("github_links", []).append(
+                    {"url": "https://github.com/" + repo, "source_locator": loc(ref)})
         known = set()
         for bib in root.findall("t:text/t:back//t:listBibl/t:biblStruct", NS) + root.findall("t:text/t:back//t:listBibl/t:bibl", NS):
             rid = bib.get(XML_ID)

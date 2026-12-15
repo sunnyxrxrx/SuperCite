@@ -89,7 +89,12 @@ def main(argv=None):
     from citationclaw.core.agent_cli import add_agent_arguments
     add_agent_arguments(p)
     p.add_argument('--agent-first-http-timeout-seconds',type=float,help='Controlled test only: cap the first source attempt')
+    p.add_argument('--community',action='store_true',help='Write an independent GitHub repository report')
+    p.add_argument('--community-projects',type=Path,help='JSON with manually reviewed paper/repository links')
+    p.add_argument('--github-budget',type=int,default=0,help='Public API requests, zero means cache only')
     args=p.parse_args(argv)
+    if not 0 <= args.github_budget <= 100 or ((args.github_budget or args.community_projects) and not args.community):
+        p.error('Use --community with a GitHub request budget from 0 to 100')
     if not 0<=args.fulltext_budget<=500 or not 100<=args.reading_budget<=100000 or args.relation_limit<0:p.error('Invalid scope/reading budget')
     output=args.output_dir.resolve();output.mkdir(parents=True,exist_ok=False)
     manifest={'stage':4 if args.agent_enabled else 3,'started_at':now(),'status':'started','input_kind':'local_replay' if args.local_manifest else 'stage1_discovery','model_requested':args.analyze}
@@ -102,6 +107,18 @@ def main(argv=None):
         if args.agent_enabled:
             statuses=manifest['result'].get('status_counts',{})
             manifest['status']='completed_with_unresolved_relations' if any(not s.startswith('verified_') for s in statuses) else 'completed_verified_relations'
+        if args.community:
+            # Run after citation coverage has been finalized. GitHub failures are independent.
+            try:
+                from scripts.run_community import load_documents, read_list
+                from citationclaw.core.community_report import generate
+                manifest['community'] = generate(
+                    load_documents(output), read_list(args.community_projects), output/'community',
+                    SharedCache(args.cache_root, enabled=not args.no_cache),
+                    live=args.github_budget > 0, budget=args.github_budget)
+                manifest['community']['report'] = str(output/'community/community.html')
+            except Exception as exc:
+                manifest['community'] = {'status': 'failed', 'error_type': type(exc).__name__}
         return 0
     except Exception as error:
         from citationclaw.core.evidence_audit import error_record
