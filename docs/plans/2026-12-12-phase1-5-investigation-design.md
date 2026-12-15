@@ -1,6 +1,6 @@
 # 实验档案 · 联合选取与排序对照
 
-> 这是重构时的设计和实验记录，保留当时的样本、阶段编号和验收条件。当前实现与变更见 [Phase 1.5 · 代表作与精读预算](../phases/phase1-5.md)。
+> 这是重构时的设计和实验记录，保留当时的样本、阶段编号和验收条件。现行逐篇选取见 [开始调查一篇代表作](../phases/start_work.md)。
 
 > **状态**　学者命令行已接入 OpenAlex 和 S2，详见[运行说明](../GETTING_STARTED_ZH.md)。本文保留首次离线实验的固定快照口径。下文的权重是首轮实验假设。可直接查看调查清单（`data/oa_pilot_ky/investigation_review.md`）和对照结果（`data/oa_pilot_ky/investigation_stats.json`），这两个文件由本地实验生成。
 

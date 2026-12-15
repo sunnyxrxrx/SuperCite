@@ -2,7 +2,7 @@
 
 核对日期：2026-12-09。代码参考 `third-party/S2AND`，运行时使用固定的 PyPI 包 `s2and==0.51.2` 和随包提供的 `production_model_v1.21`。不直接加载克隆仓库中的 Git LFS 指针文件。
 
-只需运行主线时，先看[分步运行](GETTING_STARTED_ZH.md#分步运行)。以下命令供单独调试 S2AND 使用。
+只需运行主线时，先看 [README 快速开始](../README.md#快速开始)。以下命令供单独调试 S2AND 使用。
 
 ## 1. 整个流程
 
@@ -48,7 +48,7 @@ conda activate citationclaw
 python scripts/setup_s2and_assets.py
 ```
 
-主程序和 S2AND 统一使用 Python 3.11，依赖见 `pyproject.toml`，不再创建独立虚拟环境。S2AND 仍在子进程中运行，但使用当前环境的解释器。详见 [Conda 配置](../README.md#一次性准备)。
+主程序和 S2AND 统一使用 Python 3.11，依赖见 `pyproject.toml`，不再创建独立虚拟环境。S2AND 仍在子进程中运行，但使用当前环境的解释器。详见 [Conda 配置](../README.md#环境配置)。
 
 消歧阶段不调用 DeepSeek，也不需要 ScraperAPI。需要 S2 获取论文元数据和 `embedding.specter_v2`；程序读取 `config.json` 中的 `s2_api_key`，也可无 key 请求。已有有效特征缓存时不重复查询。
 
