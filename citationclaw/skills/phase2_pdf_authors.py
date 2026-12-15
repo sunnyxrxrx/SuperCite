@@ -29,6 +29,9 @@ class PDFAuthorsSkill:
                 "relation_ids": [record["relation_id"] for record in records],
             })
         clients = []
+        if kwargs.get("unified_documents") is not None or kwargs.get("fulltext_manager") is not None or getattr(ctx.config, "fulltext_enabled", False) or any(r.get("unified_document") or r.get("paper", {}).get("unified_document") for r in records):
+            from citationclaw.skills.phase2_fulltext import run_fulltext
+            return await run_fulltext(self, ctx, kwargs, records)
         try:
             return await self._prepare(ctx, kwargs, records, clients)
         finally:

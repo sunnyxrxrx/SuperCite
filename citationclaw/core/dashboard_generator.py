@@ -18,6 +18,7 @@ from openai import OpenAI
 from citationclaw.core.citation_identity import relation_key
 from citationclaw.core.http_utils import deepseek_request_options
 from citationclaw.core.work_citation_report import build_topic_analyses, build_work_analyses, render_work_analyses
+from citationclaw.core.evidence_audit import EVIDENCE_FIELDS
 
 
 def _escape(text):
@@ -119,11 +120,13 @@ class DashboardGenerator:
         if self.test_mode:
             return ""   # 测试模式：跳过 LLM，让各处 fallback 自动生效
         try:
+            if getattr(self,'metrics',None):self.metrics.model_audit({'event':'model_request'})
             comp = self.client.chat.completions.create(
                 model=self.model,
                 messages=[{"role": "user", "content": prompt}],
                 **deepseek_request_options(self.base_url, self.model),
             )
+            if getattr(self,'metrics',None):self.metrics.model_audit({'event':'model_response','response':comp.model_dump()})
             return comp.choices[0].message.content or ""
         except Exception as e:
             self.log(f"  [LLM error] {e}")
@@ -239,7 +242,7 @@ class DashboardGenerator:
             desc = self._safe_str(row.get('Citing_Description', ''))
             description_source = self._safe_str(row.get("citing_desc_source", ""))
             paragraphs = []
-            if description_source in ("", "pdf", "cache") and isinstance(row.get("Citation_Descriptions"), str):
+            if description_source in ("", "pdf", "cache", "html", "tei_xml") and isinstance(row.get("Citation_Descriptions"), str):
                 try:
                     saved = json.loads(row["Citation_Descriptions"])
                 except ValueError:
@@ -259,7 +262,7 @@ class DashboardGenerator:
             is_real_desc = (
                 desc
                 and desc.upper() not in ("NONE", "NAN", "NULL", "")
-                and (not description_source or description_source in ("pdf", "cache"))
+                and (not description_source or description_source in ("pdf", "cache", "html", "tei_xml"))
                 and "未在" not in desc
                 and "PDF不可用" not in desc
                 and "PDF解析失败" not in desc
@@ -283,8 +286,10 @@ class DashboardGenerator:
                             break
 
                 pair = {
+                    **{field: row.get(field) for field in EVIDENCE_FIELDS if field in row},
                     "relation_id": relation_key(row),
                     "target_id": self._safe_str(row.get("Target_Paper_ID", "")),
+                    "citing_paper_id": self._safe_str(row.get("Citing_Paper_ID", "")),
                     "paper_title": title_raw,
                     "citing_paper": citing,
                     "scholars": scholars_for_paper,
@@ -297,7 +302,10 @@ class DashboardGenerator:
                 for paragraph in paragraphs or [{}]:
                     description = paragraph.get("sentence", desc)
                     descriptions.append(description)
-                    citing_pairs.append({**pair, **paragraph, "description": description})
+                    # Row identity owns the citation relation. Nullable paragraph
+                    # provenance must not erase it during a format-independent join.
+                    citing_pairs.append({**pair, **paragraph, "relation_id": pair["relation_id"],
+                                         "target_id": pair["target_id"], "description": description})
 
         if skipped_rows > 0:
             self.log(f"  [_load_citing_data] 跳过 {skipped_rows} 行（标题和链接均为空）")
@@ -3130,6 +3138,13 @@ new Chart(document.getElementById('cTrend'), {{
 
         self.log("📊 计算基础统计...")
         stats = self._compute_stats(papers, total_papers, top_scholars, all_scholars)
+        investigation_statuses = Counter(
+            self._safe_str(row.get("Scholar_Investigation_Status")) or "legacy_unknown"
+            for row in frame.to_dict("records")
+        )
+        investigation_incomplete = sum(count for status, count in investigation_statuses.items()
+                                       if status not in ("ok_found", "ok_empty"))
+        stats["scholar_investigation_statuses"] = dict(investigation_statuses)
         institution_stats = self._compute_institution_stats(papers)
         institution_stats = self._verify_institution_matches(institution_stats)
 
@@ -3154,7 +3169,8 @@ new Chart(document.getElementById('cTrend'), {{
              "prediction_commentary": "本轮为有限施引样本，不据此预测全量引用趋势。"}
             if skip_predictions else self._generate_prediction(papers, stats)
         )
-        insights = self._generate_insights(papers, stats, citation_analysis)
+        # Incomplete investigations cannot support an absence/recognition narrative.
+        insights = [] if investigation_incomplete else self._generate_insights(papers, stats, citation_analysis)
         self.log("Dashboard: 生成AI洞察...")
         citation_summary = (
             self._summarize_citation_descriptions(descriptions, citing_pairs)
@@ -3166,10 +3182,11 @@ new Chart(document.getElementById('cTrend'), {{
             "citation_analysis": citation_analysis, "citation_summary": citation_summary,
             "work_analyses": work_analyses,
             "topic_analyses": topic_analyses,
+            "scholar_investigation_statuses": dict(investigation_statuses),
             "prediction_analysis_skipped": skip_predictions,
             "analyzed_relation_ids": list(dict.fromkeys(pair.get("relation_id", "") for pair in citing_pairs)),
             "analyzed_paragraphs": [
-                {"relation_id": pair["relation_id"], "paragraph_id": pair["paragraph_id"], "purpose": pair["purpose"]}
+                {field: pair.get(field) for field in EVIDENCE_FIELDS}
                 for pair in citing_pairs if pair.get("paragraph_id")
             ],
         }, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -3188,6 +3205,13 @@ new Chart(document.getElementById('cTrend'), {{
             institution_stats=institution_stats,
             work_analyses_html=render_work_analyses(work_analyses, topic_analyses),
         )
+        notice = (
+            '<section id="scholar-investigation-status"><h2>学者身份调查状态</h2><p>'
+            + _escape(json.dumps(dict(investigation_statuses), ensure_ascii=False))
+            + f'（按引用关系计数）。{investigation_incomplete} 条关系的调查未完成或未知；'
+              '空名单不能解释为不存在重要学者，当前数量仅为已识别记录。</p></section>'
+        )
+        html = re.sub(r"(<body\b[^>]*>)", lambda match: match[0] + notice, html, count=1, flags=re.I)
 
         # Global nan cleanup — replace all "nan" artifacts with "-"
         import re as _re_clean

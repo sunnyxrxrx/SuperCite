@@ -54,9 +54,19 @@ def make_async_client(timeout: float = 30.0, use_proxy: bool = True) -> httpx.As
     """
     proxy = _detect_http_proxy() if use_proxy else None
     ca_bundle = _detect_ca_bundle()
-    return httpx.AsyncClient(
+    client = httpx.AsyncClient(
+        trust_env=False,  # Proxy and CA configuration were explicitly resolved above.
         proxy=proxy,
         timeout=timeout,
         verify=ca_bundle if ca_bundle else True,
         headers={"User-Agent": "CitationClaw/2.0 (academic research tool)"},
     )
+    from citationclaw.core.resource_metrics import ACTIVE_METRICS
+    metrics=ACTIVE_METRICS.get()
+    client._citationclaw_metadata_metrics = metrics
+    if metrics:
+        async def observe(request):
+            if request.url.host in {'api.openalex.org','api.semanticscholar.org','export.arxiv.org','api.crossref.org','api.unpaywall.org'}:
+                metrics.add('metadata_api_requests')
+        client.event_hooks.setdefault('request',[]).append(observe)
+    return client

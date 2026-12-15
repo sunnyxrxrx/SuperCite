@@ -1,0 +1,90 @@
+[
+  {
+    "identity": {
+      "canonical_paper_id": "doi:10.9999/offline-article",
+      "title": "Synthetic scholarly article for offline parser verification",
+      "normalized_title": "synthetic scholarly article for offline parser verification",
+      "authors": [
+        {
+          "name": "Alice Example"
+        },
+        {
+          "name": "Bob Example"
+        }
+      ],
+      "publication_year": null,
+      "doi": "10.9999/offline-article",
+      "openalex_id": null,
+      "semantic_scholar_id": null,
+      "arxiv_id": null,
+      "external_ids": {},
+      "versions": [],
+      "identity_status": "resolved",
+      "identity_evidence": []
+    },
+    "candidate": {
+      "source_id": "fixture:html",
+      "canonical_paper_id": "doi:10.9999/offline-article",
+      "version_id": "fixture:version:html",
+      "provider": "fixture",
+      "url": "https://example.org/article",
+      "source_type": "html",
+      "access_status": "untested",
+      "license": null,
+      "identity_status": "resolved",
+      "discovery_method": "metadata",
+      "discovered_at": "2026-12-12T09:38:20.623791+00:00",
+      "priority": 50,
+      "last_error": null,
+      "discovery_evidence": [],
+      "requires_api_key": false,
+      "fulltext_verified": false
+    },
+    "path": "stage2_article.html",
+    "data_kind": "offline_fixture"
+  },
+  {
+    "identity": {
+      "canonical_paper_id": "doi:10.9999/offline-article",
+      "title": "Synthetic scholarly article for offline parser verification",
+      "normalized_title": "synthetic scholarly article for offline parser verification",
+      "authors": [
+        {
+          "name": "Alice Example"
+        },
+        {
+          "name": "Bob Example"
+        }
+      ],
+      "publication_year": null,
+      "doi": "10.9999/offline-article",
+      "openalex_id": null,
+      "semantic_scholar_id": null,
+      "arxiv_id": null,
+      "external_ids": {},
+      "versions": [],
+      "identity_status": "resolved",
+      "identity_evidence": []
+    },
+    "candidate": {
+      "source_id": "fixture:tei_xml",
+      "canonical_paper_id": "doi:10.9999/offline-article",
+      "version_id": "fixture:version:tei_xml",
+      "provider": "fixture",
+      "url": "https://example.org/article",
+      "source_type": "tei_xml",
+      "access_status": "untested",
+      "license": null,
+      "identity_status": "resolved",
+      "discovery_method": "metadata",
+      "discovered_at": "2026-12-12T09:38:20.623905+00:00",
+      "priority": 50,
+      "last_error": null,
+      "discovery_evidence": [],
+      "requires_api_key": false,
+      "fulltext_verified": false
+    },
+    "path": "stage2_article.tei.xml",
+    "data_kind": "offline_fixture"
+  }
+]

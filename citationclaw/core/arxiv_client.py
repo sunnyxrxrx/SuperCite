@@ -39,6 +39,26 @@ class ArxivClient:
             return None
         return entries[0]
 
+    async def discovery_records(self, *, arxiv_id=None, title=None, limit=5) -> list:
+        from citationclaw.core.document_schema import parse_arxiv_id
+        if not 1 <= limit <= 10:
+            raise ValueError("arXiv discovery limit must be 1..10")
+        if arxiv_id:
+            base, version = parse_arxiv_id(arxiv_id)
+            if not base:
+                raise ValueError("Invalid arXiv identifier")
+            params = {"id_list": base + (f"v{version}" if version else ""), "max_results": limit}
+        elif title:
+            params = {"search_query": 'ti:"' + str(title).replace('"', ' ') + '"', "max_results": limit}
+        else:
+            raise ValueError("Provide an arXiv ID or title")
+        response = await self._get(BASE_URL + "/query", params=params)
+        response.raise_for_status()
+        root = ET.fromstring(response.text)
+        if any((entry.findtext(ATOM_NS + "title") or "").strip() == "Error" for entry in root.findall(ATOM_NS + "entry")):
+            raise ValueError("arXiv returned an error Atom feed")
+        return self._parse_feed(response.text)
+
     async def search_verified_paper(self, title: str, first_author: str) -> Optional[dict]:
         """Find a unique preprint with the same title and first author."""
         title_key = self._title_key(title)
@@ -122,6 +142,9 @@ class ArxivClient:
         # published
         pub_el = entry_el.find(f"{ATOM_NS}published")
         entry["published"] = pub_el.text if pub_el is not None else ""
+        entry["updated"] = entry_el.findtext(f"{ATOM_NS}updated")
+        entry["doi"] = entry_el.findtext("{http://arxiv.org/schemas/atom}doi")
+        entry["journal_ref"] = entry_el.findtext("{http://arxiv.org/schemas/atom}journal_ref")
         # authors
         authors = []
         for author_el in entry_el.findall(f"{ATOM_NS}author"):
@@ -140,6 +163,7 @@ class ArxivClient:
         return entry
 
     def _parse_entry(self, entry: dict) -> Optional[dict]:
+        from citationclaw.core.document_schema import parse_arxiv_id
         arxiv_id = self._extract_arxiv_id(entry.get("id", ""))
         if not arxiv_id:
             return None
@@ -150,9 +174,14 @@ class ArxivClient:
                 pdf_url = link["href"]
                 break
         year_match = re.search(r'(\d{4})', entry.get("published", ""))
+        base, revision = parse_arxiv_id(entry.get("id", ""))
         return {
             "title": entry.get("title", ""),
             "arxiv_id": arxiv_id,
+            "arxiv_version_id": base + (f"v{revision}" if revision else "") if base else None,
+            "arxiv_version": revision,
+            "doi": entry.get("doi"), "journal_ref": entry.get("journal_ref"),
+            "published": entry.get("published"), "updated": entry.get("updated"),
             "year": int(year_match.group(1)) if year_match else None,
             "abstract": entry.get("summary", ""),
             "authors": authors,
@@ -161,8 +190,9 @@ class ArxivClient:
         }
 
     def _extract_arxiv_id(self, url: str) -> str:
-        match = re.search(r'(\d{4}\.\d{4,5})', url)
-        return match.group(1) if match else ""
+        from citationclaw.core.document_schema import parse_arxiv_id
+        base, _ = parse_arxiv_id(url)
+        return base or ""
 
     async def close(self):
         await self._client.aclose()

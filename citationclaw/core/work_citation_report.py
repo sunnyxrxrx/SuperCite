@@ -7,6 +7,7 @@ from html import escape
 
 from citationclaw.config.prompt_loader import PromptLoader
 from citationclaw.core.citation_identity import document_key, index_work_id, relation_key
+from citationclaw.core.evidence_audit import enrich_evidence, EVIDENCE_FIELDS
 
 
 # Only used when the classification call fails or is disabled.
@@ -53,7 +54,8 @@ def _known_count(value):
 def _findings(work, ask_json):
     by_purpose = defaultdict(list)
     for item in work["evidence"]:
-        by_purpose[item["purpose"]].append(item)
+        if item.get("include_in_positive_findings"):
+            by_purpose[item["purpose"]].append(item)
     # Sample within each purpose, prioritizing distinct citing relationships.
     sample = []
     for items in by_purpose.values():
@@ -75,7 +77,7 @@ def _findings(work, ask_json):
             indexed_citation_count=_indexed_count(work) if _indexed_count(work) is not None else "未知",
             relation_count=work["relation_count"], evidence_json=json.dumps([
                 {key: item[key] for key in (
-                    "evidence_id", "citing_title", "purpose", "summary", "sentence",
+                    "evidence_id", "citing_title", "summary", "sentence", *EVIDENCE_FIELDS,
                 )} for item in sample
             ], ensure_ascii=False),
         )
@@ -219,18 +221,23 @@ def build_work_analyses(rows, citing_pairs, targets=(), collections=(), ask_json
         if key in evidence_seen:
             continue
         evidence_seen.add(key)
-        reviewed_relations[work["anchor"]].add(relation)
-        work["evidence"].append({
+        evidence = enrich_evidence({
+            **{field: pair.get(field) for field in EVIDENCE_FIELDS},
             "evidence_id": f"{work['anchor']}-e{len(work['evidence']) + 1}",
             "relation_id": relation, "paragraph_id": paragraph_id, "citing_title": pair["paper_title"],
             "section": pair["section"], "purpose": pair["purpose"], "summary": pair["summary"],
             "sentence": pair["description"],
         })
+        if evidence["verification_status"] == "verified":
+            reviewed_relations[work["anchor"]].add(relation)
+        work["evidence"].append(evidence)
 
     for work in works.values():
         work["citing_paper_count"] = len(papers[work["anchor"]])
         work["reviewed_relation_count"] = len(reviewed_relations[work["anchor"]])
-        work["reviewed_paragraph_count"] = len(work["evidence"])
+        work["reviewed_paragraph_count"] = sum(item["verification_status"] == "verified" for item in work["evidence"])
+        work["positive_finding_paragraph_count"] = sum(item["include_in_positive_findings"] for item in work["evidence"])
+        work["excluded_evidence_count"] = len(work["evidence"]) - work["positive_finding_paragraph_count"]
         work["purpose_counts"] = dict(Counter(item["purpose"] for item in work["evidence"]))
         work["findings"], work["analysis_status"] = _findings(work, ask_json)
     return list(works.values())
@@ -254,6 +261,8 @@ def _topic_summary(topic, works, ask_json):
     by_purpose = defaultdict(list)
     for work in works:
         for item in work["evidence"]:
+            if not item.get("include_in_positive_findings"):
+                continue
             by_purpose[item["purpose"]].append({
                 **item, "work_id": work["anchor"], "target_title": work["title"],
             })
@@ -280,7 +289,7 @@ def _topic_summary(topic, works, ask_json):
             works_json=json.dumps([_work_data(work) for work in works], ensure_ascii=False),
             evidence_json=json.dumps([
                 {key: item[key] for key in (
-                    "evidence_id", "target_title", "purpose", "summary", "sentence",
+                    "evidence_id", "target_title", "summary", "sentence", *EVIDENCE_FIELDS,
                 )} for item in sample
             ], ensure_ascii=False),
         )
@@ -558,16 +567,21 @@ def _render_work(work):
     evidence_labels = {item["evidence_id"]: f"证据 {i}" for i, item in enumerate(work["evidence"], 1)}
     parts.append('<ul class="work-findings">')
     for item in work["findings"]:
-        count = work["purpose_counts"][item["purpose"]]
+        count = sum(e["purpose"] == item["purpose"] and e.get("include_in_positive_findings", False) for e in work["evidence"])
         links = " ".join(f'<a href="#{key}">{evidence_labels[key]}</a>' for key in item["evidence_ids"])
         parts.append(f'<li><strong>{escape(item["purpose"])}（{count} 段）</strong>：'
                      f'{escape(item["text"])} {links}</li>')
     parts.append("</ul>")
     for item in work["evidence"]:
         key = item["evidence_id"]
+        audit = (f"用途：{item.get('purpose')}；态度：{item.get('sentiment') or '未知'}；"
+                 f"核验：{item.get('verification_status')}；纳入实质采用/正向发现：{item.get('include_in_positive_findings')}；"
+                 f"排除原因：{item.get('exclusion_reason') or '无'}；页码：{item.get('page_number') or '未知'}；"
+                 f"版本：{item.get('document_version') or '未知'}；文件 SHA256：{item.get('document_hash') or '未知'}")
         parts.append(f'<details id="{key}" class="work-evidence"><summary>{evidence_labels[key]} · '
                      f'{escape(item["citing_title"])} · {escape(item["section"])} '
                      f'{escape(item["paragraph_id"])}</summary><p>{escape(item["summary"])}</p>'
-                     f'<blockquote>{escape(item["sentence"])}</blockquote></details>')
+                     f'<p>{escape(audit)}</p><p>来源：{escape(item.get("source_url") or "未知")}</p>'
+                     f'<blockquote>{escape(item.get("original_quote") or item["sentence"])}</blockquote></details>')
     parts.append("</article>")
     return "\n".join(parts)

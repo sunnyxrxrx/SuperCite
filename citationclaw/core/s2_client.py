@@ -1,7 +1,8 @@
 """Semantic Scholar API client for academic metadata.
 
 API docs: https://api.semanticscholar.org/
-Free tier: 1 req/s without key, higher with API key.
+Public requests share a throttled pool; introductory API keys have a 1 RPS limit.
+See docs/API_CONTRACTS_STAGE_1.md; response limits remain authoritative.
 Unique fields: h_index, influentialCitationCount.
 """
 import asyncio
@@ -140,6 +141,13 @@ class S2Client:
             "/paper/" + quote(paper_id, safe=":/"), {"fields": PAPER_FIELDS + ",publicationTypes"}
         )
         return self._parse_paper(body)
+
+    async def get_discovery_paper(self, identifier: str) -> dict:
+        paper_id = self.normalize_paper_id(identifier)
+        if not paper_id:
+            raise ValueError("S2 discovery requires an explicit DOI/arXiv/S2 identifier")
+        return await self._request_json("/paper/" + quote(paper_id, safe=":/"),
+                                        {"fields": PAPER_FIELDS + ",publicationTypes"})
 
     async def get_author_profile(self, author_id: str) -> dict:
         return await self._request_json(
@@ -316,6 +324,7 @@ class S2Client:
             "oa_pdf_url": "",
             "sources": ["s2"],
             "_external_ids": ext_ids,
+            "open_access_pdf": pdf_info,
             "source": "s2",
             "publication_types": paper.get("publicationTypes") or [],
         }

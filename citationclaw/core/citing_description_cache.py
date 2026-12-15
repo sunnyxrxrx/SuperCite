@@ -29,7 +29,7 @@ _NONE_SENTINELS = {"NONE"}
 class CitingDescriptionCache:
     """跨运行持久化引用描述缓存。"""
 
-    WRITE_EVERY = 10  # 每攒满 N 条更新才写盘，崩溃最多丢失 N-1 条
+    WRITE_EVERY = 1  # update() 成功返回即已原子写盘；flush() 保留兼容
 
     def __init__(self, cache_file: Path = DEFAULT_CACHE_FILE):
         self.cache_file = cache_file

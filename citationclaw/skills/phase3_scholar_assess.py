@@ -9,7 +9,7 @@ from citationclaw.core.author_record_postprocess import AuthorRecordPostprocesso
 from citationclaw.core.pipeline_adapter import PipelineAdapter
 from citationclaw.core.pipeline_records import read_records
 from citationclaw.core.scholar_prefilter import ScholarPreFilter
-from citationclaw.core.scholar_search_agent import ScholarSearchAgent
+from citationclaw.core.scholar_search_agent import ScholarSearchAgent, ScholarSearchOutcome
 from citationclaw.core.scholar_search_cache import ScholarSearchCache
 from citationclaw.skills.base import SkillContext, SkillResult
 
@@ -73,9 +73,24 @@ class ScholarAssessSkill:
 
         # Search candidates per-paper using search LLM (skip self-cite papers)
         cache_dir = kwargs.get("cache_dir")
-        scholar_cache = kwargs.get("scholar_cache") or (
-            ScholarSearchCache(Path(cache_dir) / "scholar_search.json") if cache_dir else ScholarSearchCache()
-        )
+        identity_scope=getattr(config,'fulltext_enabled',False) and getattr(config,'lazy_fulltext',False)
+        def investigation_key(paper,metadata):
+            if not identity_scope:return paper.get('paper_title','').lower().strip()
+            from citationclaw.core.document_schema import normalize_doi,stable_id
+            from citationclaw.core.citation_identity import index_work_id
+            doi=normalize_doi((metadata or {}).get('doi'))
+            return ('doi:'+doi) if doi else index_work_id(metadata or {}) or stable_id('unresolved_investigation',paper,metadata)
+        scholar_cache = kwargs.get("scholar_cache")
+        if scholar_cache is None and identity_scope:
+            from citationclaw.core.shared_cache import SharedCache
+            from citationclaw.core.lazy_reading import DEFAULT_CACHE_ROOT
+            from citationclaw.core.document_schema import stable_id
+            import hashlib
+            version=stable_id('scholar_analysis',config.openai_model,config.openai_base_url,hashlib.sha256(Path(__import__('citationclaw.core.scholar_search_agent',fromlist=['x']).__file__).read_bytes()).hexdigest())
+            shared=ctx.extras.get('shared_cache') or SharedCache(config.cache_root or DEFAULT_CACHE_ROOT,enabled=config.cache_enabled)
+            scholar_cache=ScholarSearchCache(shared_cache=shared,analysis_version=version)
+        if scholar_cache is None:
+            scholar_cache=ScholarSearchCache(Path(cache_dir)/'scholar_search.json') if cache_dir else ScholarSearchCache()
         cache_stats = scholar_cache.stats()
         ctx.log(
             f"[学者缓存] 已加载 {cache_stats['total_entries']} 条历史记录"
@@ -87,6 +102,7 @@ class ScholarAssessSkill:
             base_url=config.openai_base_url,
             model=config.openai_model,
             log_callback=ctx.log,
+            metrics=ctx.extras.get('resource_metrics'),
         )
 
         candidate_names = {c.get("name", "").strip().lower() for c in candidates}
@@ -104,6 +120,7 @@ class ScholarAssessSkill:
         # Parallel search LLM calls with retry + real-time logging
         search_sem = asyncio.Semaphore(max(1, config.parallel_author_search))
         paper_scholar_map: dict = {}  # paper_title_lower → list of scholar dicts
+        investigation_map: dict = {}
         global_seen_keys: set = set()
         global_unique_count = 0
         search_done = 0
@@ -117,11 +134,15 @@ class ScholarAssessSkill:
                     return
 
                 # Check cache first
-                cached_scholars = scholar_cache.get(title)
-                if cached_scholars is not None:
+                key=investigation_key(paper,metadata)
+                scoped={'canonical_paper_id':key if not key.startswith('unresolved_investigation:') else None} if getattr(scholar_cache,'_shared',None) is not None else {}
+                cached = scholar_cache.get_outcome(title,**scoped)
+                if cached is not None:
+                    cached_scholars = cached["scholars"]
+                    investigation_map[key] = {**cached, "from_cache": True, "attempts": []}
                     search_done += 1
                     if cached_scholars:
-                        paper_scholar_map[title.lower().strip()] = cached_scholars
+                        paper_scholar_map[key] = cached_scholars
                         for s in cached_scholars:
                             name_keys = ScholarSearchAgent._extract_name_keys(s.get("name", ""))
                             if not (name_keys & global_seen_keys):
@@ -130,24 +151,33 @@ class ScholarAssessSkill:
                         labels = "; ".join(f"{s['tier']}: {s['name']}" for s in cached_scholars)
                         ctx.log(f"  [{search_done}/{n_search}] 💾 {title[:45]}... → {labels}")
                     else:
-                        ctx.log(f"  [{search_done}/{n_search}] 💾 {title[:45]}... → 无知名学者")
+                        ctx.log(f"  [{search_done}/{n_search}] 💾 {title[:45]}... → 已调查，未识别出符合条件的重要学者")
                     return
 
-                # Retry up to 2 times on connection errors
-                raw = []
+                # Only classified transient failures may be retried; never cache failures.
+                outcome = None
+                attempts = []
                 for attempt in range(3):
                     try:
-                        raw = await search_agent.search_paper_authors(
+                        outcome = await search_agent.search_paper_authors(
                             paper_title=title,
                             authors=metadata.get("authors", []),
                         )
-                        break  # Success
                     except Exception as e:
-                        if attempt < 2:
-                            await asyncio.sleep(3 * (attempt + 1))  # 3s, 6s backoff
-                        else:
-                            ctx.log(f"  [{idx+1}/{n_search}] {title[:45]}... → ⚠ 失败: {str(e)[:40]}")
-                            raw = []
+                        outcome = search_agent._failure(e)
+                    if not isinstance(outcome, ScholarSearchOutcome):
+                        outcome = ScholarSearchOutcome("uncertain", error={"type": "InvalidOutcome", "message": "Investigation returned no typed status"})
+                    attempts.append({"status": outcome.status, "error": outcome.error, "retryable": outcome.retryable})
+                    if outcome.status != "failed" or not outcome.retryable or attempt == 2:
+                        break
+                    await asyncio.sleep(3 * (attempt + 1))
+
+                investigation_map[key] = {
+                    "status": outcome.status, "error": outcome.error,
+                    "retryable": outcome.retryable, "checked_at": outcome.checked_at,
+                    "from_cache": False, "attempts": attempts,
+                }
+                raw = outcome.scholars
 
                 search_done += 1
 
@@ -168,14 +198,15 @@ class ScholarAssessSkill:
                             global_seen_keys.update(name_keys)
 
                 if found:
-                    paper_scholar_map[title.lower().strip()] = found
+                    paper_scholar_map[key] = found
                     labels = "; ".join(f"{s['tier']}: {s['name']}" for s in found)
                     ctx.log(f"  [{search_done}/{n_search}] {title[:45]}... → {labels}")
+                elif outcome.status == "ok_empty":
+                    ctx.log(f"  [{search_done}/{n_search}] {title[:45]}... → 已调查，未识别出符合条件的重要学者")
                 else:
-                    ctx.log(f"  [{search_done}/{n_search}] {title[:45]}... → 无知名学者")
+                    ctx.log(f"  [{search_done}/{n_search}] {title[:45]}... → 调查未完成: {outcome.status}")
 
-                # Store to cache (both found and not-found)
-                await scholar_cache.update(title, found)
+                await scholar_cache.update(title, found, status=outcome.status, checked_at=outcome.checked_at,**scoped)
 
         try:
             await asyncio.gather(*[
@@ -203,7 +234,7 @@ class ScholarAssessSkill:
                 is_self = self_cite_map.get(i, False)
 
                 # Look up scholars by paper title (not by author name matching)
-                paper_title_key = paper.get("paper_title", "").lower().strip()
+                paper_title_key = investigation_key(paper,metadata)
                 paper_scholars = [] if is_self else paper_scholar_map.get(paper_title_key, [])
 
                 self_cite_result = {"is_self_citation": is_self, "method": "pre-checked"}
@@ -226,6 +257,25 @@ class ScholarAssessSkill:
                     pdf_downloaded=_pdf_ok,
                     pdf_path=_pdf_rel,
                 )
+                investigation = investigation_map.get(paper_title_key) or {
+                    "status": "uncertain", "error": {"type": "NotInvestigated", "message": "Self-citation excluded" if is_self else "No candidates passed the prefilter"},
+                    "retryable": False, "attempts": [],
+                }
+                inner = record[str(record_idx)]
+                if getattr(config,'fulltext_enabled',False) and getattr(config,'lazy_fulltext',False):
+                    inner['Fulltext_Metadata']=records[i].get('metadata') or {}
+                    inner['Fulltext_Review_Status']='not_requested'
+                unified = records[i].get("unified_document")
+                if unified:
+                    if records[i].get("unified_document_ref"):
+                        inner["UnifiedDocumentRef"] = records[i]["unified_document_ref"]
+                    else:
+                        inner["UnifiedDocument"] = unified
+                    inner["UnifiedDocument_ID"] = unified["document_id"]
+                    inner["document_authors_snapshot"] = records[i].get("document_authors_snapshot", [])
+                inner["Scholar_Investigation"] = investigation
+                inner["Scholar_Investigation_Status"] = investigation["status"]
+                inner["Scholar_Investigation_Error"] = investigation.get("error")
                 f.write(_json.dumps(record, ensure_ascii=False) + "\n")
 
         # ── Affiliation enrichment: fill 未知机构 for top-tier scholars only ──

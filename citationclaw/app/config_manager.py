@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from typing import List, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 # Project root: three levels up from this file (config_manager.py -> app -> citationclaw -> project root)
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -17,6 +17,39 @@ DATA_DIR = _resolve_data_dir()
 
 
 class AppConfig(BaseModel):
+    @model_validator(mode='after')
+    def agent_requires_unified_lazy_fulltext(self):
+        if self.agent_enabled:self.fulltext_enabled,self.lazy_fulltext=True,True
+        return self
+    agent_enabled: bool = False
+    agent_decision_mode: Literal['llm','fixed'] = 'llm'
+    agent_online_search: bool = False
+    agent_source_attempts: int = Field(default=4, ge=1, le=10)
+    agent_tool_budget: int = Field(default=16, ge=1, le=60)
+    agent_model_budget: int = Field(default=8, ge=0, le=30)
+    agent_task_model_budget: int = Field(default=40, ge=0, le=300)
+    agent_time_budget_seconds: float = Field(default=120., ge=1, le=600)
+    agent_max_reading_level: int = Field(default=4, ge=1, le=4)
+    agent_model_timeout_seconds: float = Field(default=20., ge=1, le=60)
+    agent_model_max_tokens: int = Field(default=2000, ge=256, le=8000)
+    agent_http_timeout_seconds: float = Field(default=15., ge=1, le=300)
+    agent_first_http_timeout_seconds: float | None = Field(default=None, ge=1, le=300)
+    agent_http_request_budget: int = Field(default=32, ge=1, le=200)
+    agent_total_api_cost_budget_usd: float | None = Field(default=None, ge=0)
+    cache_root: str = ""
+    cache_enabled: bool = True
+    lazy_fulltext: bool = True
+    refresh_metadata: bool = False
+    refresh_sources: bool = False
+    refresh_documents: bool = False
+    refresh_evidence: bool = False
+    fulltext_budget: int = Field(default=12, ge=0, le=500)
+    reading_budget: int = Field(default=8000, ge=100, le=100000)
+    analysis_version_tag: str = ""
+    fulltext_enabled: bool = False
+    fulltext_format_order: List[str] = Field(default_factory=lambda: ["html", "tei_xml", "pdf"])
+    fulltext_max_attempts: int = Field(default=4, ge=1, le=20)
+    fulltext_content_budget_usd: float = Field(default=0., ge=0)
     """应用配置模型"""
     citation_source: Literal["semantic_scholar", "openalex", "google_scholar"] = "semantic_scholar"
     max_citing_papers: int = Field(default=20, ge=0, description="每篇目标论文的引用上限，0=全部")

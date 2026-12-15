@@ -30,13 +30,14 @@ class ReportGenerateSkill:
         ctx.log("[Phase5] Generating HTML dashboard report...")
 
         gen = DashboardGenerator(
-            api_key=config.effective_light_api_key(),
+            api_key='' if getattr(config,'agent_enabled',False) else config.effective_light_api_key(),
             base_url=config.effective_light_base_url(),
             model=config.dashboard_model,
             log_callback=ctx.log,
             test_mode=config.test_mode,
         )
 
+        gen.metrics=ctx.extras.get('resource_metrics')
         ctx.log("[Phase5] Running dashboard generator...")
         gen.generate(
             citing_desc_excel=citing_desc_excel,
@@ -50,6 +51,10 @@ class ReportGenerateSkill:
             target_works=kwargs.get("target_works"),
             source_collections=kwargs.get("source_collections"),
         )
+
+        if getattr(config,'agent_enabled',False):
+            from citationclaw.core.investigation_report import supplement_dashboard
+            supplement_dashboard(output_html)
 
         ctx.log(f"[Phase5] Report saved to {output_html}")
         return SkillResult(name=self.name, data={"output_html": str(output_html)})

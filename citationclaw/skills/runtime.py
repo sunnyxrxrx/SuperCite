@@ -34,7 +34,11 @@ class SkillsRuntime:
         skill = self.registry.get(skill_name)
 
         start = time.monotonic()
-        result = await skill.run(ctx, **kwargs)
+        from citationclaw.core.resource_metrics import ACTIVE_METRICS
+        token=ACTIVE_METRICS.set(ctx.extras.get('resource_metrics'))
+        try:
+            result = await skill.run(ctx, **kwargs)
+        finally:ACTIVE_METRICS.reset(token)
         elapsed = time.monotonic() - start
         log(f"[SkillsRuntime] {skill_name} completed in {elapsed:.1f}s")
 

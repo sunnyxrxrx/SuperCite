@@ -14,6 +14,13 @@ from citationclaw.core.citation_identity import openalex_work_id
 
 BASE_URL = "https://api.openalex.org"
 WORK_FIELDS = "id,title,doi,publication_year,cited_by_count,authorships,best_oa_location,primary_location,type"
+DISCOVERY_FIELDS = WORK_FIELDS + ",ids,locations,has_content,content_urls"
+
+
+class OpenAlexRequestError(RuntimeError):
+    def __init__(self, message, status_code=None, reason=None):
+        super().__init__(message)
+        self.status_code, self.reason = status_code, reason
 
 
 def parse_openalex_author_id(value: str) -> str:
@@ -42,7 +49,7 @@ class OpenAlexClient:
                 return response.json()
             if response.status_code != 429:
                 hint = " Check the OpenAlex ID." if response.status_code == 404 else ""
-                raise RuntimeError(f"OpenAlex returned HTTP {response.status_code} for {path}.{hint}")
+                raise OpenAlexRequestError(f"OpenAlex returned HTTP {response.status_code} for {path}.{hint}", response.status_code)
 
             try:
                 body = response.json()
@@ -50,7 +57,7 @@ class OpenAlexClient:
                 body = None
             if isinstance(body, dict) and body.get("reason") == "daily_budget":
                 hint = " Configure OPENALEX_API_KEY in the api file and run setup_deepseek.py --configure." if "api_key" not in query else ""
-                raise RuntimeError(f"OpenAlex HTTP 429 for {path}: daily quota exhausted. Retry after the quota resets.{hint}")
+                raise OpenAlexRequestError(f"OpenAlex HTTP 429 for {path}: daily quota exhausted. Retry after the quota resets.{hint}", 429, "daily_budget")
 
             retry_after = response.headers.get("Retry-After", "")
             wait = max(int(retry_after), 2**attempt) if retry_after.isdecimal() else 2**attempt
@@ -60,7 +67,23 @@ class OpenAlexClient:
             hint = f"Retry after {retry_after} seconds." if retry_after.isdecimal() else "Retry later."
             if "api_key" not in query:
                 hint += " This request was anonymous; configure OPENALEX_API_KEY in the api file."
-            raise RuntimeError(f"OpenAlex HTTP 429 for {path}: rate limited. {hint}")
+            raise OpenAlexRequestError(f"OpenAlex HTTP 429 for {path}: rate limited. {hint}", 429, "rate_limited")
+
+    async def get_discovery_work(self, identifier: str) -> dict:
+        from citationclaw.core.document_schema import normalize_doi
+        work_id, doi = openalex_work_id(identifier), normalize_doi(identifier)
+        if not work_id and not doi:
+            raise ValueError("Discovery requires an OpenAlex ID or DOI")
+        path = work_id or "https://doi.org/" + doi
+        return await self._catalog_json("/works/" + quote(path, safe=":/"), select=DISCOVERY_FIELDS)
+
+    async def search_discovery_works(self, title: str, limit: int = 5) -> list:
+        if not 1 <= limit <= 10:
+            raise ValueError("Discovery limit must be 1..10")
+        data = await self._catalog_json("/works", search=title, per_page=limit, select=DISCOVERY_FIELDS)
+        if not isinstance(data.get("results"), list):
+            raise ValueError("OpenAlex discovery response has no results list")
+        return data["results"]
 
     async def get_author_work_candidates(self, author_id: str, limit: int) -> tuple[dict, list]:
         author_id = parse_openalex_author_id(author_id)

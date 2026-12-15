@@ -126,6 +126,7 @@ async def run(args):
     from citationclaw.app.config_manager import ConfigManager, DATA_DIR
     from citationclaw.app.log_manager import LogManager
     from citationclaw.app.task_executor import TaskExecutor
+    from citationclaw.core.agent_cli import agent_updates
     from citationclaw.app.token_meter import METER, installed as meter_installed, install as install_meter
     from citationclaw.core.s2_client import S2Client
 
@@ -142,8 +143,15 @@ async def run(args):
         "enable_dashboard": True,
         "dashboard_skip_citing_analysis": False,
         "pdf_parser_backend": "pymupdf",
+        "fulltext_enabled": getattr(args, "fulltext", False) or getattr(args,'agent_enabled',False) or manager.get().fulltext_enabled,
+        **agent_updates(args),
+        **({"cache_root":str(args.cache_root)} if getattr(args,'cache_root',None) else {}),
+        **({"cache_enabled":False} if getattr(args,'no_cache',False) else {}),
+        **{key:True for key in ('refresh_metadata','refresh_sources','refresh_documents','refresh_evidence') if getattr(args,key,False)},
+        **{key:getattr(args,key) for key in ('fulltext_budget','reading_budget') if getattr(args,key,None) is not None},
         "test_mode": False,
     })
+    config=type(config).model_validate(config.model_dump())
     secrets = [
         str(value) for key, value in config.model_dump().items()
         if any(word in key for word in ("key", "token")) and isinstance(value, str) and value
@@ -347,6 +355,15 @@ def build_parser():
     parser.add_argument("--fresh-cache", action="store_true", help="Keep downstream caches local to this run")
     parser.add_argument("--no-token-panel", action="store_true",
                         help="不往 scholar_dashboard.html 注入 Token 用量板块（仍写 token_usage.json 并在终端汇总）")
+    parser.add_argument("--fulltext", action="store_true", help="Use unified HTML/TEI/PDF with lazy acquisition in Phase 4")
+    parser.add_argument('--cache-root',type=Path,help='Shared cache independent of run output')
+    parser.add_argument('--no-cache',action='store_true')
+    for level in ('metadata','sources','documents','evidence'):
+        parser.add_argument('--refresh-'+level,action='store_true')
+    parser.add_argument('--fulltext-budget',type=int,help='Maximum distinct citing works/versions admitted to fulltext review')
+    parser.add_argument('--reading-budget',type=int,help='Maximum returned text characters per relation')
+    from citationclaw.core.agent_cli import add_agent_arguments
+    add_agent_arguments(parser,inherit_config=True)
     return parser
 
 

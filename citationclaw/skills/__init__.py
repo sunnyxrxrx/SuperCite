@@ -1,5 +1,10 @@
 from citationclaw.skills.base import SkillContext, SkillResult
-from citationclaw.skills.runtime import SkillsRuntime
+
+def __getattr__(name):
+    if name == 'SkillsRuntime':
+        from citationclaw.skills.runtime import SkillsRuntime
+        return SkillsRuntime
+    raise AttributeError(name)
 
 __all__ = [
     "SkillContext",

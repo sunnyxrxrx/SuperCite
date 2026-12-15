@@ -17,13 +17,14 @@ WRITE_EVERY = 10
 
 
 class MetadataCache:
-    def __init__(self, cache_file: Optional[Path] = None):
+    def __init__(self, cache_file: Optional[Path] = None, *, shared_cache=None, refresh=False):
+        self._shared, self._refresh = shared_cache, refresh
         self._file = cache_file or CACHE_FILE
         self._data: Dict[str, Any] = {}
         self._pending = 0
         self._lock = None
         self._stats = {"hits": 0, "misses": 0, "updates": 0}
-        self._load()
+        if shared_cache is None:self._load()
 
     def _get_lock(self):
         if self._lock is None:
@@ -40,7 +41,18 @@ class MetadataCache:
             return doi.lower().strip()
         return title.lower().strip()
 
-    async def get(self, doi: str = "", title: str = "") -> Optional[dict]:
+    async def get(self, doi: str = "", title: str = "", *, canonical_paper_id=None) -> Optional[dict]:
+        if self._shared is not None:
+            from citationclaw.core.document_schema import normalize_doi,stable_id
+            canonical=canonical_paper_id or ('doi:'+normalize_doi(doi) if normalize_doi(doi) else None)
+            if not canonical:
+                self._stats['misses']+=1
+                return None  # Never use a title-only legacy entry as a work identity.
+            alias=self._shared.get('L1',stable_id('metadata_alias',canonical,'metadata_collector'),schema='metadata_alias_v1',refresh=self._refresh)
+            if isinstance(alias,dict):canonical=alias['canonical_paper_id']
+            value=self._shared.get('L1',stable_id('metadata',canonical,'metadata_collector'),schema='collector_metadata_v1',refresh=self._refresh)
+            self._stats['hits' if value else 'misses']+=1
+            return value
         async with self._get_lock():
             key = self._make_key(doi, title)
             entry = self._data.get(key)
@@ -51,6 +63,17 @@ class MetadataCache:
             return None
 
     async def update(self, doi: str, title: str, metadata: dict):
+        if self._shared is not None:
+            from citationclaw.core.document_schema import normalize_doi,stable_id
+            from citationclaw.core.citation_identity import index_work_id
+            canonical=('doi:'+normalize_doi(doi)) if normalize_doi(doi) else metadata.get('canonical_paper_id') or index_work_id(metadata)
+            if canonical:
+                self._shared.put('L1',stable_id('metadata',canonical,'metadata_collector'),metadata,schema='collector_metadata_v1',ttl=86400)
+                alias=index_work_id(metadata)
+                if alias and alias!=canonical:
+                    self._shared.put('L1',stable_id('metadata_alias',alias,'metadata_collector'),{'canonical_paper_id':canonical},schema='metadata_alias_v1',ttl=86400)
+                self._stats['updates']+=1
+            return
         async with self._get_lock():
             key = self._make_key(doi, title)
             metadata["fetched_at"] = datetime.now(timezone.utc).isoformat()

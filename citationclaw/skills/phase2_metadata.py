@@ -26,9 +26,14 @@ class MetadataCollectionSkill:
                 "output_file": str(output), "total": 0, "relation_ids": [], "cancelled": True,
             })
         cache_dir = kwargs.get("cache_dir")
-        cache = kwargs.get("metadata_cache") or (
-            MetadataCache(Path(cache_dir) / "metadata.json") if cache_dir else MetadataCache()
-        )
+        cache = kwargs.get("metadata_cache")
+        if cache is None and getattr(ctx.config,'fulltext_enabled',False):
+            from citationclaw.core.shared_cache import SharedCache
+            from citationclaw.core.lazy_reading import DEFAULT_CACHE_ROOT
+            shared=ctx.extras.get('shared_cache') or SharedCache(ctx.config.cache_root or DEFAULT_CACHE_ROOT,enabled=ctx.config.cache_enabled)
+            cache=MetadataCache(shared_cache=shared,refresh=ctx.config.refresh_metadata)
+        if cache is None:
+            cache=MetadataCache(Path(cache_dir)/'metadata.json') if cache_dir else MetadataCache()
         collector = MetadataCollector(
             s2_api_key=getattr(ctx.config, "s2_api_key", None),
             openalex_api_key=getattr(ctx.config, "openalex_api_key", None),
@@ -158,7 +163,11 @@ class MetadataCollectionSkill:
                 title = paper["paper_title"]
                 paper_link = paper.get("paper_link", "")
                 try:
-                    cached = paper.get("metadata") or await metadata_cache.get(title=title)
+                    if getattr(metadata_cache,'_shared',None) is not None:
+                        cached=paper.get('metadata') or await metadata_cache.get(doi=paper.get('doi',''),title=title,
+                            canonical_paper_id=paper.get('canonical_paper_id') or index_work_id(paper))
+                    else:
+                        cached = paper.get("metadata") or await metadata_cache.get(title=title)
                     if cached:
                         metadata = cached
                         api_hits += 1

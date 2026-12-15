@@ -69,6 +69,8 @@ class TaskExecutor:
 
     async def _run_skill(self, skill_name: str, config: AppConfig, **kwargs):
         """Execute one pipeline skill with shared runtime context."""
+        if getattr(config,'fulltext_enabled',False) and getattr(self,'_resource_metrics',None) is not None:
+            kwargs['extras']={**kwargs.get('extras',{}),'resource_metrics':self._resource_metrics,'shared_cache':self._shared_cache}
         result = await self.skills_runtime.run(
             skill_name,
             config=config,
@@ -78,6 +80,11 @@ class TaskExecutor:
             **kwargs,
         )
         # Validate output files exist if returned in result
+        if getattr(config,'fulltext_enabled',False) and getattr(self,'_resource_metrics',None) is not None:
+            path=result.get('output_file') or result.get('output_html')
+            if path:
+                (Path(path).parent/'acquisition_metrics.json').write_text(_json.dumps(self._resource_metrics.snapshot(),ensure_ascii=False,indent=2),encoding='utf-8')
+                (Path(path).parent/'cache_metrics.json').write_text(_json.dumps(self._shared_cache.metrics(),ensure_ascii=False,indent=2),encoding='utf-8')
         for key in ("output_file", "excel_output", "json_output", "output_excel", "output_html"):
             if key in result:
                 p = Path(result[key])
@@ -96,6 +103,13 @@ class TaskExecutor:
         cache_dir: Optional[Path] = None,
     ) -> Optional[Tuple[Path, Path, Path, list]]:
         """Connect metadata preparation, PDF authors, assessment and export skills."""
+        if getattr(config,'fulltext_enabled',False):
+            from citationclaw.core.resource_metrics import ResourceMetrics
+            from citationclaw.core.shared_cache import SharedCache
+            from citationclaw.core.lazy_reading import DEFAULT_CACHE_ROOT
+            self._resource_metrics=ResourceMetrics()
+            if getattr(config,'agent_enabled',False):self._resource_metrics.llm_call_limit=config.agent_task_model_budget
+            self._shared_cache=SharedCache(config.cache_root or DEFAULT_CACHE_ROOT,enabled=config.cache_enabled)
         cache_args = {"cache_dir": cache_dir} if cache_dir is not None else {}
         metadata_result = await self._run_skill(
             "phase2_metadata", config,

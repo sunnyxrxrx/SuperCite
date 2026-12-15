@@ -1311,6 +1311,14 @@ class PDFDownloader:
                     pass
         return None
 
+    async def download_candidate(self, candidate, fetcher, *, api_key=None):
+        """Stage 2 bounded direct source; no browser, cookies or alternate hosts.
+
+        Existing download/get_cached_pdf and their PDF caches remain available.
+        This adapter returns bytes so unknown-license documents need not be saved.
+        """
+        return await fetcher.fetch(candidate, api_key=api_key)
+
     async def download(self, paper: dict, log=None) -> Optional[Path]:
         """Smart multi-source PDF download. Returns cached path or None."""
         title = (_paper_title(paper) or "?")[:40]
@@ -1474,13 +1482,8 @@ class PDFDownloader:
                         if _ok(data, "dblp"):
                             return cached
 
-                # 6. Sci-Hub
-                if doi:
-                    data = await self._try_scihub(client, doi)
-                    if _ok(data, "scihub"):
-                        return cached
-                    if data is None:
-                        PDFDownloader._record_failure(paper, "scihub", reason="no_mirror_returned_pdf")
+                # Unauthorized mirror fallbacks are disabled. A missing public
+                # copy remains unavailable; never bypass publisher access controls.
 
                 # 7. arXiv (rate-limited + retried — arxiv.org 429s hard under batch concurrency)
                 if arxiv_id:
@@ -1515,23 +1518,11 @@ class PDFDownloader:
                         if _ok(data, "gs_link"):
                             return cached
 
-                # 9. curl + socks5 + Chrome cookies (for IEEE/Springer/ScienceDirect)
-                # httpx can't use socks5h, but curl can — bypasses Cloudflare
-                if paper_link and "scholar.google" not in paper_link:
-                    data = await self._curl_publisher_download(paper_link)
-                    if _ok(data, self._publisher_label(paper_link)):
-                        return cached
-                    if data is None:
-                        PDFDownloader._record_failure(paper, "publisher_curl",
-                                                      reason="curl_no_pdf",
-                                                      url=paper_link[:120])
-
-                # 10. DOI landing with cookie (via curl if socks available)
+                # Legacy anti-bot/proxy fallbacks are not part of the authorized
+                # acquisition path. Use normal public/authorized HTTP access only.
+                # 10. DOI landing via normal HTTP (no anti-bot fallback).
                 if doi:
                     doi_url = f"https://doi.org/{doi}"
-                    data = await self._curl_publisher_download(doi_url)
-                    if _ok(data, self._publisher_label(doi_url)):
-                        return cached
                     cookies = _get_cookies_for_url(doi_url)
                     data = await self._try_url(client, doi_url, cookies,
                                                paper=paper, stage="doi")
@@ -1590,39 +1581,9 @@ class PDFDownloader:
         _pub_from_doi = _publisher_from_doi(doi)
         _is_publisher_paper = (_pub_from_link != "unknown" or _pub_from_doi != "unknown")
 
-        # 15. old-v2 slow fallback: ScraperAPI publisher download.
-        if _is_publisher_paper and self._scraper_keys:
-            if paper_link and "scholar.google" not in paper_link:
-                source = f"scraper_{_pub_from_link if _pub_from_link != 'unknown' else _pub_from_doi}"
-                data = await self._scraper_publisher_download(paper_link, doi, log=log)
-                if _ok(data, source):
-                    return cached
-                if data is None:
-                    PDFDownloader._record_failure(paper, "scraper_publisher",
-                                                  reason="no_pdf_from_paper_link",
-                                                  url=paper_link[:120])
-
-            if doi and not (paper_link and _pub_from_link != "unknown"):
-                doi_url = f"https://doi.org/{doi}"
-                source = f"scraper_{_pub_from_doi if _pub_from_doi != 'unknown' else 'publisher'}"
-                data = await self._scraper_publisher_download(doi_url, doi, log=log)
-                if _ok(data, source):
-                    return cached
-                if data is None:
-                    PDFDownloader._record_failure(paper, "scraper_publisher",
-                                                  reason="no_pdf_from_doi",
-                                                  url=doi_url[:120])
-
-        # 16. old-v2 slow fallback: render non-publisher pages with ScraperAPI.
-        if (paper_link and "scholar.google" not in paper_link
-                and not _is_publisher_paper and self._scraper_keys):
-            data = await self._smart_scraper_download(paper_link)
-            if _ok(data, "scraper_smart"):
-                return cached
-            if data is None:
-                PDFDownloader._record_failure(paper, "scraper_smart",
-                                              reason="no_pdf_from_rendered_page",
-                                              url=paper_link[:120])
+        if self._scraper_keys:
+            PDFDownloader._record_failure(paper, "access_policy",
+                                          reason="automated_access_control_fallback_disabled")
 
         return None
 
