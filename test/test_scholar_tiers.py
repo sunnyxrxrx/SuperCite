@@ -1,0 +1,220 @@
+"""离线测试：学者层级口径、结构多样性度量与核验集成。"""
+import asyncio
+import json
+from types import SimpleNamespace
+
+from citationclaw.core import scholar_tiers as st
+from citationclaw.core.scholar_investigation import (
+    attach, audit_profiles, select, select_expansion,
+)
+from citationclaw.core.scholar_verification import assess, verify
+from test_scholar_verification import ANSWER, EMPTY, RULES, SOURCE, samples
+
+
+def test_canonical_title_and_tier_mapping():
+    assert st.canonical_title("Fellow of the IEEE") == "IEEE Fellow"
+    assert st.canonical_title("IEEE Fellow") == "IEEE Fellow"
+    assert st.canonical_title("Member of the National Academy of Engineering") == "NAE Member"
+    assert st.canonical_title("杰青") == "国家杰出青年科学基金"
+    assert st.canonical_title("Senior Member of IEEE") is None
+    assert st.canonical_title("Best Paper Award") is None
+    assert st.tier_of("Fellow of the IEEE") == "Fellow"
+    assert st.tier_of("中国科学院院士") == "两院院士"
+    assert st.tier_of("NAE Member") == "其他院士"
+    assert st.tier_of("Turing Award") == "重大奖项"
+    assert st.tier_of("国家杰出青年科学基金") == "国家级人才"
+    assert st.tier_of("Chief Scientist") == "知名机构核心"
+    assert st.tier_of("University President") == "大学领导层"
+
+
+def test_classify_titles_prefers_highest_tier():
+    assert st.classify_titles(["AAAI Fellow (2022)", "ACM Fellow"]) == "Fellow"
+    assert st.classify_titles(["IEEE Fellow", "中国科学院院士"]) == "两院院士"
+    assert st.classify_titles("ACM Fellow (2020) / IEEE Fellow") == "Fellow"
+    assert st.classify_titles(["Professor", "Senior Member of IEEE"]) == st.UNRANKED
+    assert st.classify_titles([]) == st.UNRANKED
+
+
+def test_diversity_verdicts_and_focus_hint():
+    assert st.diversity([])["verdict"] == "empty"
+    assert st.diversity(["Fellow"])["verdict"] == "insufficient"
+    single = st.diversity(["Fellow", "Fellow", "Fellow"])
+    assert single["verdict"] == "single_tier" and single["dominant_share"] == 1.0
+    assert single["counts"] == {"Fellow": 3}
+    dominated = st.diversity(["Fellow", "Fellow", "Fellow", "两院院士"], 0.75)
+    assert dominated["verdict"] == "dominated" and dominated["dominant_share"] == 0.75
+    mixed = st.diversity(["Fellow", "Fellow", "两院院士"], 0.75)
+    assert mixed["verdict"] == "diverse" and mixed["distinct"] == 2
+    hint = st.focus_hint(single)
+    assert "两院院士" in hint and "重大奖项" in hint and "Fellow：" not in hint
+
+
+def test_alias_honor_is_canonicalised_and_tiered():
+    candidate, = select(*samples(), True, EMPTY)
+    url = "https://www.ieee.org/fellows/bob"
+    source = dict(url=url, title="IEEE Fellows",
+                  snippet="IEEE Fellow Bob Jones, Old University, elected Fellow of the IEEE in 2021.")
+    answer = dict(identity="verified", identity_reason="姓名及单位一致",
+                  honors=[dict(title="Fellow of the IEEE", status="verified", year=2021, reason="学会官网")],
+                  sources=[{"for": "Fellow of the IEEE", "url": url}])
+    result = assess(candidate, answer, {url: source}, RULES)
+    assert result["verification_status"] == "verified"
+    assert result["honors"][0]["title"] == "IEEE Fellow"
+    assert result["honors"][0]["tier"] == "Fellow"
+
+
+def test_position_tier_honor_requires_reputed_institution():
+    candidate, = select(*samples(), True, EMPTY)
+    common = dict(identity="verified", identity_reason="姓名及单位一致",
+                  honors=[dict(title="Chief Scientist", status="verified", year=None, reason="官网简历")])
+    plain = "https://www.smallco.example/profile"
+    plain_source = dict(url=plain, title="Bob Jones",
+                        snippet="Bob Jones (Old University) is Chief Scientist at SmallCo.")
+    bad = assess(candidate, dict(common, sources=[{"for": "Chief Scientist", "url": plain}]),
+                 {plain: plain_source}, RULES)
+    assert bad["honors"] and bad["honors"][0]["status"] == "pending"
+    assert bad["verification_status"] != "verified"
+
+    good = "https://www.xiaomi.com/team/bob"
+    good_source = dict(url=good, title="Bob Jones",
+                       snippet="Bob Jones (Old University) is Chief Scientist at Xiaomi.")
+    ok = assess(candidate, dict(common, sources=[{"for": "Chief Scientist", "url": good}]),
+                {good: good_source}, RULES)
+    assert ok["verification_status"] == "verified"
+    assert ok["honors"][0]["tier"] == "知名机构核心"
+
+
+def test_focus_is_passed_to_verification_prompt():
+    candidate, = select(*samples(), True, EMPTY)
+    cfg = SimpleNamespace(openai_model="deepseek-flash", openai_base_url="https://api.deepseek.com")
+    audit, seen = [], []
+
+    async def create(**kwargs):
+        seen.append(kwargs["messages"][0]["content"])
+        calls = [{"calls": [dict(action={"queries": ["Bob"]}, sources=[SOURCE])]}]
+        return SimpleNamespace(usage=None, choices=[SimpleNamespace(message=SimpleNamespace(
+            content=json.dumps(ANSWER), server_tool_calls=calls))])
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    asyncio.run(verify(candidate, client, cfg, audit, focus="重点核查：两院院士"))
+    assert "重点核查：两院院士" in seen[0]
+
+
+def test_select_expansion_uses_uninvestigated_reputed_authors():
+    records, rows = samples()
+    first = select(records, rows, True, EMPTY)
+    assert select_expansion(records, rows, {c["key"] for c in first}, True) == []
+    records[0]["metadata"]["authors"].append(
+        {"name": "Wei Zhang", "affiliation": "Tsinghua University", "h_index": 30,
+         "country": "China", "openalex_id": "A9"})
+    extra = select_expansion(records, rows, {c["key"] for c in first}, True, min_h=20)
+    assert [c["name"] for c in extra] == ["Wei Zhang"]
+    assert extra[0]["reasons"] == ["结构补查候选"]
+    assert extra[0]["key"] not in {c["key"] for c in first}
+    assert not select_expansion(records, rows, {c["key"] for c in first}, True, min_h=40)
+
+
+def test_audit_downgrades_unbacked_verification():
+    good = dict(verification_status="verified",
+                honors=[dict(title="IEEE Fellow", status="verified", tier="Fellow", evidence=[{"url": "u"}])])
+    bad = dict(verification_status="verified",
+               honors=[dict(title="IEEE Fellow", status="verified", tier="Fellow", evidence=[])])
+    stats = audit_profiles([good, bad])
+    assert stats == {"checked": 2, "downgraded": 1}
+    assert good["verification_status"] == "verified"
+    assert bad["verification_status"] == "pending"
+
+
+def test_attach_exposes_tier_for_dashboard():
+    records, rows = samples()
+    only, = select(records, rows, True, EMPTY)
+    profile = {**only, **assess(only, ANSWER, {SOURCE["url"]: SOURCE}, RULES)}
+    attach(rows, records, [profile])
+    scholar = rows[1]["Formated Renowned Scholar"][0]
+    assert scholar["tier"] == "Fellow"
+    assert "ACM Fellow" in scholar["titles"]
+
+
+def test_alias_bridge_accepts_same_site_evidence_with_fabricated_url():
+    candidate = dict(key="k1", name="Yao Yao", affiliation="Nanjing University",
+                     affiliations=["Nanjing University"], orcid=None,
+                     paper="Hallo: Hierarchical Audio-Driven Visual Synthesis", matches=[])
+    tool_url = "https://njusz.nju.edu.cn/b7/9c/c53016a636828/page.htm"
+    source = dict(url=tool_url, title="姚遥",
+                  snippet="姚遥 Yao Yao 智能科学与技术学院准聘副教授，南京大学。2022年入选优秀青年科学基金。")
+    answer = dict(identity="verified", identity_reason="姓名、单位一致", name_aliases=["姚遥"],
+                  honors=[dict(title="优秀青年科学基金", status="verified", year=2022, reason="个人主页")],
+                  sources=[{"for": "优秀青年科学基金", "url": "https://www.nju.edu.cn/yaoyao"}])
+    result = assess(candidate, answer, {tool_url: source}, RULES)
+    assert result["verification_status"] == "verified"
+    assert result["honors"][0]["tier"] == "国家级人才"
+    assert result["honors"][0]["year"] == 2022
+
+
+def test_evidence_on_unrelated_site_is_rejected():
+    candidate = dict(key="k1", name="Yao Yao", affiliation="Nanjing University",
+                     affiliations=["Nanjing University"], orcid=None,
+                     paper="Hallo: Hierarchical Audio-Driven Visual Synthesis", matches=[])
+    tool_url = "https://www.tsinghua.edu.cn/teacher/yaoyao"
+    source = dict(url=tool_url, title="Yao Yao",
+                  snippet="Yao Yao, Tsinghua University, 优秀青年科学基金获得者。")
+    answer = dict(identity="verified", identity_reason="姓名一致", name_aliases=[],
+                  honors=[dict(title="优秀青年科学基金", status="verified", year=None, reason="个人主页")],
+                  sources=[{"for": "优秀青年科学基金", "url": "https://www.nju.edu.cn/yaoyao"}])
+    result = assess(candidate, answer, {tool_url: source}, RULES)
+    assert result["verification_status"] != "verified"
+
+
+def test_hyphenated_name_and_multi_affiliation_identity():
+    candidate = dict(key="k2", name="Xiangyang Li", affiliation="ModelBest Inc",
+                     affiliations=["ModelBest Inc", "University of Science and Technology of China"],
+                     orcid=None, paper="NaturalSpeech 3: Zero-Shot Speech Synthesis", matches=[])
+    url = "https://fusep.ustc.edu.cn/2025/01/15/xiangyang-li"
+    source = dict(url=url, title="Xiangyang Li",
+                  snippet="Professor Xiang-Yang Li is a full professor at the University of Science and "
+                          "Technology of China (USTC). He has been honored with ACM Fellow and IEEE Fellow.")
+    answer = dict(identity="verified", identity_reason="姓名单位一致", name_aliases=[],
+                  honors=[dict(title="ACM Fellow", status="verified", year=None, reason="主页")],
+                  sources=[{"for": "ACM Fellow", "url": url}])
+    result = assess(candidate, answer, {url: source}, RULES)
+    assert result["verification_status"] == "verified"
+    assert result["honors"][0]["tier"] == "Fellow"
+
+
+def test_orcid_record_anchors_identity_for_official_evidence():
+    candidate = dict(key="k3", name="Zhiyuan Liu", affiliation="ModelBest Inc",
+                     affiliations=["ModelBest Inc"], orcid="https://orcid.org/0000-0002-7709-2543",
+                     paper="VoxCPM: Tokenizer-Free TTS for Context-Aware Speech Generation", matches=[])
+    orcid_url = "https://orcid.org/0000-0002-7709-2543"
+    tsinghua_url = "https://www.cs.tsinghua.edu.cn/csen/info/1312/4659.htm"
+    sources = {
+        orcid_url: dict(url=orcid_url, title="Zhiyuan Liu (0000-0002-7709-2543)",
+                        snippet="Zhiyuan Liu. Employment: Tsinghua University, Department of Computer Science."),
+        tsinghua_url: dict(url=tsinghua_url, title="Zhiyuan Liu",
+                           snippet="Zhiyuan Liu, Professor, Department of Computer Science and Technology, "
+                                   "Tsinghua University. 国家杰出青年科学基金获得者。"),
+    }
+    answer = dict(identity="verified", identity_reason="ORCID 与清华主页一致", name_aliases=[],
+                  honors=[dict(title="国家杰出青年科学基金", status="verified", year=None, reason="清华主页")],
+                  sources=[{"for": "国家杰出青年科学基金", "url": tsinghua_url}])
+    result = assess(candidate, answer, sources, RULES)
+    assert result["verification_status"] == "verified"
+    assert result["honors"][0]["tier"] == "国家级人才"
+
+
+def test_expansion_prefers_academic_candidates():
+    records, rows = samples()
+    first = select(records, rows, True, EMPTY)
+    records[0]["metadata"]["authors"].extend([
+        {"name": "Wei Zhang", "affiliation": "Adobe Research", "h_index": 35,
+         "country": "USA", "openalex_id": "A8"},
+        {"name": "Li Ming", "affiliation": "Tsinghua University", "h_index": 25,
+         "country": "China", "openalex_id": "A9"},
+    ])
+    extra = select_expansion(records, rows, {c["key"] for c in first}, True, limit=1, min_h=20)
+    assert [c["name"] for c in extra] == ["Li Ming"]
+    assert extra[0]["affiliations"] == ["Tsinghua University"]
+    assert st.institution_kind("Nanjing University") == "academic"
+    assert st.institution_kind("Institute of Computing Technology, Chinese Academy of Sciences") == "academic"
+    assert st.institution_kind("Speech Team, Tongyi Lab, Alibaba Group") == "company"
+    assert "南京大学" in st.institution_variants("Nanjing University")

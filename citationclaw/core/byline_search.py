@@ -86,34 +86,53 @@ async def screen(works, direction, config, cache):
     prompt = PROMPT + direction
     semaphore = asyncio.Semaphore(3)
 
+    def valid(labels, size):
+        return (isinstance(labels, list) and len(labels) == size
+                and all(type(x) is int and x in (0, 1, 2) for x in labels))
+
     async def batch(group, second):
         rows = [[w["title"], w["primary_topic"]] + ([w["abstract"][:2200]] if second else [])
                 for w in group]
-        payload = json.dumps(rows, ensure_ascii=False)
+        payload = json.dumps(rows, ensure_ascii=False) + f"\n共 {len(group)} 篇，必须输出 {len(group)} 个整数。"
         digest = hashlib.sha256(json.dumps([model, prompt, rows]).encode()).hexdigest()
         path = cache / (digest + ".json")
-        for attempt in range(2):
-            try:
-                if not attempt and path.exists():
-                    labels = json.loads(path.read_text(encoding="utf8"))
-                else:
-                    async with semaphore:
-                        result = await client.chat.completions.create(
-                            model=model, temperature=0, max_tokens=400, response_format={"type": "json_object"},
-                            messages=[{"role": "system", "content": prompt}, {"role": "user", "content": payload}],
-                            **deepseek_request_options(str(client.base_url), model))
-                    labels = json.loads(result.choices[0].message.content)["labels"]
-                if (not isinstance(labels, list) or len(labels) != len(group)
-                        or any(type(x) is not int or x not in (0, 1, 2) for x in labels)):
-                    raise ValueError("invalid labels")
-                break
-            except Exception as exc:
-                if attempt:
-                    raise RuntimeError(f"方向分类失败（{type(exc).__name__}），请检查模型配置后重试。") from None
-        path.write_text(json.dumps(labels), encoding="utf8")
-        for w, label in zip(group, labels):
-            w["direction_second" if second else "direction_first"] = label
-            w["direction_label"] = label
+        split_mark = cache / (digest + ".split")
+        labels, reason = None, ""
+        # 模型偶尔会把相邻近似题目合并、少给标签，整批就作废；拆小重试比放弃更稳。
+        if not (len(group) > 1 and split_mark.exists()):
+            for attempt in range(2):
+                try:
+                    if not attempt and path.exists():
+                        candidate = json.loads(path.read_text(encoding="utf8"))
+                    else:
+                        async with semaphore:
+                            result = await client.chat.completions.create(
+                                model=model, temperature=0, max_tokens=400,
+                                response_format={"type": "json_object"},
+                                messages=[{"role": "system", "content": prompt},
+                                          {"role": "user", "content": payload}],
+                                **deepseek_request_options(str(client.base_url), model))
+                        candidate = json.loads(result.choices[0].message.content)["labels"]
+                    if valid(candidate, len(group)):
+                        labels = candidate
+                        break
+                    got = len(candidate) if isinstance(candidate, list) else "非数组"
+                    reason = f"标签数 {got}/{len(group)} 不符"
+                    break  # 同一批重复请求不会改变条数，直接拆小
+                except Exception as exc:
+                    reason = f"{type(exc).__name__}: {str(exc)[:120]}"
+            if labels is not None:
+                path.write_text(json.dumps(labels), encoding="utf8")
+                for w, label in zip(group, labels):
+                    w["direction_second" if second else "direction_first"] = label
+                    w["direction_label"] = label
+                return
+        if len(group) == 1:
+            raise RuntimeError(f"方向分类失败（{reason or '拆分重试仍未对齐'}），请检查模型配置后重试。")
+        split_mark.write_text(json.dumps({"size": len(group)}), encoding="utf8")
+        mid = len(group) // 2
+        print(f"{len(group)} 篇一批返回{reason or '异常'}，拆成 {mid}+{len(group) - mid} 重试", flush=True)
+        await asyncio.gather(batch(group[:mid], second), batch(group[mid:], second))
 
     async with AsyncOpenAI(api_key=config.openai_api_key, base_url=config.openai_base_url,
                            http_client=make_async_client(timeout=60), max_retries=1) as client:
@@ -121,23 +140,3 @@ async def screen(works, direction, config, cache):
             todo = [w for w in works if not second or (w["direction_first"] == 1 and w["abstract"].strip())]
             print(f"{'摘要复核' if second else '标题与主题初筛'} {len(todo)} 篇。", flush=True)
             await asyncio.gather(*(batch(todo[i:i+size], second) for i in range(0, len(todo), size)))
-
-
-async def discover_scholar(config, author_id, top_n, name="", institution="", direction=""):
-    from .openalex_client import OpenAlexClient
-    catalog = OpenAlexClient(api_key=config.openalex_api_key)
-    try:
-        if author_id:
-            author, works = await catalog.get_author_work_candidates(author_id, top_n)
-            works = [catalog._parse_work(w) for w in works]
-            name = author.get("display_name") or author_id
-            identity = {"authorId": author_id, "name": name, "source": "openalex", "url": author["id"],
-                        "orcid": author.get("orcid"), "identity_status": "openalex_candidates_for_investigation"}
-        else:
-            inst = await institution_id(catalog, institution)
-            works = await find_works(catalog, name, inst)
-            identity = {"name": name, "source": "openalex", "institution_id": inst,
-                        "direction": direction, "identity_status": "byline_candidates"}
-    finally:
-        await catalog.close()
-    return identity, works

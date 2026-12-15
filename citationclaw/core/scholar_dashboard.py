@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 from .citation_identity import document_key, relation_key
+from . import scholar_tiers
 from .verification_report import text, links
 
 
@@ -84,8 +85,13 @@ def relation(i, row, work, people, group):
 
 def bars(title, values, order=False):
     counts = Counter(str(x or "未知") for x in values)
-    pairs = sorted(counts.items()) if order else counts.most_common()
-    entries = "".join(f'<div class="bar"><span>{text(k)}</span><meter max="{max(counts.values())}" value="{v}"></meter><b>{v}</b></div>'
+    if isinstance(order, (list, tuple)):
+        pairs = [(k, counts[k]) for k in order if counts[k]]
+        pairs += sorted((k, v) for k, v in counts.items() if k not in order)
+    else:
+        pairs = sorted(counts.items()) if order else counts.most_common()
+    peak = max(counts.values(), default=1)
+    entries = "".join(f'<div class="bar"><span>{text(k)}</span><meter max="{peak}" value="{v}"></meter><b>{v}</b></div>'
                       for k, v in pairs)
     return f'<section class="box"><h3>{title}</h3>{entries or "暂无记录"}</section>'
 
@@ -177,11 +183,14 @@ def render_report(records, works, downloads=None):
         graph = (f'<div id="graph"><div>{"".join(edges)}</div>'
                  f'<svg aria-hidden="true"></svg><div>{nodes}</div></div>')
     scholars = []
+    scholar_tiers_seen = []
     for key, s in profiles.items():
         subset = by_person[key]
         titles = "、".join(map(short, dict.fromkeys(r["Citing_Paper"] for r in subset)))
+        tier = s.get("tier") or scholar_tiers.classify_titles(honors(s))
+        scholar_tiers_seen.append(tier)
         scholars.append(f"""<details class="box" id="person-{people[key]}"><summary>
-        <small>{text(s['titles'])}</small><h3>{text(s['name'])}</h3>{text(s.get('institution'))}
+        <small>{text(tier)} · {text(s['titles'])}</small><h3>{text(s['name'])}</h3>{text(s.get('institution'))}
         <p>参与 {len(unique(subset))} 篇施引论文 · {titles}</p></summary>
         <p>{text(s.get('identity_reason'))}</p>{links(s.get('identity_urls') or [], '身份来源')}
         {links((s.get('source_urls') or '').split(' / '), '荣誉来源')}
@@ -214,6 +223,7 @@ def render_report(records, works, downloads=None):
     charts = "".join([
         bars("发表年份 · 篇", [r.get("Paper_Year") for r in papers], True),
         bars("第一作者所在国家或地区 · 篇", [r.get("First_Author_Country") for r in papers]),
+        bars("学者层级分布 · 人（按最高层级计）", scholar_tiers_seen, order=list(scholar_tiers.TIER_ORDER)),
         bars("学者荣誉 · 人（可重复计入不同荣誉）", [t for s in profiles.values() for t in set(honors(s))]),
         bars("第一作者机构 · 篇", [r.get("First_Author_Institution") for r in papers]),
     ])

@@ -76,9 +76,69 @@ pre_filter:
 
 verification:
   accepted_titles: [IEEE Fellow, ACM Fellow, ACL Fellow, AAAI Fellow, ISCA Fellow, IAPR Fellow,
-    AAAS Fellow, APS Fellow, IET Fellow, IFAC Fellow, ASME Fellow, 中国科学院院士, 中国工程院院士,
-    NAE Member, NAS Member, Fellow of the Royal Society, 欧洲科学院院士, Turing Award,
-    Nobel Prize, Fields Medal, 国家杰出青年科学基金, 长江学者特聘教授]
+    AAAS Fellow, APS Fellow, IET Fellow, IFAC Fellow, ASME Fellow, RSC Fellow, ACS Fellow,
+    中国科学院院士, 中国工程院院士, 两院院士,
+    NAE Member, NAS Member, Fellow of the Royal Society, 欧洲科学院院士,
+    英国皇家工程院院士, 澳大利亚技术科学与工程院院士, 加拿大皇家学会会士,
+    Turing Award, Nobel Prize, Fields Medal, Wolf Prize, 国家最高科学技术奖,
+    国家自然科学奖, 国家技术发明奖, 国家科学技术进步奖,
+    国家杰出青年科学基金, 优秀青年科学基金, 长江学者特聘教授, 万人计划,
+    Chief Scientist, Lab Director, VP of Research, Distinguished Scientist,
+    University President, Dean]
+  # 唯一真源：规范荣誉名 → 声望层级（从高到低）。层级只由已核验的荣誉决定。
+  honor_catalog:
+    两院院士: [中国科学院院士, 中国工程院院士, 两院院士]
+    其他院士: [NAE Member, NAS Member, Fellow of the Royal Society, 欧洲科学院院士,
+      英国皇家工程院院士, 澳大利亚技术科学与工程院院士, 加拿大皇家学会会士]
+    重大奖项: [Turing Award, Nobel Prize, Fields Medal, Wolf Prize, 国家最高科学技术奖,
+      国家自然科学奖, 国家技术发明奖, 国家科学技术进步奖]
+    Fellow: [IEEE Fellow, ACM Fellow, ACL Fellow, AAAI Fellow, ISCA Fellow, IAPR Fellow,
+      AAAS Fellow, APS Fellow, IET Fellow, IFAC Fellow, ASME Fellow, RSC Fellow, ACS Fellow]
+    国家级人才: [国家杰出青年科学基金, 优秀青年科学基金, 长江学者特聘教授, 万人计划]
+    知名机构核心: [Chief Scientist, Lab Director, VP of Research, Distinguished Scientist]
+    大学领导层: [University President, Dean]
+  # 模型常写出的别名 → 规范名；只白名单，不模糊匹配。
+  honor_aliases:
+    "Fellow of the IEEE": IEEE Fellow
+    "Fellow of the ACM": ACM Fellow
+    "Fellow of the Association for Computing Machinery": ACM Fellow
+    "Fellow of the Association for Computational Linguistics": ACL Fellow
+    "Fellow of the Association for the Advancement of Artificial Intelligence": AAAI Fellow
+    "Fellow of the International Speech Communication Association": ISCA Fellow
+    "Member of the National Academy of Engineering": NAE Member
+    "National Academy of Engineering Member": NAE Member
+    "Member of the National Academy of Sciences": NAS Member
+    "National Academy of Sciences Member": NAS Member
+    "Fellow of the Royal Society": Fellow of the Royal Society
+    "Member of Academia Europaea": 欧洲科学院院士
+    "Academia Europaea Member": 欧洲科学院院士
+    "Fellow of the Royal Academy of Engineering": 英国皇家工程院院士
+    "Fellow of the Australian Academy of Technology and Engineering": 澳大利亚技术科学与工程院院士
+    "Fellow of the Australian Academy of Science": 澳大利亚技术科学与工程院院士
+    "Fellow of the Royal Society of Canada": 加拿大皇家学会会士
+    # 规范名 → 证据文本里可能出现的别名
+    国家杰出青年基金: 国家杰出青年科学基金
+    国家杰出青年科学基金获得者: 国家杰出青年科学基金
+    杰出青年基金: 国家杰出青年科学基金
+    国家杰青: 国家杰出青年科学基金
+    杰青: 国家杰出青年科学基金
+    优秀青年基金: 优秀青年科学基金
+    优秀青年科学基金获得者: 优秀青年科学基金
+    国家优青: 优秀青年科学基金
+    优青: 优秀青年科学基金
+    长江学者: 长江学者特聘教授
+    图灵奖: Turing Award
+    诺贝尔奖: Nobel Prize
+    菲尔兹奖: Fields Medal
+    沃尔夫奖: Wolf Prize
+    国家最高科技奖: 国家最高科学技术奖
+    国家科技进步奖: 国家科学技术进步奖
+  # 结构多样性补查的开关与预算
+  diversity:
+    enabled: true
+    dominance_threshold: 0.75
+    min_h_index: 20
+    max_extra_candidates: 12
   profile_hosts: [edu, edu.cn, edu.hk, edu.sg, ac.uk, ac.jp, ac.kr, edu.au, ac.cn,
     microsoft.com, research.google, ai.meta.com, about.meta.com, xiaomi.com, alibaba.com,
     nvidia.com, nus.edu.sg, ntu.edu.sg, ethz.ch, epfl.ch, tum.de, uni-augsburg.de,

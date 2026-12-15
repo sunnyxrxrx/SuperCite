@@ -3,6 +3,8 @@ import pandas as pd
 from pathlib import Path
 from typing import Callable
 
+from . import scholar_tiers
+
 
 def _is_truthy(val):
     """Parse a value that may be bool, str, or other type into a boolean."""
@@ -26,48 +28,17 @@ class ResultExporter:
     def highlight_renowned_scholar(self, flattened, renowned_scholar_excel_outputs):
         ## 标记学者
         def tag_scholar(df):
-            """Tag scholar level based on Title/Job fields.
+            """Tag scholar tier via the shared taxonomy (see scholar_tiers.py)."""
 
-            Supports both Chinese and international scholar categories.
-            """
             for idx, row in df.iterrows():
                 if row.get('IdentityStatus') == 'pending':
                     df.at[idx, '两院院士/其他院士/Fellow'] = '待核验'
                     continue
-                title = str(row.get('Title', '') or '')
+                titles = str(row.get('Title', '') or '')
                 job = str(row.get('Job', '') or '')
-                combined = f"{title} {job}".lower()
-                tag = '未达判定标准'
-                # 院士级别（最高优先级）
-                if any(k in combined for k in ['中国科学院院士', '中国工程院院士', '两院院士']):
-                    tag = '院士'
-                elif any(k in combined for k in ['院士', 'academician', 'nae', 'nas member',
-                         'national academy', 'fellow of the royal society', 'frs', '欧洲科学院']):
-                    tag = '其他院士'
-                # 重大奖项
-                elif any(k in combined for k in ['turing', '图灵', 'nobel', '诺贝尔', 'fields medal',
-                         '国家最高科学技术奖', '国家科技进步', '国家自然科学奖', '国家技术发明奖',
-                         'wolf prize', '沃尔夫奖', 'abel prize', '阿贝尔奖']):
-                    tag = '重大奖项'
-                # Fellow
-                elif any(k in combined for k in [
-                    'ieee fellow', 'acm fellow', 'acl fellow', 'aaai fellow',
-                    'aps fellow', 'rsc fellow', 'acs fellow',
-                    'ifac fellow', 'asme fellow', 'aaas fellow',
-                    'iapr fellow', 'isca fellow', 'incose fellow',
-                    'iet fellow', 'aaia fellow']):
-                    tag = 'Fellow'
-                # 国家级人才
-                elif any(k in combined for k in ['杰青', '长江', '优青', '万人计划']):
-                    tag = '国家级人才'
-                # 知名机构核心
-                elif any(k in combined for k in ['chief scientist', '首席科学家',
-                         'vp of research', '研究副总裁', 'lab director', '实验室主任',
-                         'distinguished scientist']):
-                    tag = '知名机构核心'
-                # 大学领导层
-                elif any(k in combined for k in ['校长', '院长', 'president', 'dean']):
-                    tag = '大学领导层'
+                tag = scholar_tiers.classify_titles([t for t in titles.split('/') if t.strip()])
+                if tag == scholar_tiers.UNRANKED and job.strip():
+                    tag = scholar_tiers.classify_position(job, str(row.get('Institution', '') or ''))
                 df.at[idx, '两院院士/其他院士/Fellow'] = tag
             return df
 
@@ -111,9 +82,8 @@ class ResultExporter:
             selected_df = scholar_df.copy()
         else:
             scholar_df = tag_scholar(scholar_df)
-            # Top-tier: only 院士/其他院士/Fellow/重大奖项 (not 国家级人才/知名机构核心/大学领导层)
-            _top_tiers = {'院士', '其他院士', 'Fellow', '重大奖项'}
-            selected_df = scholar_df[scholar_df['两院院士/其他院士/Fellow'].isin(_top_tiers)].reset_index(drop=True)
+            # Top-tier: only 两院院士/其他院士/重大奖项/Fellow (not 国家级人才/知名机构核心/大学领导层)
+            selected_df = scholar_df[scholar_df['两院院士/其他院士/Fellow'].isin(scholar_tiers.TOP_TIERS)].reset_index(drop=True)
 
         scholar_df.to_excel(renowned_scholar_excel_outputs[0], sheet_name='All Renowned scholars', index=False)
         selected_df.to_excel(renowned_scholar_excel_outputs[1], sheet_name='Top-tier scholars', index=False)
