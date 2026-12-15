@@ -50,5 +50,8 @@ run_benchmark_baseline.py
 # Office temp files
 ~$*
 
-test/
+test/*
+!test/test_goal_evidence.py
+!test/test_work_schedule.py
+!test/test_structured_fulltext.py
 model/

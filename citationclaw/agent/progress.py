@@ -33,8 +33,13 @@ def feedback(t, before, name, result, status, memory):
         if excluded:
             change["excluded"] = excluded
     if after["queue"] != before["queue"]:
-        change["queue_added"] = [k for k in t.queue if k not in before["queue"]]
-        change["queue_removed"] = [k for k in before["queue"] if k not in t.queue]
+        before_queue, after_queue = set(before["queue"]), set(t.queue)
+        added = [k for k in t.queue if k not in before_queue]
+        removed = [k for k in before["queue"] if k not in after_queue]
+        if getattr(t, "schedule", None):
+            change.update(queue_added_count=len(added), queue_removed_count=len(removed))
+            added, removed = added[:10], removed[:10]
+        change.update(queue_added=added, queue_removed=removed)
         change["order_changed"] = True
     if name == "verify_scholars":
         change["verification"] = dict(Counter(result.values()))

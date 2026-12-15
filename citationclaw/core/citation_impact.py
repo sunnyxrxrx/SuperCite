@@ -109,11 +109,15 @@ def check_attribution(row):
         if pair and authors and re.search(rf"\b{re.escape(key[0])}\b", authors, re.I) and not re.search(
                 rf"\b{re.escape(pair[1])}\b", authors, re.I):
             reason = "双作者标记与书目候选不一致，需核对归属"
-    grouped = re.search(r"\[\s*\d+\s*[,;–-]\s*\d+|(?:et al\.,? \d{4};)", x["sentence"])
-    if grouped and (d["impact"] == "强" or d["sentiment"] == "正面"):
+    grouped = x.get("joint_citation") or re.search(
+        r"\[\s*\d+\s*[,;–-]\s*\d+|\[\d+\]\s*(?:[,;–-]\s*)?\[\d+\]|(?:et al\.,? \d{4};)",
+        x["sentence"],
+    )
+    if grouped and (d["impact"] == "强" or d["sentiment"] == "正面"
+                    or d["purpose"] in ("方法采用", "方法扩展")):
         hits = row["attempts"][-1].get("matches", [])
         if not any(not h["ambiguous"] and norm_name(h["name"]) in norm_name(x["sentence"]) for h in hits):
-            reason = "合引原句未指明目标贡献，无法单独确认强依赖或正面评价"
+            reason = "合引原句未指明目标贡献，无法单独确认采用、扩展、强依赖或正面评价"
     if not reason and not d["contribution"]:
         if d["purpose"] in ("方法采用", "方法扩展") and d["impact"] == "弱":
             reason = "缺少具体采用对象且仅有弱依赖，按技术背景处理"
@@ -164,6 +168,9 @@ async def classify(evidence, ask, citing, target, profile, abstract, *, review_r
                                                     "contribution", "reason")}
             item.update({k: x.get(k) for k in ("evidence_id", "paragraph_id", "sentence", "page", "section",
                                                "ref_entry", "citation_key", "marker_offset", "context_expanded")})
+            for key in ("source", "source_url", "source_locator", "document_id", "content_hash"):
+                if key in x:
+                    item[key] = x[key]
             results.append(item)
     return results
 

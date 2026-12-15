@@ -1,5 +1,6 @@
 """Natural-language, selection and resume entry points for the same investigation loop."""
 
+from asyncio import CancelledError
 from datetime import date, datetime
 from pathlib import Path
 
@@ -55,9 +56,16 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
             output.mkdir(parents=True)
         (output / "agent").mkdir()
         options = options or {}
-        save(output / "agent" / "input.json", dict(request=request, seed=seed, options=options))
+        save(output / "agent" / "input.json", dict(request=request, seed=seed, options=options,
+                                                   sequential=seed is None))
     print(f"调查目录 {output}", flush=True)
     folder = output / "agent"
+    if not resume:
+        sequential = seed is None
+    elif (folder / "state.json").exists():
+        sequential = load(folder / "state.json")["facts"].get("schedule") is not None
+    else:
+        sequential = origin.get("sequential", False)
     model = Model(config)
     from .timeline import Trace
 
@@ -85,6 +93,7 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
                 institution=author.get("institution_id") or "",
                 source=seed.get("citation_source", "semantic_scholar"),
                 goals=["选取代表作并核查采用、扩展及明确评价", "核验重要引用作者身份与荣誉"],
+                citation_checks={"G1": {"uses": ["方法采用", "方法扩展", "明确评价"]}},
             )
         else:
             task = await parse(model, request)
@@ -94,6 +103,8 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
                 **{k: v for k, v in options.items() if k in Task.model_fields and v is not None},
             }
         )
+        if not sequential and not task.per_target:
+            task.per_target = 100
         save(folder / "task.json", task.model_dump())
         budget.task = task
         if not seed and (task.source != "openalex" or not (task.author_id or task.institution)):
@@ -107,7 +118,7 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
         config = config.model_copy(
             update=dict(
                 citation_source=task.source,
-                max_citing_papers=task.per_target,
+                max_citing_papers=task.per_target or 0,
                 enable_citing_description=True,
                 enable_dashboard=True,
                 service_tier="full",
@@ -118,7 +129,8 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
         )
         executor = TaskExecutor(LogManager(), manager)
         executor.is_running = True
-        t = Runtime(executor, config, output, cfg, task, seed, options.get("fresh", False))
+        t = Runtime(executor, config, output, cfg, task, seed, options.get("fresh", False),
+                    sequential=sequential)
         sup = Supervisor(t, model, request)
         state = await sup.run()
         model.trace.step = "summary"
@@ -148,7 +160,7 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
         from scripts.run_scholar_pipeline import empty_outputs, add_scope_to_report
 
         if not t.rows:
-            empty_outputs(output, selection, [t.sources[k] for k in t.selected])
+            empty_outputs(output, selection, [t.sources[k] for k in t.selected if k in t.sources])
         report = output / "scholar_dashboard.html"
         manifest.update(
             status=(
@@ -168,7 +180,9 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
             citation_relations=len(t.rows),
             unique_citing_papers=t.spent,
             per_paper_max=task.per_target,
+            work_scope=state.get("work_scope"),
             stop=state["stop"],
+            stop_reason=state.get("finish", {}).get("stop_reason"),
             attempted=len(t.attempts),
             effective_reads=len(t.effective()),
             attempt_limit=task.attempt_cap,
@@ -179,6 +193,9 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
         render(t, findings, state)
         print(report, flush=True)
         return 0 if manifest["status"] == "complete" else 2
+    except CancelledError:
+        manifest.update(status="paused", message="调查已中断，可从本轮目录恢复。")
+        raise
     except Exception as exc:
         manifest.update(status="paused", error=type(exc).__name__)
         print(

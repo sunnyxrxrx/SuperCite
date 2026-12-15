@@ -48,7 +48,7 @@ class InvestigationTools:
         self.batch = 0
         self.pool = None
 
-    async def fetch_citations(self, paper, index, count=None):
+    async def fetch_citations(self, paper, index, count=None, **collection_options):
         key = work_key(paper)
         prev = self.sources.get(key)
         path = self.output / f"paper{index}_citing.jsonl"
@@ -63,12 +63,12 @@ class InvestigationTools:
             options = dict(start_cursor=prev.get("next_cursor"), start_offset=prev.get("next_offset", 0),
                            exclude_ids={index_work_id(x["metadata"]) for x in existing})
         if count:
-            limit = min(limit, count)
+            limit = min(limit, count) if limit else count
         dest = self.folder / path.name if prev else path
         result = await self.executor._run_skill(
             "phase1_citation_fetch", self.config, title=paper["title"], paper_id=index_work_id(paper),
             target_metadata=paper, planning=True, allow_partial=True, output_file=dest,
-            max_papers=limit, **options)
+            max_papers=limit, **options, **collection_options)
         if result["cancelled"]:
             raise InterruptedError("Collection cancelled")
         changed = not prev or result["collected"] > 0
@@ -83,7 +83,9 @@ class InvestigationTools:
             self.sources[key] = result
         if changed:
             self.pool = None
-        return dict(target_id=key, collected=result["collected"], issue="partial_collection" if result.get("error") else None)
+        return dict(target_id=key, collected=result["collected"],
+                    collection_stop=result.get("collection_stop"),
+                    issue="partial_collection" if result.get("error") else None)
 
     async def rank_candidates(self):
         if self.pool is None:
@@ -137,9 +139,11 @@ class InvestigationTools:
                     item["metadata"].update(pdf_url=alternate, oa_pdf_url=alternate)
                 scholars.dump_lines(path, items)
         try:
+            fulltext_options = {"prefer_structured": True} if getattr(self, "schedule", None) and not alternate else {}
             result = await self.executor.read_citation_batch(
                 files, dest, "scholar", self.config, [title for _, title in files], meta,
-                dest / "cache" if alternate else self.batch_cache, None if alternate else self.desc)
+                dest / "cache" if alternate else self.batch_cache, None if alternate else self.desc,
+                **fulltext_options)
         finally:
             await self.desc.flush()
         if not result:
@@ -165,13 +169,13 @@ class InvestigationTools:
                     issues={rid: r["location_status"] for rid, r in zip(ids, rows)
                             if not r.get("Citation_Descriptions")})
 
-    async def try_alternate(self, rid):
+    async def try_alternate(self, rid, *, preferred_url=None, excluded=()):
         from citationclaw.core.openalex_client import OpenAlexClient
 
         meta = self.records[rid]["metadata"]
-        tried = {meta.get("pdf_url"), self.rows[rid].get("pdf_url")}
-        urls = [meta.get("oa_pdf_url")]
-        if meta.get("openalex_id"):
+        tried = {meta.get("pdf_url"), self.rows[rid].get("pdf_url"), *excluded}
+        urls = [preferred_url] if preferred_url else [meta.get("oa_pdf_url")]
+        if not preferred_url and meta.get("openalex_id"):
             client = OpenAlexClient(api_key=self.config.openalex_api_key)
             try:
                 urls.extend(await client.get_public_pdf_urls(meta["openalex_id"]))
@@ -181,7 +185,8 @@ class InvestigationTools:
         if not url:
             return dict(relation_id=rid, issue="no_alternative")
         key = pair(self.rows[rid])
-        return await self.investigate_papers({key: self.choices[key]}, alternate=url)
+        result = await self.investigate_papers({key: self.choices[key]}, alternate=url)
+        return dict(result, alternate_url=url)
 
     def candidates(self):
         return scholars.select(list(self.records.values()), list(self.rows.values()), True)
@@ -222,11 +227,11 @@ class InvestigationTools:
         states = {x.get("analysis_status") for x in row["Citation_Evidence"]}
         status = next((s for s in ("analysis_failed", "insufficient_context") if s in states), "completed")
         row.update(Citation_Descriptions=judgments, Citation_Impact=impact,
-                   analysis_status=status, citing_desc_source="pdf",
+                   analysis_status=status, citing_desc_source=old.get("source", "pdf"),
                    Citing_Description=description)
         self.evidence[rid].update(contexts=row["Citation_Evidence"], paragraphs=judgments,
                                   impact=row["Citation_Impact"], analysis_status=status,
-                                  description=row["Citing_Description"], status="pdf")
+                                  description=row["Citing_Description"], status=old.get("source", "pdf"))
         return dict(relation_id=rid, evidence_ids=[eid], impact=row["Citation_Impact"])
 
     def freeze(self, choices):

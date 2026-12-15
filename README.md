@@ -11,7 +11,7 @@ git clone https://github.com/sunnyxrxrx/CitationClaw.git
 cd CitationClaw
 conda env create -f environment.yml
 conda activate citationclaw
-pip install -e ".[planning]" --index-url https://pypi.org/simple
+pip install -e ".[planning]" 
 ```
 
 首次运行前下载 SPECTER2 编码器和适配器

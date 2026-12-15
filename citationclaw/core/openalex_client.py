@@ -14,6 +14,7 @@ from citationclaw.core.citation_identity import openalex_work_id
 
 BASE_URL = "https://api.openalex.org"
 WORK_FIELDS = "id,title,doi,publication_year,cited_by_count,authorships,best_oa_location,primary_location,type,abstract_inverted_index"
+FULLTEXT_FIELDS = "locations,has_content,content_urls"
 
 
 def parse_openalex_author_id(value: str) -> str:
@@ -37,6 +38,11 @@ class OpenAlexClient:
             try:
                 response = await self._client.get(BASE_URL + path, params=query)
             except Exception as error:
+                from citationclaw.agent.budget import active
+
+                budget = active.get()
+                if budget and budget.exhausted():
+                    raise RuntimeError("调查调用预算已用尽") from None
                 raise RuntimeError(f"OpenAlex request to {path} failed ({type(error).__name__}).") from None
             if response.status_code == 200:
                 return response.json()
@@ -114,7 +120,7 @@ class OpenAlexClient:
             filters += f",publication_year:{publication_year}"
         return await self._catalog_json(
             "/works", filter=filters, cursor=cursor, per_page=limit,
-            sort="cited_by_count:desc", select=WORK_FIELDS,
+            sort="cited_by_count:desc", select=f"{WORK_FIELDS},{FULLTEXT_FIELDS}",
         )
 
     async def search_work(self, title: str) -> Optional[dict]:
@@ -195,6 +201,8 @@ class OpenAlexClient:
                 (i, word) for word, positions in (work.get("abstract_inverted_index") or {}).items()
                 for i in positions)),
             "primary_location": primary,
+            "best_oa_location": oa_loc,
+            **{field: work[field] for field in FULLTEXT_FIELDS.split(",") if field in work},
             "year": work.get("publication_year"),
             "doi": re.sub(r"^https?://(?:dx\.)?doi\.org/", "", work.get("doi") or "", flags=re.I),
             "cited_by_count": work.get("cited_by_count", 0),

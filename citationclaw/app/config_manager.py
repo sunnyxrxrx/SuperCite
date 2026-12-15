@@ -17,6 +17,7 @@ DATA_DIR = _resolve_data_dir()
 
 
 class AppConfig(BaseModel):
+    fulltext_allow_openalex_content: bool = False
     """应用配置模型"""
     citation_source: Literal["semantic_scholar", "openalex", "google_scholar"] = "semantic_scholar"
     max_citing_papers: int = Field(default=20, ge=0, description="每篇目标论文的引用上限，0=全部")

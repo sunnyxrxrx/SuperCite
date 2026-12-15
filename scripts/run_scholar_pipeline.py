@@ -42,10 +42,13 @@ def add_scope_to_report(path, selection, manifest):
     count = len(selection["selected_publications"])
     selection_scope = (f"从 {manifest['candidate_count']} 篇候选中选取 {count} 篇作品。"
                        if "candidate_count" in manifest else f"调查 {count} 篇所选作品。")
+    cap = manifest["per_paper_max"]
+    collection = (f"每篇按{sampling}采集至多 {cap} 条候选，" if cap else
+                  f"每篇按{sampling}采集施引候选，默认遍历至索引末尾，")
     paragraph.string = (
         f"目标学者为{selection['author'].get('name') or selection['author']['authorId']}。"
         f"{selection_scope}"
-        f"每篇按{sampling}采集至多 {manifest['per_paper_max']} 条候选，过滤可识别的自引后，"
+        f"{collection}过滤可识别的自引后，"
         f"实际调查 {manifest['unique_citing_papers']} 篇独立施引论文、{manifest['citation_relations']} 条关系。"
     )
     section.append(paragraph)

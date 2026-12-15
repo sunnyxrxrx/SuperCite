@@ -100,6 +100,9 @@ class Trace:
                 "fetched",
                 "remaining_papers",
                 "remaining_attempts",
+                "unattempted_papers",
+                "unprocessed_relations",
+                "work_scope",
                 "effective_reads",
                 "remaining_rounds",
                 "queue",
@@ -164,7 +167,7 @@ button:hover{background:#e9f3ed}.result{padding:9px 12px;border-left:3px solid #
 <script type="application/json" id="data">__DATA__</script>
 <script>
 const D=JSON.parse(document.querySelector('#data').textContent),nav=document.querySelector('nav'),section=document.querySelector('section')
-const names={discover_scholar:'发现作品',fetch_citations:'采集施引',inspect_candidates:'比较候选',update_queue:'调整精读队列',investigate_papers:'精读正文',review_evidence:'复核引文',verify_scholars:'核验学者',inspect_evidence:'回查证据',finish_investigation:'结束调查'}
+const names={discover_scholar:'发现作品',start_work:'开始代表作调查',close_work:'结束本篇调查',fetch_citations:'采集施引',inspect_candidates:'比较候选',update_queue:'调整精读队列',investigate_papers:'精读正文',review_evidence:'复核引文',verify_scholars:'核验学者',inspect_evidence:'回查证据',finish_investigation:'结束调查'}
 const status={ok:'完成',failed:'失败',rejected:'被拒绝',pending:'未执行',partial:'部分完成',paused:'暂停',complete:'已完成',running:'调查中 · 刷新查看'}
 function el(p,tag,text,cls){let x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;p.append(x);return x}
 const topbar=document.querySelector('#status')
@@ -201,6 +204,8 @@ for(let t of D.turns){
  if(g.verification)facts.push('已核验通过 '+(g.verification.verified||0)+' 人')
  if(r.stop)facts.push('主模型决定停止')
  if(facts.length)el(p,'p',facts.join(' · '),'result')
+ if(r.registry_promotion)line(p,'首批名录优先',r.registry_promotion.title+' · 原排名 '+r.registry_promotion.queue_rank)
+ if(t.scholar_verification)panel(p,'基于正向原文的署名作者核验',t.scholar_verification)
  if(r.excluded_self?.length)panel(p,'排除的自引 · 共同作者与匹配依据',r.excluded_self)
  if(r.items&&t.tool==='investigate_papers')for(let v of r.items)line(p,v.title,[v.location,v.impact?.primary_purpose,...(v.summary||[])].filter(Boolean).join(' · '))
  calls(p,t.decisions)

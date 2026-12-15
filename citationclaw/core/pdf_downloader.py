@@ -2249,6 +2249,7 @@ class PDFDownloader:
                             stats["success"] += 1
                     return result
                 except asyncio.TimeoutError:
+                    self._record_failure(p, "batch_timeout", reason="per_paper_deadline")
                     async with stats_lock:
                         stats["done"] += 1
                         stats["timeout"] += 1

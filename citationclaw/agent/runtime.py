@@ -1,12 +1,14 @@
 """Object-scoped operations. All writes are owned by the supervisor's run directory."""
 
 from collections import Counter
+from itertools import islice, zip_longest
 from pathlib import Path
 
 from citationclaw.app.investigation_tools import InvestigationTools, write, pair
 from citationclaw.core.investigation import rank_candidates, materialize, work_key
 from citationclaw.core.pipeline_adapter import PipelineAdapter
 from . import candidates
+from .work_schedule import WorkSchedule
 
 
 def require(condition, message):
@@ -14,8 +16,8 @@ def require(condition, message):
         raise ValueError(message)
 
 
-class Runtime(InvestigationTools):
-    def __init__(self, executor, config, output, cfg, task, seed=None, fresh=False):
+class Runtime(WorkSchedule, InvestigationTools):
+    def __init__(self, executor, config, output, cfg, task, seed=None, fresh=False, sequential=False):
         super().__init__(executor, config, output, cfg, fresh)
         self.task, self.seed = task, seed
         self.author = seed["author"] if seed else {"name": task.name}
@@ -23,6 +25,9 @@ class Runtime(InvestigationTools):
         self.reasons, self.versions, self.attempts = {}, {}, []
         self.queue = []
         self.filters = []
+        self.schedule = (dict(active=None, coverage_plan={}, closed={}, revisited=[],
+                              alternate_urls=[], alternate_relations=[], visit_lead="", no_support_batches=0)
+                         if sequential else None)
         self.refresh()
 
     def refresh(self):
@@ -72,24 +77,23 @@ class Runtime(InvestigationTools):
             if x.get("evidence_id")
         }
 
+    @staticmethod
+    def is_effective(row):
+        return not row.get("Is_Self_Citation") and any(
+            pos.get("reference_match") == "confirmed"
+            and pos.get("analysis_status") == "completed"
+            and pos.get("sentence")
+            and pos.get("evidence_id")
+            and any(
+                d.get("evidence_id") == pos["evidence_id"] and d.get("impact") != "未知"
+                for d in row.get("Citation_Descriptions") or []
+            )
+            for pos in row.get("Citation_Evidence") or []
+        )
+
     def effective(self):
         """One distinct paper with at least one confirmed, analysed non-self citation."""
-        return {
-            pair(row)[1]
-            for row in self.rows.values()
-            if not row.get("Is_Self_Citation")
-            and any(
-                pos.get("reference_match") == "confirmed"
-                and pos.get("analysis_status") == "completed"
-                and pos.get("sentence")
-                and pos.get("evidence_id")
-                and any(
-                    d.get("evidence_id") == pos["evidence_id"] and d.get("impact") != "未知"
-                    for d in row.get("Citation_Descriptions") or []
-                )
-                for pos in row.get("Citation_Evidence") or []
-            )
-        }
+        return {pair(row)[1] for row in self.rows.values() if self.is_effective(row)}
 
     def slots(self):
         return max(
@@ -125,7 +129,7 @@ class Runtime(InvestigationTools):
             if more_targets or self.edges.keys() - self.rows.keys():
                 names.append("inspect_candidates")
             if more_targets or any(
-                not src.get("complete") and src["collected"] < self.task.per_target
+                not src.get("complete") and (not self.task.per_target or src["collected"] < self.task.per_target)
                 for src in self.sources.values()
             ):
                 names.append("fetch_citations")
@@ -145,7 +149,7 @@ class Runtime(InvestigationTools):
             names.append("review_evidence")
         return names
 
-    async def fetch(self, a):
+    async def fetch(self, a, **collection_options):
         require(set(a.target_ids) <= self.works.keys(), "unknown target")
         if self.task.fetch_target_limit:
             require(
@@ -157,13 +161,14 @@ class Runtime(InvestigationTools):
         sample = {}
         for k in dict.fromkeys(a.target_ids):
             prev = self.sources.get(k)
-            if prev and (prev["complete"] or prev["collected"] >= self.task.per_target):
+            if prev and (prev["complete"] or (self.task.per_target and prev["collected"] >= self.task.per_target)):
                 if k not in self.features:
                     dirty.append(prev)
                 result.append(dict(target=k, issue="complete_or_capped"))
                 continue
             result.append(
-                await self.fetch_citations(self.works[k], list(self.works).index(k) + 1, a.limit)
+                await self.fetch_citations(self.works[k], list(self.works).index(k) + 1, a.limit,
+                                           **collection_options)
             )
             dirty.append(self.sources[k])
         if dirty:
@@ -209,12 +214,17 @@ class Runtime(InvestigationTools):
                     summary=targets[k].get("summary"),
                 )
             self.refresh()
+        by_target = {k: [] for k in a.target_ids}
+        for rid, edge in self.edges.items():
+            if edge["target_id"] in by_target and rid not in self.rows and edge["id"] not in self.attempts:
+                by_target[edge["target_id"]].append(edge)
+        preview = (edge for group in zip_longest(*by_target.values()) for edge in group if edge is not None)
         return dict(
             results=result,
             excluded_self=sample.get("excluded_self", []),
             issues=[r for r in result if r.get("issue")],
             summaries=[self.cards[k] for k in a.target_ids],
-            sample=[x for x in self.edges.values() if x["target_id"] in a.target_ids][:12],
+            sample=list(islice(preview, 12)),
         )
 
     def set_queue(self, a, check_only=False):
@@ -247,11 +257,25 @@ class Runtime(InvestigationTools):
         self.queue = list(dict.fromkeys(a.relation_ids))
         return dict(selected=self.selected, queue=self.queue)
 
-    def batch_keys(self, a):
+    def batch_keys(self, a, *, rounds=None):
         if a.alternate_relation:
             require(a.alternate_relation in self.rows, "unknown relation")
+            if self.schedule:
+                require(pair(self.rows[a.alternate_relation])[0] == self.schedule["active"],
+                        "只能换查当前代表作的引用")
+                require(a.alternate_relation in self.alternate_candidates(rounds or self.task.rounds),
+                        "没有可换版本的关系或该关系已尝试过")
             return [pair(self.rows[a.alternate_relation])]
         require(self.queue, "empty queue")
+        if self.schedule:
+            picks, _ = self.read_selection(a.count, rounds or self.task.rounds)
+            if self.schedule["no_support_batches"] >= 2:
+                edge = self.edges[self.work_room(self.queue, rounds or self.task.rounds)[0]]
+                require(a.lead.strip() and edge["relation_id"] in a.based_on,
+                        "连续两批未新增支持；如继续，须指出队首关系ID与尚未验证的具体线索")
+                require(" ".join(a.lead.casefold().split()) not in self.schedule.get("used_leads", []),
+                        "这个线索已用于继续精读，请提出不同线索或结束本篇")
+            return [self.edge(rid) for rid in picks]
         docs = list(dict.fromkeys(self.edge(r)[1] for r in self.queue))[: a.count]
         return [
             self.edge(r)
@@ -261,7 +285,16 @@ class Runtime(InvestigationTools):
             and self.edge(r) not in self.choices
         ]
 
-    async def execute(self, name, a):
+    def read_selection(self, count, rounds):
+        picks = self.work_room(self.queue, rounds)
+        require(picks, "剩余预算已为其他必查作品保留，或已无可精读候选")
+        return self.first_batch_picks(picks, count, rounds)
+
+    async def execute(self, name, a, *, batch_keys=None, rounds=None):
+        if name == "start_work":
+            return await self.start_work(a, self.task.rounds if rounds is None else rounds)
+        if name == "close_work":
+            return self.close_work(a, rounds)
         if name == "discover_scholar":
             return await candidates.discover(self, a.alias)
         if name == "inspect_candidates":
@@ -271,10 +304,17 @@ class Runtime(InvestigationTools):
         if name == "update_queue":
             return self.set_queue(a)
         if name == "investigate_papers":
-            keys = self.batch_keys(a)
+            keys = batch_keys if batch_keys is not None else self.batch_keys(a)
+            before = self.support_keys() if self.schedule else set()
             if a.alternate_relation:
                 old = self.rows[a.alternate_relation]
-                result = await self.try_alternate(a.alternate_relation)
+                url = self.review_version(a.alternate_relation) if self.schedule else None
+                result = await self.try_alternate(a.alternate_relation, preferred_url=url,
+                                                  excluded=self.schedule["alternate_urls"] if self.schedule else ())
+                if self.schedule:
+                    self.schedule["alternate_relations"].append(a.alternate_relation)
+                    if tried := result.get("alternate_url"):
+                        self.schedule["alternate_urls"].append(tried)
                 if old is self.rows[a.alternate_relation]:
                     return dict(issue="alternative_unavailable")
             else:
@@ -282,6 +322,13 @@ class Runtime(InvestigationTools):
                 self.queue = [r for r in self.queue if self.edge(r) not in self.choices]
             for rid in result["relations"]:
                 self.versions[rid] = result["batch"]
+            if self.schedule:
+                gained = self.support_keys() - before
+                if not a.alternate_relation:
+                    if a.lead.strip():
+                        self.schedule.setdefault("used_leads", []).append(" ".join(a.lead.casefold().split()))
+                    self.schedule["no_support_batches"] = (
+                        0 if gained else self.schedule["no_support_batches"] + 1)
             return dict(
                 items=[self.describe(r) for r in result["relations"]], issues=result["issues"]
             )
@@ -298,6 +345,11 @@ class Runtime(InvestigationTools):
             require(set(a.ids) <= index.keys(), "unknown evidence")
             return {k: index[k] for k in a.ids}
         if name == "verify_scholars":
+            if self.schedule:
+                keys = [p["key"] for p in self.pending_scholars()]
+                require(keys, "当前代表作没有可核验的正向引用署名作者")
+                await self.verify_scholars(keys)
+                return {k: self.profiles[k]["verification_status"] for k in keys if k in self.profiles}
             people = self.candidates()
             keys = set(a.keys) | {
                 c["key"] for c in people if set(c["relations"]) & set(a.relation_ids)
@@ -314,7 +366,7 @@ class Runtime(InvestigationTools):
 
     def describe(self, rid):
         r = self.rows[rid]
-        return dict(
+        item = dict(
             relation=rid,
             title=r["Paper_Title"],
             impact=r["Citation_Impact"],
@@ -323,3 +375,6 @@ class Runtime(InvestigationTools):
             summary=[x.get("summary") for x in (r.get("Citation_Descriptions") or [])[:2]],
             positions=[k for k, (r, _) in self.positions().items() if r == rid],
         )
+        if r["location_status"] == "pdf_unavailable" and r.get("PDF_Failure_Reasons"):
+            item["pdf_failure"] = r["PDF_Failure_Reasons"][:400]
+        return item

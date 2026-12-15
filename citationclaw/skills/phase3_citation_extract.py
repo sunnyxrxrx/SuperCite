@@ -23,7 +23,7 @@ from citationclaw.core.pdf_mineru_parser import MinerUParser
 from citationclaw.core.pdf_parse_cache import PDFParseCache
 from citationclaw.config.prompt_loader import PromptLoader
 
-_EXTRACTION_SOURCE = "pdf_impact_v5"
+_EXTRACTION_SOURCE = "pdf_impact_v7"
 _PURPOSES = ("背景综述", "方法采用", "方法扩展", "资源复用", "评测协议", "实验比较",
              "论据支撑", "局限讨论", "简要提及", "其他")
 _SENTIMENTS = ("正面", "中性", "负面")
@@ -52,12 +52,14 @@ class CitationExtractSkill:
         prompt_loader = PromptLoader()
 
         fingerprints = {}
+        structured = {}
         if kwargs.get("phase2_records"):
             from citationclaw.core.scholar_investigation import base_rows
             from citationclaw.core.pipeline_records import read_records
             records = read_records(input_file)
             papers = base_rows(records)
             abstracts = {r["relation_id"]: (r.get("metadata") or {}).get("abstract") for r in records}
+            structured = {r["relation_id"]: r for r in records if r.get("structured_attempts")}
         else:
             papers = self._read_jsonl(input_file)
             abstracts = {}
@@ -126,7 +128,19 @@ class CitationExtractSkill:
                     # Check cache (args: paper_link, citing_paper_title, target_title)
                     pdf = phase2_pdf_paths[i] if phase2_pdf_paths and i < len(phase2_pdf_paths) else None
                     version = None
-                    if cache and pdf and Path(pdf).is_file():
+                    record = structured.get(paper.get("Citation_Relation_ID"), {})
+                    structured_contexts = record.get("structured_contexts")
+                    if record:
+                        paper["Fulltext_Attempts"] = record["structured_attempts"]
+                    if structured_contexts:
+                        pos = structured_contexts[1]
+                        paper["Fulltext_Source"] = pos["source"]
+                        paper["Fulltext_URL"] = pos["source_url"]
+                        if cache:
+                            inputs = json.dumps([structured_contexts, profile, abstract, llm_model],
+                                                sort_keys=True).encode()
+                            version = f"structured_v1:{_EXTRACTION_SOURCE}:{hashlib.sha256(inputs).hexdigest()}"
+                    elif cache and pdf and Path(pdf).is_file():
                         if pdf not in fingerprints:
                             try:
                                 with Path(pdf).open("rb") as stream:
@@ -159,7 +173,8 @@ class CitationExtractSkill:
                             )
                             paper["Citation_Evidence"] = cached_evidence or []
                             paper["Citation_Evidence_Status"] = (
-                                "cached_pdf_evidence" if cached_evidence else "cached_description_only"
+                                f"cached_{paper.get('Fulltext_Source', 'pdf')}_evidence"
+                                if cached_evidence else "cached_description_only"
                             )
                             stats["cached"] += 1
                             stats["reviewed_paragraphs"] += len(cached_items)
@@ -170,7 +185,7 @@ class CitationExtractSkill:
 
                     # Get citation contexts from PDF
                     try:
-                        contexts = await self._get_contexts(
+                        contexts = structured_contexts or await self._get_contexts(
                             i, paper, parser, mineru_parser, parse_cache,
                             downloader, phase2_pdf_paths,
                             current_target_title, current_authors, current_year,
@@ -202,13 +217,13 @@ class CitationExtractSkill:
                             paper["citing_desc_source"] = "llm_failed"
                             stats["model_failed"] += 1
                         elif not items:
-                            paper["Citing_Description"] = "未在PDF中找到相关引用描述"
-                            paper["citing_desc_source"] = "pdf_no_context"
+                            paper["Citing_Description"] = "已定位原句，引用用途待确认" if structured_contexts else "未在PDF中找到相关引用描述"
+                            paper["citing_desc_source"] = "structured_no_context" if structured_contexts else "pdf_no_context"
                             stats["no_context"] += 1
                         else:
                             paper["Citation_Descriptions"] = items
                             paper["Citing_Description"] = "\n".join(self._format_output(item) for item in items)
-                            paper["citing_desc_source"] = "pdf"
+                            paper["citing_desc_source"] = paper.get("Fulltext_Source", "pdf")
                             stats["extracted"] += 1
                             stats["reviewed_paragraphs"] += len(items)
                     else:
@@ -281,7 +296,7 @@ class CitationExtractSkill:
             paper["Citation_Impact"] = relation_summary(paper.get("Citation_Descriptions") or [])
             paper["location_status"] = location
             paper["analysis_status"] = analysis
-            if source == "pdf_no_context":
+            if source in ("pdf_no_context", "structured_no_context"):
                 if location == "located":
                     paper["citing_desc_source"] = "insufficient_context"
                     stats["no_context"] -= 1
@@ -309,6 +324,9 @@ class CitationExtractSkill:
                     "citing_id": paper.get("Citing_Paper_ID", ""),
                     "citing_title": paper.get("Paper_Title", ""),
                     "pdf_path": paper.get("PDF_Path", ""),
+                    "fulltext_source": paper.get("Fulltext_Source"),
+                    "fulltext_url": paper.get("Fulltext_URL"),
+                    "fulltext_attempts": paper.get("Fulltext_Attempts", []),
                     "status": paper.get("Citation_Evidence_Status") or paper.get("citing_desc_source", ""),
                     "impact": paper["Citation_Impact"],
                     "location_status": paper["location_status"],

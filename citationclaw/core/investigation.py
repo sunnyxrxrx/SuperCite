@@ -111,7 +111,7 @@ def similarities(docs, edges, cache=None):
     return {(t, c): round(float(vectors[t] @ vectors[c]), 6) for t, c in edges}
 
 
-def score(targets, citing, docs, edges, profiles_by_id, cfg, vector_cache=None):
+def score(targets, citing, docs, edges, profiles_by_id, cfg, vector_cache=None, contexts=None):
     matchers = {}
     for t, row in targets.items():
         profile = profiles_by_id[t].get("profile") or {}
@@ -122,7 +122,8 @@ def score(targets, citing, docs, edges, profiles_by_id, cfg, vector_cache=None):
     for t, c in edges:
         matcher = matchers[t]
         hits[t, c] = dict(has_entities=bool(matcher.rules),
-                          entity_matches=matcher.match(docs[c]["title"], docs[c]["abstract"]))
+                          entity_matches=matcher.match(docs[c]["title"], docs[c]["abstract"],
+                                                       (contexts or {}).get((t, c), ())))
     cosines = similarities(docs, edges, vector_cache) if vector_cache else similarities(docs, edges)
     if cfg is None:
         return targets, citing, {(t,c): dict(cosine=cosines[t,c], **hits[t,c]) for t,c in edges}
@@ -175,7 +176,9 @@ async def rank_candidates(collections, result_dir, config, cfg, cache, log, *, s
     (output / "profiles.json").write_text(json.dumps(features, ensure_ascii=False, indent=2), encoding="utf8")
     log(f"Phase 1.5 · {len(docs)} 篇论文中 {sum(bool(w['abstract']) for w in docs.values())} 篇有摘要，计算 SPECTER2 相似度")
     scores = await asyncio.to_thread(score, targets, citing, docs, edges, features, None if signals_only else cfg,
-                                     cache / "vectors" if signals_only else None)
+                                     cache / "vectors" if signals_only else None,
+                                     {key: row.get("citation_contexts") for key, row in records.items()}
+                                     if signals_only else None)
     return scores, sample, sources, records, features
 
 

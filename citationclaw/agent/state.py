@@ -1,11 +1,30 @@
 """Typed action contracts shared by the LLM, runtime and replay tests."""
 
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
 
 
 class Schema(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
+
+
+CitationUse = Literal["方法采用", "方法扩展", "资源复用", "实验比较", "评测协议", "明确评价", "明确正面评价"]
+StopReason = Literal[
+    "goals_covered", "reading_budget_exhausted", "candidate_pool_exhausted", "low_expected_gain"
+]
+STOP_LABELS = {
+    "goals_covered": "调查目标已有证据支持",
+    "reading_budget_exhausted": "阅读预算已用完",
+    "candidate_pool_exhausted": "当前调查范围已无可补查候选",
+    "low_expected_gain": "继续调查的预期收益低",
+}
+
+
+class CitationCheck(Schema):
+    uses: list[CitationUse] = Field(min_length=1)
+    match: Literal["any", "all"] = "all"
+    work_names: list[str] = []
+    per_work: bool = False
 
 
 class Task(Schema):
@@ -25,17 +44,27 @@ class Task(Schema):
     preferred_works: list[str] = []
     required_works: list[str] = []
     preferences: list[str] = []
+    coverage_topics: list[str] = []
+    overall_impact: bool = False
+    prioritize_renowned: bool = False
     goals: list[str] = Field(min_length=1)
+    citation_checks: dict[str, CitationCheck] = {}
     provenance: dict[str, str] = {}
     target_limit: PositiveInt = 10
     paper_limit: PositiveInt = 50
     attempt_limit: PositiveInt | None = None
 
     fetch_target_limit: PositiveInt | None = None
-    per_target: PositiveInt = 100
+    per_target: PositiveInt | None = None
     rounds: PositiveInt = 30
     token_limit: PositiveInt | None = None
     request_limit: PositiveInt | None = None
+
+    @model_validator(mode="after")
+    def check_goal_ids(self):
+        if not self.citation_checks.keys() <= {f"G{i}" for i in range(1, len(self.goals) + 1)}:
+            raise ValueError("citation_checks 的键必须对应 goals 的 G1、G2 等编号")
+        return self
 
     @property
     def attempt_cap(self):
@@ -63,7 +92,7 @@ class Fetch(Decision):
     """为指定候选作品新增采集施引记录，limit 是每篇增量。"""
 
     target_ids: list[str] = Field(min_length=1)
-    limit: PositiveInt
+    limit: PositiveInt | None = None
 
 
 class Inspect(Decision):
@@ -73,6 +102,7 @@ class Inspect(Decision):
     target_ids: list[str] = []
     keywords: list[str] = []
     include_reserve: bool = False
+    include_abstract: bool = False
     filters: dict = {}
     sort_by: list[str] = []
     weights: dict[str, float] = {}
@@ -91,6 +121,7 @@ class Read(Decision):
 
     count: int = Field(default=5, ge=1, le=10)
     alternate_relation: str = ""
+    lead: str = ""
 
 
 class Review(Decision):
@@ -117,6 +148,24 @@ class Finish(Decision):
 
     goals: dict[str, str]
     unresolved: list[str]
+    stop_reason: StopReason | None = None
+
+
+class StartWork(Decision):
+    """开始或回访一篇代表作，自动采集施引并排好精读队列。"""
+
+    target_id: str
+    topics: list[str] = []
+    coverage_plan: dict[str, str] = Field(
+        default_factory=dict, description="首次启动：调查方向 -> 概览中的代表作ID。后续省略。"
+    )
+    new_lead: str = ""
+
+
+class CloseWork(Decision):
+    """结束当前作品，保留证据和缺口。结束后可选下一篇或结束整个调查。"""
+
+    outcome: Literal["answered", "low_yield", "technical_block", "reserve_budget"]
 
 
 TOOLS = dict(
@@ -129,4 +178,6 @@ TOOLS = dict(
     verify_scholars=Verify,
     inspect_evidence=Evidence,
     finish_investigation=Finish,
+    start_work=StartWork,
+    close_work=CloseWork,
 )

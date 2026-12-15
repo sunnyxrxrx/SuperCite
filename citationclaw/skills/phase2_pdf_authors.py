@@ -30,6 +30,12 @@ class PDFAuthorsSkill:
             })
         clients = []
         try:
+            if kwargs.get("prefer_structured"):
+                from citationclaw.core.structured_fulltext import prepare_structured_evidence
+
+                await prepare_structured_evidence(records, ctx.config, cancel=ctx.cancel_check)
+                located = sum(bool(r.get("structured_contexts")) for r in records)
+                ctx.log(f"[HTML/TEI] 已定位 {located} 条关系，其余走 PDF")
             return await self._prepare(ctx, kwargs, records, clients)
         finally:
             for client in reversed(clients):
@@ -108,7 +114,10 @@ class PDFAuthorsSkill:
 
         # Parallel PDF download — skip self-citations (saves time + bandwidth)
         _DL_CONCURRENCY = 10
-        need_download = sum(1 for i in range(len(dl_papers)) if not self_cite_map.get(i, False))
+        def needs_pdf(i):
+            return not self_cite_map[i] and not records[i].get("structured_contexts")
+
+        need_download = sum(needs_pdf(i) for i in range(len(dl_papers)))
         ctx.log(
             f"[PDF下载] 并行下载 {need_download} 篇非自引论文 "
             f"(跳过 {self_cite_count} 篇自引) ({_DL_CONCURRENCY} workers)..."
@@ -118,9 +127,9 @@ class PDFAuthorsSkill:
         from citationclaw.core.citation_identity import document_groups
         shared_documents = document_groups(records_data)
         download_indices = [
-            next(i for i in indices if not self_cite_map.get(i, False))
+            next(i for i in indices if needs_pdf(i))
             for indices in shared_documents.values()
-            if any(not self_cite_map.get(i, False) for i in indices)
+            if any(needs_pdf(i) for i in indices)
         ]
         download_batch = [dl_papers[i] for i in download_indices]
         first_attempt_failures: dict[int, list] = {}
@@ -216,7 +225,7 @@ class PDFAuthorsSkill:
         skipped_retry = len(failed_indices) - len(retry_indices)
         if skipped_retry:
             ctx.log(
-                f"[PDF下载] {skipped_retry} 篇未命中可用 PDF 源，跳过重复补充；"
+                f"[PDF下载] {skipped_retry} 篇没有记录到可重试的网络或服务错误，跳过重复下载；"
                 f"{len(retry_indices)} 篇疑似临时失败进入补充获取"
             )
         if retry_indices:
@@ -253,7 +262,7 @@ class PDFAuthorsSkill:
         # Reuse the same downloaded artifact for every target relation.
         for indices in shared_documents.values():
             representative = next(
-                (i for i in indices if not self_cite_map.get(i, False)), indices[0]
+                (i for i in indices if needs_pdf(i)), indices[0]
             )
             for i in indices:
                 pdf_paths[i] = pdf_paths[representative]

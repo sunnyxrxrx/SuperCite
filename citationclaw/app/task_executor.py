@@ -88,6 +88,7 @@ class TaskExecutor:
         target_metadata_map: Optional[dict] = None,
         cache_dir: Optional[Path] = None,
         desc_cache=None,
+        prefer_structured: bool = False,
     ):
         cache_args = {"cache_dir": cache_dir} if cache_dir is not None else {}
         metadata_result = await self._run_skill(
@@ -103,6 +104,7 @@ class TaskExecutor:
             "phase2_pdf_authors", config,
             input_file=metadata_result["output_file"],
             output_file=result_dir / "phase2_pdf_authors.jsonl",
+            prefer_structured=config.enable_citing_description and prefer_structured,
             **cache_args,
         )
         if self.should_cancel or pdf_result["cancelled"]:

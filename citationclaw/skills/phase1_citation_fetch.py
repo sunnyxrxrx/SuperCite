@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 import json
+from time import monotonic
 
 from citationclaw.skills.base import SkillContext, SkillResult
 from citationclaw.core.citation_identity import index_work_id
@@ -146,6 +148,18 @@ class CitationFetchSkill:
             pagination_key = "next_cursor" if openalex else "next_offset"
             pages, seen, visited = [], set(kwargs.get("exclude_ids", ())), set()
             collected, complete, collection_error = 0, False, None
+            deadline = kwargs.get("collection_deadline")
+            retry = bool(kwargs.get("retry_page"))
+            collection_stop = None
+
+            async def fetch_page(position, size):
+                if openalex:
+                    page = await client.get_citing_works_page(
+                        target_id, cursor=position, limit=size, publication_year=year)
+                    return page, page.get("results"), (page.get("meta") or {}).get("next_cursor")
+                page = await client.get_citations_page(
+                    target_id, offset=position, limit=size, publication_year=year)
+                return page, page.get("data"), page.get("next")
 
             with out.open("w", encoding="utf-8") as stream:
                 while not limit or collected < limit:
@@ -154,24 +168,33 @@ class CitationFetchSkill:
                     batch_size = min(100, limit - collected) if limit else 100
                     visited.add(position)
                     try:
-                        if openalex:
-                            page = await client.get_citing_works_page(
-                                target_id, cursor=position, limit=batch_size, publication_year=year,
-                            )
-                            items = page.get("results")
-                            next_position = (page.get("meta") or {}).get("next_cursor")
-                        else:
-                            page = await client.get_citations_page(
-                                target_id, offset=position, limit=batch_size, publication_year=year,
-                            )
-                            items = page.get("data")
-                            next_position = page.get("next")
+                        while True:
+                            try:
+                                if deadline is None:
+                                    page, items, next_position = await fetch_page(position, batch_size)
+                                else:
+                                    async with asyncio.timeout(max(0, deadline - monotonic())):
+                                        page, items, next_position = await fetch_page(position, batch_size)
+                                break
+                            except Exception as exc:
+                                transient = any(s in str(exc).lower() for s in (
+                                    "429", "502", "503", "504", "timeout", "connect", "request to"))
+                                if (not retry or not transient or "daily quota" in str(exc).lower()
+                                        or (deadline is not None and monotonic() >= deadline)):
+                                    raise
+                                retry = False
+                                ctx.log(f"[Phase1 {label}] retrying current citation page")
                         if not isinstance(items, list):
                             raise RuntimeError(f"{label} citations response has no results list.")
                     except Exception as error:
                         if not kwargs.get("allow_partial", False):
                             raise
-                        collection_error = str(error)
+                        next_position = position
+                        collection_stop = (
+                            "timeout" if deadline is not None and monotonic() >= deadline else
+                            "request_budget" if "调用预算" in str(error) else "request_failed"
+                        )
+                        collection_error = str(error) or type(error).__name__
                         ctx.log(f"[Phase1 {label}] partial collection: {collection_error}")
                         break
                     pages.append(page)
@@ -223,11 +246,17 @@ class CitationFetchSkill:
                         next_position = position
                         break
                     position = next_position
+            if collection_stop is None:
+                collection_stop = (
+                    "index_end" if complete else "request_failed" if collection_error else
+                    "user_limit" if limit and collected >= limit else "interrupted"
+                )
             summary = {
                 "source": source, "target_metadata": target, "target_id": target_id,
                 "indexed_citation_count": count, "collected": collected,
                 "max_papers": limit, "publication_year": year,
                 "complete": complete, pagination_key: next_position,
+                "collection_stop": collection_stop,
                 "cancelled": bool(ctx.cancel_check and ctx.cancel_check()), "error": collection_error,
             }
             out.with_suffix(".openalex.json" if openalex else ".s2.json").write_text(

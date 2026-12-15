@@ -1,0 +1,112 @@
+"""Compute citation-goal coverage from the current, versioned evidence."""
+
+from collections import Counter, defaultdict
+
+from citationclaw.app.investigation_tools import pair
+from .candidates import named_title
+
+
+def matched_targets(t, names):
+    return {k for k, work in t.works.items() if any(named_title(n, work["title"]) for n in names)}
+
+
+def evidence_by_goal(t):
+    if not t.task.citation_checks:
+        return {}
+    rows, positions = defaultdict(list), defaultdict(list)
+    for rid, row in t.rows.items():
+        if not row.get("Is_Self_Citation"):
+            rows[pair(row)[0]].append((rid, row))
+    for ref, (rid, pos) in t.positions().items():
+        positions[rid].append((ref, pos))
+
+    result = {}
+    for gid, check in t.task.citation_checks.items():
+        names = check.work_names
+        targets = matched_targets(t, names) if names else set(t.selected)
+        missing_names = [n for n in names if not matched_targets(t, [n])]
+        works = {}
+        for key in (k for k in t.works if k in targets):
+            support = {use: {} for use in check.uses}
+            pending = []
+            failures, other_uses = Counter(), Counter()
+            for rid, row in rows[key]:
+                location = row.get("location_status")
+                if location and location != "located":
+                    failures[location] += 1
+                by_id = {d.get("evidence_id"): d for d in row.get("Citation_Descriptions") or []}
+                citing = pair(row)[1]
+                for ref, pos in positions[rid]:
+                    d = by_id.get(pos.get("evidence_id"), {})
+                    if pos.get("reference_match") != "confirmed":
+                        continue
+                    purpose = d.get("purpose")
+                    needs_contribution = (
+                        purpose in ("方法采用", "方法扩展") and not (d.get("contribution") or "").strip()
+                    )
+                    if (
+                        pos.get("analysis_status") != "completed" or not pos.get("sentence")
+                        or not d or d.get("impact") in (None, "未知") or needs_contribution
+                    ):
+                        pending.append(dict(
+                            id=ref, status="missing_contribution" if needs_contribution
+                            else pos.get("analysis_status", "unknown"),
+                            detail=(d.get("reason") or d.get("summary") or "")[:240],
+                        ))
+                        continue
+                    if purpose not in check.uses and purpose:
+                        other_uses[purpose] += 1
+                    for use in check.uses:
+                        if use == purpose or (
+                            use == "明确评价" and d.get("sentiment") in ("正面", "负面")
+                        ) or (
+                            use == "明确正面评价" and d.get("sentiment") == "正面"
+                        ):
+                            support[use].setdefault(citing, (ref, (d.get("summary") or "")[:200]))
+            works[key] = dict(
+                status="supported" if (any if check.match == "any" else all)(support.values()) else "open",
+                title=t.works[key]["title"],
+                support={use: dict(papers=len(docs), examples=[
+                    dict(id=ref, summary=summary) for ref, summary in list(docs.values())[:3]
+                ])
+                         for use, docs in support.items()},
+                pending_count=len(pending),
+                pending=pending[:3],
+                other_uses=dict(other_uses),
+                location_failures=dict(failures),
+                read_relations=len(rows[key]),
+            )
+        combine = any if check.match == "any" else all
+        covered = bool(works) and not missing_names and (
+            all(combine(v["papers"] > 0 for v in w["support"].values()) for w in works.values())
+            if check.per_work else
+            combine(any(w["support"][use]["papers"] for w in works.values()) for use in check.uses)
+        )
+        result[gid] = dict(
+            status="supported" if covered else "open",
+            match=check.match, per_work=check.per_work, unmatched_works=missing_names, works=works,
+        )
+    return result
+
+
+def candidate_options(t):
+    """Count factual options, independent of the current read budget or page filters."""
+    scope = None
+    checks = list(t.task.citation_checks.values())
+    if checks and all(check.work_names for check in checks):
+        scope = set().union(*(matched_targets(t, check.work_names) for check in checks))
+    relevant = set(t.works) if scope is None else scope
+    attempted = set(t.attempts)
+    unread = {
+        e["id"] for rid, e in t.edges.items()
+        if rid not in t.rows and e["id"] not in attempted and e["target_id"] in relevant
+    }
+    can_add_target = not t.task.fetch_target_limit or len(t.sources) < t.task.fetch_target_limit
+    fetchable = {
+        k for k in relevant
+        if (k not in t.sources and can_add_target) or (
+            k in t.sources and not t.sources[k].get("complete")
+            and (not t.task.per_target or t.sources[k]["collected"] < t.task.per_target)
+        )
+    }
+    return dict(unattempted_papers=len(unread), fetchable_targets=sorted(fetchable))

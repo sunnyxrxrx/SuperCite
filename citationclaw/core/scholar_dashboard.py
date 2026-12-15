@@ -4,6 +4,7 @@ from html import escape
 import json
 from pathlib import Path
 import re
+from urllib.parse import quote
 
 from .citation_identity import document_key, relation_key
 from .verification_report import text, links
@@ -39,12 +40,23 @@ def detail(e, context):
     page = f"第 {e['page']} 页" if e.get("page") else ""
     location = " · ".join(str(x) for x in [page, e.get("section"), e.get("citation_key")] if x)
     labels = "".join(tag(e.get(k)) for k in ("purpose", "impact", "sentiment") if e.get(k))
+    locator = context.get("source_locator") or {}
+    url = context.get("source_url") or ""
+    if url.startswith("https://"):
+        if locator.get("anchor"):
+            url += "#" + quote(locator["anchor"], safe="")
+        label = "HTML 正文" if context.get("source") == "html" else "TEI/XML 正文"
+        location = text(location) + f' <a href="{text(url)}">{label}</a>'
+        if locator.get("xpath"):
+            location += " · " + text(locator["xpath"])
+    else:
+        location = text(location)
     extra = context.get("expanded_text") or context.get("text")
     more = ""
     if extra and extra != e.get("sentence"):
         more = f'<details><summary>前后文</summary><p lang="en">{text(extra)}</p></details>'
     sentence = f'<blockquote lang="en">{text(e["sentence"])}</blockquote>' if e.get("sentence") else ""
-    return f'<article>{labels} {text(location)}<p>{text(e.get("summary"))}</p>{sentence}{more}</article>'
+    return f'<article>{labels} {location}<p>{text(e.get("summary"))}</p>{sentence}{more}</article>'
 
 
 def relation(i, row, work, people, group):
@@ -55,7 +67,8 @@ def relation(i, row, work, people, group):
     contexts = {e["evidence_id"]: e for e in row.get("Citation_Evidence") or [] if e.get("evidence_id")}
     content = "".join(detail(e, contexts.get(e.get("evidence_id"), {})) for e in items)
     if not content:
-        reason = "未取得 PDF" if not row.get("PDF_Download") else "暂无已判读的正文引用"
+        reason = ("未取得全文" if not (row.get("PDF_Download") or row.get("Fulltext_Source"))
+                  else "暂无已判读的正文引用")
         content = f"<p>{reason}，无法确定引用用途与态度。</p>"
     author_links = " · ".join(f'<a href="#person-{people[s["key"]]}">{text(s["name"])}</a>' for s in authors)
     pending = "、".join(map(text, row.get("Pending_Scholars") or []))

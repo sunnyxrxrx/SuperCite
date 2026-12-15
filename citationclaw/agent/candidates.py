@@ -182,6 +182,23 @@ async def discover(t, alias):
     )
 
 
+def abstract_excerpt(text, keywords):
+    if len(text) <= 600:
+        return text
+    text_lower = text.lower()
+    hits = [text_lower.find(k.lower()) for k in keywords if k.strip()]
+    center = min((i for i in hits if i >= 0), default=0)
+    start = min(max(0, center - 120), len(text) - 600)
+    return text[start:start + 600]
+
+
+def searchable_candidate(item, abstract, use_abstract):
+    fields = [item["title"], str(item.get("topic", ""))]
+    if use_abstract:
+        fields += [abstract, *(match["name"] for match in item.get("entity_matches", []))]
+    return " ".join(fields).casefold()
+
+
 def query(t, a):
     if not set(a.target_ids) <= t.works.keys():
         raise ValueError("Unknown target")
@@ -189,22 +206,29 @@ def query(t, a):
         rows = [x for x in t.cards.values() if a.include_reserve or not x["reserve"]]
     else:
         rows = []
+        attempted = set(t.attempts) if a.include_abstract else set()
         for rid, item in t.edges.items():
-            if rid not in t.rows:
+            if rid not in t.rows and item["id"] not in attempted:
                 rows.append(item)
-    rows = [
-        dict(x)
-        for x in rows
-        if (not a.target_ids or x.get("target_id", x["id"]) in a.target_ids)
-        and (
-            not a.keywords
-            or any(
-                k.casefold() in (x["title"] + " " + str(x.get("topic", ""))).casefold()
-                for k in a.keywords
-            )
-        )
-        and all(x.get(k) == v for k, v in a.filters.items())
-    ]
+    use_abstract = a.kind == "citing" and a.include_abstract
+    abstracts = {}
+    if use_abstract:
+        for x in rows:
+            record = t.pool[3].get((x["target_id"], x["id"]), {})
+            abstracts[x["relation_id"]] = record.get("metadata", {}).get("abstract") or ""
+    keywords = [k.casefold() for k in a.keywords]
+    filtered = []
+    for x in rows:
+        if a.target_ids and x.get("target_id", x["id"]) not in a.target_ids:
+            continue
+        if any(x.get(k) != v for k, v in a.filters.items()):
+            continue
+        if keywords:
+            text = searchable_candidate(x, abstracts.get(x.get("relation_id"), ""), use_abstract)
+            if not any(k in text for k in keywords):
+                continue
+        filtered.append(dict(x))
+    rows = filtered
     if not rows:
         return dict(total=0, items=[])
     if a.weights:
@@ -225,4 +249,9 @@ def query(t, a):
             if key not in rows[0]:
                 raise ValueError("Unknown field " + key)
             rows.sort(key=lambda x: (x.get(key) is not None, x.get(key)), reverse=True)
-    return dict(total=len(rows), items=rows[a.offset : a.offset + a.limit])
+    limit = min(a.limit, 10) if use_abstract else a.limit
+    items = rows[a.offset : a.offset + limit]
+    if use_abstract:
+        for x in items:
+            x["abstract_excerpt"] = abstract_excerpt(abstracts[x["relation_id"]], a.keywords)
+    return dict(total=len(rows), items=items)
