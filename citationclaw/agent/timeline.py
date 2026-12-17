@@ -87,6 +87,7 @@ class Trace:
             groups.setdefault(call["step"], []).append(call)
         a = self.folder
         turns = []
+        scope = {}
         numbers = {int(f.stem[5:]) for f in a.glob("turn-*.json")}
         numbers.update(int(k) for k in groups if k.isdigit())
         for n in sorted(numbers):
@@ -108,6 +109,7 @@ class Trace:
                 "queue",
                 "verified",
             )
+            scope = next_ctx.get("work_scope") or ctx.get("work_scope") or scope
             event["before"] = {k: ctx[k] for k in fields if k in ctx}
             event["after"] = {k: next_ctx[k] for k in fields if k in next_ctx}
             if not event["decisions"]:
@@ -126,7 +128,7 @@ class Trace:
                 parse=groups.get("parse", []),
                 summary=groups.get("summary", []),
                 synthesis=read(a / "synthesis.json"),
-                turns=turns,
+                turns=turns, scope=scope,
                 error=manifest.get("message") if status == "paused" else None,
                 report=(self.output / "scholar_dashboard.html").exists(),
             )
@@ -167,7 +169,7 @@ button:hover{background:#e9f3ed}.result{padding:9px 12px;border-left:3px solid #
 <script type="application/json" id="data">__DATA__</script>
 <script>
 const D=JSON.parse(document.querySelector('#data').textContent),nav=document.querySelector('nav'),section=document.querySelector('section')
-const names={discover_scholar:'发现作品',start_work:'开始代表作调查',close_work:'结束本篇调查',fetch_citations:'采集施引',inspect_candidates:'比较候选',update_queue:'调整精读队列',investigate_papers:'精读正文',review_evidence:'复核引文',verify_scholars:'核验学者',inspect_evidence:'回查证据',finish_investigation:'结束调查'}
+const names={plan_investigation:'全局预算计划',discover_scholar:'发现作品',start_work:'开始代表作调查',close_work:'结束本篇调查',fetch_citations:'采集施引',inspect_candidates:'比较候选',update_queue:'调整精读队列',investigate_papers:'精读正文',review_evidence:'复核引文',verify_scholars:'核验学者',inspect_evidence:'回查证据',finish_investigation:'结束调查'}
 const status={ok:'完成',failed:'失败',rejected:'被拒绝',pending:'未执行',partial:'部分完成',paused:'暂停',complete:'已完成',running:'调查中 · 刷新查看'}
 function el(p,tag,text,cls){let x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;p.append(x);return x}
 const topbar=document.querySelector('#status')
@@ -190,12 +192,49 @@ let stats=el(intro,'div',null,'stats'),reads=D.turns.filter(x=>x.progress?.effec
 for(let [k,v] of [['已执行轮次',D.turns.filter(x=>x.tool).length],['决策纠错',D.turns.flatMap(x=>x.decisions).filter(x=>x.rejection).length],['有效精读 / 尝试',reads?reads.effective_reads+' / '+reads.attempts:'—'],['执行轮次 Token',D.turns.reduce((n,x)=>n+(x.tokens||0),0).toLocaleString()]]){
  let d=el(stats,'div');el(d,'small',k);el(d,'b',v)}
 panel(intro,'结构化任务与运行选项',{task:D.task,options:D.options});calls(intro,D.parse)
+const plans=D.turns.flatMap(t=>t.result?.plan||[])
+const byId=Object.fromEntries(plans.map(x=>[x.target_id,x]))
+const scope=D.synthesis?.work_scope||D.scope||{}
+function title(id){return scope.works?.[id]?.title||id}
+if(plans.length){
+ let p=block('allocation','作品计划与预算')
+ let first=D.turns.find(t=>t.result?.plan)?.result
+ el(p,'p','首轮预留 '+first.plan.reduce((n,i)=>n+i.trial,0)+' 篇 · 初始追加预算 '+first.extra_budget+' 篇。每篇按独立施引论文统计，全局跨作品去重。','meta')
+ for(let i of plans){
+  let w=scope.works?.[i.target_id]||{}
+  let h=el(p,'h3',title(i.target_id))
+  el(h,'span',i.topics.join(' / ')||i.target_id,'tag')
+  line(p,'选作理由',i.reason)
+  line(p,'调查目标',i.goal_ids.join('、'))
+  let batches=D.turns.filter(t=>t.result?.gain?.target_id===i.target_id)
+  el(p,'p','计划试读 '+i.trial+' 篇　有效 '+(w.effective??0)+' 篇　尝试 '+(w.attempts??0)+' 篇　剩余队列 '+(w.queue_length??0)+' 条','result')
+  for(let t of batches){
+   let b=t.result.gain
+   let link=el(p,'a','第 '+t.turn+' 轮 · '+b.effective+'/'+b.attempted+' 有效 · '+(b.new_support.join('、')||'无新增目标支持')+' · 连续低收益 '+b.low_yield)
+   link.href='#step'+t.turn
+   el(p,'br')
+  }
+  if(w.leads?.length)panel(p,'未取得有效正文的贡献线索 · '+w.leads.length,w.leads)
+ }
+ let finish=D.turns.find(t=>t.tool==='finish_investigation'&&t.status==='ok')
+ for(let gap of finish?.args?.unresolved||[])line(p,'未解决问题',gap)
+ if(scope.uncovered?.length)line(p,'未覆盖范围',scope.uncovered.join('、'))
+ if(Object.keys(scope.skipped||{}).length)panel(p,'未纳入计划的原因',scope.skipped)
+ if(D.synthesis?.limitations?.length)for(let x of D.synthesis.limitations)line(p,'调查缺口',x)
+ let flow=block('switches','跨作品调查时间线')
+ for(let t of D.turns.filter(x=>x.target_id&&x.previous_target!==x.target_id)){
+  el(flow,'a','第 '+t.turn+' 轮 · '+(t.previous_target?title(t.previous_target):'开始')+' → '+title(t.target_id)).href='#step'+t.turn
+  el(flow,'p',t.args.reason)
+ }
+}
 for(let t of D.turns){
  let p=block('step'+t.turn,String(t.turn).padStart(2,'0')+'　'+(names[t.tool]||'待决策'))
  el(p.querySelector('h2'),'span',status[t.status]||t.status,t.status==='ok'?'tag':'tag warn')
  if(t.tool)el(p,'p',[t.tool,t.seconds+' 秒',t.tokens+' Token',t.requests+' 次请求'].join('　·　'),'meta')
  let a=t.args||{},g=t.progress||{},r=t.result||{}
  line(p,'选择理由',a.reason);line(p,'调查策略',a.strategy);line(p,'预期收益',a.expected_gain)
+ if(t.target_id)line(p,'本轮作品',title(t.target_id))
+ if(r.gain)line(p,'目标收益',(r.gain.new_support.join('、')||'无新增目标支持')+' · 连续低收益 '+r.gain.low_yield)
  let facts=[]
  if(g.works!=null)facts.push('新增 '+g.works+' 篇，排除 '+(g.excluded||0)+' 篇')
  if(r.excluded_self)facts.push('过滤自引 '+r.excluded_self.length+' 条，新增可选关系 '+(g.edges||0)+' 条')

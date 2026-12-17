@@ -4,11 +4,11 @@
 
 **何时调用：** 当前作品已回答、继续收益低、技术受阻，或要给其他范围留预算时。若还有应核验的署名且轮次允许，程序优先核验。
 
-**输入：** `outcome` 可为 `answered`、`low_yield`、`technical_block`、`reserve_budget`；`reason` 写已确认什么、还缺什么、为什么不再读。
+**输入：** 指定 `target_id`。 `outcome` 可为 `answered`、`low_yield`、`technical_block`、`reserve_budget`；`reason` 写已确认什么、还缺什么、为什么不再读。
 
 **怎么做：** 校验当前确有活跃作品；声称 `answered` 时须有有效正文和所需目标支持。记录关闭时的证据和队列信息，清空活跃队列，但保留已读证据和已采集信息。
 
-**输出：** `target_id`、关闭原因和理由、`unread_relations`、`read_blocker`，必要时记录未核验原因。下一轮才能切到别的代表作或结束全局调查。
+**输出：** `target_id`、关闭原因和理由、`unread_relations`、`read_blocker`，必要时记录未核验原因。普通切换无需关闭作品。
 
 **代码：** [`WorkSchedule.close_work()`](../../citationclaw/agent/work_schedule.py)、[关闭前核验](../../citationclaw/agent/supervisor.py)。
 

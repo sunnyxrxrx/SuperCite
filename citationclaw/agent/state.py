@@ -119,6 +119,7 @@ class Queue(Decision):
 class Read(Decision):
     """按队列顺序读前 count 篇独立论文，或对指定已读关系尝试其他公开版本。"""
 
+    target_id: str = ""
     count: int = Field(default=5, ge=1, le=10)
     alternate_relation: str = ""
     lead: str = ""
@@ -133,6 +134,7 @@ class Review(Decision):
 class Verify(Decision):
     """核验指定署名作者或指定引用关系中的候选作者。"""
 
+    target_id: str = ""
     keys: list[str] = []
     relation_ids: list[str] = []
 
@@ -151,24 +153,36 @@ class Finish(Decision):
     stop_reason: StopReason | None = None
 
 
+class PlanItem(Schema):
+    target_id: str
+    reason: str = Field(min_length=1)
+    topics: list[str] = []
+    goal_ids: list[str] = Field(min_length=1)
+
+
+class PlanInvestigation(Decision):
+    """选首轮代表作或补充新作，每篇提供目标、方向与理由，系统均衡分配每篇最多5篇试读。"""
+
+    works: list[PlanItem] = Field(min_length=1)
+    skipped: dict[str, str] = Field(default_factory=dict, description="无法纳入的方向或点名作品及原因")
+
+
 class StartWork(Decision):
-    """开始或回访一篇代表作，自动采集施引并排好精读队列。"""
+    """按计划采集一篇作品的施引并排序。仅正式回访时提供新线索。"""
 
     target_id: str
-    topics: list[str] = []
-    coverage_plan: dict[str, str] = Field(
-        default_factory=dict, description="首次启动：调查方向 -> 概览中的代表作ID。后续省略。"
-    )
     new_lead: str = ""
 
 
 class CloseWork(Decision):
     """结束当前作品，保留证据和缺口。结束后可选下一篇或结束整个调查。"""
 
+    target_id: str = ""
     outcome: Literal["answered", "low_yield", "technical_block", "reserve_budget"]
 
 
 TOOLS = dict(
+    plan_investigation=PlanInvestigation,
     discover_scholar=Discover,
     fetch_citations=Fetch,
     inspect_candidates=Inspect,

@@ -10,7 +10,7 @@ def matched_targets(t, names):
     return {k for k, work in t.works.items() if any(named_title(n, work["title"]) for n in names)}
 
 
-def evidence_by_goal(t):
+def evidence_by_goal(t, *, support_keys=None):
     if not t.task.citation_checks:
         return {}
     rows, positions = defaultdict(list), defaultdict(list)
@@ -57,11 +57,16 @@ def evidence_by_goal(t):
                     if purpose not in check.uses and purpose:
                         other_uses[purpose] += 1
                     for use in check.uses:
-                        if use == purpose or (
-                            use == "明确评价" and d.get("sentiment") in ("正面", "负面")
-                        ) or (
-                            use == "明确正面评价" and d.get("sentiment") == "正面"
+                        if (
+                            use == purpose
+                            or (use == "明确评价" and d.get("sentiment") in ("正面", "负面"))
+                            or (use == "明确正面评价" and d.get("sentiment") == "正面")
                         ):
+                            if support_keys is not None:
+                                # Further papers corroborating the same evaluation are not new goals.
+                                substantive = purpose in ("方法采用", "方法扩展")
+                                support_keys.add((key, gid, use, citing if substantive else "",
+                                                  purpose if substantive else ""))
                             support[use].setdefault(citing, (ref, (d.get("summary") or "")[:200]))
             works[key] = dict(
                 status="supported" if (any if check.match == "any" else all)(support.values()) else "open",
@@ -110,3 +115,9 @@ def candidate_options(t):
         )
     }
     return dict(unattempted_papers=len(unread), fetchable_targets=sorted(fetchable))
+
+
+def gain_keys(runtime, target):
+    keys = set()
+    evidence_by_goal(runtime, support_keys=keys)
+    return {key for key in keys if key[0] == target}

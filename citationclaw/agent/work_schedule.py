@@ -1,4 +1,4 @@
-"""Sequential work scope and deterministic order of unread citation relations."""
+"""Global work planning and deterministic order of unread citation relations."""
 
 import re
 from time import monotonic
@@ -7,7 +7,7 @@ from citationclaw.app.investigation_tools import pair
 from citationclaw.core.investigation_planner import percentiles
 
 from .candidates import abstract_excerpt, named_title, named_works
-from .goal_evidence import evidence_by_goal
+from .goal_evidence import evidence_by_goal, gain_keys
 from .scholar_evidence import positive_relations
 from .budget import active as active_budget
 
@@ -24,8 +24,11 @@ GENERIC_ENTITIES = {"flowmatching", "rectifiedflow", "rectifiedflowmatching", "d
 
 def specific_match(hit):
     name = "".join(hit.get("name", "").casefold().replace("-", " ").split())
-    return not hit.get("ambiguous") and name not in GENERIC_ENTITIES and any(
-        m.get("match_type") in ("exact", "normalized") for m in hit.get("mentions", [])
+    return (
+        bool(name)
+        and not hit.get("ambiguous")
+        and name not in GENERIC_ENTITIES
+        and any(m.get("match_type") in ("exact", "normalized") for m in hit.get("mentions", []))
     )
 
 
@@ -39,7 +42,9 @@ def rank_edges(edges, renowned=False):
         names = ("semantic_percentile", "exact_contribution", "citation_percentile", "registry")
         edge["ranking_signals"] = dict(zip(names, signals))
         edge["queue_score"] = round(sum(w * s for w, s in zip(weights, signals)), 8)
-    order = sorted(edges, key=lambda rid: (-edges[rid]["queue_score"], not edges[rid].get("has_pdf"), rid))
+    order = sorted(
+        edges, key=lambda rid: (-edges[rid]["queue_score"], not edges[rid].get("has_pdf"), rid)
+    )
     for i, rid in enumerate(order, 1):
         edges[rid]["queue_rank"] = i
     return order
@@ -63,7 +68,9 @@ def deduplicate_order(order, edges, records):
         author = tuple(sorted(re.findall(r"\w+", first)))
         doi = (meta.get("doi") or "").casefold().removeprefix("https://doi.org/")
         dois[rid] = doi
-        keys = ([("doi", doi)] if doi else []) + ([("title_author", title, author)] if title and author else [])
+        keys = ([("doi", doi)] if doi else []) + (
+            [("title_author", title, author)] if title and author else []
+        )
         representative = rid
         for k in keys:
             if k in index:
@@ -78,9 +85,9 @@ def deduplicate_order(order, edges, records):
         groups.setdefault(root(rid), []).append(rid)
     winners = set()
     for group in groups.values():
-        winner = min(group, key=lambda rid: (
-            dois[rid].startswith("10.48550/arxiv."), edges[rid]["queue_rank"]
-        ))
+        winner = min(
+            group, key=lambda rid: (dois[rid].startswith("10.48550/arxiv."), edges[rid]["queue_rank"])
+        )
         winners.add(winner)
         for rid in group:
             if rid != winner:
@@ -89,8 +96,8 @@ def deduplicate_order(order, edges, records):
 
 
 class WorkSchedule:
-    def pending_scholars(self):
-        target = self.schedule["active"]
+    def pending_scholars(self, target=None):
+        target = target or self.schedule["active"]
         if not target or target in self.schedule.get("scholar_batches", {}):
             return []
         positive = positive_relations(self, target)
@@ -110,85 +117,237 @@ class WorkSchedule:
 
     def scholar_verification_room(self, rounds):
         budget = active_budget.get()
-        return (rounds >= 3 * self.reserve(self.schedule["active"]) + 3
-                and not (budget and budget.exhausted()))
+        return rounds >= 2 and not (budget and budget.exhausted())
 
     def narrow_answered(self):
         checks = evidence_by_goal(self)
-        return (bool(checks) and len(checks) == len(self.task.goals)
-                and not self.task.overall_impact and not self.uncovered() and all(
-                    g["status"] == "supported" and self.task.citation_checks[gid].work_names
-                    for gid, g in checks.items()))
+        return (
+            bool(checks)
+            and len(checks) == len(self.task.goals)
+            and not self.task.overall_impact
+            and not self.uncovered()
+            and all(
+                g["status"] == "supported" and self.task.citation_checks[gid].work_names
+                for gid, g in checks.items()
+            )
+        )
+
+    def initialize_plan(self):
+        """Restore per-work slots, including older single-queue checkpoints."""
+        s = self.schedule
+        if "plans" not in s:
+            s.update(plans={}, skipped={}, first_reads=s.get("first_reads", []))
+            s.setdefault("used_leads", [])
+            for k, reason in self.reasons.items():
+                s["plans"][k] = dict(
+                    target_id=k,
+                    reason=reason,
+                    topics=[topic for topic, tid in s["coverage_plan"].items() if k == tid],
+                    goal_ids=[],
+                    trial=5,
+                    batches=[],
+                    queue=[],
+                    used_leads=[],
+                    no_support_batches=0,
+                )
+        self.store_active()
+
+    def store_active(self):
+        s = self.schedule
+        if s["active"] in s["plans"]:
+            s["plans"][s["active"]].update(
+                queue=self.queue,
+                **{k: s.get(k) for k in ("no_support_batches", "used_leads", "visit_lead")},
+            )
+
+    def focus(self, tid):
+        s = self.schedule
+        self.store_active()
+        if tid == s["active"]:
+            return
+        s["active"] = tid
+        entry = s["plans"].get(tid, {})
+        self.queue = entry.get("queue", [])
+        s.update(
+            no_support_batches=entry.get("no_support_batches", 0),
+            used_leads=entry.get("used_leads") or [],
+            visit_lead=entry.get("visit_lead") or "",
+        )
+
+    def trial_pending(self):
+        s = self.schedule
+        return [k for k in s["plans"] if k not in s["first_reads"] and k not in s["closed"]]
+
+    def plan_capacity(self, rounds):
+        limit = min(self.task.target_limit, self.task.fetch_target_limit or self.task.target_limit)
+        return max(0, min(limit - len(self.schedule["plans"]), self.slots(), (rounds - 2) // 2))
+
+    def make_plan(self, action, rounds, commit=False):
+        s = self.schedule
+        ensure(not self.trial_pending(), "先完成已有试读")
+        cap = self.plan_capacity(rounds)
+        ids = {x.target_id for x in action.works}
+        ensure(len(ids) == len(action.works) and len(ids) <= cap, f"本轮最多计划{cap}篇不同新作")
+        candidates = set(self.startable_works()) - s["plans"].keys()
+        ensure(ids <= candidates, "只能选择合格且未计划的作品 ID")
+        topics = set(self.task.coverage_topics)
+        covered = dict(s["coverage_plan"])
+        valid = {f"G{i+1}" for i in range(len(self.task.goals))}
+        for x in action.works:
+            ensure(set(x.goal_ids) <= valid, "每篇需使用 G1 等目标 ID")
+            for topic in x.topics:
+                ensure(topic.strip(), "方向不能为空")
+                if not covered.get(topic):
+                    covered[topic] = x.target_id
+        if self.task.overall_impact and not topics:
+            ensure(1 <= len(covered) <= 3, "总体影响请计划1到3个主要方向")
+        missing = {k for k in topics if not covered.get(k)}
+        names = named_works(self)
+        selected = ids | set(s["plans"])
+        required = set()
+        named_ids = {h["id"] for v in names.values() for h in v["hits"]}
+        mandatory_ids = {h["id"] for v in names.values() if v["required"] for h in v["hits"]}
+        for name, info in names.items():
+            if any(x["id"] in selected for x in info["hits"]):
+                continue
+            removable = any(
+                x.target_id not in named_ids
+                and all(
+                    any(y != x and topic in y.topics for y in action.works)
+                    for topic in set(x.topics) & topics
+                )
+                for x in action.works
+            )
+            if candidates.intersection(h["id"] for h in info["hits"]) and (
+                len(ids) < cap
+                or removable
+                or (info["required"] and any(x.target_id not in mandatory_ids for x in action.works))
+            ):
+                required.add(name)
+            missing.add(name)
+        ensure(not required, f"请纳入点名作品 {sorted(required)}")
+        ensure(
+            all(action.skipped.get(k, "").strip() or s["skipped"].get(k) for k in missing),
+            f"以下未纳入项须在 skipped 逐项说明原因 {sorted(missing)}",
+        )
+        n = len(ids)
+        base, extra = divmod(min(5 * n, self.slots()), n)
+        # Give indivisible slots first to required works and requested directions.
+        ordered = sorted(
+            action.works,
+            key=lambda x: (
+                x.target_id not in mandatory_ids,
+                not topics.intersection(x.topics),
+                x.target_id not in named_ids,
+            ),
+        )
+        plan = [dict(x.model_dump(), trial=base + int(i < extra)) for i, x in enumerate(ordered)]
+        if commit:
+            for item in plan:
+                s["plans"][item["target_id"]] = dict(
+                    item, queue=[], batches=[], used_leads=[], no_support_batches=0
+                )
+            s["coverage_plan"] = covered
+            s["skipped"].update(action.skipped)
+            for k in set(s["skipped"]) - missing:
+                del s["skipped"][k]
+        return dict(
+            plan=plan, skipped=action.skipped, extra_budget=self.slots() - sum(x["trial"] for x in plan)
+        )
 
     def work_available(self, rounds):
         s = self.schedule
-        if s["active"]:
-            answered = self.narrow_answered()
-            minimum = 3 * self.reserve(s["active"]) + 3
-            has_verification = self.scholar_verification_room(rounds) and self.pending_scholars()
-            if has_verification and (answered or rounds == minimum):
-                return ["verify_scholars"]
-            if rounds < minimum or answered:
-                return ["close_work"]
-            names = ["close_work"]
-            if self.work_room(self.queue, rounds) or self.alternate_candidates(rounds):
-                names.append("investigate_papers")
-            if self.positions():
-                names.append("inspect_evidence")
-                if any(pair(self.rows[rid])[0] == s["active"] and pos.get("reference_match") == "confirmed"
-                       and pos.get("expanded_text") for rid, pos in self.positions().values()):
-                    names.append("review_evidence")
-            if has_verification:
-                names.append("verify_scholars")
-            return names
-        if not self.works and not self.filters and not self.seed and rounds >= 5:
-            return ["discover_scholar"]
-        if self.narrow_answered():
+        if rounds <= 1:
             return ["finish_investigation"]
-        names = [] if self.required_next(rounds) else ["finish_investigation"]
-        if rounds >= 4 and (self.slots() or (self.attempts and self.edges)):
-            if self.works:
-                names.append("inspect_candidates")
-                if self.startable_works():
-                    names.append("start_work")
-            if not self.seed:
-                names.append("discover_scholar")
+        pending = self.trial_pending()
+        if pending and self.slots():
+            if any(k in self.reasons for k in pending):
+                return ["investigate_papers"]
+            if rounds >= 3:
+                return ["start_work"]
+        if not s["plans"]:
+            if not self.works and not self.filters and not self.seed:
+                return ["discover_scholar"] if rounds >= 5 else ["finish_investigation"]
+            if self.plan_capacity(rounds) and self.startable_works():
+                return ["plan_investigation", "inspect_candidates", "discover_scholar"]
+            return ["finish_investigation"]
+        scope = self.comparison(rounds)
+        verify = any(x["verify"] for x in scope.values())
+        if verify and (not self.slots() or rounds <= 2):
+            return ["verify_scholars"]
+        names = ["finish_investigation"]
+        if verify:
+            names.append("verify_scholars")
+        if not self.slots() or self.narrow_answered():
+            return names
+        if any(x["readable"] or x["alternate"] for x in scope.values()):
+            names.append("investigate_papers")
+        if self.positions():
+            names.extend(["inspect_evidence", "review_evidence"])
+        if self.reasons.keys() - s["closed"].keys():
+            names.append("close_work")
+        if self.plan_capacity(rounds) and set(self.startable_works()) - s["plans"].keys():
+            names.extend(["plan_investigation", "inspect_candidates"])
+        if self.revisitable() and rounds >= 3:
+            names.append("start_work")
         return names
 
     def startable_works(self):
         s = self.schedule
         return [
-            tid for tid in self.works
-            if not self.outside_named_scope(tid) and tid not in s["revisited"]
+            tid
+            for tid in self.works
+            if not self.outside_named_scope(tid)
+            and tid not in s["revisited"]
             and (tid in self.reasons or len(self.reasons) < self.task.target_limit)
-            and (tid in self.sources or not self.task.fetch_target_limit
-                 or len(self.sources) < self.task.fetch_target_limit)
-            and (self.slots() or any(e["target_id"] == tid and e["id"] in self.attempts
-                                    and rid not in self.rows for rid, e in self.edges.items()))
+            and (
+                tid in self.sources
+                or not self.task.fetch_target_limit
+                or len(self.sources) < self.task.fetch_target_limit
+            )
+            and (
+                self.slots()
+                or any(
+                    e["target_id"] == tid and e["id"] in self.attempts and rid not in self.rows
+                    for rid, e in self.edges.items()
+                )
+            )
         ]
 
     def outside_named_scope(self, tid):
         checks = list(self.task.citation_checks.values())
-        if (not checks or not all(check.work_names for check in checks)
-                or len(checks) != len(self.task.goals) or self.task.coverage_topics or self.task.overall_impact):
+        if (
+            not checks
+            or not all(check.work_names for check in checks)
+            or len(checks) != len(self.task.goals)
+            or self.task.coverage_topics
+            or self.task.overall_impact
+        ):
             return False
         names = {*self.task.required_works, *(n for check in checks for n in check.work_names)}
         return not any(named_title(n, self.works[tid]["title"]) for n in names)
 
-    def alternate_candidates(self, rounds):
-        reserve = self.reserve(self.schedule["active"])
-        if rounds < 3 * reserve + 3:
+    def alternate_candidates(self, rounds, target=None):
+        target = target or self.schedule["active"]
+        if rounds < 2 or self.trial_pending():
             return []
         effective = self.effective()
         return [
-            rid for rid, row in self.rows.items()
-            if pair(row)[0] == self.schedule["active"] and not self.is_effective(row)
+            rid
+            for rid, row in self.rows.items()
+            if pair(row)[0] == target
+            and not self.is_effective(row)
             and (self.review_version(rid) or rid not in self.schedule["alternate_relations"])
-            and len(effective | {pair(row)[1]}) + reserve <= self.task.paper_limit
+            and len(effective | {pair(row)[1]}) <= self.task.paper_limit
         ]
 
     def review_version(self, rid):
-        url = self.schedule["visit_lead"]
+        tid = pair(self.rows[rid])[0]
+        url = (
+            self.schedule["visit_lead"]
+            if tid == self.schedule["active"]
+            else (self.schedule["plans"].get(tid, {}).get("visit_lead") or "")
+        )
         if not url.startswith("https://") or url in self.schedule["alternate_urls"]:
             return None
         metadata = self.records.get(rid, {}).get("metadata", {})
@@ -198,13 +357,20 @@ class WorkSchedule:
 
     def work_coverage(self):
         judged = {pair(row)[0] for row in self.rows.values() if self.is_effective(row)}
-        directions = self.schedule["coverage_plan"]
-        required = {name: [h["id"] for h in info["hits"]]
-                    for name, info in named_works(self).items() if info["required"]}
+        directions = dict(self.schedule["coverage_plan"])
+        for tid, plan in self.schedule.get("plans", {}).items():
+            if tid in judged:
+                for topic in plan["topics"]:
+                    if directions.get(topic) not in judged:
+                        directions[topic] = tid
+        required = {
+            name: [h["id"] for h in info["hits"]]
+            for name, info in named_works(self).items()
+            if info["required"]
+        }
         return dict(
             directions={
-                topic: dict(target_id=tid, covered=tid in judged)
-                for topic, tid in directions.items()
+                topic: dict(target_id=tid, covered=tid in judged) for topic, tid in directions.items()
             },
             required_works={
                 name: dict(target_ids=ids, covered=bool(judged.intersection(ids)))
@@ -216,226 +382,292 @@ class WorkSchedule:
 
     def uncovered(self):
         coverage = self.work_coverage()
-        return [*(["主要研究方向尚未确定"] if coverage["missing_overview"] else []),
-                *coverage["missing_topics"], *(
-            name for group in ("directions", "required_works")
-            for name, info in coverage[group].items() if not info["covered"]
-        )]
-
-    def required_next(self, rounds):
-        if rounds < 4:
-            return []
-        coverage = self.work_coverage()
-        ids = {item["target_id"] for item in coverage["directions"].values()
-               if not item["covered"] and item["target_id"]}
-        ids.update(tid for item in coverage["required_works"].values() if not item["covered"]
-                   for tid in item["target_ids"])
-        return [tid for tid in self.startable_works() if tid in ids and tid not in self.reasons]
+        return [
+            *(["主要研究方向尚未确定"] if coverage["missing_overview"] else []),
+            *coverage["missing_topics"],
+            *(
+                name
+                for group in ("directions", "required_works")
+                for name, info in coverage[group].items()
+                if not info["covered"]
+            ),
+        ]
 
     def reserve(self, current):
-        coverage = self.work_coverage()
-        pending = {
-            x["target_id"] for x in coverage["directions"].values()
-            if not x["covered"] and x["target_id"] and x["target_id"] != current
-            and x["target_id"] not in self.schedule["closed"]
-        }
-        for info in coverage["required_works"].values():
-            options = [tid for tid in info["target_ids"] if tid not in self.schedule["closed"]]
-            if not info["covered"] and current not in options and options and not pending.intersection(options):
-                pending.add(options[0])
-        return len(pending)
+        return sum(self.schedule["plans"][k]["trial"] for k in self.trial_pending() if k != current)
 
     def work_room(self, docs, rounds, current=None):
         current = current or self.schedule["active"]
-        reserve = self.reserve(current)
-        # Starting performs collection in the same action. Each reserved work needs start/read/close.
-        if rounds < 3 * reserve + 3:
+        pending = self.trial_pending()
+        if not current or (pending and current not in pending) or rounds <= 1:
             return []
-        effective, attempted = self.effective(), set(self.attempts)
-        result = []
-        for rid in docs:
-            _, citing = self.edge(rid)
-            e, a = effective | {citing}, attempted | {citing}
-            if len(e) + reserve <= self.task.paper_limit and len(a) + reserve <= self.task.attempt_cap:
-                result.append(rid)
-                effective, attempted = e, a
+        if docs and self.schedule["plans"][current]["no_support_batches"] >= 2:
+            if not self.edges[docs[0]].get("ranking_signals", {}).get("exact_contribution"):
+                return []
+            docs = docs[:1]
+        room = self.slots() - self.reserve(current)
+        if pending:
+            room = min(room, self.schedule["plans"][current]["trial"])
+        return docs[: max(0, room)]
+
+    def comparison(self, rounds):
+        self.store_active()
+        s = self.schedule
+        checks = evidence_by_goal(self)
+        result = {}
+        for tid, p in s["plans"].items():
+            status = (
+                "closed"
+                if tid in s["closed"]
+                else (
+                    "planned"
+                    if tid not in self.reasons
+                    else "active" if tid == s["active"] else "paused"
+                )
+            )
+            rows = {r: v for r, v in self.rows.items() if pair(v)[0] == tid}
+            ready = status in ("active", "paused")
+            queue = p["queue"] if ready else []
+            room = self.work_room(queue, rounds, tid)
+            leads = [
+                dict(
+                    relation_id=r,
+                    title=row.get("Paper_Title"),
+                    issue=row.get("location_status"),
+                    tried=r in s["alternate_relations"],
+                )
+                for r, row in rows.items()
+                if not self.is_effective(row)
+                and self.edges.get(r, {}).get("ranking_signals", {}).get("exact_contribution")
+            ]
+            if (
+                room
+                and p["no_support_batches"] >= 2
+                and checks
+                and not any(
+                    check["works"].get(tid, {}).get("status") == "open" for check in checks.values()
+                )
+            ):
+                room = []
+            result[tid] = dict(
+                title=self.cards[tid]["title"],
+                status=status,
+                trial=p["trial"],
+                topics=p["topics"],
+                goal_ids=p["goal_ids"],
+                effective=len({pair(row)[1] for row in rows.values() if self.is_effective(row)}),
+                attempts=len({pair(row)[1] for row in rows.values()}),
+                queue_length=len(queue),
+                readable=len(room),
+                low_yield=p["no_support_batches"],
+                recent=p["batches"][-2:],
+                support={
+                    g: {u: v["papers"] for u, v in info["works"][tid]["support"].items()}
+                    for g, info in checks.items()
+                    if tid in info["works"]
+                },
+                next_candidates=[self.queue_card(r) for r in queue[:3]] if room else [],
+                leads=leads,
+                low_yield_lead=room[0] if room and p["no_support_batches"] >= 2 else None,
+                alternate=(
+                    self.alternate_candidates(rounds, tid) if ready and not self.trial_pending() else []
+                ),
+                verify=(
+                    [x["name"] for x in self.pending_scholars(tid)]
+                    if ready and self.scholar_verification_room(rounds)
+                    else []
+                ),
+            )
         return result
+
+    def work_context(self, rounds):
+        s = self.schedule
+        works = self.comparison(rounds)
+        return dict(
+            current_id=s["active"],
+            works=works,
+            coverage=self.work_coverage(),
+            trial_pending=self.trial_pending(),
+            plan_capacity=self.plan_capacity(rounds),
+            skipped=s["skipped"],
+            uncovered=self.uncovered(),
+            revisit=self.revisitable(),
+            closed={
+                k: {n: v for n, v in x.items() if n != "seen_evidence"} for k, x in s["closed"].items()
+            },
+            collection={
+                k: {n: v.get(n) for n in ("indexed_citation_count", "collected", "collection_stop")}
+                for k, v in self.sources.items()
+            },
+        )
 
     def first_batch_picks(self, picks, count, rounds):
         first = picks[:count]
         target = self.schedule["active"]
-        if (not first or target in self.schedule.get("first_reads", [])
-                or any(pair(row)[0] == target for row in self.rows.values())
-                or any((self.edges[r].get("H") or 0) >= 0.7 for r in first)):
+        if (
+            not first
+            or target in self.schedule.get("first_reads", [])
+            or any(pair(row)[0] == target for row in self.rows.values())
+            or any((self.edges[r].get("H") or 0) >= 0.7 for r in first)
+        ):
             return first, None
         prefix = first[:-1]
         for rid in self.queue:
             if rid not in first and (self.edges[rid].get("H") or 0) >= 0.7:
                 if len(self.work_room([*prefix, rid], rounds)) == len(first):
                     return [*prefix, rid], dict(
-                        relation_id=rid, displaced_relation_id=first[-1],
-                        title=self.edges[rid]["title"], queue_rank=self.edges[rid].get("queue_rank"),
+                        relation_id=rid,
+                        displaced_relation_id=first[-1],
+                        title=self.edges[rid]["title"],
+                        queue_rank=self.edges[rid].get("queue_rank"),
                         registry_signal=self.edges[rid]["H"],
                     )
         return first, None
-
-    def work_context(self, rounds):
-        active = self.schedule["active"]
-        source = self.sources.get(active, {})
-        readable = self.work_room(self.queue, rounds) if active else []
-        blocker = None
-        if active and not readable:
-            blocker = (
-                "queue_empty" if not self.queue else
-                "global_reading_budget" if not self.slots() else
-                "budget_reserved_for_other_works"
-            )
-        return dict(
-            current_id=active, closed={
-                tid: {k: entry[k] for k in ("outcome", "reason", "unread_relations", "read_blocker")
-                      if k in entry}
-                for tid, entry in self.schedule["closed"].items()
-            }, coverage=self.work_coverage(),
-            reserved_works=self.reserve(active), readable_now=len(readable),
-            no_support_batches=self.schedule["no_support_batches"],
-            collection={k: source.get(k) for k in ("indexed_citation_count", "collected", "collection_stop")} if source else {},
-            queue_length=len(self.queue),
-            read_blocker=blocker,
-            required_next=self.required_next(rounds) if not active else [],
-            next_candidates=[self.queue_card(r) for r in readable[:10]],
-            alternate_candidates=self.alternate_candidates(rounds),
-            startable_targets=self.startable_works()[:15] if not active else [],
-            scholar_verification=dict(
-                candidates=self.pending_scholars() if active else [],
-                available=bool(active and self.scholar_verification_room(rounds)),
-                batch=self.schedule.get("scholar_batches", {}).get(active),
-            ),
-        )
 
     def queue_card(self, rid):
         edge = self.edges[rid]
         named = [m["name"] for m in edge.get("entity_matches", []) if specific_match(m)][:4]
         record = self.pool[3].get(self.edge(rid), {}).get("metadata", {})
         return dict(
-            **{k: edge.get(k) for k in ("relation_id", "title", "year", "queue_score", "queue_rank",
-                                       "ranking_signals", "has_pdf")},
+            **{
+                k: edge.get(k)
+                for k in (
+                    "relation_id",
+                    "title",
+                    "year",
+                    "queue_score",
+                    "queue_rank",
+                    "ranking_signals",
+                    "has_pdf",
+                )
+            },
             matching_names=named,
             abstract_excerpt=abstract_excerpt(record.get("abstract") or "", named)[:600],
         )
 
+    def revisitable(self):
+        s = self.schedule
+        refs = set(self.positions())
+        result = {}
+        for tid, entry in s["closed"].items():
+            if tid in s["revisited"]:
+                continue
+            new_refs = sorted(refs - set(entry["seen_evidence"]))
+            urls = [
+                url
+                for rid, row in self.rows.items()
+                if pair(row)[0] == tid
+                and (url := self.records.get(rid, {}).get("metadata", {}).get("oa_pdf_url"))
+                and url.startswith("https://")
+                and url != row.get("pdf_url")
+                and url not in s["alternate_urls"]
+            ]
+            if new_refs or urls:
+                result[tid] = dict(evidence=new_refs[:3], urls=urls[:3])
+        return result
+
     def validate_start(self, a, rounds):
         s, tid = self.schedule, a.target_id
-        ensure(not s["active"], "先结束当前代表作")
-        ensure(tid in self.works, "请选择候选池中的作品ID")
-        ensure(not self.outside_named_scope(tid), "请只调查该问题指定的作品")
-        ensure(tid in self.startable_works() or (tid in s["closed"] and a.new_lead.startswith("https://")),
-               "当前没有可分配给这篇作品的精读预算")
-        required = self.required_next(rounds + 1)
-        ensure(not required or tid in required, "先调查 work_scope.required_next 中尚未尝试的必查作品")
-        if tid not in self.reasons:
-            ensure(len(self.reasons) < self.task.target_limit, "目标作名额已用完")
-        if tid not in self.sources and self.task.fetch_target_limit:
-            ensure(len(self.sources) < self.task.fetch_target_limit, "可采集的目标作名额已用完")
+        ensure(tid in s["plans"], "请使用计划中的作品ID")
+        ensure(
+            tid in self.trial_pending() or tid in s["closed"] and not self.trial_pending(),
+            "该作品已开始，请直接精读",
+        )
+        ensure(rounds >= 2, "须留精读和收尾轮次")
         if tid in s["closed"]:
             ensure(tid not in s["revisited"] and a.new_lead.strip(), "回访必须有新线索，每篇最多一次")
             refs = self.positions()
             new_refs = set(refs) - set(s["closed"][tid]["seen_evidence"])
-            has_version = a.new_lead.startswith("https://") and a.new_lead not in s["alternate_urls"] and any(
-                pair(row)[0] == tid and a.new_lead == self.records.get(rid, {}).get("metadata", {}).get("oa_pdf_url")
-                and a.new_lead != row.get("pdf_url") for rid, row in self.rows.items()
+            has_version = (
+                a.new_lead.startswith("https://")
+                and a.new_lead not in s["alternate_urls"]
+                and any(
+                    pair(row)[0] == tid
+                    and a.new_lead == self.records.get(rid, {}).get("metadata", {}).get("oa_pdf_url")
+                    and a.new_lead != row.get("pdf_url")
+                    for rid, row in self.rows.items()
+                )
             )
-            ensure(bool(set(a.based_on) & new_refs) or has_version,
-                   "回访需要结束该作品后新增的证据ID，或记录里的未尝试公开版本")
+            ensure(
+                bool(set(a.based_on) & new_refs) or has_version,
+                "回访需要结束该作品后新增的证据ID，或记录里的未尝试公开版本",
+            )
         else:
             ensure(not a.new_lead, "只有回访需要 new_lead")
-        plan = dict(s["coverage_plan"])
-        if not self.reasons:
-            plan = dict(a.coverage_plan)
-            ensure(all(topic.strip() and (not work or work in self.works) for topic, work in plan.items()),
-                   "覆盖计划只能引用候选池中的作品；找不到可以填空字符串")
-            if self.task.coverage_topics:
-                ensure(set(plan) == set(self.task.coverage_topics), "首次启动须列齐用户要求的方向")
-            elif self.task.overall_impact:
-                ensure(1 <= len(plan) <= 3, "总体影响调查须计划1至3个主要方向")
-            else:
-                ensure(not plan, "具体问题不需要额外规划方向")
-        else:
-            ensure(not a.coverage_plan, "只有首次启动时提交覆盖计划")
-        ensure(set(a.topics) <= plan.keys(), "topics 必须来自调查方向计划")
-        covered = self.work_coverage()["directions"]
-        for topic in a.topics:
-            if not covered.get(topic, {}).get("covered"):
-                plan[topic] = tid
-        ensure(rounds >= 3, "剩余轮数不足以精读、结束本篇和全局收尾")
-        return plan
 
     async def start_work(self, a, rounds):
-        plan = self.validate_start(a, rounds)
+        self.validate_start(a, rounds)
         s, tid = self.schedule, a.target_id
         if tid not in self.features:
             from .state import Fetch
 
-            collection = await self.fetch(Fetch(reason=a.reason, target_ids=[tid]),
-                                          collection_deadline=monotonic() + 120, retry_page=True)
+            collection = await self.fetch(
+                Fetch(reason=a.reason, target_ids=[tid]),
+                collection_deadline=monotonic() + 120,
+                retry_page=True,
+            )
         else:
             collection = {}
+        self.focus(tid)
         if tid in s["closed"]:
+            del s["closed"][tid]
             s["revisited"].append(tid)
             s["visit_lead"] = a.new_lead
         else:
             s["visit_lead"] = ""
-        s.update(active=tid, coverage_plan=plan, no_support_batches=0, used_leads=[])
+
         self.reasons.setdefault(tid, a.reason)
         self.selected = list(self.reasons)
         edges = {r: e for r, e in self.edges.items() if e["target_id"] == tid}
         order = rank_edges(edges, self.task.prioritize_renowned)
         self.queue = [r for r in deduplicate_order(order, edges, self.pool[3]) if r not in self.rows]
-        return dict(target_id=tid, ordered_candidates=len(self.queue),
-                    collection=collection.get("results", []), issues=collection.get("issues", []))
+        self.store_active()
+        if not self.queue and not self.alternate_candidates(rounds, tid):
+            s["closed"][tid] = dict(
+                outcome="technical_block" if collection.get("issues") else "empty",
+                reason="没有可读关系",
+                seen_evidence=list(self.positions()),
+                unread_relations=0,
+            )
+            self.focus(None)
+        return dict(
+            target_id=tid,
+            ordered_candidates=len(self.queue),
+            excluded_self=collection.get("excluded_self", []),
+            collection=collection.get("results", []),
+            issues=collection.get("issues", []),
+        )
 
     def validate_close(self, a):
         s, tid = self.schedule, self.schedule["active"]
         ensure(tid, "没有正在调查的作品")
         if a.outcome == "answered":
             goals = [g for g in evidence_by_goal(self).values() if tid in g["works"]]
-            ensure(all(g["works"][tid]["status"] == "supported" for g in goals),
-                   "当前作品仍缺调查所需的证据，不能按已回答结束")
-            ensure(any(pair(r)[0] == tid and self.is_effective(r) for r in self.rows.values()),
-                   "没有有效正文证据，不能按已回答结束")
+            ensure(
+                all(g["works"][tid]["status"] == "supported" for g in goals),
+                "当前作品仍缺调查所需的证据，不能按已回答结束",
+            )
+            ensure(
+                any(pair(r)[0] == tid and self.is_effective(r) for r in self.rows.values()),
+                "没有有效正文证据，不能按已回答结束",
+            )
         return tid
 
     def close_work(self, a, rounds=None):
         s = self.schedule
         tid = self.validate_close(a)
-        scope = self.work_context(self.task.rounds if rounds is None else rounds)
-        entry = dict(outcome=a.outcome, reason=a.reason, seen_evidence=list(self.positions()),
-                     unread_relations=scope["queue_length"], read_blocker=scope["read_blocker"])
-        pending = self.pending_scholars()
-        if pending:
+        entry = dict(
+            outcome=a.outcome,
+            reason=a.reason,
+            seen_evidence=list(self.positions()),
+            unread_relations=len(self.queue),
+            read_blocker=None,
+        )
+        if self.pending_scholars():
             entry["scholar_verification_skip"] = "budget"
-        elif not scope["scholar_verification"]["batch"] and positive_relations(self, tid):
-            entry["scholar_verification_skip"] = "no_pending_candidates"
         s["closed"][tid] = entry
-        s.update(active=None, no_support_batches=0, visit_lead="")
-        self.queue = []
+        self.focus(None)
         return dict(target_id=tid, **{k: v for k, v in entry.items() if k != "seen_evidence"})
 
     def support_keys(self):
-        tid = self.schedule["active"]
-        checks = evidence_by_goal(self)
-        if not any(tid in goal["works"] for goal in checks.values()):
-            return {
-                (pair(row)[1], desc.get("purpose"), desc.get("sentiment"))
-                for row in self.rows.values() if pair(row)[0] == tid and self.is_effective(row)
-                for desc in row.get("Citation_Descriptions") or []
-                if desc.get("impact") not in (None, "未知") and (
-                    desc.get("purpose") in ("方法采用", "方法扩展", "实验比较", "资源复用", "评测协议")
-                    or desc.get("sentiment") == "正面")
-            }
-        return {
-            (goal_id, purpose, support["papers"])
-            for goal_id, goal in checks.items()
-            for work in [goal["works"].get(tid, {})]
-            for purpose, support in work.get("support", {}).items()
-            if support["papers"]
-        }
+        return gain_keys(self, self.schedule["active"])

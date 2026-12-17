@@ -68,6 +68,8 @@ class Supervisor:
             for key in FIELDS:
                 setattr(runtime, key, data["facts"][key])
             runtime.schedule = data["facts"].get("schedule")
+            if runtime.schedule:
+                runtime.initialize_plan()
             runtime.refresh()
             # Rebuild the append-only view if a crash happened between checkpoint and append.
             if self.state["history"]:
@@ -83,6 +85,8 @@ class Supervisor:
 
     def checkpoint(self):
         t, s = self.t, self.state
+        if getattr(t, "schedule", None) and "plans" in t.schedule:
+            t.store_active()
         if active.get():
             save(t.folder / "requests.json", active.get().requests)
         save(self.path, dict(state=s, facts={**{k: getattr(t, k) for k in FIELDS},
@@ -235,6 +239,10 @@ class Supervisor:
         if getattr(t, "schedule", None):
             context["work_scope"] = t.work_context(remaining)
             context.pop("unread", None)
+            context.pop("queue", None)
+            if t.schedule["plans"]:
+                context["latest"] = compact(s["last"], 3500)
+                context["alternatives"] = context["alternatives"][:4]
             context["reflection"] = [w for w in context["reflection"] if "unread" not in w]
         return context
 
@@ -250,34 +258,58 @@ class Supervisor:
         )
         if a.finding:
             require(
-                set(a.based_on) & t.positions().keys(), "未取得原文时请删除finding和based_on参数"
+                set(a.based_on) & t.positions().keys(), "finding 缺少有效原文位置 ID，请在 based_on 引用 evidence_ids 中的完整 ID，或删除 finding"
             )
         if sequential:
-            if name == "start_work":
+            if name == "plan_investigation":
+                t.make_plan(a, remaining)
+            elif name == "start_work":
                 t.validate_start(a, remaining - 1)
             elif name == "close_work":
                 t.validate_close(a)
-                require(not (t.scholar_verification_room(remaining) and t.pending_scholars()),
-                        "当前作品有正向原文及待核验作者，请先核验")
+                require(
+                    not (t.scholar_verification_room(remaining) and t.pending_scholars()),
+                    "当前作品有正向原文及待核验作者，请先核验",
+                )
             elif name == "verify_scholars":
-                require(t.scholar_verification_room(remaining) and t.pending_scholars(),
-                        "没有可核验的正向引用作者或没有可用轮次")
+                require(
+                    t.scholar_verification_room(remaining) and t.pending_scholars(),
+                    "没有可核验的正向引用作者或没有可用轮次",
+                )
                 return f"positive-scholars:{sequential['active']}"
             elif name == "finish_investigation":
-                require(not sequential["active"], "先结束当前作品")
-                required_next = t.required_next(remaining)
-                require(not required_next, f"仍有可调查但未尝试的必查作品 {required_next}，请先开始")
+                scope = t.comparison(remaining)
                 gaps = t.uncovered()
-                require(not gaps or (a.stop_reason != "goals_covered" and any(x.strip() for x in a.unresolved)),
-                        f"仍有未覆盖范围 {gaps}，在 unresolved 说明")
+                if remaining > 1:
+                    require(not t.trial_pending() or not t.slots(), "先完成所有试读")
+                    require(not any(x["verify"] for x in scope.values()), "先核验有正向证据的署名者")
+                require(
+                    not gaps
+                    or (a.stop_reason != "goals_covered" and any(x.strip() for x in a.unresolved)),
+                    f"仍有未覆盖范围 {gaps}，在 unresolved 说明",
+                )
                 if a.stop_reason == "candidate_pool_exhausted":
-                    require("start_work" not in t.work_available(remaining),
-                            "仍可开始下一篇代表作；可以解释为何继续收益低")
+                    require(
+                        not any(x["queue_length"] or x["alternate"] for x in scope.values())
+                        and not (
+                            t.plan_capacity(remaining)
+                            and set(t.startable_works()) - sequential["plans"].keys()
+                        ),
+                        "还有可读队列或未调查作品",
+                    )
+                if a.stop_reason == "low_expected_gain" and remaining > 1:
+                    require(
+                        not any(
+                            x["readable"] and x["low_yield"] < 2 and x["effective"]
+                            for x in scope.values()
+                        ),
+                        "仍有可读且未连续低收益的作品，请继续或明确关闭该作品",
+                    )
             elif name == "inspect_candidates":
-                require(a.kind == "target" and not sequential["active"], "施引队列由程序自动排序")
+                require(a.kind == "target", "施引队列由程序自动排序")
             elif name == "review_evidence":
                 rid = t.positions().get(a.evidence_id, (None, {}))[0]
-                require(rid and pair(t.rows[rid])[0] == sequential["active"], "只能复核当前目标作")
+                require(rid and pair(t.rows[rid])[0] not in sequential["closed"], "只能复核未关闭的作品")
             elif name in ("fetch_citations", "update_queue"):
                 raise ValueError("当前模式由 start_work 自动采集和入队")
         if name == "discover_scholar":
@@ -401,10 +433,15 @@ class Supervisor:
         if trace:
             trace.step = str(len(self.state["history"]) + 1)
         if sequential and names == ["verify_scholars"]:
+            tid = next(k for k, v in context["work_scope"]["works"].items() if v["verify"])
+            self.t.focus(tid)
             return self.scheduled_verification()
+        previous = sequential.get("active") if sequential else None
         for attempt in range(2):
             try:
-                raw = await self.model.request(SEQUENTIAL_POLICY if sequential else POLICY, context, names)
+                raw = await self.model.request(
+                    SEQUENTIAL_POLICY if sequential else POLICY, context, names
+                )
                 name = raw["tool"]
                 save(
                     self.t.folder
@@ -414,8 +451,8 @@ class Supervisor:
                 )
                 require(name in names, "Unavailable tool")
                 args = raw["arguments"]
-                if name == "finish_investigation" and isinstance(args, dict):
-                    # Final claims are rebuilt by synthesis from verified positions.
+                if name in ("close_work", "finish_investigation") and isinstance(args, dict):
+                    # Closing records a decision. Synthesis rebuilds claims from verified positions.
                     args = {k: v for k, v in args.items() if k not in ("finding", "based_on")}
                 if sequential and name == "investigate_papers" and isinstance(args, dict):
                     # In this mode based_on identifies a reading lead, not a finding.
@@ -423,8 +460,26 @@ class Supervisor:
                 if name == "update_queue" and isinstance(args, dict) and "targets" in args:
                     raise ValueError("请保留原relation_ids，删除targets字段，直接重新入队")
                 a = TOOLS[name].model_validate(args)
-                if sequential and name == "close_work" and (
-                    self.t.scholar_verification_room(context["remaining_rounds"]) and self.t.pending_scholars()
+                if (
+                    sequential
+                    and name in ("investigate_papers", "close_work", "verify_scholars")
+                    and "plans" in sequential
+                ):
+                    tid = a.target_id
+                    require(
+                        tid in self.t.reasons and tid not in sequential["closed"],
+                        "请选择已启动且未关闭的作品 target_id",
+                    )
+                    if name == "investigate_papers" and self.t.trial_pending():
+                        require(tid in self.t.trial_pending(), "所有作品试读后才能追加")
+                    self.t.focus(tid)
+                if (
+                    sequential
+                    and name == "close_work"
+                    and (
+                        self.t.scholar_verification_room(context["remaining_rounds"])
+                        and self.t.pending_scholars()
+                    )
                 ):
                     return self.scheduled_verification()
                 if sequential and name == "verify_scholars":
@@ -436,6 +491,8 @@ class Supervisor:
                 )
                 return name, a, key
             except Exception as exc:
+                if sequential and "plans" in sequential:
+                    self.t.focus(previous)
                 if isinstance(exc, RepeatedCandidatePage) and len(names) > 1:
                     # Retry this decision with a different action, not another copy of the same page.
                     names = [n for n in names if n != "inspect_candidates"]
@@ -455,8 +512,11 @@ class Supervisor:
 
     def scheduled_verification(self):
         authors = self.t.pending_scholars()
-        action = Verify(reason="本篇结束前核验具有正向正文证据的候选署名作者",
-                        keys=[p["key"] for p in authors])
+        action = Verify(
+            target_id=self.t.schedule["active"],
+            reason="本篇结束前核验具有正向正文证据的候选署名作者",
+            keys=[p["key"] for p in authors],
+        )
         return "verify_scholars", action, self.validate("verify_scholars", action)
 
     def pause(self, message):
@@ -491,13 +551,14 @@ class Supervisor:
                 name, key = pending["name"], pending["key"]
                 a = TOOLS[name].model_validate(pending["args"])
             else:
+                previous=sequential["active"] if sequential else None
                 context = self.context()
                 save(t.folder / "contexts" / f"{turn}.json", context)
                 choice = await self.choose(context)
                 if not choice:
                     break
                 name, a, key = choice
-                s["pending"] = dict(name=name, args=a.model_dump(), key=key)
+                s["pending"] = dict(name=name, args=a.model_dump(), key=key, previous=previous)
                 if name == "investigate_papers":
                     keys = t.batch_keys(a, rounds=remaining) if sequential else t.batch_keys(a)
                     if sequential:
@@ -532,7 +593,24 @@ class Supervisor:
                 issue = trace.clean(str(exc))[:400] if trace else ""
                 result = dict(issue=issue or type(exc).__name__, error_type=type(exc).__name__)
                 status = "failed"
-            if sequential and name == "investigate_papers" and not a.alternate_relation:
+            if (
+                sequential
+                and name == "start_work"
+                and status in ("failed", "rejected")
+                and a.target_id not in t.reasons
+            ):
+                sequential["closed"][a.target_id] = dict(
+                    outcome="technical_block",
+                    reason=result["issue"],
+                    seen_evidence=list(t.positions()),
+                    unread_relations=0,
+                )
+            if (
+                sequential
+                and name == "investigate_papers"
+                and not a.alternate_relation
+                and status != "rejected"
+            ):
                 first_reads = sequential.setdefault("first_reads", [])
                 if sequential["active"] not in first_reads:
                     first_reads.append(sequential["active"])
@@ -578,6 +656,12 @@ class Supervisor:
                 calls=after["calls"] - before["calls"],
                 requests=active.get().requests - requests if active.get() else 0,
             )
+            if sequential:
+                t.store_active()
+                event.update(
+                    previous_target=s["pending"].get("previous"),
+                    target_id=getattr(a, "target_id", "") or sequential["active"],
+                )
             if scholar_candidates:
                 event["scholar_verification"] = verification
             save(t.folder / f"turn-{turn}.json", event)

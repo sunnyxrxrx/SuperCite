@@ -2,7 +2,7 @@
 
 [工具索引](README.md)
 
-**何时调用：** 逐篇模式没有活跃作品，且不存在仍可开始的必查作品。轮次等硬限制也可由程序直接终止，不一定调用此工具。
+首轮完成并处理待核验署名后可全局结束，无需逐篇关闭。轮次等硬限制也可由程序直接终止，不一定调用此工具。
 
 **输入：** `goals` 逐个说明每个目标 ID 的结果，`unresolved` 列出证据缺口。`stop_reason` 取 `goals_covered`、`reading_budget_exhausted`、`candidate_pool_exhausted` 或 `low_expected_gain`。
 

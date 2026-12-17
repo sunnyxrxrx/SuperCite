@@ -6,6 +6,7 @@
 |---|---|
 | [`discover_scholar`](discover_scholar.md) | 找学者的候选作品 |
 | [`inspect_candidates`](inspect_candidates.md) | 查看和比较已有候选 |
+| [`plan_investigation`](plan_investigation.md) | 选择代表作并预留首轮预算 |
 | [`start_work`](start_work.md) | 开始或回访一篇代表作，采集并排序施引 |
 | [`investigate_papers`](investigate_papers.md) | 按队列精读，或尝试同一施引的公开版本 |
 | [`inspect_evidence`](inspect_evidence.md) | 回查已有原文或作者档案 |

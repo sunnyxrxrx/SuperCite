@@ -28,6 +28,8 @@ class Runtime(WorkSchedule, InvestigationTools):
         self.schedule = (dict(active=None, coverage_plan={}, closed={}, revisited=[],
                               alternate_urls=[], alternate_relations=[], visit_lead="", no_support_batches=0)
                          if sequential else None)
+        if self.schedule:
+            self.initialize_plan()
         self.refresh()
 
     def refresh(self):
@@ -269,12 +271,36 @@ class Runtime(WorkSchedule, InvestigationTools):
         require(self.queue, "empty queue")
         if self.schedule:
             picks, _ = self.read_selection(a.count, rounds or self.task.rounds)
+            if not self.trial_pending():
+                require(
+                    a.goal_ids and a.reason.strip() and a.expected_gain.strip(),
+                    "追加阅读要提供目标 ID、跨作品选择理由和预期收益 expected_gain",
+                )
             if self.schedule["no_support_batches"] >= 2:
-                edge = self.edges[self.work_room(self.queue, rounds or self.task.rounds)[0]]
-                require(a.lead.strip() and edge["relation_id"] in a.based_on,
-                        "连续两批未新增支持；如继续，须指出队首关系ID与尚未验证的具体线索")
-                require(" ".join(a.lead.casefold().split()) not in self.schedule.get("used_leads", []),
-                        "这个线索已用于继续精读，请提出不同线索或结束本篇")
+                from .goal_evidence import evidence_by_goal
+
+                checks = evidence_by_goal(self)
+                require(
+                    any(
+                        (
+                            checks[g]["works"].get(self.schedule["active"], {}).get("status") == "open"
+                            if g in checks
+                            else g in self.schedule["plans"][self.schedule["active"]]["goal_ids"]
+                            and not self.task.citation_checks
+                        )
+                        for g in a.goal_ids
+                    ),
+                    "低收益追加需指定仍有缺口的目标",
+                )
+                edge = self.edges[picks[0]]
+                require(
+                    a.lead.strip() and edge["relation_id"] in a.based_on,
+                    "连续两批未新增支持；如继续，须指出队首关系ID与尚未验证的具体线索",
+                )
+                require(
+                    " ".join(a.lead.casefold().split()) not in self.schedule.get("used_leads", []),
+                    "这个线索已用于继续精读，请提出不同线索或结束本篇",
+                )
             return [self.edge(rid) for rid in picks]
         docs = list(dict.fromkeys(self.edge(r)[1] for r in self.queue))[: a.count]
         return [
@@ -287,10 +313,16 @@ class Runtime(WorkSchedule, InvestigationTools):
 
     def read_selection(self, count, rounds):
         picks = self.work_room(self.queue, rounds)
-        require(picks, "剩余预算已为其他必查作品保留，或已无可精读候选")
+        require(
+            picks, "当前作品不能常规追加，请选择 readable>0 的其他作品或指定 alternate_relation 换版本"
+        )
+        if self.trial_pending():
+            count = len(picks)
         return self.first_batch_picks(picks, count, rounds)
 
     async def execute(self, name, a, *, batch_keys=None, rounds=None):
+        if name == "plan_investigation":
+            return self.make_plan(a, rounds + 1, commit=True)
         if name == "start_work":
             return await self.start_work(a, self.task.rounds if rounds is None else rounds)
         if name == "close_work":
@@ -316,21 +348,49 @@ class Runtime(WorkSchedule, InvestigationTools):
                     if tried := result.get("alternate_url"):
                         self.schedule["alternate_urls"].append(tried)
                 if old is self.rows[a.alternate_relation]:
+                    if self.schedule:
+                        gain = dict(
+                            target_id=self.schedule["active"],
+                            new_support=[],
+                            effective=0,
+                            attempted=1,
+                            failures=1,
+                            alternate=True,
+                            low_yield=self.schedule["no_support_batches"],
+                        )
+                        self.schedule["plans"][self.schedule["active"]]["batches"].append(gain)
+                        return dict(issue="alternative_unavailable", gain=gain)
                     return dict(issue="alternative_unavailable")
             else:
                 result = await self.investigate_papers(dict.fromkeys(keys, "agent"))
                 self.queue = [r for r in self.queue if self.edge(r) not in self.choices]
             for rid in result["relations"]:
                 self.versions[rid] = result["batch"]
+            gain = {}
             if self.schedule:
                 gained = self.support_keys() - before
-                if not a.alternate_relation:
-                    if a.lead.strip():
-                        self.schedule.setdefault("used_leads", []).append(" ".join(a.lead.casefold().split()))
-                    self.schedule["no_support_batches"] = (
-                        0 if gained else self.schedule["no_support_batches"] + 1)
+                valid = sum(self.is_effective(self.rows[r]) for r in result["relations"])
+                if not a.alternate_relation and a.lead.strip():
+                    self.schedule.setdefault("used_leads", []).append(
+                        " ".join(a.lead.casefold().split())
+                    )
+                if gained:
+                    self.schedule["no_support_batches"] = 0
+                elif valid and not a.alternate_relation:
+                    self.schedule["no_support_batches"] += 1
+                gain = dict(
+                    target_id=self.schedule["active"],
+                    new_support=sorted({g[1] + " · " + g[2] for g in gained}),
+                    effective=valid,
+                    attempted=len(result["relations"]),
+                    failures=len(result["relations"]) - valid,
+                    low_yield=self.schedule["no_support_batches"],
+                    alternate=bool(a.alternate_relation),
+                )
+                self.schedule["plans"][self.schedule["active"]]["batches"].append(gain)
+                self.store_active()
             return dict(
-                items=[self.describe(r) for r in result["relations"]], issues=result["issues"]
+                items=[self.describe(r) for r in result["relations"]], issues=result["issues"], gain=gain
             )
         if name == "review_evidence":
             require(a.evidence_id in self.positions(), "unknown position")

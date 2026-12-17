@@ -2,7 +2,7 @@
 
 [工具索引](README.md)
 
-**输入：** 常规精读传 `count`（默认 5，范围 1–10）。逐篇模式连续两批没新增目标支持时，继续精读须传具体 `lead`，`based_on` 放队首关系 ID；此处不接收 `finding`。换版本传 `alternate_relation`，指定当前作品下已尝试但未有效判读且符合预算的关系。
+指定 `target_id`，首轮按计划额度试读，追加传 `count`、`goal_ids`、`reason` 和 `expected_gain`。连续两批低收益后，仅允许针对 `low_yield_lead` 例外精读这一篇，须说明未解决目标、跨作品优先理由和新线索 `lead`，并把关系 ID 放进 `based_on`。换版本传 `alternate_relation`，指定当前作品下已尝试但未有效判读且符合预算的关系。
 
 **怎么做：**
 
