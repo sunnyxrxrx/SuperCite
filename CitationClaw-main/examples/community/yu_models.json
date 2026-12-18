@@ -1,0 +1,31 @@
+{
+  "observed_at": "2026-12-16",
+  "index": "https://github.com/SWivid/F5-TTS/blob/main/src/f5_tts/infer/SHARED.md",
+  "repository": "SWivid/F5-TTS",
+  "items": [
+    {
+      "model": "RASPIAUDIO/F5-French-MixedSpeakers-reduced",
+      "language": "法语",
+      "index_license": "cc-by-nc-4.0",
+      "card_license": "cc-by-nc-4.0",
+      "basis": "模型树将 SWivid/F5-TTS 列为基础模型。模型卡说明先在单人语音上训练，再扩展到多位说话人。",
+      "relation": "模型树确认微调"
+    },
+    {
+      "model": "hvoss-techfak/F5-TTS-German",
+      "language": "德语",
+      "index_license": "cc-by-nc-4.0",
+      "card_license": "cc-by-nc-4.0",
+      "basis": "项目目录标注为微调，模型卡说明使用德语 Common Voice 19.0 与内部录音训练。",
+      "relation": "项目目录标注微调"
+    },
+    {
+      "model": "alien79/F5-TTS-italian",
+      "language": "意大利语",
+      "index_license": "cc-by-nc-4.0",
+      "card_license": "cc-by-4.0",
+      "basis": "发布者说明以 F5-TTS 做意大利语微调，并披露单语训练后英语能力下降。两个来源对授权标记的记录不同。",
+      "relation": "模型卡声明微调"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "checked_on": "2026-12-18",
+  "project": [
+    {
+      "paper_id": "doi:10.18653/v1/2021.acl-long.198",
+      "repository": "X-LANCE/text2sql-lgesql",
+      "github_id": 373155611,
+      "paper_url": "https://aclanthology.org/2021.acl-long.198.pdf#page=6",
+      "locator": "PDF 第 6 页，脚注 5",
+      "old_url": "https://github.com/rhythmcao/text2sql-lgesql",
+      "note": "论文脚注给出的代码地址现跳转至该仓库，且仓库 README 的论文标题与 DOI 均相符。可确认论文与代码关联，不能由此判断俞凯个人的维护职责。"
+    }
+  ],
+  "usage": [
+    {
+      "space": "mrfakename/E2-F5-TTS",
+      "revision": "52d26b28a022271d7656a7c9af4ec93475252c81",
+      "url": "https://huggingface.co/spaces/mrfakename/E2-F5-TTS/blob/52d26b28a022271d7656a7c9af4ec93475252c81/app.py#L33",
+      "lines": [
+        9,
+        26,
+        33
+      ],
+      "note": "模块顶层导入并创建模型，run_tts 函数内部调用 infer。该次人工复核使用应用文件的独立版本，未将它计入原始自动扫描的命中数。"
+    }
+  ]
+}

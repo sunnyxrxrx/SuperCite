@@ -1,0 +1,54 @@
+{% set a=analytics %}
+{% if a.n %}
+<section id="insights">
+<small>F5-TTS　 /　 Hugging Face · {{activity.log[0].observed_at[:10] if activity.log else ''}} 采集</small>
+<h2>社区怎样扩展 F5-TTS？</h2>
+<div class="numbers">{% for value,label in [(a.n,'衍生模型'),(a.tag_count,'不同语言标签'),(a.multilingual,'多语种模型'),(a.total,'样本近 30 天下载量')] %}<div><strong>{{metric(value)}}</strong>{{label}}</div>{% endfor %}</div>
+{% if a.top|length==3 %}<p class="finding">下载量最高的三个模型合计下载 <b>{{metric(a.top_sum)}}</b> 次，占有下载读数的样本总量的 <b>{{a.top_share}}%</b>。这三个模型分别标注了 {% for r in a.top %}{{r.language_names|join('、') or '未知语种'}}{{'、' if not loop.last else ''}}{% endfor %}。{% if a.zero %}同期有 {{a.zero}} 个模型记录为 0 次下载。{% endif %}发布项目的数量和下载需求的分布需要分开看。</p>{% endif %}
+<p class="note">仅计入显式声明 SWivid/F5-TTS 为基础模型的仓库，同一仓库只计一次。每种衍生类型最多查询 50 条，样本可能不全。{{a.measured}} 个有下载读数，{{a.missing}} 个缺测。下载总数不包含基础模型，不能据此推算用户数。</p>
+<div class="duo">
+<article class="panel"><small>衍生方式　 /　 按仓库计数</small><h3>模型类型分布</h3>
+<div class="mix">{% for t in a.types %}<i class="c{{loop.index}}" style="width:{{100*t.n/a.n}}%" title="{{t.name}} {{t.pct}}%"></i>{% endfor %}</div>
+{% for t in a.types %}<div class="legend"><i class="c{{loop.index}}"></i><span>{{t.name}}</span><b>{{t.n}} 个</b><span>{{t.pct}}%</span></div>{% endfor %}
+<p class="note">微调改变原模型参数，适配器提供附加参数，量化改变数值精度。分类采用发布者在模型卡或标签中声明的关系。{% if a.types[0].n>=50 %}{{a.types[0].name}}类达到查询上限，因此占比仅描述本批样本。{% endif %}</p>
+</article>
+<article class="panel"><small>语种覆盖　 /　 同一模型可有多个标签</small><h3>最常见的语言标签</h3>
+{% for t in a.languages[:8] %}<div class="langbar"><span>{{t.name}} · {{t.tag}}</span><span class="track"><i style="width:{{100*t.n/a.languages[0].n}}%"></i></span><b>{{t.n}}</b></div>{% endfor %}
+<p class="note">{{a.untagged}} 个模型未标注语种。标签来自模型卡，不代表经过测试的语言能力。</p>
+</article></div>
+<article class="panel"><small>近 30 天　 /　 仅显示正下载量</small><h3>下载量最高的模型</h3>
+{% for r in a.rows[:8] if r.downloads and a.peak %}<div class="rankline"><span class="ranknum">{{r.rank}}</span><a href="{{r.url}}">{{r.model}}</a><span class="track"><i style="width:{{100*r.downloads/a.peak}}%"></i></span><b>{{metric(r.downloads)}}</b></div>{% else %}<p>没有正下载读数。</p>{% endfor %}
+{% if a.top %}<h4>代表案例</h4><p>{% set first=a.top[0] %}<a href="{{first.url}}">{{first.model}}</a> 是样本中下载量最高的{{first.kind}}模型，近 30 天下载 {{metric(first.downloads)}} 次{% if first.languages %}，语言标签为{{first.language_names|join('、')}}{% endif %}。{% if a.languages and a.languages[0].tag not in first.languages and first.languages %}在模型数量上，{{a.languages[0].name}}标签出现最多，共 {{a.languages[0].n}} 个。按下载量选出的单个代表模型，与按标签出现频次选出的语种并不相同。{% endif %}</p>{% endif %}
+{% if a.quant_case %}<p><a href="{{a.quant_case.url}}">{{a.quant_case.model}}</a> 是量化类别中下载量最高的模型，近 30 天下载 {{metric(a.quant_case.downloads)}} 次。这条记录说明社区还在探索降低部署成本的方案，实际加速幅度与音质变化需要单独测试。</p>{% endif %}
+</article>
+<article class="panel" id="catalog"><h3>浏览模型与证据</h3>
+<div class="filters"><input id="model-q" type="search" placeholder="搜索仓库名或语言" aria-label="搜索仓库名或语言">
+<select id="model-type" aria-label="模型类型"><option value="">所有类型</option>{% for t in a.types %}<option value="{{t.key}}">{{t.name}}</option>{% endfor %}</select>
+<select id="model-lang" aria-label="模型语言"><option value="">所有语种</option><option value="-">未标语种</option>{% for t in a.languages %}<option value="{{t.tag}}">{{t.name}} · {{t.tag}} ({{t.n}})</option>{% endfor %}</select>
+<button type="button" id="model-reset">重置</button></div>
+<div class="paging"><output id="model-count" aria-live="polite">{{a.n}} 个模型</output><button id="prev-model">上一页</button><button id="next-model">下一页</button></div>
+<div class="model-row model-head"><span>仓库</span><span>类型</span><span>语言标签</span><span>30 天下载</span></div>
+{% for r in a.rows %}<div class="model-row model-item" data-kind="{{r.relation}}" data-lang="{{r.languages|join(' ') or '-'}}" data-label="{{r.language_names|join(' ')}}"><a href="{{r.url}}">{{r.model}} ↗</a><span>{{r.kind}}</span><span>{{r.languages|join(' · ') or '未标注'}}</span><b>{{metric(r.downloads)}}</b></div>{% endfor %}
+<div class="links"><a href="derivatives.csv">全部模型 CSV</a><a href="languages.csv">语种分布 CSV</a><a href="code_usage.csv">代码证据 CSV</a></div></article>
+</section>
+<script>
+(()=>{
+ const el=id=>document.getElementById(id), q=el("model-q"), kind=el("model-type"), lang=el("model-lang");
+ const rows=[...document.querySelectorAll(".model-item")], size=8;
+ let page=0;
+ function show(){
+  const term=q.value.trim().toLowerCase();
+  const matches=rows.filter(r=>(!kind.value || r.dataset.kind===kind.value) && (!lang.value||r.dataset.lang.split(' ').includes(lang.value)) && (r.textContent+" "+r.dataset.label).toLowerCase().includes(term));
+  const pages=Math.max(1,Math.ceil(matches.length/size));
+  page=Math.min(Math.max(0,page),pages-1);
+  const current=new Set(matches.slice(page*size,(page+1)*size));
+  rows.forEach(r=>r.hidden=!current.has(r));
+  el("model-count").textContent=matches.length?matches.length+" 个模型 · 第 "+(page+1)+" / "+pages+" 页":"没有匹配的模型";
+  el("prev-model").disabled=page===0;el("next-model").disabled=page===pages-1;
+ }
+ [q,kind,lang].forEach(x=>x.addEventListener("input",()=>{page=0;show()}));
+ el("model-reset").onclick=()=>{q.value=kind.value=lang.value="";page=0;show()};
+ el("prev-model").onclick=()=>{page--;show()};el("next-model").onclick=()=>{page++;show()};show();
+})();
+</script>
+{% endif %}

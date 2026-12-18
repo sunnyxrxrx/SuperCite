@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1388" viewBox="0 0 1040 1388">
+  <title>02   /   Phase 1.5 联合选取</title>
+  <rect width="1040" height="1332" fill="white" />
+  <text x="32" y="49.85" fill="#162F46" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="31" font-weight="700" text-anchor="start">02   /   Phase 1.5 联合选取</text>
+  <text x="32" y="87.3" fill="#415C70" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="start">先估计每条引用关系的调查价值，再选代表作、分配精读名额。图中数量均为默认上限。</text>
+  <rect x="32" y="116" width="976" height="82" rx="12" fill="#162F46" stroke="#162F46" stroke-width="1.5" />
+  <text x="520.0" y="150.2" fill="#FFFFFF" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">读取 Phase 1 的候选目标作与施引论文</text>
+  <text x="520.0" y="177.8" fill="#FFFFFF" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">按作品对去重，排除目标学者 ID 明确匹配的自引</text>
+  <rect x="32" y="230" width="460" height="132" rx="12" fill="#ECF4FE" stroke="#9ABADD" stroke-width="1.5" />
+  <text x="262.0" y="274.7" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">施引论文影响力   I</text>
+  <text x="262.0" y="302.3" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">70% 被引百分位 + 20% 学者名录信号</text>
+  <text x="262.0" y="331.3" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">+ 10% 会议或期刊来源分</text>
+  <rect x="548" y="230" width="460" height="132" rx="12" fill="#ECF4FE" stroke="#9ABADD" stroke-width="1.5" />
+  <text x="778.0" y="260.2" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">引用相关性   R</text>
+  <text x="778.0" y="287.8" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">70% SPECTER2 相似度百分位</text>
+  <text x="778.0" y="316.8" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">+ 30% 无歧义的贡献实体命中</text>
+  <text x="778.0" y="345.8" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">从目标作提取实体，在施引标题与摘要中匹配</text>
+  <path d="M262.0 198 L262.0 230" stroke="#43637B" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="262.0,230 257.0,220 267.0,220" fill="#43637B" />
+  <path d="M778.0 198 L778.0 230" stroke="#43637B" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="778.0,230 773.0,220 783.0,220" fill="#43637B" />
+  <rect x="32" y="394" width="976" height="88" rx="12" fill="#E3F6F1" stroke="#74BCAF" stroke-width="1.5" />
+  <text x="520.0" y="431.2" fill="#006D65" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">单条关系的调查价值   V = I × R</text>
+  <text x="520.0" y="458.8" fill="#006D65" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">同一篇施引论文引用不同目标作时，影响力 I 相同，相关性 R 可能不同。</text>
+  <path d="M262.0 362 L262.0 394" stroke="#43637B" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="262.0,394 257.0,384 267.0,384" fill="#43637B" />
+  <path d="M778.0 362 L778.0 394" stroke="#43637B" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="778.0,394 773.0,384 783.0,384" fill="#43637B" />
+  <rect x="32" y="514" width="976" height="92" rx="12" fill="#ECF4FE" stroke="#9ABADD" stroke-width="1.5" />
+  <text x="520.0" y="553.2" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">按目标作汇总下游影响</text>
+  <text x="520.0" y="580.8" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">每篇目标作取分数最高的 10 条关系，将 V 求和，再计算总和在候选目标中的百分位。</text>
+  <path d="M520.0 482 L520.0 514" stroke="#43637B" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="520.0,514 515.0,504 525.0,504" fill="#43637B" />
+  <rect x="32" y="638" width="460" height="128" rx="12" fill="#E3F6F1" stroke="#74BCAF" stroke-width="1.5" />
+  <text x="262.0" y="680.7" fill="#006D65" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">综合排名</text>
+  <text x="262.0" y="708.3" fill="#006D65" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">50% 自身代表性 + 50% 下游影响百分位</text>
+  <text x="262.0" y="737.3" fill="#006D65" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">自身分：被引百分位 70%、位次 20%、来源 10%</text>
+  <rect x="548" y="638" width="460" height="128" rx="12" fill="#E3F6F1" stroke="#74BCAF" stroke-width="1.5" />
+  <text x="778.0" y="680.7" fill="#006D65" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">优先入选的三类作品</text>
+  <text x="778.0" y="708.3" fill="#006D65" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">总被引、年均被引、一作总被引各前 2 篇</text>
+  <text x="778.0" y="737.3" fill="#006D65" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">重复作品只占一个名额</text>
+  <path d="M262.0 606 L262.0 638" stroke="#43637B" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="262.0,638 257.0,628 267.0,628" fill="#43637B" />
+  <rect x="32" y="798" width="976" height="78" rx="12" fill="#162F46" stroke="#162F46" stroke-width="1.5" />
+  <text x="520.0" y="844.7" fill="#FFFFFF" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">第一轮   /   选至多 10 篇代表作：直通名单去重，再按综合分补足</text>
+  <path d="M262.0 766 L262.0 798" stroke="#43637B" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="262.0,798 257.0,788 267.0,788" fill="#43637B" />
+  <path d="M778.0 766 L778.0 798" stroke="#43637B" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="778.0,798 773.0,788 783.0,788" fill="#43637B" />
+  <rect x="32" y="908" width="460" height="94" rx="12" fill="#ECF4FE" stroke="#9ABADD" stroke-width="1.5" />
+  <text x="262.0" y="948.2" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">01   ·   优先覆盖</text>
+  <text x="262.0" y="975.8" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">为尚未覆盖的目标选 V 最高的论文</text>
+  <rect x="548" y="908" width="460" height="94" rx="12" fill="#F4F7FA" stroke="#CBD9E3" stroke-width="1.5" />
+  <text x="778.0" y="947.5" fill="#415C70" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">已选论文可以覆盖多个目标</text>
+  <text x="778.0" y="975.8" fill="#415C70" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">预算不足或没有候选时，可能无法全部覆盖</text>
+  <path d="M492 955.0 L548 955.0" stroke="#8198A8" stroke-width="2" stroke-dasharray="5 5" />
+  <rect x="32" y="1032" width="460" height="94" rx="12" fill="#ECF4FE" stroke="#9ABADD" stroke-width="1.5" />
+  <text x="262.0" y="1072.2" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">02   ·   全局竞争</text>
+  <text x="262.0" y="1099.8" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">按 V 降序选取尚未入选的论文</text>
+  <rect x="548" y="1032" width="460" height="94" rx="12" fill="#F4F7FA" stroke="#CBD9E3" stroke-width="1.5" />
+  <text x="778.0" y="1071.5" fill="#415C70" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">每个目标最多主动选 10 篇</text>
+  <text x="778.0" y="1099.8" fill="#415C70" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">包含优先覆盖的名额，与上方求和窗口无关</text>
+  <path d="M492 1079.0 L548 1079.0" stroke="#8198A8" stroke-width="2" stroke-dasharray="5 5" />
+  <rect x="32" y="1156" width="460" height="94" rx="12" fill="#ECF4FE" stroke="#9ABADD" stroke-width="1.5" />
+  <text x="262.0" y="1196.2" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">03   ·   附带保留</text>
+  <text x="262.0" y="1223.8" fill="#22588B" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">补回已选论文对其他入选目标的引用</text>
+  <rect x="548" y="1156" width="460" height="94" rx="12" fill="#F4F7FA" stroke="#CBD9E3" stroke-width="1.5" />
+  <text x="778.0" y="1195.5" fill="#415C70" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" text-anchor="middle">不增加下载预算</text>
+  <text x="778.0" y="1223.8" fill="#415C70" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="400" text-anchor="middle">一篇论文引用两篇代表作，保留两条关系</text>
+  <path d="M492 1203.0 L548 1203.0" stroke="#8198A8" stroke-width="2" stroke-dasharray="5 5" />
+  <path d="M262.0 876 L262.0 908" stroke="#43637B" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="262.0,908 257.0,898 267.0,898" fill="#43637B" />
+  <path d="M262.0 1002 L262.0 1032" stroke="#43637B" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="262.0,1032 257.0,1022 267.0,1022" fill="#43637B" />
+  <path d="M262.0 1126 L262.0 1156" stroke="#43637B" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="262.0,1156 257.0,1146 267.0,1146" fill="#43637B" />
+  <rect x="32" y="1280" width="976" height="76" rx="12" fill="#FFF4DF" stroke="#E9BC73" stroke-width="1.5" />
+  <text x="520.0" y="1325.7" fill="#95500D" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" text-anchor="middle">第二轮   /   选至多 50 篇独立施引论文，连同全部入选关系交给 Phase 2</text>
+  <path d="M262.0 1250 L262.0 1280" stroke="#43637B" stroke-width="2" stroke-dasharray="none" />
+  <polygon points="262.0,1280 257.0,1270 267.0,1270" fill="#43637B" />
+</svg>

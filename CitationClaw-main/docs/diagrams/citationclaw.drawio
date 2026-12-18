@@ -1,0 +1,213 @@
+<mxfile host="app.diagrams.net" compressed="false" pages="2">
+  <diagram name="01   /   从学者信息到引用调查报告" id="workflow">
+    <mxGraphModel dx="1258" dy="781" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1040" pageHeight="1288" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="oa" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;Phase 0   ·   OpenAlex&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;姓名、机构与方向筛选（LLM）&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size:18px&quot;&gt;或按作者 ID 检索&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="92" width="460" x="32" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="oa1" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;Phase 1   ·   检索施引论文&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;从 OpenAlex 获取引用关系与元数据&lt;/span&gt;" vertex="1">
+          <mxGeometry height="84" width="460" x="32" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="oa-oa1" edge="1" parent="1" source="oa" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" target="oa1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;Phase 0   ·   Semantic Scholar&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;作者 ID 检索，S2AND 分组后人工确认&lt;/span&gt;" vertex="1">
+          <mxGeometry height="92" width="460" x="548" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="s21" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;Phase 1   ·   检索施引论文&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;从 S2 获取引用关系与元数据&lt;/span&gt;" vertex="1">
+          <mxGeometry height="84" width="460" x="548" y="238" as="geometry" />
+        </mxCell>
+        <mxCell id="s2-s21" edge="1" parent="1" source="s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" target="s21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pool" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#162F46;strokeColor=#162F46;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#FFFFFF;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;候选池   /   最多 30 篇目标作，每篇预查至多 100 篇施引论文&lt;/b&gt;" vertex="1">
+          <mxGeometry height="70" width="976" x="32" y="354" as="geometry" />
+        </mxCell>
+        <mxCell id="oa1-pool" edge="1" parent="1" source="oa1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.23565573770491804;entryY=0.0;" target="pool">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="s21-pool" edge="1" parent="1" source="s21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.764344262295082;entryY=0.0;" target="pool">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="plan" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#E3F6F1;strokeColor=#74BCAF;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#006D65;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;Phase 1.5   · 目标论文贡献概括（LLM）&amp;nbsp;&lt;/b&gt;&lt;div&gt;&lt;b&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; 目标、施引论文联合选取（NLP模型）&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;至多 10 篇代表作、50 篇独立施引论文&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="108" width="460" x="32" y="456" as="geometry" />
+        </mxCell>
+        <mxCell id="planInfo" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#F4F7FA;strokeColor=#CBD9E3;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#415C70;align=left;verticalAlign=middle;spacing=0;fontStyle=0;" value="&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;font-size: 19px; background-color: transparent; color: light-dark(rgb(65, 92, 112), rgb(142, 165, 182));&quot;&gt;&lt;b&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; 贡献概括：&lt;/b&gt;概括目标论文贡献和提出的实体&lt;/span&gt;&lt;/div&gt;&lt;span style=&quot;font-size:18px&quot;&gt;&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(65, 92, 112), rgb(142, 165, 182));&quot;&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp;&lt;b&gt;联合选取：&lt;/b&gt;目标作的代表性、施引论文的影响力、&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(65, 92, 112), rgb(142, 165, 182));&quot;&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; &amp;nbsp; 双方研究主题的相关性与贡献实体匹配&lt;/span&gt;&lt;/div&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="108" width="460" x="548" y="456" as="geometry" />
+        </mxCell>
+        <mxCell id="plan-planInfo" edge="1" parent="1" source="plan" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#8198A8;dashed=1;endArrow=none;endFill=1;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" target="planInfo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pool-plan" edge="1" parent="1" source="pool" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.23565573770491804;exitY=1.0;entryX=0.5;entryY=0.0;" target="plan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pdf" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;Phase 2   ·   准备施引全文与署名&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;标注自引，按施引论文去重下载并解析 PDF&lt;/span&gt;" vertex="1">
+          <mxGeometry height="108" width="460" x="32" y="594" as="geometry" />
+        </mxCell>
+        <mxCell id="pdfInfo" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#F4F7FA;strokeColor=#CBD9E3;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#415C70;align=center;verticalAlign=middle;spacing=0;" value="&lt;div&gt;&lt;b&gt;&lt;br&gt;&lt;/b&gt;&lt;/div&gt;&lt;b&gt;入选清单与论文元数据&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;查找依据：&lt;/span&gt;&lt;span style=&quot;font-size: 18px;&quot;&gt;Phase 1 的作者、论文标识与全文链接&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size:18px&quot;&gt;以及 Phase 1.5 的精读清单和引用关系&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="108" width="460" x="548" y="594" as="geometry" />
+        </mxCell>
+        <mxCell id="pdf-pdfInfo" edge="1" parent="1" source="pdf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#8198A8;dashed=1;endArrow=none;endFill=1;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" target="pdfInfo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="plan-pdf" edge="1" parent="1" source="plan" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" target="pdf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="loc" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;Phase 3   ·   定位引用原句&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;匹配书目，再回查正文中的引用标记&lt;/span&gt;" vertex="1">
+          <mxGeometry height="108" width="460" x="32" y="732" as="geometry" />
+        </mxCell>
+        <mxCell id="locInfo" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#F4F7FA;strokeColor=#CBD9E3;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#415C70;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;书目信息与施引全文&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 18px;&quot;&gt;从 Phase 2 获取的施引论文中，根据目标论文&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size:18px&quot;&gt;标题、作者、年份、DOI 或 arXiv ID 定位&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="108" width="460" x="548" y="732" as="geometry" />
+        </mxCell>
+        <mxCell id="loc-locInfo" edge="1" parent="1" source="loc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#8198A8;dashed=1;endArrow=none;endFill=1;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" target="locInfo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pdf-loc" edge="1" parent="1" source="pdf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" target="loc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="judge" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#E3F6F1;strokeColor=#74BCAF;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#006D65;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;Phase 3   ·   判读每处引用（LLM）&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;判断引用用途、研究依赖程度与态度&lt;/span&gt;" vertex="1">
+          <mxGeometry height="108" width="460" x="32" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="judgeInfo" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#F4F7FA;strokeColor=#CBD9E3;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#415C70;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;贡献画像与局部上下文&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;依据：Phase 1.5 提取的目标论文贡献概括和实体&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;font-size:18px&quot;&gt;以及 Phase 3 得到的施引论文原句与前后文&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="108" width="460" x="548" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="judge-judgeInfo" edge="1" parent="1" source="judge" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#8198A8;dashed=1;endArrow=none;endFill=1;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" target="judgeInfo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="loc-judge" edge="1" parent="1" source="loc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" target="judge">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="verify" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;Phase 4   ·   核验著名学者&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;筛选作者，在线核验身份与荣誉（LLM）&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;合并全部关系与核验结果，导出 JSON、Excel&lt;/span&gt;" vertex="1">
+          <mxGeometry height="108" width="460" x="32" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="verifyInfo" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#F4F7FA;strokeColor=#CBD9E3;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#415C70;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;判读结果与身份依据&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;筛选依据：Phase 2 的作者资料、&lt;/span&gt;&lt;span style=&quot;font-size:18px&quot;&gt;学者名录、h-index；&lt;/span&gt;&lt;span style=&quot;font-size: 18px;&quot;&gt;Phase 3 的影响与评价&lt;/span&gt;&lt;span style=&quot;font-size:18px&quot;&gt;（著名学者+正向评价）&lt;/span&gt;" vertex="1">
+          <mxGeometry height="108" width="460" x="548" y="1008" as="geometry" />
+        </mxCell>
+        <mxCell id="verify-verifyInfo" edge="1" parent="1" source="verify" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#8198A8;dashed=1;endArrow=none;endFill=1;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" target="verifyInfo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="judge-verify" edge="1" parent="1" source="judge" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" target="verify">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="report" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#FFF4DF;strokeColor=#E9BC73;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#95500D;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;Phase 5   ·   生成 HTML 报告（LLM）&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;从代表作回查引用原句和作者荣誉来源&lt;/span&gt;" vertex="1">
+          <mxGeometry height="108" width="460" x="32" y="1146" as="geometry" />
+        </mxCell>
+        <mxCell id="reportInfo" parent="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#F4F7FA;strokeColor=#CBD9E3;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#415C70;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;跨阶段证据&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;依据：Phase 1.5 的贡献概括与入选理由&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;Phase 3 的引用用途、Phase 4 的著名学者核验&lt;/span&gt;" vertex="1">
+          <mxGeometry height="108" width="460" x="548" y="1146" as="geometry" />
+        </mxCell>
+        <mxCell id="report-reportInfo" edge="1" parent="1" source="report" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#8198A8;dashed=1;endArrow=none;endFill=1;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;" target="reportInfo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="verify-report" edge="1" parent="1" source="verify" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" target="report">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="02   /   Phase 1.5 联合选取" id="selection">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1040" pageHeight="1388" background="#FFFFFF" arrows="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=31;fontColor=#162F46;align=left;verticalAlign=middle;spacing=0;" value="&lt;b&gt;02   /   Phase 1.5 联合选取&lt;/b&gt;">
+          <mxGeometry x="32" y="12" width="976" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=18;fontColor=#415C70;align=left;verticalAlign=middle;spacing=0;" value="先估计每条引用关系的调查价值，再选代表作、分配精读名额。图中数量均为默认上限。">
+          <mxGeometry x="32" y="64" width="976" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="input" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#162F46;strokeColor=#162F46;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#FFFFFF;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;读取 Phase 1 的候选目标作与施引论文&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;按作品对去重，排除目标学者 ID 明确匹配的自引&lt;/span&gt;">
+          <mxGeometry x="32" y="116" width="976" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="impact" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;施引论文影响力   I&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;70% 被引百分位 + 20% 学者名录信号&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;+ 10% 会议或期刊来源分&lt;/span&gt;">
+          <mxGeometry x="32" y="230" width="460" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="impactInfo" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;引用相关性   R&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;70% SPECTER2 相似度百分位&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;+ 30% 无歧义的贡献实体命中&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;从目标作提取实体，在施引标题与摘要中匹配&lt;/span&gt;">
+          <mxGeometry x="548" y="230" width="460" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="input-impact" parent="1" edge="1" source="input" target="impact" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.23565573770491804;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="input-impactInfo" parent="1" edge="1" source="input" target="impactInfo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.764344262295082;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="value" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#E3F6F1;strokeColor=#74BCAF;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#006D65;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;单条关系的调查价值   V = I × R&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;同一篇施引论文引用不同目标作时，影响力 I 相同，相关性 R 可能不同。&lt;/span&gt;">
+          <mxGeometry x="32" y="394" width="976" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="impact-value" parent="1" edge="1" source="impact" target="value" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.23565573770491804;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="impactInfo-value" parent="1" edge="1" source="impactInfo" target="value" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.764344262295082;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sum" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;按目标作汇总下游影响&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;每篇目标作取分数最高的 10 条关系，将 V 求和，再计算总和在候选目标中的百分位。&lt;/span&gt;">
+          <mxGeometry x="32" y="514" width="976" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="value-sum" parent="1" edge="1" source="value" target="sum" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rank" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#E3F6F1;strokeColor=#74BCAF;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#006D65;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;综合排名&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;50% 自身代表性 + 50% 下游影响百分位&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;自身分：被引百分位 70%、位次 20%、来源 10%&lt;/span&gt;">
+          <mxGeometry x="32" y="638" width="460" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="rankInfo" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#E3F6F1;strokeColor=#74BCAF;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#006D65;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;优先入选的三类作品&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;总被引、年均被引、一作总被引各前 2 篇&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;重复作品只占一个名额&lt;/span&gt;">
+          <mxGeometry x="548" y="638" width="460" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="sum-rank" parent="1" edge="1" source="sum" target="rank" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.23565573770491804;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="works" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#162F46;strokeColor=#162F46;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#FFFFFF;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;第一轮   /   选至多 10 篇代表作：直通名单去重，再按综合分补足&lt;/b&gt;">
+          <mxGeometry x="32" y="798" width="976" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="rank-works" parent="1" edge="1" source="rank" target="works" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.23565573770491804;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rankInfo-works" parent="1" edge="1" source="rankInfo" target="works" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.764344262295082;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cover" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;01   ·   优先覆盖&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;为尚未覆盖的目标选 V 最高的论文&lt;/span&gt;">
+          <mxGeometry x="32" y="908" width="460" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="coverInfo" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#F4F7FA;strokeColor=#CBD9E3;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#415C70;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;已选论文可以覆盖多个目标&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;预算不足或没有候选时，可能无法全部覆盖&lt;/span&gt;">
+          <mxGeometry x="548" y="908" width="460" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="cover-coverInfo" parent="1" edge="1" source="cover" target="coverInfo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#8198A8;dashed=1;endArrow=none;endFill=1;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="global" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;02   ·   全局竞争&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;按 V 降序选取尚未入选的论文&lt;/span&gt;">
+          <mxGeometry x="32" y="1032" width="460" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="globalInfo" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#F4F7FA;strokeColor=#CBD9E3;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#415C70;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;每个目标最多主动选 10 篇&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;包含优先覆盖的名额，与上方求和窗口无关&lt;/span&gt;">
+          <mxGeometry x="548" y="1032" width="460" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="global-globalInfo" parent="1" edge="1" source="global" target="globalInfo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#8198A8;dashed=1;endArrow=none;endFill=1;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="shared" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#ECF4FE;strokeColor=#9ABADD;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#22588B;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;03   ·   附带保留&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;补回已选论文对其他入选目标的引用&lt;/span&gt;">
+          <mxGeometry x="32" y="1156" width="460" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="sharedInfo" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#F4F7FA;strokeColor=#CBD9E3;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=20;fontColor=#415C70;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;不增加下载预算&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:18px&quot;&gt;一篇论文引用两篇代表作，保留两条关系&lt;/span&gt;">
+          <mxGeometry x="548" y="1156" width="460" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="shared-sharedInfo" parent="1" edge="1" source="shared" target="sharedInfo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#8198A8;dashed=1;endArrow=none;endFill=1;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="works-cover" parent="1" edge="1" source="works" target="cover" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.23565573770491804;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cover-global" parent="1" edge="1" source="cover" target="global" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="global-shared" parent="1" edge="1" source="global" target="shared" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="end" parent="1" vertex="1" style="rounded=1;absoluteArcSize=1;arcSize=24;html=1;whiteSpace=wrap;fillColor=#FFF4DF;strokeColor=#E9BC73;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=22;fontColor=#95500D;align=center;verticalAlign=middle;spacing=0;" value="&lt;b&gt;第二轮   /   选至多 50 篇独立施引论文，连同全部入选关系交给 Phase 2&lt;/b&gt;">
+          <mxGeometry x="32" y="1280" width="976" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="shared-end" parent="1" edge="1" source="shared" target="end" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#43637B;dashed=0;endArrow=block;endFill=1;exitX=0.5;exitY=1.0;entryX=0.23565573770491804;entryY=0.0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

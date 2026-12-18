@@ -1,0 +1,78 @@
+*{box-sizing:border-box}
+:root{--ink:#172f3d;--teal:#08685f;--line:#d9e4e4;--muted:#526970}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.wrap{width:min(1140px,92%);margin:auto}
+header{position:sticky;top:0;background:white;border-bottom:1px solid var(--line);z-index:5}
+header .wrap,nav,.pagination,.files{display:flex;align-items:center;gap:22px}
+header .wrap{justify-content:space-between}
+.brand{font:700 19px Georgia;color:var(--teal)}
+nav a{color:var(--muted);padding:17px 0;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--teal);border-color:currentColor;font-weight:bold}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+main{padding:28px 0 70px}
+.hero{background:linear-gradient(110deg,#112f42,#115751);color:white;padding:28px 36px;border-radius:17px}
+.hero small{letter-spacing:2px;color:#a7e6d4}
+h1{font:600 43px/1.2 Georgia,serif;margin:9px 0}
+#warnings{color:#ffdc99;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #ffffff45;padding-top:16px;margin-top:21px}
+.metrics a{color:#e0f3f4;font-size:14px}
+.metrics strong{display:block;font:600 34px/1.15 "Segoe UI",sans-serif;color:white}
+h2{font-size:24px;margin:22px 0 4px}
+h3{font-size:18px;line-height:1.45;margin:7px 0;color:var(--ink)}
+p{margin:8px 0}
+small,.note{font-size:13px;color:var(--muted)}
+.lead{font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0;align-items:start}
+.findings{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.box,form{border-radius:12px;background:white;border:1px solid var(--line);padding:18px 22px}
+.finding{display:flex;flex-direction:column}
+.finding:hover{border-color:var(--teal);text-decoration:none}
+.finding b,.finding strong{font-size:13px}
+.finding p{color:var(--ink);margin-top:0}
+.finding strong{margin-top:auto;padding-top:14px}
+.note{margin:15px 0}
+summary,button,select{cursor:pointer}
+summary{color:var(--muted)}
+summary::marker{color:var(--teal)}
+details[open]>summary{margin-bottom:12px}
+details.box[open]{border-color:#87bbb5}
+details a{margin-right:10px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button,input,select{font:inherit;color:var(--ink);background:white;max-width:100%}
+button,select,input[type=search]{padding:6px 10px;border-radius:7px;border:1px solid #bdcece}
+input[type=search],#work{flex:1 1 300px;min-width:0}
+form label{align-self:center}
+button:disabled{opacity:.45;cursor:default}
+.pagination{scroll-margin-top:110px;margin:13px 0;gap:8px}
+output{margin-right:auto}
+.relation{padding:16px 0;border-bottom:1px solid var(--line)}
+.relation summary>div{display:inline}
+.tag{background:#e6f3ef;color:#14655b;font-size:13px;border-radius:4px;padding:3px 8px;margin-right:6px}
+article{padding:14px 0;border-top:1px dashed var(--line)}
+blockquote{border-left:3px solid #409988;background:#f5f9f8;margin:8px 0;padding:10px 16px;font:17px/1.55 Georgia,serif}
+.bar{display:grid;align-items:center;gap:14px;border-top:1px solid var(--line);padding:9px 0}
+#graph{display:grid;grid-template-columns:40% 25% 35%;margin:20px 0}
+#graph div{display:flex;flex-direction:column;gap:12px;justify-content:space-around}
+#graph a{padding:6px;background:#eef6f5;border-radius:6px;text-align:center;margin:0;font-size:14px}
+#graph a:is(:hover,:focus){background:#08685f;color:white}
+#graph svg{width:100%;height:100%;min-height:0;fill:none;stroke:#9fbfbc;stroke-width:1.6}
+#graph .active{stroke:#006057;stroke-width:3}
+.bar{grid-template-columns:2fr 1fr 34px;font-size:14px}
+meter{width:100%;height:16px}
+meter::-webkit-meter-optimum-value{background:#218678}
+.files{margin:14px 0}
+@media(max-width:780px){
+.brand{display:none}
+nav{width:100%;gap:3px;justify-content:space-between;font-size:12px}
+nav a{padding:12px 0}
+.grid{grid-template-columns:1fr}
+.metrics{grid-template-columns:1fr 1fr;gap:14px}
+.hero,.box,form{padding:15px}
+h1{font-size:34px}
+main{padding-top:15px}
+.pagination{font-size:12px;flex-wrap:wrap}
+.pagination output{width:100%}
+}
+@media print{header,form,.pagination,#token-slot{display:none} .hero,.metrics a,.metrics strong{background:white;color:black}}
