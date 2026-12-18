@@ -196,6 +196,7 @@ def read_cached(c, directory):
     try:
         result = json.loads(path.read_text(encoding="utf8"))
         if (result["verification_status"] == "verified" and result["key"] == c["key"]
+                and result.get("rules_fingerprint") == scholar_tiers.rules_fingerprint()
                 and result["identity_verified"] and result["identity_evidence"]
                 and any(h["status"] == "verified" and h["evidence"] for h in result["honors"])):
             return {**result, **c, "cached": True}
@@ -205,8 +206,9 @@ def read_cached(c, directory):
 
 def save_cached(profile, directory):
     directory.mkdir(parents=True, exist_ok=True)
+    payload = {**profile, "rules_fingerprint": scholar_tiers.rules_fingerprint()}
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf8", dir=directory, delete=False) as f:
-        json.dump(profile, f, ensure_ascii=False)
+        json.dump(payload, f, ensure_ascii=False)
     Path(f.name).replace(directory / (profile["key"] + ".json"))
 
 
@@ -347,6 +349,11 @@ def _write_outputs(out, candidates, profiles, audit, elapsed, expansion=None):
     return stats
 
 
+def save_results(out, candidates, profiles, audit, elapsed, expansion=None):
+    """Compatibility wrapper kept for callers that persist an existing wave."""
+    return _write_outputs(out, candidates, profiles, audit, elapsed, expansion)
+
+
 async def investigate(candidates, ctx, out, cache, focus=None):
     out.mkdir(parents=True, exist_ok=True)
     profiles, audit, elapsed = await _run_wave(candidates, ctx, cache, focus=focus)
@@ -409,7 +416,7 @@ async def run_assessment(records, output, descriptions, ctx, cache):
         [scholar_tiers.profile_tier(p) for p in profiles if p["verification_status"] == "verified"],
         rules["dominance_threshold"])
     expansion = {"triggered": False, "added_candidates": 0, "added_verified": 0, "tiers_added": []}
-    if rules.get("enabled", True) and report["verdict"] in ("single_tier", "dominated"):
+    if rules.get("enabled", True) and report["verdict"] in ("single_tier", "dominated", "insufficient"):
         extra = select_expansion(records, rows, {c["key"] for c in candidates}, enabled,
                                  limit=int(rules["max_extra_candidates"]),
                                  min_h=int(rules["min_h_index"]))

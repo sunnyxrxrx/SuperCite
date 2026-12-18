@@ -14,6 +14,57 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def _trim_context(text, sentence, limit=700):
+    """Keep a window around the quoted sentence so the model can actually read it."""
+    text = text or ""
+    if len(text) <= limit:
+        return text
+    at = text.find(sentence) if sentence else -1
+    if at < 0:
+        return text[:limit] + "…"
+    start = max(0, at - limit // 3)
+    end = min(len(text), start + limit)
+    start = max(0, end - limit)
+    return ("…" if start else "") + text[start:end] + ("…" if end < len(text) else "")
+
+
+def evidence_view(x):
+    """Compact position view for inspect_evidence / model context.
+
+    Raw positions carry long ``text`` / ``expanded_text`` / retry traces. Passing
+    them through ``compact()`` shrinks every field to ~70 characters, which hides
+    the quote and verification from the model and makes it re-inspect forever.
+    """
+    if not isinstance(x, dict):
+        return x
+    sentence = x.get("sentence") or ""
+    context = x.get("expanded_text") or x.get("text") or ""
+    view = {k: x.get(k) for k in ("evidence_id", "section", "page", "citation_key", "reference_match")
+            if x.get(k) not in (None, "")}
+    if sentence:
+        view["sentence"] = sentence
+    if context:
+        view["context"] = _trim_context(context, sentence)
+    ref = str(x.get("ref_entry") or "")
+    if ref:
+        view["ref_entry"] = ref[:220]
+    claim = {k: x.get(k) for k in ("summary", "purpose", "impact", "sentiment")
+             if x.get(k) not in (None, "")}
+    if claim:
+        view["claim"] = claim
+    v = x.get("verification")
+    if isinstance(v, dict) and v:
+        item = {k: v.get(k) for k in ("status", "verdict", "is_citation", "faithful", "issues") if k in v}
+        if v.get("reason"):
+            item["reason"] = str(v["reason"])[:200]
+        if v.get("original"):
+            item["original"] = v["original"]
+        view["verification"] = item
+    if x.get("analysis_status") and x["analysis_status"] != "completed":
+        view["analysis_status"] = x["analysis_status"]
+    return view
+
+
 class Runtime(InvestigationTools):
     def __init__(self, executor, config, output, cfg, task, seed=None, fresh=False):
         super().__init__(executor, config, output, cfg, fresh)
@@ -135,7 +186,7 @@ class Runtime(InvestigationTools):
             and self.sources.keys() <= self.features.keys()
         ):
             names.append("update_queue")
-        if self.queue or self.rows:
+        if self.queue:
             names.append("investigate_papers")
         if self.rows:
             names.append("inspect_evidence")
@@ -296,7 +347,12 @@ class Runtime(InvestigationTools):
                 **{k: x for k, (_, x) in self.positions().items()},
             }
             require(set(a.ids) <= index.keys(), "unknown evidence")
-            return {k: index[k] for k in a.ids}
+            return {
+                k: evidence_view(index[k])
+                if isinstance(index[k], dict) and "sentence" in index[k] and "evidence_id" in index[k]
+                else index[k]
+                for k in a.ids
+            }
         if name == "verify_scholars":
             people = self.candidates()
             keys = set(a.keys) | {

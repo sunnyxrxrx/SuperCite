@@ -31,6 +31,7 @@ STAGE_LABELS = {
     "citationclaw.skills.phase2_author_intel": "施引作者情报",
     "citationclaw.core.scholar_verification": "知名学者评估",
     "citationclaw.core.scholar_investigation": "知名学者评估",
+    "citationclaw.core.citation_verification": "防幻觉自验证",
     "citationclaw.core.citation_impact": "施引抽取",
     "citationclaw.skills.phase4_scholar_assess": "知名学者评估",
     "citationclaw.skills.phase3_citation_extract": "施引抽取",

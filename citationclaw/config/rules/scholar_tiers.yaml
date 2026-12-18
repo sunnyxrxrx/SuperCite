@@ -107,9 +107,15 @@ verification:
     "Fellow of the International Speech Communication Association": ISCA Fellow
     "Member of the National Academy of Engineering": NAE Member
     "National Academy of Engineering Member": NAE Member
+    美国国家工程院院士: NAE Member
+    美国工程院院士: NAE Member
     "Member of the National Academy of Sciences": NAS Member
     "National Academy of Sciences Member": NAS Member
+    美国国家科学院院士: NAS Member
+    美国科学院院士: NAS Member
     "Fellow of the Royal Society": Fellow of the Royal Society
+    英国皇家学会会士: Fellow of the Royal Society
+    英国皇家学会院士: Fellow of the Royal Society
     "Member of Academia Europaea": 欧洲科学院院士
     "Academia Europaea Member": 欧洲科学院院士
     "Fellow of the Royal Academy of Engineering": 英国皇家工程院院士

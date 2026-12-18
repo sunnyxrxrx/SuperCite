@@ -40,6 +40,13 @@ def detail(e, context):
     page = f"第 {e['page']} 页" if e.get("page") else ""
     location = " · ".join(str(x) for x in [page, e.get("section"), e.get("citation_key")] if x)
     labels = "".join(tag(e.get(k)) for k in ("purpose", "impact", "sentiment") if e.get(k))
+    verification = e.get("verification") or {}
+    if verification.get("status") == "verified":
+        labels += tag("已复核")
+    elif verification.get("status") == "revised":
+        labels += tag("复核修正")
+    elif verification.get("status") == "unverified":
+        labels += tag("待复核")
     extra = context.get("expanded_text") or context.get("text")
     more = ""
     if extra and extra != e.get("sentence"):
@@ -56,7 +63,16 @@ def relation(i, row, work, people, group):
     contexts = {e["evidence_id"]: e for e in row.get("Citation_Evidence") or [] if e.get("evidence_id")}
     content = "".join(detail(e, contexts.get(e.get("evidence_id"), {})) for e in items)
     if not content:
-        reason = "未取得 PDF" if not row.get("PDF_Download") else "暂无已判读的正文引用"
+        rejected = any(
+            (c.get("verification") or {}).get("status") == "rejected"
+            or c.get("analysis_status") == "verification_rejected"
+            for c in row.get("Citation_Evidence") or []
+        )
+        reason = (
+            "引用证据未通过独立复核"
+            if rejected
+            else "未取得 PDF" if not row.get("PDF_Download") else "暂无已判读的正文引用"
+        )
         content = f"<p>{reason}，无法确定引用用途与态度。</p>"
     author_links = " · ".join(f'<a href="#person-{people[s["key"]]}">{text(s["name"])}</a>' for s in authors)
     pending = "、".join(map(text, row.get("Pending_Scholars") or []))

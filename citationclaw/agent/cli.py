@@ -154,6 +154,7 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
             status=(
                 "partial"
                 if not t.selected
+                or state.get("stop") == "policy_stall"
                 or any(x.get("error") for x in t.sources.values())
                 or any(x["status"] == "failed" for x in state["history"])
                 else "complete"

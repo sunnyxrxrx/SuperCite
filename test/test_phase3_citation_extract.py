@@ -76,6 +76,12 @@ async def test_matched_prompt_rejects_wrong_number_in_same_block(fake_extractor)
         {"items": [{"paragraph_id": "P2", "citation_key": "[33]", "sentence": right}]},
         {"reviews": [{"paragraph_id": "P2", "verdict": "accept", "summary": "引用作品支持该论述",
                       "purpose": "论据支撑", "sentiment": "中性"}]},
+        {"items": [
+            {"evidence_id": "P2", "is_citation": True, "faithful": True, "issues": [],
+             "verdict": "pass", "reason": "原句确实引用目标作品"},
+            {"evidence_id": "P3", "is_citation": True, "faithful": True, "issues": [],
+             "verdict": "pass", "reason": "原句确实引用目标作品"},
+        ]},
     )
     result = await CitationExtractSkill()._llm_extract(
         SkillContext(config=AppConfig(), log=lambda _: None), PromptLoader(), "mock",
@@ -88,10 +94,12 @@ async def test_matched_prompt_rejects_wrong_number_in_same_block(fake_extractor)
     )
     assert [item["sentence"] for item in result] == [right, second]
     assert [item["purpose"] for item in result] == ["论据支撑", "资源复用"]
-    assert len(prompts) == 4
+    assert len(prompts) == 5
     assert ref in prompts[0] and "不用重新找条目" in prompts[0]
     assert "本轮待处理的段落编号】P2\n" in prompts[2]
     assert "原句的数字标记未包含目标 [33]" in prompts[2]
+    assert "复核一条引用证据" in prompts[4]
+    assert all(item["verification"]["status"] == "verified" for item in result)
 
 
 @pytest.mark.asyncio
@@ -105,6 +113,8 @@ async def test_star_uses_reference_search_and_reviewer_if_entry_is_uncertain(fak
         extract, {"reviews": [{"paragraph_id": "P2", "verdict": "reject"}]},
         extract, {"reviews": [{"paragraph_id": "P2", "verdict": "accept", "summary": "介绍目标方法",
                                "purpose": "背景综述", "sentiment": "中性"}]},
+        {"items": [{"evidence_id": "P2", "is_citation": True, "faithful": True, "issues": [],
+                    "verdict": "pass", "reason": "原句通过作者年份引用目标作品"}]},
     )
     result = await CitationExtractSkill()._llm_extract(
         SkillContext(config=AppConfig(), log=lambda _: None), PromptLoader(), "mock",
@@ -115,9 +125,10 @@ async def test_star_uses_reference_search_and_reviewer_if_entry_is_uncertain(fak
     )
     assert result[0]["sentence"] == sentence
     assert result[0]["purpose"] == "背景综述"
-    assert len(prompts) == 4
+    assert len(prompts) == 5
     assert "先根据目标题目" in prompts[0] and ref in prompts[0]
     assert "必须同时通过" in prompts[1]
+    assert "复核一条引用证据" in prompts[4]
 
 
 @pytest.mark.asyncio
@@ -132,6 +143,8 @@ async def test_retry_missing_target_paragraph_and_reject_wrong_paragraph_id(fake
                       "purpose": "实验比较", "sentiment": "中性"},
                      {"paragraph_id": "P3", "verdict": "reject", "reason": "该段语义不充分"}]},
         {"items": []},
+        {"items": [{"evidence_id": "P2", "is_citation": True, "faithful": True, "issues": [],
+                    "verdict": "pass", "reason": "原句确实使用目标方法作基线"}]},
     )
     result = await CitationExtractSkill()._llm_extract(
         SkillContext(config=AppConfig(), log=lambda _: None), PromptLoader(), "mock",
@@ -144,6 +157,8 @@ async def test_retry_missing_target_paragraph_and_reject_wrong_paragraph_id(fake
     )
     assert [row["paragraph_id"] for row in result] == ["P2"]
     assert "原句不在所标段落中" in prompts[1] and "请检查是否漏摘" in prompts[1]
+    assert len(prompts) == 5 and "复核一条引用证据" in prompts[4]
+    assert result[0]["verification"]["status"] == "verified"
 
 
 @pytest.mark.parametrize("quote,key,expected", [
@@ -173,3 +188,49 @@ async def test_old_description_cannot_bypass_new_extraction(tmp_path):
     cache = CitingDescriptionCache(tmp_path / "cache.json")
     assert cache.get(*key, required_source=_EXTRACTION_SOURCE) == "Checked extraction"
     assert cache.get_paragraphs(*key) == items
+
+
+@pytest.mark.asyncio
+async def test_legacy_extraction_drops_items_rejected_by_verifier(fake_extractor):
+    sentence = "We use [33] as a baseline."
+    prompts = fake_extractor(
+        {"items": [{"paragraph_id": "P2", "citation_key": "[33]", "sentence": sentence}]},
+        {"reviews": [{"paragraph_id": "P2", "verdict": "accept", "summary": "将目标方法用作基线",
+                      "purpose": "实验比较", "sentiment": "中性"}]},
+        {"items": [{"evidence_id": "P2", "is_citation": False, "faithful": False,
+                    "issues": ["not_a_citation"], "verdict": "reject",
+                    "reason": "该编号并非指向目标作品。"}]},
+    )
+    result = await CitationExtractSkill()._llm_extract(
+        SkillContext(config=AppConfig(), log=lambda _: None), PromptLoader(), "mock",
+        "Citing work", "Target paper", [
+            {"section": "References", "text": "[33] Target paper.",
+             "match_type": "matched_reference", "citation_key": "[33]"},
+            {"section": "Body", "text": sentence, "match_type": "direct"},
+        ],
+    )
+    assert result == []
+    assert len(prompts) == 3 and "复核一条引用证据" in prompts[2]
+
+
+@pytest.mark.asyncio
+async def test_legacy_extraction_drops_items_rejected_by_verifier(fake_extractor):
+    sentence = "We use [33] as a baseline."
+    prompts = fake_extractor(
+        {"items": [{"paragraph_id": "P2", "citation_key": "[33]", "sentence": sentence}]},
+        {"reviews": [{"paragraph_id": "P2", "verdict": "accept", "summary": "将目标方法用作基线",
+                      "purpose": "实验比较", "sentiment": "中性"}]},
+        {"items": [{"evidence_id": "P2", "is_citation": False, "faithful": False,
+                    "issues": ["not_a_citation"], "verdict": "reject",
+                    "reason": "该编号并非指向目标作品。"}]},
+    )
+    result = await CitationExtractSkill()._llm_extract(
+        SkillContext(config=AppConfig(), log=lambda _: None), PromptLoader(), "mock",
+        "Citing work", "Target paper", [
+            {"section": "References", "text": "[33] Target paper.",
+             "match_type": "matched_reference", "citation_key": "[33]"},
+            {"section": "Body", "text": sentence, "match_type": "direct"},
+        ],
+    )
+    assert result == []
+    assert len(prompts) == 3 and "复核一条引用证据" in prompts[2]

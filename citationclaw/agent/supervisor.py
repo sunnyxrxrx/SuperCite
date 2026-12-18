@@ -8,7 +8,7 @@ from citationclaw.app.token_meter import METER
 from .state import TOOLS, Decision
 from .decision import POLICY, dump
 from .budget import active
-from .runtime import require, pair
+from .runtime import evidence_view, require, pair
 from . import candidates
 from .progress import feedback, page_key, snapshot
 
@@ -102,6 +102,23 @@ class Supervisor:
             for p in t.candidates()
             if p["key"] not in t.profiles
         ]
+        verified_scholars = [
+            dict(
+                key=p["key"],
+                name=p.get("name"),
+                relations=p.get("relations") or [],
+                honors=[
+                    f"{h.get('title')}（{h['year']}）" if h.get("year") else h.get("title")
+                    for h in p.get("honors") or []
+                    if h.get("status") == "verified"
+                ],
+                evidence=[
+                    e.get("url") for e in (p.get("identity_evidence") or [])[:2] if e.get("url")
+                ],
+            )
+            for p in t.profiles.values()
+            if p.get("verification_status") == "verified"
+        ]
         steps = (
             0
             if t.effective()
@@ -143,6 +160,14 @@ class Supervisor:
             for h in s["history"][-2:]
             if h["status"] == "rejected"
         ]
+        last = s["last"]
+        if isinstance(last, dict):
+            last = {
+                k: evidence_view(v)
+                if isinstance(v, dict) and "evidence_id" in v and "sentence" in v
+                else v
+                for k, v in last.items()
+            }
         return dict(
             minimum_actions_to_first_read=steps,
             evidence_ids=list(t.positions())[-10:],
@@ -197,11 +222,10 @@ class Supervisor:
             queue=t.queue,
             notebook=compact(s["notebook"], 3500),
             recent=s["history"][-3:],
-            latest=compact(s["last"]),
+            latest=compact(last, 24000),
             eligible_authors=compact(authors[:10], 3000),
-            verified=[
-                x["name"] for x in t.profiles.values() if x["verification_status"] == "verified"
-            ],
+            verified=[x["name"] for x in t.profiles.values() if x["verification_status"] == "verified"],
+            verified_scholars=compact(verified_scholars, 6000),
         )
 
     def validate(self, name, a):
@@ -286,7 +310,8 @@ class Supervisor:
         key = json.dumps(
             [name, args, len(t.edges), len(t.rows), len(t.profiles), t.queue], sort_keys=True
         )
-        require(s["repeats"].get(key, 0) < 2, "No further identical attempts")
+        require(s["repeats"].get(key, 0) < 2,
+                "已执行过相同的查询且结果相同，请直接使用 latest 中的结果，或更换目标、调用其它工具、结束调查")
         if name == "finish_investigation":
             require(
                 a.goals.keys() == self.goals.keys() and all(x.strip() for x in a.goals.values()),
@@ -309,6 +334,7 @@ class Supervisor:
         trace = getattr(self.model, "trace", None)
         if trace:
             trace.step = str(len(self.state["history"]) + 1)
+        last_error = None
         for attempt in range(2):
             try:
                 raw = await self.model.request(POLICY, context, names)
@@ -330,6 +356,7 @@ class Supervisor:
                 key = self.validate(name, a)
                 return name, a, key
             except Exception as exc:
+                last_error = exc
                 if isinstance(exc, (KeyError, ValueError)) and "raw" in locals():
                     context["invalid_action"] = raw
                 context["correction"] = (
@@ -341,6 +368,14 @@ class Supervisor:
                     trace.record("rejection", context["correction"])
         if active.get() and active.get().exhausted():
             self.state["stop"] = active.get().exhausted()
+            return None
+        if isinstance(last_error, (KeyError, ValueError)):
+            # Model kept proposing an invalid/repeated action after one correction.
+            # Keep all verified findings and finish with a marked limitation instead
+            # of pausing the whole investigation.
+            self.state["stop"] = "policy_stall"
+            self.state["stall_reason"] = context.get("correction", "")
+            self.checkpoint()
             return None
         self.pause(context["correction"])
 

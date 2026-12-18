@@ -386,21 +386,23 @@ def test_duplicate_intermediate_relations_are_rejected(tmp_path):
 def test_task_executor_phases_2_to_4_only_orchestrates_skills():
     path = Path(__file__).resolve().parents[1] / "citationclaw/app/task_executor.py"
     tree = ast.parse(path.read_text())
-    method = next(
+    methods = [
         node for node in ast.walk(tree)
-        if isinstance(node, ast.AsyncFunctionDef) and node.name == "_run_phases_2_to_4"
-    )
-    stages = [
-        node.args[0].value for node in sorted(ast.walk(method), key=lambda n: getattr(n, "lineno", 0))
+        if isinstance(node, ast.AsyncFunctionDef)
+        and node.name in ("_run_phases_2_to_4", "read_citation_batch")
+    ]
+    calls = [
+        node for method in methods for node in ast.walk(method)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
         and node.func.attr == "_run_skill"
     ]
+    stages = [node.args[0].value for node in sorted(calls, key=lambda n: n.lineno)]
     assert stages == ["phase2_metadata", "phase2_pdf_authors", "phase3_citation_extract", "phase4_scholar_assess", "phase4_export"]
     assert not any(
         isinstance(node, ast.Name) and node.id in (
             "MetadataCollector", "PDFDownloader", "ScholarSearchAgent", "MinerUParser",
         )
-        for node in ast.walk(method)
+        for method in methods for node in ast.walk(method)
     )
 
 

@@ -129,6 +129,12 @@ class AppConfig(BaseModel):
 
     # 引用描述搜索配置
     enable_citing_description: bool = Field(default=True, description="是否搜索引用描述（Phase 3）")
+    enable_citation_verification: bool = Field(
+        default=True, description="Phase 3 引用证据独立复核（与原句、前后文比对，防幻觉）"
+    )
+    citation_verifier_model: str = Field(
+        default="", description="引用证据复核模型（留空复用 dashboard_model / openai_model）"
+    )
     enable_dashboard: bool = Field(default=True, description="是否生成 HTML 画像报告（Phase 5）")
 
     # 服务分层

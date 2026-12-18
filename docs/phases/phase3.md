@@ -28,9 +28,23 @@
 
 多个位置汇总时，`Citation_Impact` 取最强可靠位置的影响与主要用途，单独保留正负证据 ID；两者都有时态度为混合。若只有未知证据，不推断为弱影响。自引有可用 PDF 时也能判读，学者核验另行排除。
 
+### 独立复核（防幻觉）
+
+[独立复核模块](../../citationclaw/core/citation_verification.py) 在判读之后再做一遍**不看模型推理过程**的复核：把每一条通过的证据连同 `quote`（原句）、`context`（前后文窗口）、`ref_entry`（参考文献条目）、`citation_key` 和生成的 `claim`（summary 与 purpose/impact/sentiment/contribution）交给独立的模型调用，逐项判断：
+
+- `is_citation`：原句是否确实引用了目标作品（编号、合引、作者年份要指向目标；只出现在参考文献表或只是数字向量不算）。
+- `faithful`：生成结论是否忠实于原句与前后文，是否把背景提及写成实际采用、把对别的方法的评价归给目标、补出原文没有的细节或把计划写成已实施。
+- 标签是否与行为一致；`purpose`/`impact`/`sentiment`/`contribution` 只能取允许值。
+
+判定分 `pass`（保留）、`revise`（按原文修正 summary/标签，并保留 `original` 供追溯）、`reject`（原句不是引用或严重歪曲，整条丢弃）。模型返回缺项/非法格式时重试一次，仍无效则标记 `unverified` 保留原判并提示待复核，不静默当作通过。
+
+- 复核发生在主流程内：新提取走 `citation_impact.classify(..., verifier=...)`；命中旧缓存时用 `needs_verification()` 检查，就地复核并**回写缓存**，无需手动清缓存。默认开启，可用配置项 `enable_citation_verification=false` 关闭，`citation_verifier_model` 指定复核模型（留空复用 `dashboard_model`/`openai_model`）。
+- 复核结果写入每条 `Citation_Descriptions` 的 `verification`（`version` / `status` / `verdict` / `issues` / `reason`，修正时含 `original`）；被驳回的上下文在 `Citation_Evidence` 中标记 `analysis_status=verification_rejected`，并由 `sync_contexts()` 回填。关系上没有留存证据且全部被驳回时，`citing_desc_source=verification_rejected`、`analysis_status=verification_rejected`。
+- Phase 3 结束日志与 `stats.verification` 统计 `verified` / `revised` / `rejected` / `unverified` 数量；看板在每条证据上显示“已复核 / 复核修正 / 待复核”标签，全被驳回的关系提示“引用证据未通过独立复核”。
+
 ### 从结果追到原句
 
-- `scholar_citing_desc.jsonl`：按 `Citation_Relation_ID` 找关系，`Citation_Descriptions` 是逐位置判断，`Citation_Impact.strongest_evidence_id` 指向代表位置。
+- `scholar_citing_desc.jsonl`：按 `Citation_Relation_ID` 找关系，`Citation_Descriptions` 是逐位置判断，每条带 `verification` 独立复核结果，`Citation_Impact.strongest_evidence_id` 指向代表位置。
 - `scholar_citing_desc.evidence.jsonl`：先按 `relation_id` 找到同一条关系，再按证据 ID 对照 `contexts` 中的原句、窗口、扩展和尝试记录。`location_status` 区分缺 PDF、解析失败、未找到书目、书目歧义、未找到正文和已定位；`analysis_status` 区分未运行、上下文不足、判断失败和完成。
 - 修改提示词时可用[离线重判脚本](../../scripts/replay_citation_impact.py) 复用已定位材料。重判不等于重新测量 PDF 定位召回率。
 

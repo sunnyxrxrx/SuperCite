@@ -52,6 +52,7 @@ def add_scope_to_report(path, selection, manifest):
     agent = manifest.get("agent")
     if agent:
         stops = {"policy_finish": "调度器建议结束", "round_limit": "达到决策轮数上限",
+                 "policy_stall": "调度停滞，保留已有结果",
                  "no_more_actions": "当前没有可继续的补查动作", "batch_failed": "补读失败，保留已有结果"}
         actions = {"read": "按排名补读", "focus": "补查代表作", "fetch": "续取施引",
                    "alternate": "查找其他公开版本", "review": "复核引用", "verify": "核验作者",

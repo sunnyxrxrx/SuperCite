@@ -140,3 +140,23 @@ async def screen(works, direction, config, cache):
             todo = [w for w in works if not second or (w["direction_first"] == 1 and w["abstract"].strip())]
             print(f"{'摘要复核' if second else '标题与主题初筛'} {len(todo)} 篇。", flush=True)
             await asyncio.gather(*(batch(todo[i:i+size], second) for i in range(0, len(todo), size)))
+
+
+async def discover_scholar(config, author_id, top_n, name="", institution="", direction=""):
+    from .openalex_client import OpenAlexClient
+    catalog = OpenAlexClient(api_key=config.openalex_api_key)
+    try:
+        if author_id:
+            author, works = await catalog.get_author_work_candidates(author_id, top_n)
+            works = [catalog._parse_work(w) for w in works]
+            name = author.get("display_name") or author_id
+            identity = {"authorId": author_id, "name": name, "source": "openalex", "url": author["id"],
+                        "orcid": author.get("orcid"), "identity_status": "openalex_candidates_for_investigation"}
+        else:
+            inst = await institution_id(catalog, institution)
+            works = await find_works(catalog, name, inst)
+            identity = {"name": name, "source": "openalex", "institution_id": inst,
+                        "direction": direction, "identity_status": "byline_candidates"}
+    finally:
+        await catalog.close()
+    return identity, works

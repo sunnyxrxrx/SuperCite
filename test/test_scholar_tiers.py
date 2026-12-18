@@ -218,3 +218,39 @@ def test_expansion_prefers_academic_candidates():
     assert st.institution_kind("Institute of Computing Technology, Chinese Academy of Sciences") == "academic"
     assert st.institution_kind("Speech Team, Tongyi Lab, Alibaba Group") == "company"
     assert "南京大学" in st.institution_variants("Nanjing University")
+
+
+def test_chinese_academy_alias_verifies_nae_member_with_cross_language_affiliation():
+    assert st.canonical_title("美国国家工程院院士") == "NAE Member"
+    assert st.canonical_title("美国工程院院士") == "NAE Member"
+    assert st.tier_of("美国工程院院士") == "其他院士"
+    candidate = dict(key="k9", name="Xuedong Huang", affiliation="Microsoft Research",
+                     affiliations=["Microsoft Research"], orcid=None, paper="Paper", matches=[])
+    url = "https://www.cs.tsinghua.edu.cn/info/1032/3244.htm"
+    source = dict(
+        url=url, title="计算机系1982级系友黄学东入选美国工程院院士",
+        snippet="清华大学计算机系1982级系友、微软全球人工智能首席技术官黄学东入选美国工程院院士。")
+    answer = dict(identity="verified", identity_reason="清华官网中文名与微软职务一致",
+                  name_aliases=["黄学东"],
+                  honors=[dict(title="NAE Member", status="verified", year=2023, reason="清华官网")],
+                  sources=[{"for": "NAE Member", "url": url}])
+    result = assess(candidate, answer, {url: source}, RULES)
+    assert result["verification_status"] == "verified"
+    assert result["honors"][0]["title"] == "NAE Member"
+    assert result["honors"][0]["status"] == "verified"
+    assert result["honors"][0]["tier"] == "其他院士"
+
+
+def test_rules_fingerprint_invalidates_stale_cache(tmp_path):
+    from citationclaw.core.scholar_investigation import read_cached, save_cached
+    records, rows = samples()
+    candidate, = select(records, rows, True, EMPTY)
+    profile = {**candidate, **assess(candidate, ANSWER, {SOURCE["url"]: SOURCE}, RULES)}
+    assert profile["verification_status"] == "verified"
+    save_cached(profile, tmp_path)
+    assert read_cached(candidate, tmp_path)["cached"]
+    path = tmp_path / (candidate["key"] + ".json")
+    stale = json.loads(path.read_text(encoding="utf8"))
+    stale["rules_fingerprint"] = "outdated"
+    path.write_text(json.dumps(stale, ensure_ascii=False), encoding="utf8")
+    assert read_cached(candidate, tmp_path) is None

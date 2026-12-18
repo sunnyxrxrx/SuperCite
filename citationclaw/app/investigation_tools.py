@@ -7,6 +7,7 @@ from pathlib import Path
 from citationclaw.app.config_manager import DATA_DIR
 from citationclaw.core import investigation_planner as planner
 from citationclaw.core import scholar_investigation as scholars
+from citationclaw.core import scholar_tiers
 from citationclaw.core.citation_identity import index_work_id
 from citationclaw.core.citation_impact import relation_summary
 from citationclaw.core.citing_description_cache import CitingDescriptionCache
@@ -44,6 +45,9 @@ class InvestigationTools:
         self.sources, self.records, self.rows, self.evidence = {}, {}, {}, {}
         self.metadata = {}
         self.profiles, self.choices, self.selected = {}, {}, []
+        self.extra_candidates = {}
+        self.expansion = {"triggered": False, "added_candidates": 0, "added_verified": 0,
+                          "tiers_added": []}
         self.audit = []
         self.batch = 0
         self.pool = None
@@ -184,7 +188,59 @@ class InvestigationTools:
         return await self.investigate_papers({key: self.choices[key]}, alternate=url)
 
     def candidates(self):
-        return scholars.select(list(self.records.values()), list(self.rows.values()), True)
+        base = scholars.select(list(self.records.values()), list(self.rows.values()), True)
+        if not self.extra_candidates:
+            return base
+        seen = {c["key"] for c in base}
+        return base + [c for k, c in self.extra_candidates.items() if k not in seen]
+
+    def _diversity_report(self):
+        verified = [p for p in self.profiles.values()
+                    if p.get("verification_status") == "verified"]
+        rules = scholar_tiers.diversity_rules()
+        report = scholar_tiers.diversity(
+            [scholar_tiers.profile_tier(p) for p in verified], rules["dominance_threshold"])
+        return report, rules
+
+    async def expand_diversity(self, force=False):
+        """首轮已核验层级单一/被垄断时，对扩展候选池做一轮定向补查并纳入主流程。"""
+        if self.expansion["triggered"]:
+            return False
+        report, rules = self._diversity_report()
+        if not report["total"] or not rules.get("enabled", True):
+            return False
+        if report["verdict"] not in ("single_tier", "dominated", "insufficient"):
+            return False
+        candidates = self.candidates()
+        if not force and any(c["key"] not in self.profiles for c in candidates):
+            return False
+        extra = scholars.select_expansion(
+            list(self.records.values()), list(self.rows.values()),
+            {c["key"] for c in candidates}, True,
+            limit=int(rules["max_extra_candidates"]), min_h=int(rules["min_h_index"]))
+        if not extra:
+            self.expansion["triggered"] = True
+            return False
+        before = set(report["counts"])
+        dest = self.folder / f"verification-{len(self.audit)+1}"
+        self.log(f"[学者核验] 首轮层级结构 {report['verdict']}（最高层 {report['dominant']} "
+                 f"{report['dominant_share']:.0%}），定向补查 {len(extra)} 位作者")
+        profiles, stats = await scholars.investigate(
+            extra, self.ctx, dest, self.cache / "verified_authors_v1",
+            focus=scholar_tiers.focus_hint(report))
+        self.audit.append((lines(dest / "search_evidence.jsonl"), stats))
+        self.profiles.update({p["key"]: p for p in profiles})
+        self.extra_candidates.update({c["key"]: c for c in extra})
+        after = {scholar_tiers.profile_tier(p) for p in self.profiles.values()
+                 if p.get("verification_status") == "verified"}
+        self.expansion.update(
+            triggered=True, added_candidates=len(extra),
+            added_verified=sum(p.get("verification_status") == "verified" for p in profiles),
+            tiers_added=sorted(after - before))
+        self.log(f"[学者核验] 结构补查：新增候选 {len(extra)} 位，新增已核验 "
+                 f"{self.expansion['added_verified']} 位，补充层级 "
+                 f"{'、'.join(self.expansion['tiers_added']) or '无'}")
+        return bool(self.expansion["tiers_added"])
 
     async def verify_scholars(self, keys=None, relation_id=None):
         pending = [c for c in self.candidates() if c["key"] not in self.profiles
@@ -196,6 +252,7 @@ class InvestigationTools:
         profiles, stats = await scholars.investigate(pending, self.ctx, dest, self.cache / "verified_authors_v1")
         self.profiles.update({p["key"]: p for p in profiles})
         self.audit.append((lines(dest / "search_evidence.jsonl"), stats))
+        await self.expand_diversity()
         return dict(stats, keys=[p["key"] for p in profiles])
 
     async def review_evidence(self, rid, eid, reason):
@@ -243,6 +300,7 @@ class InvestigationTools:
         if not self.rows:
             return dict(relations=0)
         out = self.output
+        await self.expand_diversity(force=True)
         candidates = self.candidates()
         profiles = [dict(self.profiles[c["key"]], relations=c["relations"])
                     for c in candidates if c["key"] in self.profiles]
@@ -251,7 +309,8 @@ class InvestigationTools:
         scholars.dump_lines(directory / "candidates.jsonl", candidates)
         audit = [item for group, stats in self.audit for item in group]
         scholars.save_results(directory, candidates, profiles, audit,
-                              sum(stats["elapsed_seconds"] for _, stats in self.audit))
+                              sum(stats["elapsed_seconds"] for _, stats in self.audit),
+                              self.expansion if self.expansion["triggered"] else None)
         rows, records = list(self.rows.values()), list(self.records.values())
         scholars.attach(rows, records, profiles)
         scholars.dump_lines(out / "phase2_metadata.jsonl", self.metadata.values())

@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Optional, List
 
 from citationclaw.skills.base import SkillContext, SkillResult
+from citationclaw.core import citation_verification
 from citationclaw.core.pdf_downloader import PDFDownloader
 from citationclaw.core.pdf_parser import PDFCitationParser, has_numbered_citation
 from citationclaw.core.pdf_mineru_parser import MinerUParser
@@ -69,6 +70,9 @@ class CitationExtractSkill:
 
         # Determine LLM model: prefer lightweight (dashboard_model), fallback to openai_model
         llm_model = getattr(ctx.config, 'dashboard_model', '') or ctx.config.openai_model
+        verifier = None
+        if getattr(ctx.config, "enable_citation_verification", True):
+            verifier = citation_verification.CitationVerifier(ctx.config)
 
         # Prepare downloader only for standalone Phase 3 runs.
         # In the normal pipeline, Phase 3 must reuse Phase 2's PDF paths and
@@ -157,12 +161,37 @@ class CitationExtractSkill:
                                     current_target_title, **cache_ids,
                                 ) if hasattr(cache, "get_evidence") else None
                             )
-                            paper["Citation_Evidence"] = cached_evidence or []
+                            cached_contexts = cached_evidence or []
+                            paper["Citation_Evidence"] = cached_contexts
                             paper["Citation_Evidence_Status"] = (
-                                "cached_pdf_evidence" if cached_evidence else "cached_description_only"
+                                "cached_pdf_evidence" if cached_contexts else "cached_description_only"
                             )
+                            # 旧缓存里的证据没有经过独立复核：就地复核并回写缓存，
+                            # 不要求用户手动清缓存，也避免凭旧判定直接进入报告。
+                            if verifier and any(
+                                citation_verification.needs_verification(item) for item in cached_items
+                            ):
+                                kept, _ = await verifier.recheck(
+                                    cached_items, cached_contexts,
+                                    target=current_target_title, citing=citing_title, log=ctx.log,
+                                )
+                                paper["Citation_Descriptions"] = kept
+                                if kept:
+                                    paper["Citing_Description"] = "\n".join(
+                                        self._format_output(item) for item in kept
+                                    )
+                                    await cache.update(
+                                        paper.get("Paper_Link", ""), citing_title, current_target_title,
+                                        paper["Citing_Description"], source=version,
+                                        evidence=cached_contexts, paragraphs=kept, **cache_ids,
+                                    )
+                                else:
+                                    paper["Citing_Description"] = "引用证据未通过独立复核"
+                                    paper["citing_desc_source"] = "verification_rejected"
+                            else:
+                                citation_verification.sync_contexts(cached_contexts, cached_items, [])
                             stats["cached"] += 1
-                            stats["reviewed_paragraphs"] += len(cached_items)
+                            stats["reviewed_paragraphs"] += len(paper.get("Citation_Descriptions") or [])
                             result_slots[i] = paper
                             if ctx.progress:
                                 ctx.progress(i + 1, total)
@@ -195,6 +224,7 @@ class CitationExtractSkill:
                         items = await self._llm_extract(
                             ctx, prompt_loader, llm_model,
                             citing_title, current_target_title, contexts,
+                            verifier=verifier,
                         )
                         contexts[0].pop("_impact_input", None)
                         if items is None:
@@ -202,9 +232,13 @@ class CitationExtractSkill:
                             paper["citing_desc_source"] = "llm_failed"
                             stats["model_failed"] += 1
                         elif not items:
-                            paper["Citing_Description"] = "未在PDF中找到相关引用描述"
-                            paper["citing_desc_source"] = "pdf_no_context"
-                            stats["no_context"] += 1
+                            if any(c.get("analysis_status") == "verification_rejected" for c in contexts):
+                                paper["Citing_Description"] = "引用证据未通过独立复核"
+                                paper["citing_desc_source"] = "verification_rejected"
+                            else:
+                                paper["Citing_Description"] = "未在PDF中找到相关引用描述"
+                                paper["citing_desc_source"] = "pdf_no_context"
+                                stats["no_context"] += 1
                         else:
                             paper["Citation_Descriptions"] = items
                             paper["Citing_Description"] = "\n".join(self._format_output(item) for item in items)
@@ -245,6 +279,8 @@ class CitationExtractSkill:
         finally:
             if downloader:
                 await downloader.close()
+            if verifier:
+                await verifier.close()
             if cache:
                 await cache.flush()
 
@@ -275,6 +311,8 @@ class CitationExtractSkill:
                 analysis = "insufficient_context"
             elif paper.get("Citation_Descriptions"):
                 analysis = "completed"
+            elif "verification_rejected" in states or source == "verification_rejected":
+                analysis = "verification_rejected"
             else:
                 analysis = "not_run"
             from citationclaw.core.citation_impact import relation_summary
@@ -292,6 +330,15 @@ class CitationExtractSkill:
                 }.get(location, "已找到书目，未定位引用原句")
         for field in ("location_status", "analysis_status"):
             stats[field] = dict(Counter(r[field] for r in results))
+        verification_counts = Counter(
+            (c.get("verification") or {}).get("status")
+            for r in results for c in (r.get("Citation_Evidence") or [])
+            if (c.get("verification") or {}).get("status")
+        )
+        stats["verification"] = {
+            key: verification_counts.get(key, 0)
+            for key in ("verified", "revised", "rejected", "unverified")
+        }
 
         output_file.parent.mkdir(parents=True, exist_ok=True)
         with open(output_file, "w", encoding="utf-8") as f:
@@ -323,7 +370,9 @@ class CitationExtractSkill:
         ctx.log(
             f"[引文语境] 完成: {stats['reviewed_paragraphs']} 个已复核段落 / 提取 {stats['extracted']} 条关系 / "
             f"无上下文 {stats['no_context']} / PDF缺失 {stats['pdf_missing']} / "
-            f"缓存 {stats['cached']} / 标记自引 {stats['self_cite_skip']}"
+            f"缓存 {stats['cached']} / 标记自引 {stats['self_cite_skip']} / "
+            f"独立复核 通过 {stats['verification']['verified']}、修正 {stats['verification']['revised']}、"
+            f"驳回 {stats['verification']['rejected']}、未复核 {stats['verification']['unverified']}"
         )
 
         return SkillResult(name=self.name, data={
@@ -476,7 +525,7 @@ class CitationExtractSkill:
     async def _llm_extract(
         self, ctx: SkillContext, prompt_loader: PromptLoader,
         model: str, citing_title: str, target_title: str,
-        contexts: List[dict], *, review_reason=None,
+        contexts: List[dict], *, review_reason=None, verifier=None,
     ) -> Optional[list[dict]]:
         """Extract at most one item per block and review the list in one request."""
         accepted = {}
@@ -546,7 +595,12 @@ class CitationExtractSkill:
                         row["reference_match"] = "confirmed"
                         row["match_method"] = "model_disambiguation"
                 profile, abstract = contexts[0].get("_impact_input", ({"contributions": []}, None))
-                found = await classify(rows, ask, citing_title, target_title, profile, abstract, review_reason=review_reason)
+                found = await classify(
+                    rows, ask, citing_title, target_title, profile, abstract,
+                    review_reason=review_reason,
+                    verify=getattr(ctx.config, "enable_citation_verification", True),
+                    verifier=(verifier.ask if verifier else None),
+                )
                 if not found and any(r.get("analysis_status") == "analysis_failed" for r in rows):
                     return None
                 return found
@@ -624,6 +678,31 @@ class CitationExtractSkill:
                 pending = set(reasons)
                 if not pending:
                     break
+
+            # Legacy path also gets the independent second-pass review so no
+            # extracted evidence can skip verification.
+            if accepted and getattr(ctx.config, "enable_citation_verification", True):
+                legacy_items, legacy_contexts = [], []
+                for key in by_id:
+                    if key not in accepted:
+                        continue
+                    item = dict(accepted[key], evidence_id=key, paragraph_id=key)
+                    legacy_items.append(item)
+                    legacy_contexts.append({
+                        "evidence_id": key,
+                        "sentence": item.get("sentence") or "",
+                        "text": by_id[key].get("text") or "",
+                        "section": item.get("section") or by_id[key].get("section") or "",
+                    })
+                if legacy_items:
+                    review = verifier.ask if verifier else (lambda prompt: ask(prompt, 0))
+                    verdicts = await citation_verification.verify_items(
+                        legacy_items, legacy_contexts, review,
+                        target=target_title, citing=citing_title,
+                    )
+                    kept, rejected = citation_verification.apply_verdicts(legacy_items, verdicts)
+                    citation_verification.sync_contexts(legacy_contexts, kept, rejected)
+                    accepted = {item["paragraph_id"]: item for item in kept}
 
         except Exception as e:
             ctx.log(f"  ⚠ LLM提取失败: {e}")

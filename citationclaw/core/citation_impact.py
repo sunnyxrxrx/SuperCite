@@ -4,6 +4,7 @@ import re
 from citationclaw.core.citation_analysis import batches, payload
 from citationclaw.core.entity_matcher import EntityMatcher
 from citationclaw.core.academic_registry import norm as norm_name
+from . import citation_verification
 
 PURPOSES = "背景综述 简要提及 研究启发 方法采用 方法扩展 资源复用 评测协议 实验比较 论据支撑 局限讨论 其他".split()
 IMPACT = ["未知", "弱", "中", "强"]
@@ -140,7 +141,8 @@ def aggregate(rows):
                 evidence_ids=[r["evidence_id"] for r in rows])
 
 
-async def classify(evidence, ask, citing, target, profile, abstract, *, review_reason=None):
+async def classify(evidence, ask, citing, target, profile, abstract, *, review_reason=None,
+                   verify=True, verifier=None):
     rows = [dict(evidence=x, evidence_id=x["evidence_id"], profile=profile, target=target,
                  citing=citing, attempts=[], new=None) for x in evidence]
     if not rows:
@@ -165,6 +167,15 @@ async def classify(evidence, ask, citing, target, profile, abstract, *, review_r
             item.update({k: x.get(k) for k in ("evidence_id", "paragraph_id", "sentence", "page", "section",
                                                "ref_entry", "citation_key", "marker_offset", "context_expanded")})
             results.append(item)
+    if verify and results:
+        review = verifier if callable(verifier) else (lambda prompt: ask(prompt, 0))
+        verdicts = await citation_verification.verify_items(
+            results, [row["evidence"] for row in rows], review,
+            target=target, citing=citing, purposes=PURPOSES, impacts=IMPACT, tones=TONES,
+        )
+        results, rejected = citation_verification.apply_verdicts(
+            results, verdicts, purposes=PURPOSES, impacts=IMPACT, tones=TONES)
+        citation_verification.sync_contexts([row["evidence"] for row in rows], results, rejected)
     return results
 
 
