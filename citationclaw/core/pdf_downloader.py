@@ -2235,6 +2235,8 @@ class PDFDownloader:
                     pending = total - done
                     log(f"[{label}] 仍在处理：已完成 {done}/{total}，成功 {success}，超时 {timeout}，剩余 {pending}")
 
+        from citationclaw import live
+        @live.observed("下载全文", live.paper)
         async def _dl(p):
             title = p.get("Paper_Title", p.get("title", "?"))[:40]
             async with sem:

@@ -5,6 +5,7 @@ from collections import Counter
 from time import monotonic
 
 from citationclaw.app.token_meter import METER
+from citationclaw import live
 from .state import TOOLS, Decision, Verify
 from .decision import POLICY, SEQUENTIAL_POLICY, dump
 from .budget import active
@@ -73,7 +74,7 @@ class Supervisor:
             runtime.refresh()
             # Rebuild the append-only view if a crash happened between checkpoint and append.
             if self.state["history"]:
-                events = runtime.folder / "events.jsonl"
+                events = runtime.folder / "turns.jsonl"
                 committed = [
                     load(runtime.folder / f"turn-{row['turn']}.json")
                     for row in self.state["history"]
@@ -437,7 +438,27 @@ class Supervisor:
             self.t.focus(tid)
             return self.scheduled_verification()
         previous = sequential.get("active") if sequential else None
+        read_options = None
+        if sequential and "plans" in sequential:
+            # Keep failed leads in the report, and give the model only actionable leads.
+            scope = context["work_scope"]
+            works = {
+                tid: dict(work, leads=[lead for lead in work["leads"]
+                                      if lead["relation_id"] in work["alternate"]])
+                for tid, work in scope["works"].items()
+            }
+            read_options = {
+                tid: dict(readable=work["readable"], low_yield_lead=work["low_yield_lead"],
+                          alternate_relation=work["alternate"])
+                for tid, work in works.items()
+                if work["readable"] or work["alternate"]
+            }
+            if not read_options:
+                names = [name for name in names if name != "investigate_papers"]
+            context = dict(context, work_scope=dict(scope, works=works),
+                           read_options=read_options if "investigate_papers" in names else {})
         for attempt in range(2):
+            raw = None
             try:
                 raw = await self.model.request(
                     SEQUENTIAL_POLICY if sequential else POLICY, context, names
@@ -449,6 +470,7 @@ class Supervisor:
                     / f"{len(self.state['history'])+1}-decision-{attempt}.json",
                     raw,
                 )
+                require(raw != context.get("invalid_action"), "重复提交了刚被拒绝的动作")
                 require(name in names, "Unavailable tool")
                 args = raw["arguments"]
                 if name in ("close_work", "finish_investigation") and isinstance(args, dict):
@@ -470,8 +492,13 @@ class Supervisor:
                         tid in self.t.reasons and tid not in sequential["closed"],
                         "请选择已启动且未关闭的作品 target_id",
                     )
-                    if name == "investigate_papers" and self.t.trial_pending():
-                        require(tid in self.t.trial_pending(), "所有作品试读后才能追加")
+                    if name == "investigate_papers":
+                        options = read_options.get(tid, {})
+                        if a.alternate_relation:
+                            require(a.alternate_relation in options.get("alternate_relation", []),
+                                    "该关系当前不能换版本")
+                        else:
+                            require(options.get("readable", 0) > 0, "该作品当前没有可读施引")
                     self.t.focus(tid)
                 if (
                     sequential
@@ -496,15 +523,18 @@ class Supervisor:
                 if isinstance(exc, RepeatedCandidatePage) and len(names) > 1:
                     # Retry this decision with a different action, not another copy of the same page.
                     names = [n for n in names if n != "inspect_candidates"]
-                if isinstance(exc, (KeyError, ValueError)) and "raw" in locals():
+                if isinstance(exc, (KeyError, ValueError)) and raw is not None:
                     context["invalid_action"] = raw
                 context["correction"] = (
                     str(exc)[:450]
                     if isinstance(exc, (KeyError, ValueError))
                     else type(exc).__name__
                 )
+                if read_options is not None and isinstance(raw, dict) and raw.get("tool") == "investigate_papers":
+                    context["correction"] += "。请从 read_options 选择合法的作品和阅读方式，或改用其他可用工具。"
                 if trace:
                     trace.record("rejection", context["correction"])
+                live.emit("decision.rejected", error=context["correction"])
         if active.get() and active.get().exhausted():
             self.state["stop"] = active.get().exhausted()
             return None
@@ -514,7 +544,9 @@ class Supervisor:
         authors = self.t.pending_scholars()
         action = Verify(
             target_id=self.t.schedule["active"],
-            reason="本篇结束前核验具有正向正文证据的候选署名作者",
+            reason=f"已有正向引用证据，但关联的 {len(authors)} 位署名作者仍待核验。需要核对来源才能将他们计入知名学者统计。",
+            action="核对这些作者的身份和学术荣誉。",
+            expected_gain="确认哪些作者符合统计条件，标明仍缺证据的身份和荣誉。",
             keys=[p["key"] for p in authors],
         )
         return "verify_scholars", action, self.validate("verify_scholars", action)
@@ -546,6 +578,11 @@ class Supervisor:
             remaining = t.task.rounds - len(s["history"])
             before = METER.summary()["totals"]
             requests = active.get().requests if active.get() else 0
+            if live.current.get():
+                live.fields.set(dict(turn=turn))
+                stage = ("discover" if not t.works else "plan" if sequential and not sequential["plans"]
+                         else "trial" if sequential and t.trial_pending() else "investigate")
+                live.stage(stage)
             if s["pending"]:
                 pending = s["pending"]
                 name, key = pending["name"], pending["key"]
@@ -570,6 +607,13 @@ class Supervisor:
                     t.attempts = list(dict.fromkeys(t.attempts + [c for _, c in keys]))
                 self.checkpoint()
             scholar_candidates = t.pending_scholars() if sequential and name == "verify_scholars" else []
+            if live.current.get():
+                from uuid import uuid4
+                live.bind(tool_id=uuid4().hex,tool=name,target_id=getattr(a,"target_id",""))
+                live.emit(
+                    "tool.started", observation=a.observation, action=a.action,
+                    reason=a.reason, expected_gain=a.expected_gain, detail=a.model_dump(),
+                )
             prior = snapshot(t)
             logs = getattr(t.executor.log_manager, "logs", ())
             last_log = logs[-1] if logs else None
@@ -681,11 +725,13 @@ class Supervisor:
                     ),
                 )
             )
+            live.finish_tool(event,t)
             s.update(last=result, pending=None)
+            live.snapshot(t,s,remaining-1)
             if getattr(self.model, "trace", None):
                 self.model.trace.render("running")
             self.checkpoint()
-            with (t.folder / "events.jsonl").open("a", encoding="utf8") as out:
+            with (t.folder / "turns.jsonl").open("a", encoding="utf8") as out:
                 print(dump(event), file=out)
             if (
                 status == "rejected"

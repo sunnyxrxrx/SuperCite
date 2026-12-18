@@ -53,5 +53,6 @@ run_benchmark_baseline.py
 test/*
 !test/test_goal_evidence.py
 !test/test_work_schedule.py
+!test/test_live_workbench.py
 !test/test_structured_fulltext.py
 model/

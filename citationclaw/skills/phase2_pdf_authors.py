@@ -96,6 +96,7 @@ class PDFAuthorsSkill:
         for paper, metadata, canonical in records_data:
             _meta = metadata or {}
             dl_papers.append({
+                "paper_id": paper.get("paper_id"),
                 "doi": _meta.get("doi", ""),
                 "pdf_url": _meta.get("pdf_url", ""),
                 "oa_pdf_url": _meta.get("oa_pdf_url", ""),
@@ -345,9 +346,11 @@ class PDFAuthorsSkill:
                     )
 
                     # Extract authors from first page via LLM
-                    pdf_authors = await author_extractor.extract(
-                        parsed.get("first_page_blocks", [])
-                    )
+                    from citationclaw import live
+                    with live.scope(**live.paper(paper)):
+                        pdf_authors = await author_extractor.extract(
+                            parsed.get("first_page_blocks", [])
+                        )
                     if pdf_authors:
                         parse_cache.store_authors(pkey, pdf_authors)
                         pdf_snapshots[idx] = pdf_authors

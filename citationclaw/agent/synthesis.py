@@ -14,6 +14,8 @@ PROMPT = """用中文回答调查目标。引用句（quote）标出对应引用
 无可靠支持时返回空列表。"""
 
 
+from citationclaw import live
+@live.observed("综合证据", lambda model,payload,ids: dict(subject=payload.get("work","全局归纳")))
 async def summarize(model, payload, ids):
     for attempt in range(2):
         data = await model.request(PROMPT, payload)

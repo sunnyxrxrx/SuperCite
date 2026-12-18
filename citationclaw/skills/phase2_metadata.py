@@ -150,6 +150,8 @@ class MetadataCollectionSkill:
         sem = asyncio.Semaphore(10)
         results_slots: List[Optional[dict]] = [None] * total  # ordered results
 
+        from citationclaw import live
+        @live.observed("整理元数据", lambda idx,paper,canonical: live.paper(paper))
         async def _fetch_one(idx: int, paper: dict, canonical: str):
             nonlocal api_hits, api_queries
             async with sem:

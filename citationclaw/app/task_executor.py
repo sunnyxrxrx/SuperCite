@@ -14,6 +14,9 @@ from citationclaw.app.cost_tracker import CostTracker
 from citationclaw.skills.runtime import SkillsRuntime
 
 
+from citationclaw import live
+
+
 class TaskExecutor:
     def __init__(self, log_manager: LogManager, config_manager: ConfigManager):
         """
@@ -60,6 +63,7 @@ class TaskExecutor:
             return None
         return Path(path).resolve().relative_to(DATA_DIR.resolve()).as_posix()
 
+    @live.observed("执行模块", lambda self,skill_name,*a,**kw: dict(subject=skill_name,skill=skill_name))
     async def _run_skill(self, skill_name: str, config: AppConfig, **kwargs):
         """Execute one pipeline skill with shared runtime context."""
         result = await self.skills_runtime.run(

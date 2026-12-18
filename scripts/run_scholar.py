@@ -23,6 +23,7 @@ def main() -> int:
         description=__doc__,
     )
     routes = parser.add_subparsers(dest="source", required=True)
+    routes.add_parser("web", help="启动本地实时调查工作台")
     agent = routes.add_parser("investigate", help="自然语言学者调查")
     agent.add_argument("request")
     agent.add_argument("--budget", type=int, help="有效精读篇数上限")
@@ -45,6 +46,11 @@ def main() -> int:
     openalex.add_argument("--top-n", type=int, help="Number of candidate works to inspect (default: 30)")
     openalex.add_argument("--auto", action="store_true", help="Continue from the candidate list to the final report")
     command = parser.parse_args()
+    if command.source == "web":
+        import uvicorn
+        from citationclaw.agent.workbench import app
+        uvicorn.run(app,host="127.0.0.1",port=8765,access_log=False)
+        return 0
     if command.source in ("investigate", "resume"):
         import asyncio
         from citationclaw.agent.cli import investigate

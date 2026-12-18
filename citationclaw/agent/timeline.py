@@ -232,7 +232,8 @@ for(let t of D.turns){
  el(p.querySelector('h2'),'span',status[t.status]||t.status,t.status==='ok'?'tag':'tag warn')
  if(t.tool)el(p,'p',[t.tool,t.seconds+' 秒',t.tokens+' Token',t.requests+' 次请求'].join('　·　'),'meta')
  let a=t.args||{},g=t.progress||{},r=t.result||{}
- line(p,'选择理由',a.reason);line(p,'调查策略',a.strategy);line(p,'预期收益',a.expected_gain)
+ line(p,'决策说明',[a.observation,a.reason].filter(Boolean).join(' '));line(p,'本轮行动',a.action)
+ line(p,'预期收益',a.expected_gain);line(p,'调查策略',a.strategy)
  if(t.target_id)line(p,'本轮作品',title(t.target_id))
  if(r.gain)line(p,'目标收益',(r.gain.new_support.join('、')||'无新增目标支持')+' · 连续低收益 '+r.gain.low_yield)
  let facts=[]

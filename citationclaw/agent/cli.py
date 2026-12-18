@@ -29,12 +29,58 @@ async def parse(model, request):
 
 
 async def investigate(request="", resume=None, seed=None, output=None, options=None):
+    from filelock import FileLock, Timeout
+    from citationclaw import live
+    from .timeline import Trace
+    root = Path(resume or output).resolve() if resume or output else (
+        DATA_DIR / ("scholar-result-" + datetime.now().strftime("%Y%m%d_%H%M%S_%f")))
+    if resume and not (root / "agent" / "input.json").is_file():
+        raise ValueError("找不到任务记录")
+    root.mkdir(exist_ok=True, parents=True)
+    lock = FileLock(str(root / ".investigation.lock"), timeout=0)
+    try:
+        lock.acquire()
+    except Timeout:
+        raise RuntimeError("该任务正在运行，请勿重复启动") from None
+    try:
+        if resume and (root / "run_manifest.json").exists() and load(root / "run_manifest.json").get("status") in ("complete","partial"):
+            print(root / "scholar_dashboard.html")
+            return 0
+        if not resume:
+            (root / "agent").mkdir()
+            save(root / "agent" / "input.json",dict(request=request, seed=seed, options=options or {}, sequential=seed is None))
+        from citationclaw.app.config_manager import ConfigManager
+        manager = ConfigManager()
+        trace = Trace(root, manager.get())
+        recorder = live.EventRecorder(trace)
+        token = live.current.set(recorder)
+        context = live.fields.set(dict(turn="parse"))
+        try:
+            live.emit("run.started", resume=bool(resume and (root/"agent/task.json").exists()))
+            live.stage("parse")
+            try:
+                code = await _run(request, resume, seed, root, options, manager, trace)
+            except BaseException as exc:
+                live.emit("run.paused", error=type(exc).__name__, message=str(exc)[:400])
+                raise
+            manifest = load(root / "run_manifest.json")
+            status = manifest["status"]
+            live.emit("run.paused" if status=="paused" else "run.completed",status=status,
+                      message=manifest.get("message"),reason=manifest.get("stop_reason"),
+                      tokens=manifest.get("token_usage",{}).get("total_tokens"),requests=manifest.get("http_requests"))
+            return code
+        finally:
+            live.fields.reset(context)
+            live.current.reset(token)
+    finally:
+        lock.release()
+
+
+async def _run(request, resume, seed, output, options, manager, trace):
+    from citationclaw import live
     install()
     if seed is None:
         METER.reset()
-    from citationclaw.app import config_manager
-
-    manager = config_manager.ConfigManager()
     config = manager.get()
     if not config.openai_api_key:
         raise ValueError("请先配置主模型密钥")
@@ -42,22 +88,8 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
         output = Path(resume).resolve()
         origin = load(output / "agent" / "input.json")
         request, seed, options = origin["request"], origin["seed"], origin["options"]
-        if (output / "run_manifest.json").exists() and load(output / "run_manifest.json")[
-            "status"
-        ] in (
-            "complete",
-            "partial",
-        ):
-            print(output / "scholar_dashboard.html")
-            return 0
     else:
-        if output is None:
-            output = DATA_DIR / ("scholar-result-" + datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
-            output.mkdir(parents=True)
-        (output / "agent").mkdir()
         options = options or {}
-        save(output / "agent" / "input.json", dict(request=request, seed=seed, options=options,
-                                                   sequential=seed is None))
     print(f"调查目录 {output}", flush=True)
     folder = output / "agent"
     if not resume:
@@ -67,9 +99,7 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
     else:
         sequential = origin.get("sequential", False)
     model = Model(config)
-    from .timeline import Trace
-
-    model.trace = Trace(output, config)
+    model.trace = trace
     print(f"调查过程 {output / 'investigation.html'}", flush=True)
     model.trace.render("running")
     manifest = dict(status="running", result_dir=str(output), model=config.openai_model)
@@ -107,6 +137,7 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
             task.per_target = 100
         save(folder / "task.json", task.model_dump())
         budget.task = task
+        live.emit("task.parsed",task=task.model_dump())
         if not seed and (task.source != "openalex" or not (task.author_id or task.institution)):
             raise ValueError("需要 OpenAlex 作者 ID 或姓名与机构。S2 请先完成分组确认。")
         cfg = PlannerConfig(
@@ -132,7 +163,10 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
         t = Runtime(executor, config, output, cfg, task, seed, options.get("fresh", False),
                     sequential=sequential)
         sup = Supervisor(t, model, request)
+        live.snapshot(t, sup.state, task.rounds - len(sup.state["history"]))
         state = await sup.run()
+        live.fields.set(dict(turn="summary"))
+        live.stage("summary")
         model.trace.step = "summary"
         # Archive excluded targets in the checkpoint, never include them in final statistics.
         for mapping in (t.rows, t.metadata, t.records, t.evidence):
@@ -144,6 +178,8 @@ async def investigate(request="", resume=None, seed=None, output=None, options=N
             findings = load(folder / "synthesis.json")
         else:
             findings = await synthesize(t, model, state, limited=bool(budget.exhausted()))
+        live.fields.set(dict(turn="report"))
+        live.stage("report")
         await t.generate_report()
         expected = {tuple(pair(x)) for x in t.rows.values()}
         if t.rows:

@@ -86,6 +86,8 @@ class CitationExtractSkill:
             sem = asyncio.Semaphore(5)
             result_slots: List[Optional[dict]] = [None] * total
 
+            from citationclaw import live
+            @live.observed("引用判读", lambda i,paper: live.paper(paper))
             async def _process_one(i: int, paper: dict):
                 async with sem:
                     if ctx.cancel_check and ctx.cancel_check():

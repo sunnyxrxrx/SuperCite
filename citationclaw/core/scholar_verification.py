@@ -166,6 +166,8 @@ def assess(c, answer, sources, rules):
                 identity_reason=explanation, identity_verified=verified)
 
 
+from citationclaw import live
+@live.observed("核验署名", lambda c,*a,**kw: dict(subject=c["name"]))
 async def verify(c, client, cfg, audit):
     options = deepseek_request_options(cfg.openai_base_url, cfg.openai_model, web_search=True)
     if not options.get("extra_body", {}).get("tools"):

@@ -86,6 +86,8 @@ class LogManager:
             "message": message
         }
         self.logs.append(log_entry)
+        from citationclaw.live import emit
+        emit("log",level=level, message=message[:600])
 
         # 打印到控制台
         print(f"[{log_entry['timestamp']}] [{level}] {message.lstrip()}")

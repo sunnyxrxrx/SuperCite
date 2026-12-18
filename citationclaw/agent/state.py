@@ -72,13 +72,15 @@ class Task(Schema):
 
 
 class Decision(Schema):
+    observation: str = Field(default="", description="首轮概括用户需求，后续概括上一轮实际结果")
+    action: str = Field(default="", description="用一句自然语言说明本轮要对什么对象做什么")
     reason: str = Field(min_length=1, max_length=500)
     goal_ids: list[str] = []
     based_on: list[str] = []
     goal_progress: dict[str, Literal["open", "partial", "resolved"]] = {}
     expected_gain: str = ""
-    strategy: str | None = None
-    open_questions: list[str] | None = None
+    strategy: str | None = Field(default=None, description="跨轮调查策略，有调整时更新")
+    open_questions: list[str] | None = Field(default=None, description="尚未解决的问题完整清单，有变化时更新")
     finding: str | None = None
 
 

@@ -311,13 +311,21 @@ def install() -> bool:
     except Exception:
         return False
 
+    from citationclaw import live
+
     sync_create = Completions.create
     async_create = AsyncCompletions.create
 
     def wrapped_create(self, *args, **kwargs):
         started = time.time()
         stream = bool(kwargs.get("stream"))
-        response = sync_create(self, *args, **kwargs)
+        meta = live.model_start(kwargs, _caller_module()) if live.current.get() else None
+        try:
+            response = sync_create(self, *args, **kwargs)
+        except BaseException as exc:
+            live.model_end(meta, started, error=exc)
+            raise
+        live.model_end(meta, started, response=response)
         try:
             _capture(response, kwargs, _caller_module(), started, stream)
         except Exception:
@@ -328,7 +336,13 @@ def install() -> bool:
     async def wrapped_async_create(self, *args, **kwargs):
         started = time.time()
         stream = bool(kwargs.get("stream"))
-        response = await async_create(self, *args, **kwargs)
+        meta = live.model_start(kwargs, _caller_module()) if live.current.get() else None
+        try:
+            response = await async_create(self, *args, **kwargs)
+        except BaseException as exc:
+            live.model_end(meta, started, error=exc)
+            raise
+        live.model_end(meta, started, response=response)
         try:
             _capture(response, kwargs, _caller_module(), started, stream)
         except Exception:
