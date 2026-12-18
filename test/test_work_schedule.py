@@ -315,3 +315,131 @@ async def test_discovery_reuses_same_topic_labels_for_preference(tmp_path, monke
     screen.assert_awaited_once()
     assert t.cards["W10"]["topic_match"] == 2
     assert "W11" not in t.works and t.filters[-1]["reason"] == "required"
+
+
+@pytest.mark.asyncio
+async def test_homepage_anchors_are_optional_without_fields(tmp_path, monkeypatch):
+    from citationclaw.agent import candidates
+    from citationclaw.core import author_homepage
+
+    t = runtime(tmp_path)
+    t.cards.clear()
+    t.works.clear()
+    t.task.homepage = "https://example.edu/rui-wang"
+    t.task.institution = ""
+    profile = dict(url=t.task.homepage, published_name="Rui Wang", institution="Shanghai Jiao Tong University",
+                   orcid="", titles=["Translation methods", "Machine translation", "Early paper"])
+    extract = AsyncMock(return_value=profile)
+    monkeypatch.setattr(author_homepage, "homepage_profile", extract)
+
+    def work(wid, title, aid):
+        return dict(openalex_id=wid, title=title, year=2024, target_author_index=0,
+                    authors=[dict(name="Rui Wang", openalex_id=aid)])
+
+    works = [
+        work("W10", "Translation methods", "A1"),
+        work("W11", "Machine translation", "A1"),
+        work("W12", "Related work omitted from homepage", "A1"),
+        work("W13", "Liver diseases", "A2"),
+        work("W14", "Early paper", None),
+    ]
+    search = AsyncMock(return_value=({}, works))
+    monkeypatch.setattr(candidates, "discover_scholar", search)
+    result = await candidates.discover(t, "")
+    assert search.await_args.args[3:5] == ("Rui Wang", "Shanghai Jiao Tong University")
+    assert result["total"] == 5 and "W13" in t.works
+    assert result["identity_warning"]
+    assert t.works["W12"]["identity_match"] == "homepage_author_id"
+    assert t.works["W14"]["identity_match"] == "homepage_publication"
+    assert t.author["homepage_evidence"]["matched"] == 4
+
+
+def test_overall_plan_accepts_four_shared_directions_and_explains_excess(tmp_path):
+    t = runtime(tmp_path)
+    t.task.coverage_topics = []
+    t.task.overall_impact = True
+    action = plan()
+    for item, topic in zip(action.works, ("语音合成", "语音识别", "机器翻译", "对话"), strict=True):
+        item.topics = [topic]
+    assert len(t.make_plan(action, 39)["plan"]) == 4
+
+    action.works[0].topics.append("零样本声音克隆")
+    with pytest.raises(ValueError, match=r"实际提交了 5 个.*works\[\]\.topics.*零样本声音克隆"):
+        t.make_plan(action, 39)
+
+@pytest.mark.asyncio
+async def test_bio_and_task_joint_screen(tmp_path, monkeypatch):
+    import json
+    import openai
+    from citationclaw.agent import candidates
+    from citationclaw.core import author_homepage, byline_search
+
+    t = runtime(tmp_path)
+    t.works.clear()
+    t.cards.clear()
+    t.cache = tmp_path
+    t.task.homepage = "https://example.edu/rui"
+    t.task.institution = "SJTU"
+    t.task.identity_fields = ["fallback"]
+    t.task.preferences = ["Medicine"]
+    t.task.target_years = [2024, 2024]
+    t.config.openai_api_key = "mock"
+    t.config.openai_base_url = "https://example.org"
+    t.config.openai_model = "mock"
+    body = "Kai Yu studies NLP."
+    monkeypatch.setattr(author_homepage, "read_page", AsyncMock(return_value=(t.task.homepage, body)))
+    calls = []
+    async def create(**kwargs):
+        payload = json.loads(kwargs["messages"][1]["content"])
+        calls.append(payload)
+        if len(calls) == 1:
+            data = dict(matches_owner=True, interests=[dict(field="NLP", quote=body),
+                        dict(field="Medicine", quote=body), dict(field="Physics", quote="Physics")])
+        else:
+            assert "NLP" in kwargs["messages"][0]["content"] and "Medicine" in kwargs["messages"][0]["content"]
+            scores = [(1,2),(1,2),(0,1),(2,1),(1,2),(2,0)] if len(calls)==2 else [(2,0),(1,2),(0,1)]
+            data = dict(labels={str(i):dict(identity=a, topic_match=b) for i,(a,b) in enumerate(scores,1)})
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(data)))])
+    client = AsyncMock()
+    client.chat.completions.create = create
+    client.__aenter__.return_value = client
+    client.base_url = "https://example.org"
+    monkeypatch.setattr(openai, "AsyncOpenAI", lambda **kw: client)
+    for module in (author_homepage, byline_search):
+        monkeypatch.setattr(module, "make_async_client", lambda **kw: None)
+    papers = [dict(openalex_id=f"W{i}", title=title, year=2024 if i<7 else 2020,
+                   abstract="abstract" if i!=5 else "") for i,title in enumerate(
+        ["Clinical NLP","Uncertain","Liver","Other NLP","No abstract","Translation","Old"],1)]
+    monkeypatch.setattr(candidates, "discover_scholar", AsyncMock(return_value=({}, papers)))
+    result = await candidates.discover(t, "")
+    assert result["direction_source"] == "homepage" and result["direction_fields"] == ["NLP"]
+    assert t.author["homepage_evidence"]["matched"] == 0
+    assert len(calls)==3 and len(calls[1])==6
+    assert [x["title"] for x in calls[2]] == ["Clinical NLP","Uncertain","Other NLP"]
+    assert set(t.cards)=={"W1","W4","W6"}
+    assert [x["id"] for x in result["overview"]]==["W1"]
+    assert result["reserve"]==2 and result["excluded_by_reason"]=={"identity":3,"year":1}
+    assert t.cards["W4"]["identity"]==2 and t.cards["W4"]["reserve"]
+
+
+@pytest.mark.asyncio
+async def test_broken_homepage_uses_explicit_identity_and_deduplicates(tmp_path, monkeypatch):
+    from citationclaw.agent import candidates
+    from citationclaw.core import author_homepage
+    t = runtime(tmp_path)
+    t.works.clear()
+    t.cards.clear()
+    t.task.institution = "SJTU"
+    t.task.homepage = "https://example.edu"
+    t.task.identity_fields = ["NLP"]
+    t.task.required_topics = ["nlp"]
+    monkeypatch.setattr(author_homepage, "homepage_profile", AsyncMock(side_effect=TimeoutError))
+    papers = [dict(openalex_id="W1",title="Ambiguous",year=2024)]
+    monkeypatch.setattr(candidates, "discover_scholar", AsyncMock(return_value=({}, papers)))
+    async def screen(works, direction, *args, **kw):
+        assert direction == "NLP"
+        works[0]["direction_label"] = 1
+    monkeypatch.setattr(candidates, "screen", screen)
+    result = await candidates.discover(t, "")
+    assert result["direction_source"] == "user" and result["total"] == 0
+    assert t.filters[0]["labels"] == {"identity":1, "required":1}

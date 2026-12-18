@@ -200,7 +200,12 @@ class WorkSchedule:
                 if not covered.get(topic):
                     covered[topic] = x.target_id
         if self.task.overall_impact and not topics:
-            ensure(1 <= len(covered) <= 3, "总体影响请计划1到3个主要方向")
+            ensure(
+                1 <= len(covered) <= 4,
+                f"总体影响需覆盖 1 到 4 个上位研究方向，实际提交了 {len(covered)} 个。"
+                "请先合并细分主题，再让 works[].topics 复用同一组标签。"
+                f"当前方向：{', '.join(sorted(covered)) or '未填写'}",
+            )
         missing = {k for k in topics if not covered.get(k)}
         names = named_works(self)
         selected = ids | set(s["plans"])

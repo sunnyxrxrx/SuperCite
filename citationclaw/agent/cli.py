@@ -138,8 +138,8 @@ async def _run(request, resume, seed, output, options, manager, trace):
         save(folder / "task.json", task.model_dump())
         budget.task = task
         live.emit("task.parsed",task=task.model_dump())
-        if not seed and (task.source != "openalex" or not (task.author_id or task.institution)):
-            raise ValueError("需要 OpenAlex 作者 ID 或姓名与机构。S2 请先完成分组确认。")
+        if not seed and (task.source != "openalex" or not (task.author_id or task.institution or task.homepage)):
+            raise ValueError("需要 OpenAlex 作者 ID、姓名与机构，或学者的个人主页。S2 请先完成分组确认。")
         cfg = PlannerConfig(
             author_id=task.author_id or None,
             year=date.today().year,

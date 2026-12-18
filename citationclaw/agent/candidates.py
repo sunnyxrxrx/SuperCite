@@ -65,23 +65,81 @@ def exclusion(paper, reason, **extra):
     )
 
 
+async def classify_candidates(t, candidates, fields):
+    groups, aliases, keys = {}, {}, {}
+    for field, topics in (("identity", fields), ("required", t.task.required_topics),
+                          ("topic_match", t.task.preferences)):
+        key = tuple(sorted({" ".join(x.casefold().split()) for x in topics if x.strip()}))
+        if key:
+            aliases[field] = keys.setdefault(key, field)
+            groups.setdefault(aliases[field], ", ".join(topics))
+    if not groups or not candidates:
+        return candidates
+    direction = groups if len(groups) > 1 else next(iter(groups.values()))
+    await screen(candidates, direction, t.config, t.cache / "direction", log=t.log)
+    accepted = []
+    for paper in candidates:
+        result = paper.pop("direction_label")
+        labels = {field: result[key] if isinstance(result, dict) else result
+                  for field, key in aliases.items()}
+        paper.update(labels)
+        for field in ("identity", "required"):
+            if labels.get(field, 2) != 2:
+                t.filters.append(exclusion(
+                    paper, field, label=labels[field], labels=labels,
+                    review="abstract" if "direction_second" in paper else "title",
+                    abstract_available=bool(paper["abstract"].strip()),
+                ))
+                break
+        else:
+            accepted.append(paper)
+    return accepted
+
+
 async def discover(t, alias):
     task = t.task
+    fields = task.identity_fields
+    profile = None
     if t.seed:
         papers = t.seed["selected_publications"]
     else:
         if task.source != "openalex":
             raise ValueError("S2 必须提供已确认的清单")
+        author_name = alias or task.published_name or task.name
+        institution = task.institution
+        if task.homepage:
+            from citationclaw.core.author_homepage import homepage_profile, match_homepage
+
+            t.log("读取学者主页，提取研究方向与署名线索。")
+            try:
+                profile = await homepage_profile(task.homepage, task.name, t.config)
+            except Exception as exc:
+                t.log(f"个人主页未能提供信息（{type(exc).__name__}），继续使用任务信息。")
+            if profile:
+                author_name = alias or profile.get("published_name") or author_name
+                institution = institution or profile.get("institution")
+                fields = [x["field"] for x in profile.get("interests", [])] or fields
+            if not institution and not task.author_id:
+                raise ValueError("缺少可核对的机构，请补充学者机构或 OpenAlex 作者 ID。")
         identity, papers = await discover_scholar(
-            t.config,
-            task.author_id or None,
-            None,
-            alias or task.published_name or task.name,
-            task.institution,
-            ", ".join(task.identity_fields),
+            t.config, task.author_id or None, None, author_name, institution, ", ".join(fields),
         )
+        if profile:
+            matched = match_homepage(papers, profile, task.author_id)
+            identity.update(homepage=profile["url"], homepage_evidence={
+                **profile, "candidates": len(papers), "matched": len(matched),
+            })
+            t.log(f"主页论文或 ORCID 辅助命中 {len(matched)} / {len(papers)} 篇。")
         if not t.works or papers:
             t.author = dict(identity, name=task.name)
+    source = "homepage" if profile and profile.get("interests") else "user" if fields else "none"
+    warning = ""
+    if not fields and not task.author_id and not t.seed:
+        warning = "缺少学者研究领域，同名同机构候选可能混入其他作者的论文。"
+        t.log(warning)
+    elif fields:
+        t.log(f"归属筛选依据（{'主页' if source == 'homepage' else '用户提供'}）：{', '.join(fields)}")
+    t.author.update(direction_source=source, direction_fields=fields, identity_warning=warning)
     seen = {x["id"] for x in t.filters}
     candidates = []
     for paper in papers:
@@ -104,24 +162,7 @@ async def discover(t, alias):
                 abstract=paper.get("abstract") or "",
             )
         )
-    classified = {}
-    for field, topics, minimum in [
-        ("identity", task.identity_fields, 1),
-        ("required", task.required_topics, 2),
-        ("topic_match", task.preferences, 0),
-    ]:
-        if not topics or not candidates:
-            continue
-        topic_key = tuple(sorted({" ".join(topic.casefold().split()) for topic in topics}))
-        if topic_key not in classified:
-            await screen(candidates, ", ".join(topics), t.config, t.cache / "direction", log=t.log)
-            classified[topic_key] = {work_key(p): p.pop("direction_label") for p in candidates}
-        for p in candidates:
-            p[field] = classified[topic_key][work_key(p)]
-        t.filters.extend(
-            exclusion(p, field, label=p[field]) for p in candidates if p[field] < minimum
-        )
-        candidates = [p for p in candidates if p[field] >= minimum]
+    candidates = await classify_candidates(t, candidates, fields)
     registry = AcademicRegistry()
     for p in candidates:
         key = work_key(p)
@@ -155,16 +196,17 @@ async def discover(t, alias):
             topic=p["primary_topic"],
             topic_match=p.get("topic_match"),
             identity=p.get("identity"),
+            required=p.get("required"),
+            **({"identity_match": p["identity_match"]} if p.get("identity_match") else {}),
+            **({"homepage_orcid_conflict": True} if p.get("homepage_orcid_conflict") else {}),
             fetched=None,
         )
     cards = list(t.cards.values())
-    preferred = [
-        x for x in cards if x["topic_match"] != 0 and within(x["year"], task.preferred_years)
-    ]
-    reserve = len(cards) - len(preferred)
     for x in cards:
-        x["reserve"] = x not in preferred
-    cards = preferred
+        x["reserve"] = x["topic_match"] in (0, 1) or not within(x["year"], task.preferred_years)
+    preferred = [x for x in cards if not x["reserve"]]
+    reserve = len(cards) - len(preferred)
+    cards = preferred or cards
     groups = [
         sorted(cards, key=lambda x: x.get(k) or 0, reverse=True)
         for k in ("cited_by_count", "annual", "topic_match")
@@ -175,6 +217,8 @@ async def discover(t, alias):
     ]
     union = {x["id"]: x for row in zip_longest(*groups) for x in row if x}
     return dict(
+        direction_source=source, direction_fields=fields, identity_warning=warning,
+        excluded_by_reason=dict(Counter(x["reason"] for x in t.filters)),
         named_works=named_works(t),
         total=len(t.cards),
         reserve=reserve,

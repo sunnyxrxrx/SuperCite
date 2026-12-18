@@ -349,6 +349,12 @@ function workList(parent,items,render){
 function result(p,data,r){
  const x=data.result||{}
  if(x.total!=null)node(p,'div','发现 '+x.total+' 篇候选作品')
+ if(x.identity_warning)node(p,'p',x.identity_warning,'warn')
+ if(x.direction_fields?.length)node(p,'div',(x.direction_source==='homepage'?'主页研究方向 · ':'用户提供的学者领域 · ')+x.direction_fields.join('、'))
+ if(x.excluded_by_reason){
+  const {identity=0,required=0,year=0,type=0}=x.excluded_by_reason
+  node(p,'div',`年份或类型排除 ${year+type} 篇 · 归属未确认 ${identity} 篇 · 未满足调查限定 ${required} 篇 · 候补 ${x.reserve} 篇`)
+ }
  if(x.ordered_candidates!=null)node(p,'div','已将 '+x.ordered_candidates+' 条施引关系加入队列')
  if(r.tool==='inspect_evidence'){
   for(const [key,record] of Object.entries(x)){
@@ -364,7 +370,7 @@ function result(p,data,r){
  }
  if(x.outcome)node(p,'div',x.reason||x.outcome)
  workList(p,data.candidates||x.overview||[],(list,c)=>{
-  node(list,'div',[c.year,c.title,c.cited_by_count==null?'':'被引 '+c.cited_by_count].filter(Boolean).join(' · '),'item')
+  node(list,'div',[c.year,c.title,c.cited_by_count==null?'':'被引 '+c.cited_by_count,c.reserve?'候补':'',c.homepage_orcid_conflict?'ORCID 冲突':''].filter(Boolean).join(' · '),'item')
  })
  workList(p,x.plan||[],(list,i)=>{
   const row=node(list,'div',null,'item')
