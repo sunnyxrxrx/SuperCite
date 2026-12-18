@@ -270,12 +270,12 @@ class Supervisor:
                 t.validate_close(a)
                 require(
                     not (t.scholar_verification_room(remaining) and t.pending_scholars()),
-                    "当前作品有正向原文及待核验作者，请先核验",
+                    "当前作品有符合引用条件的待核验作者，请先核验",
                 )
             elif name == "verify_scholars":
                 require(
                     t.scholar_verification_room(remaining) and t.pending_scholars(),
-                    "没有可核验的正向引用作者或没有可用轮次",
+                    "没有符合引用条件的待核验作者或没有可用轮次",
                 )
                 return f"positive-scholars:{sequential['active']}"
             elif name == "finish_investigation":
@@ -283,7 +283,7 @@ class Supervisor:
                 gaps = t.uncovered()
                 if remaining > 1:
                     require(not t.trial_pending() or not t.slots(), "先完成所有试读")
-                    require(not any(x["verify"] for x in scope.values()), "先核验有正向证据的署名者")
+                    require(not any(x["verify"] for x in scope.values()), "先核验符合引用条件的署名者")
                 require(
                     not gaps
                     or (a.stop_reason != "goals_covered" and any(x.strip() for x in a.unresolved)),
@@ -530,7 +530,7 @@ class Supervisor:
         authors = self.t.pending_scholars()
         action = Verify(
             target_id=self.t.schedule["active"],
-            reason=f"已有正向引用证据，但关联的 {len(authors)} 位署名作者仍待核验。需要核对来源才能将他们计入知名学者统计。",
+            reason=f"已发现明确正评或中性实质引用，关联的 {len(authors)} 位署名作者仍待核验。需要核对来源才能将他们计入知名学者统计。",
             action="核对这些作者的身份和学术荣誉。",
             expected_gain="确认哪些作者符合统计条件，标明仍缺证据的身份和荣誉。",
             keys=[p["key"] for p in authors],

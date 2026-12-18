@@ -3,7 +3,11 @@
 from collections import defaultdict
 
 
-def positive_relations(runtime, target=None):
+SUBSTANTIVE_USES = frozenset({"方法采用", "方法扩展", "资源复用", "实验比较", "评测协议"})
+
+
+def eligible_relations(runtime, target=None):
+    """Keep the exact qualifying passages for each non-self citation relation."""
     refs = defaultdict(list)
     for ref, (rid, pos) in runtime.positions().items():
         row = runtime.rows[rid]
@@ -12,13 +16,17 @@ def positive_relations(runtime, target=None):
                 or pos.get("reference_match") != "confirmed" or pos.get("analysis_status") != "completed"
                 or not (pos.get("sentence") or "").strip()):
             continue
+        # Legacy committed positions may predate independent verification.
+        if pos.get("verification") and pos["verification"].get("status") not in ("verified", "revised"):
+            continue
         for judgment in row.get("Citation_Descriptions") or []:
             if (judgment.get("evidence_id") != pos.get("evidence_id")
                     or judgment.get("impact") in (None, "未知")):
                 continue
-            if (judgment.get("sentiment") == "正面" or (
-                    judgment.get("purpose") in ("方法采用", "方法扩展")
-                    and (judgment.get("contribution") or "").strip())):
+            sentiment = judgment.get("sentiment")
+            if sentiment == "正面" or (
+                sentiment == "中性" and judgment.get("purpose") in SUBSTANTIVE_USES
+            ):
                 refs[rid].append(ref)
                 break
     return dict(refs)
@@ -33,7 +41,7 @@ def verification_cases(runtime, participants, stop):
     cases = {}
     batches = runtime.schedule.get("scholar_batches", {})
     for target in runtime.selected:
-        relations = positive_relations(runtime, target)
+        relations = eligible_relations(runtime, target)
         skip = runtime.schedule["closed"].get(target, {}).get("scholar_verification_skip")
         if (target == runtime.schedule["active"] and stop in ("round_limit", "request_limit", "token_limit")
                 and runtime.pending_scholars()):

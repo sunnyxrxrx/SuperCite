@@ -8,7 +8,7 @@ from citationclaw.core.investigation_planner import percentiles
 
 from .candidates import abstract_excerpt, named_title, named_works
 from .goal_evidence import evidence_by_goal, gain_keys
-from .scholar_evidence import positive_relations
+from .scholar_evidence import eligible_relations
 from .budget import active as active_budget
 
 SCHOLAR_BATCH_SIZE = 5
@@ -100,13 +100,13 @@ class WorkSchedule:
         target = target or self.schedule["active"]
         if not target or target in self.schedule.get("scholar_batches", {}):
             return []
-        positive = positive_relations(self, target)
-        if not positive:
+        eligible = eligible_relations(self, target)
+        if not eligible:
             return []
         people = {}
         for person in self.candidates():
             key = person["key"]
-            relations = [rid for rid in person["relations"] if rid in positive]
+            relations = [rid for rid in person["relations"] if rid in eligible]
             if not relations or key in self.profiles:
                 continue
             if key not in people and len(people) == SCHOLAR_BATCH_SIZE:

@@ -78,13 +78,16 @@ verification:
   accepted_titles: [IEEE Fellow, ACM Fellow, ACL Fellow, AAAI Fellow, ISCA Fellow, IAPR Fellow,
     AAAS Fellow, APS Fellow, IET Fellow, IFAC Fellow, ASME Fellow, 中国科学院院士, 中国工程院院士,
     NAE Member, NAS Member, Fellow of the Royal Society, 欧洲科学院院士, Turing Award,
-    Nobel Prize, Fields Medal, 国家杰出青年科学基金, 长江学者特聘教授]
+    Nobel Prize, Fields Medal, 国家最高科学技术奖, 国家自然科学奖, 国家技术发明奖,
+    国家科学技术进步奖, ACM Prize in Computing, IEEE Medal of Honor,
+    国家杰出青年科学基金, 国家优秀青年科学基金, 长江学者特聘教授, 万人计划]
   profile_hosts: [edu, edu.cn, edu.hk, edu.sg, ac.uk, ac.jp, ac.kr, edu.au, ac.cn,
     microsoft.com, research.google, ai.meta.com, about.meta.com, xiaomi.com, alibaba.com,
     nvidia.com, nus.edu.sg, ntu.edu.sg, ethz.ch, epfl.ch, tum.de, uni-augsburg.de,
     hkust-gz.edu.cn, mbzuai.ac.ae, research.ibm.com, amazon.science, fb.com,
     isca-speech.org, aclweb.org, acm.org, ieee.org, aaai.org, iapr.org, cas.cn, cae.cn,
-    nae.edu, nasonline.org, royalsociety.org, aaas.org, ae-info.org, nsfc.gov.cn, moe.gov.cn]
+    nae.edu, nasonline.org, royalsociety.org, aaas.org, ae-info.org, nsfc.gov.cn, moe.gov.cn,
+    most.gov.cn, nosta.gov.cn]
   official_hosts: [arxiv.org, aclanthology.org, orcid.org, isca-archive.org, ieeexplore.ieee.org,
     nobelprize.org, mathunion.org, ieee.org, aps.org, ifac-control.org, theiet.org, asme.org]
   honor_aliases:
@@ -117,7 +120,21 @@ verification:
     杰出青年基金: 国家杰出青年科学基金
     国家杰青: 国家杰出青年科学基金
     杰青: 国家杰出青年科学基金
+    国家优秀青年基金: 国家优秀青年科学基金
+    优秀青年科学基金: 国家优秀青年科学基金
+    国家优青: 国家优秀青年科学基金
+    优青: 国家优秀青年科学基金
     长江学者: 长江学者特聘教授
+    长江学者奖励计划特聘教授: 长江学者特聘教授
+    国家高层次人才特殊支持计划: 万人计划
+    国家“万人计划”: 万人计划
+    国家万人计划: 万人计划
+    国家最高科技奖: 国家最高科学技术奖
+    国家科技进步奖: 国家科学技术进步奖
+    国家科学技术进步奖: 国家科学技术进步奖
+    国家自然科学奖: 国家自然科学奖
+    国家技术发明奖: 国家技术发明奖
     图灵奖: Turing Award
     诺贝尔奖: Nobel Prize
     菲尔兹奖: Fields Medal
+    ACM Prize: ACM Prize in Computing

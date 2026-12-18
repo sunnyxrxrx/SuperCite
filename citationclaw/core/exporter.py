@@ -3,6 +3,8 @@ import pandas as pd
 from pathlib import Path
 from typing import Callable
 
+from .scholar_rank import tier_of
+
 
 def _is_truthy(val):
     """Parse a value that may be bool, str, or other type into a boolean."""
@@ -36,39 +38,7 @@ class ResultExporter:
                     continue
                 title = str(row.get('Title', '') or '')
                 job = str(row.get('Job', '') or '')
-                combined = f"{title} {job}".lower()
-                tag = '未达判定标准'
-                # 院士级别（最高优先级）
-                if any(k in combined for k in ['中国科学院院士', '中国工程院院士', '两院院士']):
-                    tag = '院士'
-                elif any(k in combined for k in ['院士', 'academician', 'nae', 'nas member',
-                         'national academy', 'fellow of the royal society', 'frs', '欧洲科学院']):
-                    tag = '其他院士'
-                # 重大奖项
-                elif any(k in combined for k in ['turing', '图灵', 'nobel', '诺贝尔', 'fields medal',
-                         '国家最高科学技术奖', '国家科技进步', '国家自然科学奖', '国家技术发明奖',
-                         'wolf prize', '沃尔夫奖', 'abel prize', '阿贝尔奖']):
-                    tag = '重大奖项'
-                # Fellow
-                elif any(k in combined for k in [
-                    'ieee fellow', 'acm fellow', 'acl fellow', 'aaai fellow',
-                    'aps fellow', 'rsc fellow', 'acs fellow',
-                    'ifac fellow', 'asme fellow', 'aaas fellow',
-                    'iapr fellow', 'isca fellow', 'incose fellow',
-                    'iet fellow', 'aaia fellow']):
-                    tag = 'Fellow'
-                # 国家级人才
-                elif any(k in combined for k in ['杰青', '长江', '优青', '万人计划']):
-                    tag = '国家级人才'
-                # 知名机构核心
-                elif any(k in combined for k in ['chief scientist', '首席科学家',
-                         'vp of research', '研究副总裁', 'lab director', '实验室主任',
-                         'distinguished scientist']):
-                    tag = '知名机构核心'
-                # 大学领导层
-                elif any(k in combined for k in ['校长', '院长', 'president', 'dean']):
-                    tag = '大学领导层'
-                df.at[idx, '两院院士/其他院士/Fellow'] = tag
+                df.at[idx, '两院院士/其他院士/Fellow'] = tier_of(f"{title} {job}")
             return df
 
         ## 转换df，找到大佬级别
@@ -111,8 +81,7 @@ class ResultExporter:
             selected_df = scholar_df.copy()
         else:
             scholar_df = tag_scholar(scholar_df)
-            # Top-tier: only 院士/其他院士/Fellow/重大奖项 (not 国家级人才/知名机构核心/大学领导层)
-            _top_tiers = {'院士', '其他院士', 'Fellow', '重大奖项'}
+            _top_tiers = {'院士', '其他院士', '重大奖项', '国家级人才', 'Fellow'}
             selected_df = scholar_df[scholar_df['两院院士/其他院士/Fellow'].isin(_top_tiers)].reset_index(drop=True)
 
         scholar_df.to_excel(renowned_scholar_excel_outputs[0], sheet_name='All Renowned scholars', index=False)

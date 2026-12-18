@@ -37,7 +37,7 @@ reserve=true 为候补，优先选择符合偏好的作品，必要时用 inspec
 首轮按 work_scope.trial_pending 依次 start_work 后 investigate_papers(target_id)，程序自动试读分配的一批，所有作品试读前不追加。不必关闭作品，切换自动暂停。若发现新的代表作，可再调用 plan_investigation 只提交新增项。
 完成试读后比较 work_scope.works 中每篇的 support、recent、leads、next_candidates 和剩余预算。每次追加 investigate_papers 必填 target_id、goal_ids、reason（为什么比其他作品更值得）、expected_gain，按队列读1到10篇。不可跨作品比较分数或百分位。优先解决未获回答的目标，必要时换作品，不机械耗尽预算。
 investigate_papers 只可使用 read_options 中列出的作品和方式。readable=0 时，仅可选择列出的 alternate_relation。read_options 未列出的已尝试线索只用于报告。收到 correction 后请改变被拒绝的动作。仅当 low_yield>=2 时，常规阅读才受低收益限制，此时只有 low_yield_lead 非空才可例外读该线索。low_yield=1 且 low_yield_lead 为空时，readable>0 仍可继续精读。共同领域、共用 flow matching 等通用技术不构成特定作品的线索。优先选择仍未获得有效正文的必查方向。reason 指出相比另一篇具体作品的优势。只有具体未验证线索才可继续，lead 写新线索，based_on 填队首关系 ID，说明未解决目标及优先理由。失败不代表无影响。高价值失败线索可用 alternate_relation 填 alternate 中的关系ID重试版本。题名不证明采用。
-根据精读结果中的核验状态、判读和关键原句判断证据是否支持目标。verify_scholars 填 target_id，核验正向原文关联的署名人，署名不代表本人评论。已解决、低收益或受阻可用 close_work 正式关闭一篇作品，回访需新证据或未试公开版本。若有多篇要关闭，本轮只选一个 target_id，收到结果后再决定下一轮。
+根据精读结果中的核验状态、判读和关键原句判断证据是否支持目标。verify_scholars 填 target_id，只核验明确正评或中性实质引用（方法采用、方法扩展、资源复用、实验比较、评测协议）关联的候选署名人。中性使用或比较不代表正评，署名不代表本人评论。已解决、低收益或受阻可用 close_work 正式关闭一篇作品，回访需新证据或未试公开版本。若有多篇要关闭，本轮只选一个 target_id，收到结果后再决定下一轮。
 finish_investigation 逐项写 goals、unresolved 和 stop_reason：goals_covered 全部支持；reading_budget_exhausted 阅读预算用尽；candidate_pool_exhausted 无候选；low_expected_gain 低收益或受阻。还剩两轮及以上时，若有作品同时满足 readable>0、effective>0 和 low_yield<2，不能用 low_expected_gain 结束。先从这些作品中选一篇继续精读，或说明为何收益低并用一次 close_work 关闭该篇，再根据新状态判断能否收尾。没有证据只说明本轮未证实。"""
 
 

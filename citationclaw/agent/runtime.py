@@ -8,6 +8,8 @@ from citationclaw.app.investigation_tools import InvestigationTools, lines, writ
 from citationclaw.core.investigation import rank_candidates, materialize, work_key
 from citationclaw.core.pipeline_adapter import PipelineAdapter
 from . import candidates
+from .scholar_evidence import eligible_relations
+from citationclaw.core import scholar_investigation
 from .work_schedule import WorkSchedule
 
 
@@ -93,6 +95,17 @@ class Runtime(WorkSchedule, InvestigationTools):
                 for d in row.get("Citation_Descriptions") or []
             )
             for pos in row.get("Citation_Evidence") or []
+        )
+
+    def candidates(self):
+        # Filter before grouping by author, so a verified profile cannot leak to
+        # a different paper via the same byline during synthesis or export.
+        eligible = eligible_relations(self)
+        ids = [rid for rid in self.records if rid in eligible]
+        if not ids:
+            return []
+        return scholar_investigation.select(
+            [self.records[rid] for rid in ids], [self.rows[rid] for rid in ids], True, screened=True
         )
 
     def effective(self):
@@ -400,7 +413,7 @@ class Runtime(WorkSchedule, InvestigationTools):
         if name == "verify_scholars":
             if self.schedule:
                 keys = [p["key"] for p in self.pending_scholars()]
-                require(keys, "当前代表作没有可核验的正向引用署名作者")
+                require(keys, "当前代表作没有可核验的合格引用署名作者")
                 await self.verify_scholars(keys)
                 return {k: self.profiles[k]["verification_status"] for k in keys if k in self.profiles}
             people = self.candidates()

@@ -210,14 +210,14 @@ def render(t, findings, state):
         case = findings.get("renowned_citation_cases", {}).get(k)
         if case is None:
             return
-        add("h4", "知名学者与正向引用")
+        add("h4", "知名学者参与的引用")
         papers = case["papers"]
         confirmed = sum(bool(p["scholars"]) for p in papers)
         if not papers:
-            add("p", "本轮未找到明确正评、方法采用或方法扩展的原文。")
+            add("p", "本轮未找到明确正评或中性实质引用的合格原文。")
             return
-        add("p", f"作者身份与正向原文均已确认：{confirmed} 篇；"
-                 f"有正向原文但未确认知名学者身份：{len(papers) - confirmed} 篇。")
+        add("p", f"合格引用中已确认知名学者署名：{confirmed} 篇；"
+                 f"尚未确认知名学者署名：{len(papers) - confirmed} 篇。")
         if case.get("verification_skip") == "budget":
             add("p", "核验预算不足，本篇仍有符合条件的署名作者未核验。")
         elif not confirmed and case.get("verification_skip") == "no_pending_candidates":
@@ -251,6 +251,8 @@ def render(t, findings, state):
                             link["href"] = url
                             detail.append(soup.new_tag("br"))
             for ref in paper["refs"]:
+                item = findings["evidence"][ref]
+                add("p", " · ".join(item.get(k) or "未知" for k in ("purpose", "impact", "sentiment")), detail)
                 add_evidence(ref, detail)
 
     add("h2", "调查结论")

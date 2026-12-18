@@ -161,3 +161,103 @@ def test_export_and_workbench_keep_pending_out_of_verified_counts(tmp_path, monk
     monkeypatch.setattr(workbench, "DATA_DIR", tmp_path)
     details = workbench.details(rid, "turn-1")
     assert [p["verification_status"] for p in details["profiles"]] == ["verified", "pending"]
+
+
+def test_tier_of_matches_export_labels():
+    from citationclaw.core.scholar_rank import tier_of
+
+    assert tier_of("中国工程院院士") == "院士"
+    assert tier_of("NAE Member") == "其他院士"
+    assert tier_of("IEEE Fellow / ACM Fellow") == "Fellow"
+    assert tier_of("Turing Award") == "重大奖项"
+    assert tier_of("国家杰出青年科学基金") == "国家级人才"
+    assert tier_of("") == "未达判定标准"
+
+
+def test_diversity_verdict_flags_fellow_dominance():
+    from citationclaw.core.scholar_rank import diversity_verdict, tier_of
+
+    assert tier_of("IEEE Fellow / 国家杰出青年科学基金") == "国家级人才"
+    assert diversity_verdict(["Fellow"] * 6 + ["院士"])["verdict"] == "dominated"
+    assert diversity_verdict(["Fellow"] * 5)["verdict"] == "single_tier"
+    balanced = ["院士", "其他院士", "重大奖项", "国家级人才", "Fellow", "Fellow"]
+    assert diversity_verdict(balanced)["verdict"] == "diverse"
+
+
+def test_assess_keeps_multiple_honor_categories():
+    text = ("Xiangyang Li is a professor at Nanjing University. " + PAPER + ". "
+            "He is an ACM Fellow, an IEEE Fellow, and a recipient of 国家杰出青年科学基金.")
+    profile = source(PROFILE, "Xiangyang Li, Nanjing University", text)
+    reply = dict(
+        identity="verified", identity_reason="署名吻合", name_aliases=[],
+        honors=[
+            dict(title="ACM Fellow", status="verified", reason="作者简介", year=None),
+            dict(title="IEEE Fellow", status="verified", reason="作者简介", year=None),
+            dict(title="国家杰出青年科学基金", status="verified", reason="作者简介", year=None),
+        ],
+        sources=[dict(url=PROFILE, quote="Xiangyang Li is an ACM Fellow.", **{"for": "ACM Fellow"}),
+                 dict(url=PROFILE, quote="Xiangyang Li is an IEEE Fellow.", **{"for": "IEEE Fellow"}),
+                 dict(url=PROFILE, quote="Xiangyang Li received 国家杰出青年科学基金.",
+                      **{"for": "国家杰出青年科学基金"})],
+    )
+    result = assess(candidate(), reply, profile)
+    assert result["verification_status"] == "verified"
+    assert {h["title"] for h in result["honors"] if h["status"] == "verified"} == {
+        "ACM Fellow", "IEEE Fellow", "国家杰出青年科学基金"}
+
+
+@pytest.mark.asyncio
+async def test_probable_must_search_and_rules_invalidate_cache(tmp_path, monkeypatch):
+    import openai
+
+    author = candidate(matches=[dict(name="Xiang-Yang Li", honor="ACM Fellow", match_status="probable",
+                                    match_method="name", source_url=HONOR)], reasons=["名录直接匹配"])
+    ctx = SimpleNamespace(config=SimpleNamespace(parallel_author_search=1, openai_api_key="mock",
+                                                openai_base_url="https://example.org"),
+                          cancel_check=None, log=lambda *a: None)
+    monkeypatch.setattr(openai, "AsyncOpenAI", lambda **kw: AsyncMock())
+    monkeypatch.setattr("citationclaw.core.http_utils.make_async_client", lambda **kw: None)
+    check = AsyncMock(return_value=dict(verification_status="pending", identity_reason="未确认", honors=[]))
+    monkeypatch.setattr(verification, "verify", check)
+    cache = tmp_path / "cache"
+    profiles, _ = await investigation.investigate([author], ctx, tmp_path / "out", cache)
+    check.assert_awaited_once()
+    assert profiles[0]["verification_status"] == "pending"
+    assert investigation.read_cached(author, cache) is None
+
+    hit = source(HONOR, "Xiangyang Li at Nanjing University", "Xiangyang Li is an ACM Fellow.")
+    investigation.save_cached(dict(author, **assess(author, answer(), hit)), cache)
+    assert investigation.read_cached(author, cache)
+    monkeypatch.setattr(investigation, "rules_fingerprint", lambda: "changed")
+    assert investigation.read_cached(author, cache) is None
+
+
+def test_reversed_fellow_requires_identity_on_actual_source():
+    reply = answer(honors=[dict(title="IEEE Fellow", status="verified", reason="官方名录")],
+                   sources=[dict(url=HONOR, **{"for": "IEEE Fellow"})])
+    profile = source(PROFILE, "Xiangyang Li, Nanjing University", PAPER)
+    hit = source(HONOR, "IEEE", "Xiangyang Li (Fellow, IEEE)")
+    assert assess(candidate(), reply, profile, hit)["verification_status"] == "pending"
+    hit["snippet"] += " works at Nanjing University."
+    assert assess(candidate(), reply, profile, hit)["verification_status"] == "verified"
+
+
+@pytest.mark.asyncio
+async def test_verification_request_cap_and_budget():
+    from citationclaw.agent.budget import Budget, active
+
+    create = AsyncMock(side_effect=RuntimeError("offline"))
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    config = SimpleNamespace(openai_base_url="https://api.deepseek.com", openai_model="deepseek-flash")
+    audit = []
+    assert (await verification.verify(candidate(), client, config, audit))["verification_status"] == "search_failed"
+    assert len(audit) == create.await_count == 3
+    budget = Budget(requests=1)
+    budget.task = SimpleNamespace(request_limit=1, token_limit=None)
+    token = active.set(budget)
+    try:
+        result = await verification.verify(candidate(), client, config, audit)
+        assert result["verification_status"] == "pending"
+        assert len(audit) == create.await_count == 3
+    finally:
+        active.reset(token)

@@ -6,7 +6,7 @@ import pytest
 
 from citationclaw.agent.budget import Budget, active
 from citationclaw.agent.goal_evidence import evidence_by_goal
-from citationclaw.agent.scholar_evidence import positive_relations
+from citationclaw.agent.scholar_evidence import eligible_relations
 from citationclaw.agent.state import Read, TOOLS
 from citationclaw.agent.supervisor import Supervisor
 from citationclaw.core.citation_verification import CitationVerifier, verify_citations
@@ -61,7 +61,7 @@ async def test_revised_comparison_counts_as_read_but_not_adoption(tmp_path):
     t = runtime(tmp_path)
     assert attach(t, contexts, items) == "open"
     assert t.effective() == {"B"}
-    assert not positive_relations(t)
+    assert eligible_relations(t) == {"r": ["r@batch-001:1"]}
     assert "[1] VoiceFlow" in ask.call_args.args[0]
 
 
@@ -80,7 +80,7 @@ async def test_retry_only_unresolved_and_exclude_pending(tmp_path):
     assert contexts[1]["verification"]["status"] == "unverified"
     t = runtime(tmp_path)
     assert attach(t, contexts, items) == "supported"
-    assert len(positive_relations(t)["r"]) == 1
+    assert len(eligible_relations(t)["r"]) == 1
     assert attach(t, contexts[1:], []) == "open"
     assert not t.effective()
 
@@ -237,3 +237,71 @@ async def test_verifier_can_restore_explicit_praise_in_baseline_description():
     assert items[0]["purpose"] == "背景综述"
     assert items[0]["impact"] == "弱"
     assert "state-of-the-art" in ask.call_args.args[0]
+
+
+@pytest.mark.parametrize("purpose,tone,allowed", [
+    ("方法采用", "中性", True), ("方法扩展", "中性", True), ("资源复用", "中性", True),
+    ("评测协议", "中性", True), ("实验比较", "中性", True), ("背景综述", "正面", True),
+    ("背景综述", "中性", False), ("简要提及", "中性", False), ("方法采用", "负面", False),
+    ("实验比较", "未决", False), ("论据支撑", "中性", False),
+])
+def test_scholar_citation_policy(tmp_path, purpose, tone, allowed):
+    t = runtime(tmp_path)
+    attach(t, [position("1")], [dict(judgment("1"), purpose=purpose, sentiment=tone)])
+    assert bool(eligible_relations(t)) == allowed
+
+
+@pytest.mark.asyncio
+async def test_scholar_relations_stay_scoped_through_export(tmp_path, monkeypatch):
+    from pathlib import Path
+    from citationclaw.agent.synthesis import synthesize
+    from citationclaw.core import scholar_investigation as scholars
+
+    t = runtime(tmp_path)
+    t.selected = ["A"]
+    t.schedule["active"] = "A"
+    people = [dict(name="Example Researcher", affiliation="Test University", h_index=40),
+              dict(name="Citation Candidate", affiliation="Test University", citation_count=3000),
+              dict(name="Pinyin Match", affiliation="Test University"),
+              dict(name="Below Threshold", h_index=39, citation_count=2999)]
+    monkeypatch.setattr(scholars.AcademicRegistry, "match_author", lambda self, a:
+                        [dict(match_method="pinyin", match_status="possible")] if a["name"]=="Pinyin Match" else [])
+    for rid, use in enumerate(["资源复用", "背景综述", "方法采用", "实验比较", "方法扩展", "方法采用"], 1):
+        rid = str(rid)
+        pos = position("a")
+        if rid == "3":
+            pos["analysis_status"] = "verification_pending"
+        if rid == "5":
+            pos["verification"] = {"status":"rejected"}
+        t.versions[rid] = "b"
+        t.rows[rid] = dict(Target_Paper_ID="A", Citing_Paper_ID=rid, Citation_Relation_ID=rid,
+                           Is_Self_Citation=rid=="6", Paper_Title="Paper "+rid,
+                           Citation_Evidence=[pos, position("b")],
+                           Citation_Descriptions=[dict(judgment("a"), purpose=use),
+                                                  dict(judgment("b"), purpose="背景综述")])
+        t.records[rid] = dict(relation_id=rid, metadata=dict(authors=people), self_citation={})
+        t.choices["A", rid] = "agent"
+    assert eligible_relations(t) == {"1":["1@b:a"], "4":["4@b:a"]}
+    candidates = t.candidates()
+    assert {c["name"] for c in candidates} == {a["name"] for a in people[:3]}
+    assert all(c["relations"] == ["1","4"] for c in t.pending_scholars())
+    first = candidates[0]
+    evidence = [dict(url="https://example.edu",title="profile",snippet="ACM Fellow")]
+    t.profiles[first["key"]] = dict(first, verification_status="verified", identity_verified=True,
+        identity_evidence=evidence, identity_reason="official", cached=False,
+        honors=[dict(title="ACM Fellow",status="verified",reason="official",evidence=evidence)])
+    search = AsyncMock()
+    monkeypatch.setattr(scholars,"investigate",search)
+    findings = await synthesize(t, None, dict(stop="round_limit"), limited=True)
+    assert [x["relation"] for x in findings["renowned_citation_cases"]["A"]["papers"]] == ["1","4"]
+    t.freeze = lambda choices: []
+    t.config.dashboard_skip_citing_analysis = False
+    async def export(skill, config, **kwargs):
+        if skill == "phase4_export":
+            Path(kwargs["excel_output"]).touch()
+    t.executor._run_skill = export
+    await t.generate_report()
+    search.assert_not_awaited()
+    assert [rid for rid,row in t.rows.items() if row["Formated Renowned Scholar"]] == ["1","4"]
+    stats = json.loads((t.output/"phase4"/"stats.json").read_text(encoding="utf8"))
+    assert stats["diversity"]["counts"] == {"Fellow":1}
