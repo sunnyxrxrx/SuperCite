@@ -240,7 +240,7 @@ def finish_tool(event, t):
         if event["tool"] == "verify_scholars":
             data["profiles"] = [t.profiles[k] for k in event["args"].get("keys",[]) if k in t.profiles]
         if event["tool"] == "discover_scholar":
-            data["candidates"] = list(t.cards.values())
+            data["candidates"] = sorted(t.cards.values(), key=lambda card: bool(card.get("reserve")))
         if event["tool"] == "investigate_papers":
             ids = {i.get("relation") for i in event["result"].get("items",[])}
             rows = [row for rid, row in t.rows.items() if rid in ids]
