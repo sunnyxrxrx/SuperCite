@@ -127,24 +127,12 @@ class Read(Decision):
     lead: str = ""
 
 
-class Review(Decision):
-    """复核指定位置，用 reason 描述疑点。"""
-
-    evidence_id: str
-
-
 class Verify(Decision):
     """核验指定署名作者或指定引用关系中的候选作者。"""
 
     target_id: str = ""
     keys: list[str] = []
     relation_ids: list[str] = []
-
-
-class Evidence(Decision):
-    """根据关系ID、位置ID或学者键回查证据。"""
-
-    ids: list[str] = Field(min_length=1, max_length=10)
 
 
 class Finish(Decision):
@@ -190,9 +178,7 @@ TOOLS = dict(
     inspect_candidates=Inspect,
     update_queue=Queue,
     investigate_papers=Read,
-    review_evidence=Review,
     verify_scholars=Verify,
-    inspect_evidence=Evidence,
     finish_investigation=Finish,
     start_work=StartWork,
     close_work=CloseWork,

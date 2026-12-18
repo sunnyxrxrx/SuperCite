@@ -140,6 +140,8 @@ class InvestigationTools:
                 scholars.dump_lines(path, items)
         try:
             fulltext_options = {"prefer_structured": True} if getattr(self, "schedule", None) and not alternate else {}
+            if getattr(self, "verify_citation_evidence", False):
+                fulltext_options["verify_citations"] = True
             result = await self.executor.read_citation_batch(
                 files, dest, "scholar", self.config, [title for _, title in files], meta,
                 dest / "cache" if alternate else self.batch_cache, None if alternate else self.desc,
@@ -166,8 +168,9 @@ class InvestigationTools:
         self.choices.update(choices)
         return dict(relations=ids, evidence_ids=[[r["Citation_Relation_ID"], dest.name, x["evidence_id"]] for r in rows
                     for x in r.get("Citation_Descriptions") or [] if x.get("evidence_id")], batch=dest.name,
-                    issues={rid: r["location_status"] for rid, r in zip(ids, rows)
-                            if not r.get("Citation_Descriptions")})
+                    issues={rid: (r["analysis_status"] if r.get("analysis_status") in
+                                  ("verification_pending", "verification_rejected") else r["location_status"])
+                            for rid, r in zip(ids, rows) if not r.get("Citation_Descriptions")})
 
     async def try_alternate(self, rid, *, preferred_url=None, excluded=()):
         from citationclaw.core.openalex_client import OpenAlexClient
@@ -198,7 +201,7 @@ class InvestigationTools:
         if not pending:
             return {}
         dest = self.folder / f"verification-{len(self.audit)+1}"
-        profiles, stats = await scholars.investigate(pending, self.ctx, dest, self.cache / "verified_authors_v1")
+        profiles, stats = await scholars.investigate(pending, self.ctx, dest, self.cache / scholars.VERIFIED_AUTHOR_CACHE)
         self.profiles.update({p["key"]: p for p in profiles})
         self.audit.append((lines(dest / "search_evidence.jsonl"), stats))
         return dict(stats, keys=[p["key"] for p in profiles])

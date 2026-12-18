@@ -14,6 +14,9 @@ from .academic_registry import AcademicRegistry, bare, norm
 from .pipeline_adapter import PipelineAdapter
 
 
+VERIFIED_AUTHOR_CACHE = "verified_authors_v2"
+
+
 def base_rows(records):
     adapter = PipelineAdapter()
     rows = []
@@ -120,6 +123,10 @@ def select(records, rows, enabled, registry=None):
             if not reasons:
                 continue
             candidate = {k: a.get(k) for k in ("name", "affiliation", "openalex_id", "s2_id", "orcid", "country")}
+            candidate["affiliations"] = list(dict.fromkeys(
+                affiliation for author, _, _ in group
+                if (affiliation := (author.get("affiliation") or "").strip())
+            ))
             fingerprint = json.dumps([key, norm(a.get("affiliation")), bare(a.get("orcid"))], ensure_ascii=False)
             candidate.update(key=hashlib.sha256(fingerprint.encode()).hexdigest(), h_index=h,
                              paper=row["Paper_Title"], priority=level, matches=matches, reasons=reasons,

@@ -78,7 +78,7 @@ async def find_works(catalog, name, institution):
     return works
 
 
-async def screen(works, direction, config, cache):
+async def screen(works, direction, config, cache, *, log=None):
     from openai import AsyncOpenAI
 
     cache.mkdir(parents=True, exist_ok=True)
@@ -86,7 +86,14 @@ async def screen(works, direction, config, cache):
     prompt = PROMPT + direction
     semaphore = asyncio.Semaphore(3)
 
+    def report(message):
+        if log is None:
+            print(message, flush=True)
+        else:
+            log(message)
+
     async def batch(group, second, allow_split=True):
+        nonlocal done
         rows = [
             {"id": str(i), "title": w["title"], "topic": w["primary_topic"],
              **({"abstract": w["abstract"][:2200]} if second else {})}
@@ -130,12 +137,17 @@ async def screen(works, direction, config, cache):
             label = labels[str(i)]
             w["direction_second" if second else "direction_first"] = label
             w["direction_label"] = label
+        done += len(group)
+        if log is not None:
+            report(f"方向筛选 · {stage} {done}/{len(todo)} 篇")
 
     async with AsyncOpenAI(api_key=config.openai_api_key, base_url=config.openai_base_url,
                            http_client=make_async_client(timeout=60), max_retries=1) as client:
         for second, size in [(False, 12), (True, 8)]:
             todo = [w for w in works if not second or (w["direction_first"] == 1 and w["abstract"].strip())]
-            print(f"{'摘要复核' if second else '标题与主题初筛'} {len(todo)} 篇。", flush=True)
+            stage = "摘要复核" if second else "标题与主题初筛"
+            done = 0
+            report(f"方向筛选 · {stage} {len(todo)} 篇")
             await asyncio.gather(*(batch(todo[i:i+size], second) for i in range(0, len(todo), size)))
 
 

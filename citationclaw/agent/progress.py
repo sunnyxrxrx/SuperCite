@@ -72,8 +72,8 @@ def feedback(t, before, name, result, status, memory):
         outcome = "evidence" if located else "missing_text_or_location"
         if located and all("背景" in p for p in purposes):
             outcome = "background_only"
-    if name in ("inspect_evidence", "review_evidence", "finish_investigation"):
-        outcome = "reviewed" if name != "finish_investigation" else "finished"
+    if name == "finish_investigation":
+        outcome = "finished"
     if status == "partial":
         change["issue"] = str(result.get("issue") or result.get("issues"))[:240]
     return dict(outcome=outcome, **change)

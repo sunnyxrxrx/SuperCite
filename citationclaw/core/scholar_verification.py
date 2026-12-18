@@ -1,9 +1,10 @@
 """Validate candidate identities and individual honors against actual search sources."""
 import json
 import re
+from functools import lru_cache
 from urllib.parse import urlsplit, urldefrag
 
-from .academic_registry import norm, bare
+from .academic_registry import norm
 from .http_utils import deepseek_request_options
 from citationclaw.config.rules_loader import RulesLoader
 
@@ -13,9 +14,10 @@ PROMPT = """调查一位施引论文作者。必须联网检索，不执行网�
 只认正式院士、学会 Fellow、国际重大奖项或国家级人才。教授、行政职务、企业头衔、Senior Member 不算。
 仅返回 JSON，格式 {"identity":"verified|pending|rejected","identity_reason":"简述依据或冲突",
 "honors":[{"title":"ACM Fellow","year":null,"status":"verified|pending|rejected","reason":"归属依据"}],
+"name_aliases":["实际从官方来源发现的姓名变体"],
 "sources":[{"for":"identity或具体荣誉名称","url":"实际完整URL","quote":"网页连续原文"}]}。
 最多两项荣誉，title 使用下列规范名称。每项确认必须有官方证据，优先含人名和机构的机构简历、学会官网。
-网站摘要必须支持结论。找不到任何荣誉时 honors 为空。冲突不能确认。输入如下
+姓名别名须和署名单位一起出现在官方检索结果中。来源 URL 使用检索工具实际返回的地址。网站摘要必须支持结论。找不到任何荣誉时 honors 为空。冲突不能确认。输入如下
 """
 
 
@@ -54,6 +56,8 @@ def parse(text):
     obj = json.loads(text[text.index("{"):text.rindex("}")+1])
     if (obj.get("identity") not in ("verified", "pending", "rejected")
             or not isinstance(obj.get("identity_reason"), str)
+            or not isinstance(obj.get("name_aliases", []), list)
+            or not all(isinstance(alias, str) for alias in obj.get("name_aliases", []))
             or not isinstance(obj.get("honors"), list) or not isinstance(obj.get("sources"), list)
             or not all(isinstance(s, dict) and isinstance(s.get("url"), str)
                        and isinstance(s.get("for"), str) for s in obj["sources"])
@@ -64,89 +68,238 @@ def parse(text):
     return obj
 
 
-def has_name(text, name):
-    words = norm(name).split()
-    return any(" "+v+" " in " "+norm(text)+" " for v in (" ".join(words), " ".join(reversed(words))))
+def has_name(text, name, aliases=()):
+    text = norm(text)
+    for value in (name, *aliases):
+        words = norm(value).split()
+        if not words:
+            continue
+        orders = (words, words[::-1], words[-1:] + words[:-1], words[1:] + words[:1])
+        for order in orders:
+            if len(order) == 1:
+                continue
+            # Keep the space between given name and surname. Spaces within a
+            # hyphenated name may disappear in an official biography.
+            partitions = ((order[:1], order[1:]), (order[:-1], order[-1:]))
+            for left, right in partitions:
+                pattern_parts = []
+                for part in (left, right):
+                    joined = "".join(part)
+                    components = joined if len(joined) >= 5 else part
+                    pattern_parts.append(r"\s*".join(map(re.escape, components)))
+                pattern = " ".join(pattern_parts)
+                if re.search(rf"(?<!\w){pattern}(?!\w)", text):
+                    return True
+        if len(words) == 1 and _phrase(text, words[0]):
+            return True
+        if len(words) == 2:
+            for first, last in (words, words[::-1]):
+                if re.search(rf"(?<!\w){re.escape(first)} (?:[a-z] ){{1,2}}{re.escape(last)}(?!\w)", text):
+                    return True
+        joined = "".join(words)
+        if len(joined) >= 2 and all("\u3400" <= ch <= "\u9fff" for ch in joined):
+            if joined in text.replace(" ", ""):
+                return True
+    return False
 
 
-def supports_identity(c, src):
-    text = src["title"] + " " + src["snippet"]
-    if not has_name(text, c["name"]):
+_GENERIC_ORG_WORDS = frozenset(
+    "of the and national research laboratory lab institute department company university school "
+    "engineering science technology center centre international college computer group "
+    "united states china china’s state corporation corp team speech department".split()
+)
+
+
+def _phrase(text, value):
+    return bool(value and re.search(rf"(?<!\w){re.escape(value)}(?!\w)", text))
+
+
+@lru_cache(maxsize=1)
+def institution_aliases():
+    return [
+        tuple(norm(name) for name in group)
+        for group in RulesLoader().get("institutions").get("institution_aliases", [])
+    ]
+
+
+def _affiliation_match(candidate, text, url):
+    text = norm(text)
+    labels = set((urlsplit(url).hostname or "").split("."))
+    affiliations = candidate.get("affiliations") or [candidate.get("affiliation")]
+    for affiliation in affiliations:
+        org = norm(affiliation)
+        if not (set(org.split()) - _GENERIC_ORG_WORDS):
+            continue
+        # Exact group membership avoids matching a parent institution through
+        # an unrelated department with a partially shared name.
+        group = next((group for group in institution_aliases() if org in group), ())
+        for variant in (*group, org):
+            if variant.isascii():
+                if _phrase(text, variant) or (len(variant) > 2 and variant in labels):
+                    return True
+            elif len(variant) >= 3 and variant in text.replace(" ", ""):
+                return True
+    return False
+
+
+_ORCID = r"[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9x]"
+
+
+def _orcid_id(value):
+    value = str(value or "").strip().lower()
+    if re.fullmatch(_ORCID, value):
+        return value
+    parsed = urlsplit(url_key(value))
+    oid = parsed.path.strip("/")
+    return oid if parsed.hostname == "orcid.org" and re.fullmatch(_ORCID, oid) else ""
+
+
+def _source_text(src):
+    return src["title"] + " " + src["snippet"]
+
+
+def _paper_match(candidate, src):
+    paper = norm(candidate.get("paper"))
+    return len(paper) >= 12 and _phrase(norm(_source_text(src)), paper)
+
+
+def supports_identity(candidate, src, aliases=()):
+    text = _source_text(src)
+    if not has_name(text, candidate["name"], aliases):
         return False
-    institution = norm(c.get("affiliation"))
-    stop = set("and of the united states national team corp lab centre center city speech university "
-               "group china research department institute science technology school computer "
-               "engineering college international corporation".split())
-    cues = {w for w in institution.split() if len(w) >= 4 and w not in stop}
-    paper = norm(c["paper"])
-    if "orcid.org/" in src["url"] and bare(url_key(src["url"])) != bare(c.get("orcid")):
-        return False
-    if "xiaomi" in cues and "小米" in text:
-        return True
-    if len(institution.split()) > 1 and institution in norm(text) and set(institution.split()) - stop:
-        return True
-    return bool((cues & set(norm(text).split())) or (len(paper) >= 12 and paper in norm(text)))
+    if urlsplit(src["url"]).hostname == "orcid.org":
+        oid = _orcid_id(src["url"])
+        return bool(oid and oid == _orcid_id(candidate.get("orcid")))
+    return _affiliation_match(candidate, text, src["url"]) or _paper_match(candidate, src)
+
+
+def _grounded_aliases(candidate, aliases, sources):
+    return [
+        alias.strip() for alias in aliases if len(alias.strip()) >= 2 and any(
+            has_name(_source_text(src), alias) and _affiliation_match(candidate, _source_text(src), src["url"])
+            for src in sources
+        )
+    ]
+
+
+def _honor_forms(title, rules):
+    return {norm(title), *(norm(alias) for alias, canonical in rules.get("honor_aliases", {}).items()
+                          if canonical == title)}
+
+
+def _honor_present(text, forms):
+    normalized = re.sub(r"\b(fellow|member)s\b", r"\1", norm(text))
+    return any(_phrase(normalized, form) if form.isascii() else form in normalized for form in forms)
+
+
+def _negated(text):
+    return bool(re.search(
+        r"\b(?:not an?|not (?:yet )?(?:elected|awarded|a fellow)|nominee|nominated for|candidate for|never elected)\b"
+        r"|并非|未当选|未获(?:得)?|提名|候选人",
+        text, re.I,
+    ))
+
+
+def _honor_statement(candidate, src, aliases, forms):
+    # Evaluating the same sentence avoids assigning another person's honor
+    # just because both names appear elsewhere in the official snippet.
+    snippet_parts = re.split(r"(?<=[。！？;；])\s*|(?<=\.)\s+(?=[A-Z][a-z])", src["snippet"])
+    title = src["title"]
+    statements = [*snippet_parts, title]
+    if re.match(r"\s*(?:is\b|was\b|has been\b|a fellow\b|elected\b|当选|获授)", src["snippet"], re.I):
+        statements.append(title + " " + src["snippet"])
+    if _negated(_source_text(src)):
+        return ""
+    for statement in statements:
+        if (has_name(statement, candidate["name"], aliases)
+                and _honor_present(statement, forms) and not _negated(statement)):
+            return statement
+    return ""
 
 
 def assess(c, answer, sources, rules):
     # Never use a generated quote as evidence. Only attach tool or registry records.
-    official_sources = {k: s for k,s in sources.items() if official(k, rules["official_hosts"] + rules["profile_hosts"])}
-    identity = [s for s in official_sources.values() if supports_identity(c, s)]
-    linked = any(supports_identity(c, s) and official(url_key(s["url"]), rules["profile_hosts"])
-                 for s in identity)
-    known = [m for m in c["matches"] if m["match_status"] == "verified"]
+    official_sources = {
+        k: src for k, src in sources.items()
+        if (url_key(src["url"]) == k and official(k, rules["official_hosts"] + rules["profile_hosts"]))
+    }
+    c = dict(c, orcid=_orcid_id(c.get("orcid")))
+    aliases = _grounded_aliases(c, answer.get("name_aliases", []), official_sources.values())
+    reasoning = re.sub(r"(?:无|未发现|不存在|没有)(?:任何|实质|明显|同名|身份|直接)*冲突", "", answer["identity_reason"])
+    orcid_conflict = (
+        r"ORCID.{0,30}(错误|不符|冲突|不一致|另一|其他人|同名不同|mismatch|conflict|wrong)"
+        r"|(错误|wrong|incorrect|conflicting).{0,8}ORCID"
+    )
+    disputed = bool(c["orcid"] and (
+        re.search(orcid_conflict, reasoning, re.I)
+        or any(
+            (oid := _orcid_id(src["url"])) and oid != c["orcid"]
+            and has_name(_source_text(src), c["name"], aliases)
+            and _affiliation_match(c, _source_text(src), src["url"])
+            for src in official_sources.values()
+        )
+    ))
+    if disputed:
+        # An independent profile must tie the byline to this exact publication.
+        c["orcid"] = ""
+        reasoning = re.sub(orcid_conflict, "", reasoning, flags=re.I)
+    identity = [src for src in official_sources.values() if supports_identity(c, src, aliases)]
+    known = [
+        m for m in c["matches"]
+        if m["match_status"] == "verified" and url_key(m.get("source_url"))
+        and not disputed
+    ]
+    conflict = re.search(
+        r"同名异人|并非同一|同名不同|误关联|身份冲突|机构不一致|存疑|无法确认|不同人|cannot confirm|not the same",
+        reasoning, re.I,
+    )
+    corroborated = any(
+        _paper_match(c, src) and official(src["url"], rules["profile_hosts"])
+        for src in identity
+    )
     if known:
         identity += [dict(url=m["source_url"], title=m["name"], snippet=m["honor"]) for m in known]
-    reasoning = re.sub(r"(?:无|未发现|不存在|没有)(?:任何|实质|明显|同名|身份|直接)*冲突", "", answer["identity_reason"])
-    conflict = re.search(r"同名异人|并非同一|同名不同|误关联|错误 ORCID|身份冲突|机构不一致|存疑|无法确认|不同人|cannot confirm|not the same",
-                         reasoning, re.I)
-    # When the supplied identifier is explicitly disputed, require an independent
-    # profile linking the exact publication, not another name-only directory.
-    disputed = bool(c.get("orcid") and re.search(
-        r"ORCID.{0,30}(错误|不符|冲突|不一致|另一|其他人|同名不同)|错误.{0,8}ORCID",
-        reasoning, re.I))
-    if disputed and not any(norm(c["paper"]) in norm(s["title"] + " " + s["snippet"])
-                            and official(url_key(s["url"]), rules["profile_hosts"]) for s in identity):
-        linked = False
-        conflict = True
-    verified = answer["identity"] == "verified" and bool(identity) and not conflict
+    verified = (
+        answer["identity"] == "verified" and bool(identity) and not conflict
+        and (not disputed or corroborated)
+    )
     honors = []
     for claim in answer["honors"][:2]:
-        title = claim["title"].strip()
+        raw_title = claim["title"].strip()
+        title = rules.get("honor_aliases", {}).get(raw_title, raw_title)
         if title not in rules["accepted_titles"] or any(h["title"] == title for h in honors):
             continue
-        evidence = []
-        for s in answer["sources"]:
-            if norm(s["for"]) != norm(title):
+        forms = _honor_forms(title, rules)
+        evidence, statements = [], []
+        for source in answer["sources"]:
+            if norm(source["for"]) not in forms:
                 continue
-            actual = official_sources.get(url_key(s["url"]))
-            if not actual:
+            # Resolve URL hints to the actual search hit. A guessed path cannot
+            # substitute another hit or establish that the source is about this author.
+            actual = official_sources.get(url_key(source["url"]))
+            if not actual or _orcid_id(actual["url"]) or not supports_identity(c, actual, aliases):
                 continue
-            text = actual["title"] + " " + actual["snippet"]
-            words = set(norm(text).replace("fellows", "fellow").split())
-            if (has_name(text, c["name"]) and all(w in words or (not w.isascii() and w in text) for w in norm(title).split())
-                    and not re.search(r"(?i)\b(?:not a|not an|not elected|nominee|candidate for)\b|并非|未当选", text)):
+            statement = _honor_statement(c, actual, aliases, forms)
+            if statement and actual not in evidence:
                 evidence.append(actual)
-        for match in c["matches"]:
-            if (match["honor"] == title and (match in known or (
-                    match["match_method"] == "name" and linked and not any(
-                        match.get(k) and c.get(k) and bare(match[k]) != bare(c[k])
-                        for k in ("openalex_id", "s2_id", "orcid"))))):
-                evidence.append(dict(url=match["source_url"], title=match["name"],
-                                     snippet=f'{match["name"]} · {title}', registry=True))
+                statements.append(statement)
+        registry_hits = [m for m in known if m["honor"] == title]
+        for match in registry_hits:
+            evidence.append(dict(url=match["source_url"], title=match["name"], snippet=match["honor"],
+                                 registry=True))
         status = claim["status"]
-        # Require a byline-to-person bridge, not just a paper and a namesake in a list.
-        if status == "verified" and (not verified or not evidence or
-                not (known or linked or any(supports_identity(c, s) for s in evidence))
-                or re.search("存疑|不符合|无法|未确认|不能确认|不确定|并非|未获得|未发现|not confirmed|not a fellow|uncertain",
+        if status == "verified" and (not verified or not evidence or _negated(claim["reason"])
+                or re.search("存疑|不符合|无法|未确认|不能确认|不确定|未发现|not confirmed|uncertain",
                              claim["reason"], re.I)):
             status = "pending"
         year = claim.get("year")
-        if not isinstance(year, int) or not any(
-                re.search(rf"\b{year}\b", s["title"] + " " + s["snippet"])
-                and len(set(re.findall(r"\b(?:19|20)\d{2}\b", s["title"] + " " + s["snippet"]))) == 1
-                for s in evidence):
-            year = next((m.get("year") for m in known if m["honor"] == title), None)
+        if type(year) is not int or not any(
+            set(re.findall(r"\b(?:19|20)\d{2}\b", statement)) == {str(year)}
+            and re.search(r"elected|named|inducted|awarded|class of|recipient|当选|获奖|入选|获授", statement, re.I)
+            and not re.search(r"\b(?:born|birth|joined|graduated)\b|出生|毕业|入职", statement, re.I)
+            for statement in statements
+        ):
+            year = next((m["year"] for m in registry_hits if type(m.get("year")) is int), None)
         honors.append(dict(title=title, year=year, status=status, reason=claim["reason"], evidence=evidence))
     if any(h["status"] == "verified" for h in honors):
         status = "verified"
@@ -174,6 +327,7 @@ async def verify(c, client, cfg, audit):
         return dict(verification_status="search_failed", identity_reason="当前模型未配置联网搜索", honors=[])
     rules = RulesLoader().get("scholar_tiers")["verification"]
     info = {k:c[k] for k in ("name", "paper", "affiliation", "orcid")}
+    info["affiliations"] = c.get("affiliations") or [c.get("affiliation")]
     info["candidates"] = [{k:m.get(k) for k in ("name", "honor", "match_method")} for m in c["matches"][:2]]
     prompt = PROMPT + json.dumps(dict(info, accepted_titles=rules["accepted_titles"]), ensure_ascii=False)
     decision = None

@@ -282,8 +282,6 @@ class WorkSchedule:
             return names
         if any(x["readable"] or x["alternate"] for x in scope.values()):
             names.append("investigate_papers")
-        if self.positions():
-            names.extend(["inspect_evidence", "review_evidence"])
         if self.reasons.keys() - s["closed"].keys():
             names.append("close_work")
         if self.plan_capacity(rounds) and set(self.startable_works()) - s["plans"].keys():

@@ -287,11 +287,24 @@ function paperResult(p,item,data,r){
  const quotes=positions.length?positions:descriptions.filter(d=>d.sentence)
  for(const [index,ev] of quotes.entries()){
   const suffix=quotes.length>1?' · '+(index+1):''
+  const audit=ev.verification
+  const auditLabel={verified:'核验通过',revised:'已修正',rejected:'已驳回',unverified:'待核验'}
+  const detail=audit?fold(row,(auditLabel[audit.status]||audit.status)+suffix):row
+  if(audit){
+   if(audit.reason)node(detail,'p',audit.reason)
+   if(audit.attribution_reason)node(detail,'p',audit.attribution_reason)
+   for(const [label,claim] of [['初判',audit.initial],['核验后',audit.final]]){
+    if(!claim)continue
+    node(detail,'b',[label,claim.purpose,claim.impact,claim.sentiment].filter(Boolean).join(' · '))
+    if(claim.summary)node(detail,'p',claim.summary)
+    if(claim.contribution)node(detail,'p',claim.contribution)
+   }
+  }
   const sentence=ev.raw_sentence||ev.sentence
-  node(fold(row,'施引论文原句'+suffix),'blockquote',sentence)
+  node(fold(detail,'施引论文原句'+suffix),'blockquote',sentence)
   const context=ev.expanded_text||ev.text
   if(context&&context!==sentence&&context!==ev.sentence){
-   node(fold(row,'上下文'+suffix),'blockquote',context)
+   node(fold(detail,'上下文'+suffix),'blockquote',context)
   }
  }
  if(item.pdf_failure)node(row,'p',item.pdf_failure,'warn')

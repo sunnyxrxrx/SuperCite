@@ -4,7 +4,7 @@ from collections import Counter
 from itertools import islice, zip_longest
 from pathlib import Path
 
-from citationclaw.app.investigation_tools import InvestigationTools, write, pair
+from citationclaw.app.investigation_tools import InvestigationTools, lines, write, pair
 from citationclaw.core.investigation import rank_candidates, materialize, work_key
 from citationclaw.core.pipeline_adapter import PipelineAdapter
 from . import candidates
@@ -17,6 +17,8 @@ def require(condition, message):
 
 
 class Runtime(WorkSchedule, InvestigationTools):
+    verify_citation_evidence = True
+
     def __init__(self, executor, config, output, cfg, task, seed=None, fresh=False, sequential=False):
         super().__init__(executor, config, output, cfg, fresh)
         self.task, self.seed = task, seed
@@ -144,11 +146,8 @@ class Runtime(WorkSchedule, InvestigationTools):
         if self.queue or self.rows:
             names.append("investigate_papers")
         if self.rows:
-            names.append("inspect_evidence")
             if any(p["key"] not in self.profiles for p in self.candidates()):
                 names.append("verify_scholars")
-        if self.positions():
-            names.append("review_evidence")
         return names
 
     async def fetch(self, a, **collection_options):
@@ -348,6 +347,11 @@ class Runtime(WorkSchedule, InvestigationTools):
                     if tried := result.get("alternate_url"):
                         self.schedule["alternate_urls"].append(tried)
                 if old is self.rows[a.alternate_relation]:
+                    failure = {"issue": "alternative_unavailable"}
+                    if batch := result.get("batch"):
+                        rows = lines(self.folder / batch / "scholar_citing_desc.jsonl")
+                        failure.update(batch=batch, issues=result["issues"],
+                                       items=[self.describe(a.alternate_relation, rows[0], batch)])
                     if self.schedule:
                         gain = dict(
                             target_id=self.schedule["active"],
@@ -359,8 +363,8 @@ class Runtime(WorkSchedule, InvestigationTools):
                             low_yield=self.schedule["no_support_batches"],
                         )
                         self.schedule["plans"][self.schedule["active"]]["batches"].append(gain)
-                        return dict(issue="alternative_unavailable", gain=gain)
-                    return dict(issue="alternative_unavailable")
+                        failure["gain"] = gain
+                    return failure
             else:
                 result = await self.investigate_papers(dict.fromkeys(keys, "agent"))
                 self.queue = [r for r in self.queue if self.edge(r) not in self.choices]
@@ -390,20 +394,9 @@ class Runtime(WorkSchedule, InvestigationTools):
                 self.schedule["plans"][self.schedule["active"]]["batches"].append(gain)
                 self.store_active()
             return dict(
-                items=[self.describe(r) for r in result["relations"]], issues=result["issues"], gain=gain
+                items=[self.describe(r) for r in result["relations"]], issues=result["issues"], gain=gain,
+                batch=result["batch"]
             )
-        if name == "review_evidence":
-            require(a.evidence_id in self.positions(), "unknown position")
-            rid, x = self.positions()[a.evidence_id]
-            return await self.review_evidence(rid, x["evidence_id"], a.reason)
-        if name == "inspect_evidence":
-            index = {
-                **self.evidence,
-                **self.profiles,
-                **{k: x for k, (_, x) in self.positions().items()},
-            }
-            require(set(a.ids) <= index.keys(), "unknown evidence")
-            return {k: index[k] for k in a.ids}
         if name == "verify_scholars":
             if self.schedule:
                 keys = [p["key"] for p in self.pending_scholars()]
@@ -424,8 +417,9 @@ class Runtime(WorkSchedule, InvestigationTools):
             return {k: self.profiles[k]["verification_status"] for k in keys if k in self.profiles}
         raise ValueError("unsupported action")
 
-    def describe(self, rid):
-        r = self.rows[rid]
+    def describe(self, rid, row=None, batch=None):
+        r = self.rows[rid] if row is None else row
+        version = batch or self.versions[rid]
         item = dict(
             relation=rid,
             title=r["Paper_Title"],
@@ -433,8 +427,20 @@ class Runtime(WorkSchedule, InvestigationTools):
             status=r["analysis_status"],
             location=r["location_status"],
             summary=[x.get("summary") for x in (r.get("Citation_Descriptions") or [])[:2]],
-            positions=[k for k, (r, _) in self.positions().items() if r == rid],
+            positions=[f"{rid}@{version}:{p['evidence_id']}"
+                       for p in r.get("Citation_Evidence") or [] if p.get("evidence_id")],
         )
+        contexts = [p for p in r.get("Citation_Evidence") or [] if p.get("verification")]
+        if contexts:
+            item["verification"] = dict(Counter(p["verification"]["status"] for p in contexts))
+            accepted = [p for p in contexts if p["verification"]["status"] in ("verified", "revised")]
+            item["verified_evidence"] = [
+                dict(id=f"{rid}@{version}:{p['evidence_id']}", quote=p["sentence"][:480],
+                     page=p.get("page"), section=p.get("section"), locator=p.get("source_locator"),
+                     verdict=p["verification"]["status"], reason=p["verification"]["reason"],
+                     judgment=p["verification"].get("final"))
+                for p in accepted[:3]
+            ]
         if r["location_status"] == "pdf_unavailable" and r.get("PDF_Failure_Reasons"):
             item["pdf_failure"] = r["PDF_Failure_Reasons"][:400]
         return item

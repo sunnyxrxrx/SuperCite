@@ -8,6 +8,7 @@ Rewritten for accuracy:
 - Parallel processing with semaphore
 """
 import asyncio
+from copy import deepcopy
 import hashlib
 from collections import Counter
 import json
@@ -17,6 +18,7 @@ from pathlib import Path
 from typing import Optional, List
 
 from citationclaw.skills.base import SkillContext, SkillResult
+from citationclaw.core.citation_verification import CitationVerifier, verifiable, verify_citations
 from citationclaw.core.pdf_downloader import PDFDownloader
 from citationclaw.core.pdf_parser import PDFCitationParser, has_numbered_citation
 from citationclaw.core.pdf_mineru_parser import MinerUParser
@@ -71,6 +73,21 @@ class CitationExtractSkill:
 
         # Determine LLM model: prefer lightweight (dashboard_model), fallback to openai_model
         llm_model = getattr(ctx.config, 'dashboard_model', '') or ctx.config.openai_model
+
+        verifier = CitationVerifier(ctx.config) if kwargs.get("verify_citations") else None
+
+        async def audit(items, contexts, target, citing, profile):
+            if not verifier:
+                return items
+            return await verify_citations(items, contexts, verifier.ask, target=target,
+                                          citing=citing, profile=profile, log=ctx.log)
+
+        def description(items, contexts):
+            if items:
+                return "\n".join(self._format_output(item) for item in items)
+            if any(c.get("analysis_status") == "verification_pending" for c in contexts):
+                return "已取得初判，引用核验待完成"
+            return "引用证据未通过核验"
 
         # Prepare downloader only for standalone Phase 3 runs.
         # In the normal pipeline, Phase 3 must reuse Phase 2's PDF paths and
@@ -163,23 +180,39 @@ class CitationExtractSkill:
                         cached_items = cache.get_paragraphs(
                             paper.get("Paper_Link", ""), citing_title, current_target_title, **cache_ids,
                         ) if cached_desc else None
-                        if cached_items:
-                            paper["Citing_Description"] = cached_desc
-                            paper["Citation_Descriptions"] = cached_items
+                        cached_evidence = (
+                            cache.get_evidence(
+                                paper.get("Paper_Link", ""), citing_title,
+                                current_target_title, **cache_ids,
+                            ) if cached_desc and hasattr(cache, "get_evidence") else None
+                        )
+                        reusable = (
+                            cached_items is not None and cached_evidence and
+                            verifiable(cached_items, cached_evidence) and
+                            (cached_items or any(c.get("verification") for c in cached_evidence))
+                        ) if verifier else bool(cached_items)
+                        if reusable:
+                            contexts = deepcopy(cached_evidence or [])
+                            items = deepcopy(cached_items)
+                            if verifier:
+                                items = await audit(items, contexts, current_target_title, citing_title, profile)
+                            summary = description(items, contexts) if verifier else cached_desc
+                            paper["Citing_Description"] = summary
+                            paper["Citation_Descriptions"] = items
                             paper["citing_desc_source"] = "cache"
-                            cached_evidence = (
-                                cache.get_evidence(
-                                    paper.get("Paper_Link", ""), citing_title,
-                                    current_target_title, **cache_ids,
-                                ) if hasattr(cache, "get_evidence") else None
-                            )
-                            paper["Citation_Evidence"] = cached_evidence or []
+                            paper["Citation_Evidence"] = contexts
                             paper["Citation_Evidence_Status"] = (
                                 f"cached_{paper.get('Fulltext_Source', 'pdf')}_evidence"
-                                if cached_evidence else "cached_description_only"
+                                if contexts else "cached_description_only"
                             )
+                            if verifier and (items != cached_items or contexts != cached_evidence):
+                                await cache.update(
+                                    paper.get("Paper_Link", ""), citing_title, current_target_title,
+                                    summary, source=version, evidence=contexts, paragraphs=items,
+                                    **cache_ids,
+                                )
                             stats["cached"] += 1
-                            stats["reviewed_paragraphs"] += len(cached_items)
+                            stats["reviewed_paragraphs"] += len(items)
                             result_slots[i] = paper
                             if ctx.progress:
                                 ctx.progress(i + 1, total)
@@ -223,8 +256,9 @@ class CitationExtractSkill:
                             paper["citing_desc_source"] = "structured_no_context" if structured_contexts else "pdf_no_context"
                             stats["no_context"] += 1
                         else:
+                            items = await audit(items, contexts, current_target_title, citing_title, profile)
                             paper["Citation_Descriptions"] = items
-                            paper["Citing_Description"] = "\n".join(self._format_output(item) for item in items)
+                            paper["Citing_Description"] = description(items, contexts)
                             paper["citing_desc_source"] = paper.get("Fulltext_Source", "pdf")
                             stats["extracted"] += 1
                             stats["reviewed_paragraphs"] += len(items)
@@ -239,7 +273,7 @@ class CitationExtractSkill:
                         stats["no_context"] += 1
 
                     # Cache result (args: paper_link, citing_title, target_title, desc)
-                    if version and items and not any(
+                    if version and (items or (verifier and any(c.get("verification") for c in contexts))) and not any(
                         c.get("analysis_status") == "analysis_failed" for c in contexts
                     ):
                         await cache.update(
@@ -260,6 +294,8 @@ class CitationExtractSkill:
             await asyncio.gather(*[_process_one(i, p) for i, p in enumerate(papers)])
 
         finally:
+            if verifier:
+                await verifier.close()
             if downloader:
                 await downloader.close()
             if cache:
@@ -292,6 +328,10 @@ class CitationExtractSkill:
                 analysis = "insufficient_context"
             elif paper.get("Citation_Descriptions"):
                 analysis = "completed"
+            elif "verification_pending" in states:
+                analysis = "verification_pending"
+            elif "verification_rejected" in states:
+                analysis = "verification_rejected"
             else:
                 analysis = "not_run"
             from citationclaw.core.citation_impact import relation_summary

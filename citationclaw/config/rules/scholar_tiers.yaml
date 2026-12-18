@@ -87,3 +87,37 @@ verification:
     nae.edu, nasonline.org, royalsociety.org, aaas.org, ae-info.org, nsfc.gov.cn, moe.gov.cn]
   official_hosts: [arxiv.org, aclanthology.org, orcid.org, isca-archive.org, ieeexplore.ieee.org,
     nobelprize.org, mathunion.org, ieee.org, aps.org, ifac-control.org, theiet.org, asme.org]
+  honor_aliases:
+    "Fellow of the IEEE": IEEE Fellow
+    "Fellow of the ACM": ACM Fellow
+    "Fellow of the Institution of Engineering and Technology": IET Fellow
+    "Fellow of IET": IET Fellow
+    "Fellow of the IET": IET Fellow
+    FIET: IET Fellow
+    FIEEE: IEEE Fellow
+    "Fellow of the Association for Computing Machinery": ACM Fellow
+    "Fellow of the Association for Computational Linguistics": ACL Fellow
+    "Fellow of the Association for the Advancement of Artificial Intelligence": AAAI Fellow
+    "Fellow of the International Speech Communication Association": ISCA Fellow
+    "Member of the National Academy of Engineering": NAE Member
+    "National Academy of Engineering Member": NAE Member
+    美国国家工程院院士: NAE Member
+    美国工程院院士: NAE Member
+    "Member of the National Academy of Sciences": NAS Member
+    "National Academy of Sciences Member": NAS Member
+    美国国家科学院院士: NAS Member
+    美国科学院院士: NAS Member
+    "Fellow of the Royal Society": Fellow of the Royal Society
+    英国皇家学会会士: Fellow of the Royal Society
+    英国皇家学会院士: Fellow of the Royal Society
+    "Member of Academia Europaea": 欧洲科学院院士
+    "Academia Europaea Member": 欧洲科学院院士
+    国家杰出青年基金: 国家杰出青年科学基金
+    国家杰出青年科学基金获得者: 国家杰出青年科学基金
+    杰出青年基金: 国家杰出青年科学基金
+    国家杰青: 国家杰出青年科学基金
+    杰青: 国家杰出青年科学基金
+    长江学者: 长江学者特聘教授
+    图灵奖: Turing Award
+    诺贝尔奖: Nobel Prize
+    菲尔兹奖: Fields Medal

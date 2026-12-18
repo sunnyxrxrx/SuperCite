@@ -383,19 +383,23 @@ def test_duplicate_intermediate_relations_are_rejected(tmp_path):
         read_records(path)
 
 
-def test_task_executor_phases_2_to_4_only_orchestrates_skills():
+@pytest.mark.parametrize("name, expected", [
+    ("read_citation_batch", ["phase2_metadata", "phase2_pdf_authors", "phase3_citation_extract"]),
+    ("_run_phases_2_to_4", ["phase4_scholar_assess", "phase4_export"]),
+])
+def test_task_executor_phases_2_to_4_only_orchestrates_skills(name, expected):
     path = Path(__file__).resolve().parents[1] / "citationclaw/app/task_executor.py"
     tree = ast.parse(path.read_text())
     method = next(
         node for node in ast.walk(tree)
-        if isinstance(node, ast.AsyncFunctionDef) and node.name == "_run_phases_2_to_4"
+        if isinstance(node, ast.AsyncFunctionDef) and node.name == name
     )
     stages = [
         node.args[0].value for node in sorted(ast.walk(method), key=lambda n: getattr(n, "lineno", 0))
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
         and node.func.attr == "_run_skill"
     ]
-    assert stages == ["phase2_metadata", "phase2_pdf_authors", "phase3_citation_extract", "phase4_scholar_assess", "phase4_export"]
+    assert stages == expected
     assert not any(
         isinstance(node, ast.Name) and node.id in (
             "MetadataCollector", "PDFDownloader", "ScholarSearchAgent", "MinerUParser",

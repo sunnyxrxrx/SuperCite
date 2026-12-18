@@ -104,6 +104,7 @@ async def discover(t, alias):
                 abstract=paper.get("abstract") or "",
             )
         )
+    classified = {}
     for field, topics, minimum in [
         ("identity", task.identity_fields, 1),
         ("required", task.required_topics, 2),
@@ -111,9 +112,12 @@ async def discover(t, alias):
     ]:
         if not topics or not candidates:
             continue
-        await screen(candidates, ", ".join(topics), t.config, t.cache / "direction")
+        topic_key = tuple(sorted({" ".join(topic.casefold().split()) for topic in topics}))
+        if topic_key not in classified:
+            await screen(candidates, ", ".join(topics), t.config, t.cache / "direction", log=t.log)
+            classified[topic_key] = {work_key(p): p.pop("direction_label") for p in candidates}
         for p in candidates:
-            p[field] = p.pop("direction_label")
+            p[field] = classified[topic_key][work_key(p)]
         t.filters.extend(
             exclusion(p, field, label=p[field]) for p in candidates if p[field] < minimum
         )

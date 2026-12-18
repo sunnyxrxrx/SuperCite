@@ -29,8 +29,8 @@ class ScholarAssessSkill:
                 "output_file": str(output_file), "total": 0, "relation_ids": [], "cancelled": True,
             })
         if kwargs.get("scholar_cache") is None:
-            from citationclaw.core.scholar_investigation import run_assessment
-            cache_dir = Path(kwargs.get("cache_dir") or "data/cache") / "verified_authors_v1"
+            from citationclaw.core.scholar_investigation import VERIFIED_AUTHOR_CACHE, run_assessment
+            cache_dir = Path(kwargs.get("cache_dir") or "data/cache") / VERIFIED_AUTHOR_CACHE
             ctx.log("Phase 4 · 施引学者身份与荣誉核验")
             data = await run_assessment(records, output_file, kwargs.get("descriptions"), ctx, cache_dir)
             return SkillResult(name=self.name, data=data)

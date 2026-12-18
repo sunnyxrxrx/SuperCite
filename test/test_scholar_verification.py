@@ -1,126 +1,163 @@
-"""Offline regressions for author-level search, grounding, caching and export."""
-import asyncio
 import json
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
 from citationclaw.config.rules_loader import RulesLoader
-from citationclaw.core.scholar_investigation import (
-    attach, base_rows, read_cached, save_cached, select,
-)
-from citationclaw.core.scholar_verification import assess, verify
-from citationclaw.core.verification_report import render
-from test_phase2_to_4_skills import stage_record
-
-RULES = RulesLoader().get("scholar_tiers")["verification"]
-URL = "https://dept.example.edu/profile"
-SOURCE = dict(url=URL, title="Bob Jones", snippet="Old University faculty Bob Jones is an ACM Fellow since 2021.")
-ANSWER = dict(identity="verified", identity_reason="姓名及单位一致",
-              honors=[dict(title="ACM Fellow", status="verified", year=2021, reason="学校官方履历")],
-              sources=[{"for": "ACM Fellow", "url": URL}])
-EMPTY = SimpleNamespace(match_author=lambda author: [])
+from citationclaw.core import scholar_investigation as investigation
+from citationclaw.core import scholar_verification as verification
 
 
-def samples():
-    records = [stage_record("a"), stage_record("b"), stage_record("d", True)]
-    for r in records:
-        r["metadata"]["authors"][0].update(h_index=40, openalex_id="A1")
-    rows = base_rows(records)
-    for row in rows:
-        row["Citation_Impact"] = {"impact": "中"}
-    return records, rows
+PROFILE = "https://faculty.nju.edu.cn/author"
+HONOR = "https://awards.acm.org/fellows/entry"
+PAPER = "Graph Attention for Spoken Dialogue"
+ORCID = "0000-0002-1825-0097"
 
 
-def test_priority_self_citations_duplicates_and_cache(tmp_path):
-    records, rows = samples()
-    only, = select(records, rows, True, EMPTY)
-    assert len(only["relations"]) == 2
-    profile = {**only, **assess(only, ANSWER, {URL:SOURCE}, RULES)}
-    assert profile["verification_status"] == "verified"
-    save_cached(profile, tmp_path)
-    assert read_cached(only, tmp_path)["cached"]
-    attach(rows, records, [profile])
-    assert not rows[2]["Formated Renowned Scholar"]
-    assert "Bob Jones" in rows[1]["Renowned Scholar"]
-    assert "2021" in render(rows)
-    records[0]["metadata"]["authors"][0]["affiliation"] = "New Lab"
-    a, b = select(records, rows, True, EMPTY)
-    assert a["key"] != b["key"]
-    assert sum(bool(read_cached(c, tmp_path)) for c in [a,b]) == 1
+def candidate(**fields):
+    return dict({"name": "Xiang-Yang Li", "affiliation": "Nanjing University",
+                 "affiliations": ["Nanjing University", "Shanghai Jiao Tong University"],
+                 "paper": PAPER, "matches": [], "orcid": ORCID, "key": "li"}, **fields)
 
 
-def test_policy():
-    records, rows = samples()
-    for row in rows:
-        row["Citation_Impact"] = {"impact": "弱"}
-    assert not select(records, rows, True, EMPTY)
-    assert select(records, rows, False, EMPTY)
-    registry = SimpleNamespace(match_author=lambda a: [dict(match_method="pinyin")])
-    assert not select(records, rows, True, registry)
-    registry.match_author = lambda a: [dict(match_method="name")]
-    assert select(records, rows, True, registry)
-    rows[0]["Citation_Impact"]["positive_evidence_ids"] = ["E1"]
-    assert select(records, rows, True, EMPTY)
-    for row in rows:
-        row["Citation_Impact"] = {"impact":"未知"}
-    assert not select(records, rows, True, registry)
+def source(url, title, snippet=""):
+    return dict(url=url, title=title, snippet=snippet)
 
 
-@pytest.mark.parametrize("url, snippet", [
-    ("https://dept.example.edu.evil.invalid", SOURCE["snippet"]),
-    ("https://invented.edu", SOURCE["snippet"]),
-    (URL, "Bob Jones belongs to Old University. Senior Member of IEEE."),
-    (URL, "Bob Jones at a different institution is ACM Fellow."),
+def answer(url=HONOR, **fields):
+    return dict({"identity": "verified", "identity_reason": "署名吻合",
+                 "honors": [dict(title="ACM Fellow", status="verified", reason="官方名录", year=2020)],
+                 "sources": [dict(url=url, quote="这是模型生成的原文", **{"for": "ACM Fellow"})]}, **fields)
+
+
+def assess(author, reply, *sources):
+    rules = RulesLoader().get("scholar_tiers")["verification"]
+    return verification.assess(author, reply, {s["url"]: s for s in sources}, rules)
+
+
+@pytest.mark.parametrize("name", [
+    "Li Xiangyang", "Xiangyang Li", "Li Xiang-Yang", "Xiang Yang Li",
 ])
-def test_unverified_sources(url, snippet):
-    only, = select(*samples(), True, EMPTY)
-    answer = dict(ANSWER, sources=[dict(url=url, **{"for":"ACM Fellow"})])
-    result = assess(only, answer, {URL:dict(SOURCE, snippet=snippet)}, RULES)
-    assert result["verification_status"] != "verified"
-
-
-def test_retry_and_grounded_source():
-    candidate, = select(*samples(), True, EMPTY)
-    cfg = SimpleNamespace(openai_model="deepseek-flash",openai_base_url="https://api.deepseek.com")
-    audit = []
-
-    async def create(**kwargs):
-        if len(audit) == 2:
-            assert candidate["paper"] in kwargs["messages"][0]["content"].splitlines()[0]
-        calls = [] if len(audit)==1 else [{"calls":[dict(action={"queries":["Bob"]}, sources=[SOURCE])]}]
-        return SimpleNamespace(usage=None,choices=[SimpleNamespace(message=SimpleNamespace(
-            content=json.dumps(ANSWER),server_tool_calls=calls))])
-
-    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
-    result = asyncio.run(verify(candidate,client,cfg,audit))
+def test_name_and_second_affiliation(name):
+    hit = source(HONOR, f"{name}, SJTU", f"{name} was elected Fellow of the ACM in 2020.")
+    result = assess(candidate(), answer(), hit)
     assert result["verification_status"] == "verified"
-    assert len(audit) == 2 and audit[0]["error"] == "no_web_search"
-    assert audit[1]["queries"] == ["Bob"]
+    assert result["honors"][0]["year"] == 2020
+    assert result["honors"][0]["evidence"] == [hit]
 
 
-def test_untraceable_answer_never_counts_as_verification():
-    candidate, = select(*samples(), True, EMPTY)
-    cfg = SimpleNamespace(openai_model="deepseek-flash", openai_base_url="https://api.deepseek.com")
+def test_chinese_alias_needs_official_affiliation():
+    own_profile = source(PROFILE, "李向阳", f"南京大学。施引论文 {PAPER}")
+    honor = source(HONOR, "李向阳", "李向阳是南京大学教授，获授 ACM Fellow。")
+    assert assess(candidate(), answer(name_aliases=["李向阳"]), own_profile, honor)["verification_status"] == "verified"
+    unsupported = source(HONOR, "李向阳", "李向阳是某研究院的 ACM Fellow。")
+    assert assess(candidate(), answer(name_aliases=["李向阳"]), unsupported)["verification_status"] == "pending"
+
+
+@pytest.mark.parametrize("text", [
+    "Xiangyang Li is a University professor.",
+    "Xiangyang Li is a University of Nanjing project visitor to a namesake list.",
+])
+def test_generic_or_unmatched_affiliation_is_not_identity(text):
+    result = assess(candidate(), answer(), source(HONOR, text + " ACM Fellow"))
+    assert not result["identity_verified"]
+
+
+def test_exact_orcid_and_conflict_recovery():
+    good = source("https://orcid.org/" + ORCID, "Xiangyang Li")
+    wrong = source("https://orcid.org/0000-0003-1825-0097", "Xiangyang Li", "Nanjing University")
+    same_name_wrong_origin = source("https://acm.org/orcid.org/" + ORCID, "Xiangyang Li")
+    assert verification.supports_identity(candidate(), good)
+    assert not verification.supports_identity(candidate(), wrong)
+    assert not verification.supports_identity(candidate(), same_name_wrong_origin)
+    assert not verification.supports_identity(candidate(), source(good["url"], "Different Name"))
+    honor = source(HONOR, "Xiangyang Li at Nanjing University", "Xiangyang Li is an ACM Fellow.")
+    assert assess(candidate(), answer(), good, wrong, honor)["verification_status"] == "pending"
+    profile = source(PROFILE, "Xiangyang Li at Nanjing University", PAPER)
+    result = assess(candidate(), answer(identity_reason="ORCID 不符"), wrong, profile, honor)
+    assert result["verification_status"] == "verified"
+
+
+@pytest.mark.parametrize("case", ["namesake", "fabricated", "negated", "other_person"])
+def test_unusable_honor_sources(case):
+    profile = source(PROFILE, "Xiangyang Li, Nanjing University", PAPER)
+    url, title, snippet = HONOR, "Xiangyang Li at Nanjing University", "Xiangyang Li is an ACM Fellow."
+    if case == "namesake":
+        title = "Xiangyang Li at Another University"
+    elif case == "fabricated":
+        url += "-real"
+    elif case == "negated":
+        snippet = "Xiangyang Li is not an ACM Fellow."
+    else:
+        snippet = "Jane Doe was elected an ACM Fellow."
+    result = assess(candidate(), answer(), profile, source(url, title, snippet))
+    assert result["identity_verified"]
+    assert result["verification_status"] == "pending"
+    assert result["honors"][0]["evidence"] == []
+
+
+def test_year_without_appointment_evidence_is_unset():
+    hit = source(HONOR, "Xiangyang Li at Nanjing University",
+                 "Xiangyang Li is an ACM Fellow. He joined the university in 2020.")
+    result = assess(candidate(), answer(), hit)
+    assert result["verification_status"] == "verified"
+    assert result["honors"][0]["year"] is None
+
+
+@pytest.mark.asyncio
+async def test_verify_uses_search_tool_sources():
+    hit = source(HONOR, "Xiangyang Li at Nanjing University", "Xiangyang Li is an ACM Fellow.")
+    response = SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(
+            content=json.dumps(answer()), server_tool_calls=[dict(calls=[dict(sources=[hit])])],
+        ))], usage=None,
+    )
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=AsyncMock(return_value=response))))
+    config = SimpleNamespace(openai_base_url="https://api.deepseek.com", openai_model="deepseek-flash")
     audit = []
-
-    async def create(**kwargs):
-        msg = SimpleNamespace(content=json.dumps(ANSWER), server_tool_calls=[])
-        return SimpleNamespace(usage=None, choices=[SimpleNamespace(message=msg)])
-
-    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
-    result = asyncio.run(verify(candidate, client, cfg, audit))
-    assert [x["error"] for x in audit] == ["no_web_search", "no_web_search"]
-    assert result["verification_status"] == "search_failed"
-    assert result["honors"] == []
+    profile = await verification.verify(candidate(), client, config, audit)
+    assert profile["verification_status"] == "verified"
+    assert audit[0]["sources"][0]["snippet"] == hit["snippet"]
+    assert profile["honors"][0]["evidence"][0]["snippet"] == hit["snippet"]
 
 
-def test_missing_orcid_is_not_a_conflict():
-    candidate, = select(*samples(), True, EMPTY)
-    candidate["orcid"] = "0000-0000-0000-0001"
-    valid = dict(ANSWER, identity_reason="ORCID 未在检索结果中直接验证，学校页面确认任职")
-    conflict = dict(ANSWER, identity_reason="ORCID 对应另一名学者")
-    consistent = dict(ANSWER, identity_reason="ORCID 关联本人，无实质冲突")
-    assert assess(candidate, consistent, {URL: SOURCE}, RULES)["verification_status"] == "verified"
-    assert assess(candidate, valid, {URL: SOURCE}, RULES)["verification_status"] == "verified"
-    assert assess(candidate, conflict, {URL: SOURCE}, RULES)["verification_status"] != "verified"
+def test_cache_version_preserves_historical_files(tmp_path):
+    author = candidate()
+    hit = source(HONOR, "Xiangyang Li at Nanjing University", "Xiangyang Li is an ACM Fellow.")
+    profile = dict(author, **assess(author, answer(), hit))
+    old = tmp_path / "verified_authors_v1"
+    investigation.save_cached(profile, old)
+    cache = tmp_path / investigation.VERIFIED_AUTHOR_CACHE
+    assert investigation.read_cached(author, old)
+    assert investigation.read_cached(author, cache) is None
+    investigation.save_cached(profile, cache)
+    assert investigation.read_cached(author, cache)["cached"]
+
+
+def test_export_and_workbench_keep_pending_out_of_verified_counts(tmp_path, monkeypatch):
+    from citationclaw.agent import workbench
+
+    author = candidate(relations=["r1"])
+    hit = source(HONOR, "Xiangyang Li at Nanjing University", "Xiangyang Li is an ACM Fellow.")
+    confirmed = dict(author, **assess(author, answer(), hit))
+    pending_author = candidate(name="Another Person", key="pending", relations=["r1"])
+    pending = dict(pending_author, **assess(pending_author, answer(), hit))
+    row = {"Citation_Relation_ID": "r1"}
+    investigation.attach([row], [dict(self_citation={}, metadata={"authors": [author]})], [confirmed, pending])
+    assert [p["name"] for p in row["Formated Renowned Scholar"]] == [author["name"]]
+    assert row["Pending_Scholars"] == [pending_author["name"]]
+
+    rid = "scholar-result-demo"
+    folder = tmp_path / rid / "agent"
+    folder.mkdir(parents=True)
+    (folder / "input.json").write_text("{}", encoding="utf8")
+    (folder / "state.json").write_text(json.dumps({"facts": {"profiles": {
+        author["key"]: confirmed, pending_author["key"]: pending,
+    }}}), encoding="utf8")
+    (folder / "turn-1.json").write_text(json.dumps({
+        "tool": "verify_scholars", "args": {"keys": [author["key"], pending_author["key"]]},
+    }), encoding="utf8")
+    monkeypatch.setattr(workbench, "DATA_DIR", tmp_path)
+    details = workbench.details(rid, "turn-1")
+    assert [p["verification_status"] for p in details["profiles"]] == ["verified", "pending"]

@@ -93,6 +93,7 @@ class TaskExecutor:
         cache_dir: Optional[Path] = None,
         desc_cache=None,
         prefer_structured: bool = False,
+        verify_citations: bool = False,
     ):
         cache_args = {"cache_dir": cache_dir} if cache_dir is not None else {}
         metadata_result = await self._run_skill(
@@ -122,7 +123,8 @@ class TaskExecutor:
                 "phase3_citation_extract", config, phase2_records=True,
                 input_file=pdf_result["output_file"], output_file=descriptions,
                 target_title=(canonical_titles or [""])[0], target_metadata_map=target_metadata_map,
-                pdf_paths=pdf_result["pdf_paths"], citation_desc_cache=desc_cache, **cache_args,
+                pdf_paths=pdf_result["pdf_paths"], citation_desc_cache=desc_cache,
+                verify_citations=verify_citations, **cache_args,
             )
             if self.should_cancel:
                 return None

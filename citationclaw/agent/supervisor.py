@@ -299,18 +299,18 @@ class Supervisor:
                         "还有可读队列或未调查作品",
                     )
                 if a.stop_reason == "low_expected_gain" and remaining > 1:
+                    blockers = [
+                        tid for tid, work in scope.items()
+                        if work["readable"] and work["low_yield"] < 2 and work["effective"]
+                    ]
                     require(
-                        not any(
-                            x["readable"] and x["low_yield"] < 2 and x["effective"]
-                            for x in scope.values()
-                        ),
-                        "仍有可读且未连续低收益的作品，请继续或明确关闭该作品",
+                        not blockers,
+                        f"以下作品仍可读且未连续两批低收益：{', '.join(blockers)}。"
+                        "本轮选其中一篇，调用一次 investigate_papers 继续精读，"
+                        "或调用一次 close_work 关闭该篇。不要并行关闭多篇，也不要重复提交低收益收尾。",
                     )
             elif name == "inspect_candidates":
                 require(a.kind == "target", "施引队列由程序自动排序")
-            elif name == "review_evidence":
-                rid = t.positions().get(a.evidence_id, (None, {}))[0]
-                require(rid and pair(t.rows[rid])[0] not in sequential["closed"], "只能复核未关闭的作品")
             elif name in ("fetch_citations", "update_queue"):
                 raise ValueError("当前模式由 start_work 自动采集和入队")
         if name == "discover_scholar":
@@ -363,20 +363,6 @@ class Supervisor:
                     len(set(a.target_ids) | set(t.sources)) <= t.task.fetch_target_limit,
                     f"采集原作名额已满，只能继续采集 {list(t.sources)} 或结束",
                 )
-        if name == "review_evidence":
-            pos = t.positions().get(a.evidence_id, (None, {}))[1]
-            require(
-                pos.get("reference_match") == "confirmed" and pos.get("expanded_text"),
-                "只有引用已确认且已有扩展原文的位置可复核",
-            )
-            key = json.dumps([name, a.evidence_id, " ".join(a.reason.casefold().split())])
-            require(key not in s["repeats"], "该位置同一疑点已复核；请说明新疑点或换候选")
-            return key
-        if name == "inspect_evidence":
-            require(
-                set(a.ids) <= set(t.positions()) | set(t.profiles) | set(t.rows),
-                "Unknown evidence IDs",
-            )
         if name == "verify_scholars":
             people = t.candidates()
             require(
@@ -560,6 +546,9 @@ class Supervisor:
         t, s = self.t, self.state
         s["status"] = "running"
         s.pop("error", None)
+        if (s.get("pending") or {}).get("name") in ("inspect_evidence", "review_evidence"):
+            s["pending"] = None
+            self.checkpoint()
         if t.seed and not t.works and not s["history"]:
             from .candidates import discover
 
@@ -671,7 +660,7 @@ class Supervisor:
                 sequential.setdefault("scholar_batches", {})[sequential["active"]] = verification
             after = METER.summary()["totals"]
             progress = feedback(t, prior, name, result, status, s)
-            if status == "ok" or (status == "partial" and name == "review_evidence"):
+            if status == "ok":
                 s["repeats"][key] = s["repeats"].get(key, 0) + 1
             if status in ("failed", "rejected"):
                 self.failed_attempts[key] = self.failed_attempts.get(key, 0) + 1

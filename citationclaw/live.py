@@ -243,9 +243,15 @@ def finish_tool(event, t):
             data["candidates"] = list(t.cards.values())
         if event["tool"] == "investigate_papers":
             ids = {i.get("relation") for i in event["result"].get("items",[])}
+            rows = [row for rid, row in t.rows.items() if rid in ids]
+            if batch := event["result"].get("batch"):
+                from citationclaw.app.investigation_tools import lines
+                path = t.folder / batch / "scholar_citing_desc.jsonl"
+                if path.is_file():
+                    rows = lines(path)
             data["evidence"] = [
                 {k:row.get(k) for k in ("Paper_Title","Citation_Relation_ID","Citation_Evidence","Citation_Descriptions","location_status","citing_desc_source","Fulltext_Source")}
-                for rid,row in t.rows.items() if rid in ids
+                for row in rows
             ]
         emit("tool.failed" if event["status"] in ("failed","rejected") else "tool.completed",
              status=event["status"], seconds=event["seconds"], tokens=event["tokens"],
