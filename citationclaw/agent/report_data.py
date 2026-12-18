@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 import re
 
 from citationclaw.core.investigation import work_key
+from citationclaw.core.scholar_rank import scholar_category
 from .state import STOP_LABELS
 from .scholar_evidence import SUBSTANTIVE_USES
 from .supervisor import load
@@ -16,6 +17,7 @@ def participants(t):
     known = {c["key"]: c["relations"] for c in t.candidates()}
     return {
         k: dict(name=p["name"], relations=known[k], identity_evidence=p["identity_evidence"],
+                category=scholar_category(p), standing=p.get("standing", {}),
                 honors=[h for h in p["honors"] if h["status"] == "verified" and h.get("evidence")])
         for k, p in t.profiles.items()
         if k in known and p.get("verification_status") == "verified"
@@ -34,7 +36,7 @@ def scholar_links(previous):
                 rid = paper["relation"]
                 if rid not in p.get("relations", []) or not p.get("identity_evidence"):
                     continue
-                if any(h.get("status") == "verified" and h.get("evidence") for h in p.get("honors", [])):
+                if scholar_category(p):
                     links[wid, rid].append((key, set(paper["refs"])))
     return links
 
@@ -161,7 +163,8 @@ def inventory(facts, state, task, selected, publications, previous, folder):
                 effective.add(doc)
                 for key, allowed in links[wid, rid]:
                     if ref in allowed:
-                        people[key] = previous["verified_participants"][key]
+                        person = previous["verified_participants"][key]
+                        people[key] = dict(person, category=scholar_category(person))
                         paper["scholar_refs"].setdefault(key, []).append(ref)
                         if key not in paper["scholars"]:
                             paper["scholars"].append(key)
@@ -198,7 +201,8 @@ def inventory(facts, state, task, selected, publications, previous, folder):
                  collected=sum(collected) if all(isinstance(x,int) for x in collected) else None,
                  relations=sum(len(rows[k]) for k in works), documents=len(docs),
                  attempts=len(set(facts["attempts"])), effective=len(effective), passages=len(evidence),
-                 scholars=len(people), unknown=len(docs-effective-{p["id"] for w in works.values()
+                 scholars=len(people), categories=dict(Counter(p["category"] for p in people.values())),
+                 unknown=len(docs-effective-{p["id"] for w in works.values()
                      for p in w["papers"] if p["self_cite"]}))
     author = facts.get("author", {})
     return dict(schema=2, task=task, works=works, stats=stats, refs=refs, evidence=evidence,

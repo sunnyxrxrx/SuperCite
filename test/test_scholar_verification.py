@@ -36,6 +36,27 @@ def assess(author, reply, *sources):
     return verification.assess(author, reply, {s["url"]: s for s in sources}, rules)
 
 
+def test_field_category_requires_real_role_and_contribution(tmp_path):
+    role = "Xiangyang Li is a professor at Nanjing University"
+    work = "Xiangyang Li developed the SpeechKit toolkit"
+    facts = [{"for":kind, "url":PROFILE, "quote":quote}
+             for kind,quote in [("学术任职",role),("领域贡献",work)]]
+    author = candidate()
+    reply = answer(honors=[],sources=facts)
+    bio = source(PROFILE, "Xiangyang Li", role+". "+work+".")
+    decision = assess(author,reply,bio)
+    assert decision["verification_status"] == "verified"
+    assert decision["category"] == "领域知名学者" and not decision["honors"]
+    investigation.save_cached(dict(author,**decision),tmp_path)
+    assert investigation.read_cached(author,tmp_path)["category"] == "领域知名学者"
+    assert not assess(author,reply,source(PROFILE,"Xiangyang Li",role))["category"]
+    assert not assess(author,dict(reply,identity="rejected"),bio)["category"]
+    assert not assess(author,reply,source(PROFILE,"Xiangyang Li",role+". Other Person developed the SpeechKit toolkit."))["category"]
+    both = assess(author,answer(sources=facts+answer()["sources"]),bio,
+                  source(HONOR,"Xiangyang Li, Nanjing University, ACM Fellow"))
+    assert both["category"] == "权威荣誉学者"
+
+
 @pytest.mark.parametrize("name", [
     "Li Xiangyang", "Xiangyang Li", "Li Xiang-Yang", "Xiang Yang Li",
 ])

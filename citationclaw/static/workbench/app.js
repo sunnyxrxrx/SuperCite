@@ -388,11 +388,12 @@ function result(p,data,r){
  for(const c of data.scholar_verification?.candidates||[]){
   const profile=data.profiles?.find(person=>person.key===c.key)
   const honors=profile?.honors?.filter(h=>h.status==='verified'&&h.evidence?.length).map(h=>h.title)||[]
-  node(p,'div',[c.name,labels[c.status]||c.status,...honors].join(' · '),'item')
+  node(p,'div',[c.name,profile?.category||labels[c.status]||c.status,...honors].join(' · '),'item')
  }
  for(const c of data.profiles||[]){
-  const row=fold(p,c.name+' · 身份与荣誉来源')
-  node(row,'pre',JSON.stringify({identity:c.identity_evidence,honors:c.honors},null,2))
+  const row=fold(p,c.name+' · 学者核验依据')
+  node(row,'div',c.identity_reason||'')
+  node(row,'pre',JSON.stringify({identity:c.identity_evidence,honors:c.honors,standing:c.standing},null,2))
  }
  if(x.stop)node(p,'p',x.stop)
  if(x.issue)node(p,'p',x.issue,'warn')

@@ -2,7 +2,19 @@
 from collections import Counter
 
 
+def scholar_category(profile):
+    """Classify once, without turning professional roles into formal honors."""
+    if any(h.get("status") == "verified" and h.get("evidence") for h in profile.get("honors", [])):
+        return "权威荣誉学者"
+    facts = profile.get("standing", {})
+    if facts.get("学术任职") and facts.get("领域贡献"):
+        return "领域知名学者"
+    return ""
+
+
 def tier_of(text):
+    if text == "领域知名学者":
+        return text
     value = (text or "").lower()
     if any(k in value for k in ("中国科学院院士", "中国工程院院士", "两院院士")):
         return "院士"

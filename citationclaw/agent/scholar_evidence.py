@@ -35,7 +35,7 @@ def eligible_relations(runtime, target=None):
 def verification_cases(runtime, participants, stop):
     matching = defaultdict(list)
     for key, person in participants.items():
-        if person["honors"]:
+        if person["honors"] or person.get("category") == "领域知名学者":
             for rid in person["relations"]:
                 matching[rid].append(key)
     cases = {}

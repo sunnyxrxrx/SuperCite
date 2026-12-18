@@ -15,7 +15,7 @@
 {% macro sources(records) %}{% for x in records %}
 <p>{{ link(x.url,x.title or x.site_name or '核验来源') }}<br><small>{{ x.snippet or '' }}</small></p>
 {% endfor %}{% endmacro %}
-{% macro honors(person) %}{% for h in person.honors %}{{ h.title }}{% if h.year %}（{{ h.year }}）{% endif %}{{ '、' if not loop.last }}{% endfor %}{% endmacro %}
+{% macro honors(person) %}{{ person.category }}{% for h in person.honors %} · {{ h.title }}{% if h.year %}（{{ h.year }}）{% endif %}{% endfor %}{% endmacro %}
 {% macro chapter(n,title) %}<h2><i>{{ n }}</i>{{ title }}</h2>{% endmacro %}
 <header><div><label>CITATIONCLAW　 /　 学术影响力调查</label>
 <h1>{{ task.name }}</h1>
@@ -35,9 +35,10 @@
 {% for wid,r in praise.items() %}{% if loop.index<=3 %}<p>{{ evidence[r].summary }} {{ cite(r) }}</p>{% endif %}{% endfor %}
 </aside>{% endif %}
 <h3>知名学者参与的引用</h3>
+{% if bylines %}<p>权威荣誉学者 {{ stats.categories.get('权威荣誉学者',0) }} 人，领域知名学者 {{ stats.categories.get('领域知名学者',0) }} 人。后者依据已核实的学术任职与具体领域贡献认定。</p>{% endif %}
 {% for key,rows in bylines.items() %}{% set person=scholars[key] %}
 <p>{{ person.name }}（{{ honors(person) }}）参与署名的论文引用了{% for n,p in rows %} <a href="#paper-{{ evidence[p.refs[0]].short }}">作品 {{ n }}</a>（{% for r in p.scholar_refs[key] %}{{ '明确正评 · ' if evidence[r].sentiment=='正面' }}{{ evidence[r].purpose }} {{ cite(r) }}{{ '、' if not loop.last }}{% endfor %}）{{ '，' if not loop.last else '。' }}{% endfor %}</p>
-{% else %}<p>本轮没有同时具备身份、荣誉和对应引用证据的知名学者记录。这一结果仅限于已核验的样本。</p>{% endfor %}
+{% else %}<p>本轮未确认具备对应引用证据的知名学者。这一结果仅限于已核验的样本。</p>{% endfor %}
 {% if bylines %}<small>引用行为归于施引论文。署名关系不能证明某位作者本人作出了评价。</small>{% endif %}
 </section>
 <section id="s2">{{ chapter('02','代表作选择') }}
@@ -74,6 +75,7 @@
 {% for key in p.scholars %}{% set person=scholars[key] %}
 <details class="person"><summary>已核验署名　{{ person.name }} · {{ honors(person) }}</summary>
 <b>身份与机构</b>{{ sources(person.identity_evidence) }}
+{% if person.standing %}{% for kind,src in person.standing.items() %}<b>{{ kind }}</b>{{ sources([src]) }}{% endfor %}{% endif %}
 {% for h in person.honors %}<b>{{ h.title }} · {{ h.year or '年份未确认' }}</b>{{ sources(h.evidence) }}{% endfor %}</details>{% endfor %}
 {% for r in p.refs %}{% set e=evidence[r] %}
 <div class="entry"><span class="{{ 'positive' if e.sentiment=='正面' else 'neutral' }}">{{ '明确正评' if e.sentiment=='正面' else e.sentiment }} · {{ e.purpose }} · {{ e.impact }}影响</span> {{ e.summary or '' }}
