@@ -226,6 +226,9 @@ async def _run(request, resume, seed, output, options, manager, trace):
             outputs=dict(html=str(report), synthesis=str(folder / "synthesis.json")),
         )
         add_scope_to_report(report, selection, manifest)
+        if resume and (output / "ecosystem/index.html").exists():
+            from scripts.yu_ecosystem import link_dashboard
+            link_dashboard(output)
         render(t, findings, state)
         print(report, flush=True)
         return 0 if manifest["status"] == "complete" else 2

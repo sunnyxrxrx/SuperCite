@@ -1,0 +1,27 @@
+{
+  "harnesses": [
+    {
+      "name": "codex-cli",
+      "type": "command",
+      "command": "codex exec --json -",
+      "input_mode": "prompt",
+      "cwd": "."
+    },
+    {
+      "name": "openai-api",
+      "type": "openai_responses",
+      "model": "gpt-4.1",
+      "api_key_env": "OPENAI_API_KEY",
+      "max_output_tokens": 12000
+    },
+    {
+      "name": "other-agent-wrapper",
+      "type": "command",
+      "command": "python examples/harness/run_other_agent.py",
+      "cwd": ".",
+      "env": {
+        "AGENT_MODEL": "set-in-your-shell"
+      }
+    }
+  ]
+}

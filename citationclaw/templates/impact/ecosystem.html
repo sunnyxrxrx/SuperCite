@@ -1,0 +1,30 @@
+{% macro metric(x) %}{{'{:,}'.format(x) if x is number else '缺测'}}{% endmacro %}
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>俞凯 · 开源生态</title><style>{% include "style.css" %}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.statline,.bounds{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.starbar{display:grid;grid-template-columns:100px 1fr 46px;gap:8px;align-items:center;font-size:14px}.starbar i{display:block;background:var(--accent);height:12px;border-radius:2px}.plot{display:flex;gap:1.3%;align-items:flex-end;padding:14px 0 0}.plot div{flex:1;text-align:center;font-size:14px;min-width:0}.plot i{display:block;background:#167c71;border-radius:4px 4px 0 0;margin:4px auto;width:76%;border-bottom:1px solid #006d63}.plot div:first-child i,.plot div:last-child i{background:#91b6ae}
+.plot span,.bounds{color:var(--muted);font-size:13px}.bounds{padding-top:7px;border-top:1px solid var(--line)}.commits{display:grid;grid-template-columns:repeat(auto-fit,minmax(162px,1fr));gap:6px;font-size:14px}
+pre{white-space:pre-wrap;background:#eff5f3;border-radius:8px;padding:12px;font-size:14px;line-height:1.4}
+@media(max-width:800px){.duo{display:block}.plot div,.plot span{font-size:11px}section{scroll-margin-top:125px}.numbers strong{font-size:22px}}
+{% include "model_insights.css" %}</style></head>
+<body><header><nav><b>CitationClaw</b>{% if parent %}<a href="../{{parent}}">← 引用报告</a>{% endif %}{% if analytics.n %}<a href="#insights">模型分析</a>{% endif %}<a href="#repos">项目</a><a href="#discovery">归属核查</a><a href="#activity">维护活动</a><a href="#reuse">代码复用</a>{% if activity.log %}<a href="#live">实时数据</a>{% endif %}<a href="#models">社区模型</a><a href="github/community.html">仓库明细 ↗</a></nav></header>
+<main><section id="overview"><small>独立调查　 /　 GitHub × Hugging Face</small><h1>俞凯 <span>开源生态</span></h1>
+<p>从论文署名与代码仓库的交叉链接出发，抽取语音合成和多语言模型方向的公开项目。这里的项目与学术调研可采用不同样本。作者参与论文，不能据此推定本人维护仓库。</p>
+<div class="numbers">{% for key,label in [('curated_repositories','核对关联项目'),('measured_projects','取得指标的项目'),('other_mentioned_repositories','正文提及的其他仓库'),(('derivative_models','衍生模型样本') if analytics.n else ('models','人工核查模型')),(('language_tags','语言标签') if analytics.n else ('languages','人工样本语种'))] %}<div><strong>{{summary[key]}}</strong>{{label}}</div>{% endfor %}</div>
+<p class="note">Stars 和 Forks 只描述仓库关注和派生情况。第三方工具仅列在<a href="github/community.html">仓库明细</a>中，不汇入俞凯项目指标。观测时间不同，不作同期排名。缺测不记为零。</p>
+{% if replay %}<p class="note">本页离线重建自已保存的联网记录。live 表示原始采集来源，页面重建没有重新请求接口。</p>{% endif %}</section>
+{% include "model_insights.html" %}
+<section id="repos"><small>论文与代码　 /　 人工清单</small><h2>关联项目</h2>
+{% for r in projects %}<article class="panel"><small>{{r.kind}} · 资料核对</small><h3><a href="{{r.repository_url}}">{{r.repository}} ↗</a></h3>
+<p>{{r.basis}} <a href="{{r.paper_url}}">论文 ↗</a></p>
+{% if r.github.status=='ok' %}<b>{{'{:,}'.format(r.github.stars)}} Stars　 /　 {{'{:,}'.format(r.github.forks)}} Forks</b>　{{r.github.origin}} · {{r.github.observed_at}}
+{% elif r.page_observation %}<b>{{r.page_observation.stars}} Stars　 /　 {{r.page_observation.forks}} Forks</b>　<a href="{{r.page_observation.source}}">仓库页摘录 ↗</a> · {{r.page_observation.checked_on}} 查阅，{{r.page_observation.page_age}}<p class="note">API 状态为“{{r.status_label}}”。摘录单独保留，未填入 API 明细。</p>
+{% else %}<p class="note">GitHub 指标　{{r.status_label}}</p>{% endif %}</article>{% endfor %}</section>
+{% include "activity.html" %}
+<section id="models"><small>实例　 /　 从项目到下游发布</small><h2>F5-TTS 的跨语言微调</h2>
+<p>从 <a href="{{models[0].index}}">F5-TTS 项目共享目录 ↗</a> 选取有训练说明的社区模型，与各自的 Hugging Face 模型卡交叉核对。以下为 {{models[0].observed_at}} 的资料摘录，按模型仓库去重。未下载权重、复现实验或核实部署量。</p>
+{% for m in models %}<article class="panel"><small>{{m.language}}　 ·　 {{m.relation}}</small>
+<h3><a href="{{m.url}}">{{m.model}} ↗</a></h3><p>{{m.basis}}</p>
+<p class="{{'alert' if m.license_conflict else 'note'}}">项目目录 {{m.index_license}}　 /　模型卡 {{m.card_license}} {% if m.license_conflict %}　·　标注冲突，需向发布者核实。{% endif %}</p></article>{% endfor %}
+<p>以上材料支持社区发布了针对不同语种的模型。无法由此判断使用人数、商业落地或对论文方法的学术评价。</p>
+<div class="links"><a href="ecosystem.json">全部证据 JSON</a><a href="activity.csv">活跃度 CSV</a><a href="github/repositories.csv">全部仓库 CSV</a><a href="github/community.html">检索仓库及原始位置 →</a></div></section></main></body></html>

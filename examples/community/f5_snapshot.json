@@ -1,0 +1,32 @@
+[
+  {
+    "observed_at": "2026-12-15",
+    "source": "https://api.github.com/repos/SWivid/F5-TTS",
+    "repository": {
+      "id": 869549554,
+      "full_name": "SWivid/F5-TTS",
+      "private": false,
+      "stargazers_count": 15757,
+      "forks_count": 2312,
+      "subscribers_count": 133,
+      "open_issues_count": 72,
+      "archived": false,
+      "pushed_at": "2026-12-08T07:35:00Z",
+      "language": "Python",
+      "license": {
+        "key": "mit",
+        "name": "MIT License",
+        "spdx_id": "MIT",
+        "url": "https://api.github.com/licenses/mit",
+        "node_id": "MDc6TGljZW5zZTEz"
+      },
+      "fork": false,
+      "html_url": "https://github.com/SWivid/F5-TTS",
+      "description": "Official code for \"F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching\""
+    },
+    "readme_excerpt": "@article{chen-etal-2024-f5tts,\ntitle={F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching},\njournal={arXiv preprint arXiv:2410.06885},\n}",
+    "readme_observed_at": "2026-12-16",
+    "readme_source": "https://github.com/SWivid/F5-TTS#readme",
+    "readme_scope": "BibTeX title and journal fields only"
+  }
+]

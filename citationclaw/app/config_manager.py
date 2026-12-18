@@ -1,4 +1,5 @@
-import json
+﻿import json
+import os
 from pathlib import Path
 from typing import List, Literal
 from pydantic import BaseModel, Field
@@ -169,7 +170,7 @@ class AppConfig(BaseModel):
 
 class ConfigManager:
     def __init__(self, config_path: str = str(_DEFAULT_CONFIG_PATH)):
-        self.config_path = Path(config_path)
+        self.config_path = Path(os.environ.get("CITATIONCLAW_CONFIG", config_path)) if Path(config_path) == _DEFAULT_CONFIG_PATH else Path(config_path)
         self.config = self._load()
 
     def _load(self) -> AppConfig:
@@ -246,3 +247,5 @@ SERVICE_TIER_PRESETS = {
         }
     },
 }
+
+

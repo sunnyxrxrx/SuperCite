@@ -1,4 +1,4 @@
-"""Bridge indexed Phase 1 pages to the planner and filtered Phase 2 input."""
+﻿"""Bridge indexed Phase 1 pages to the planner and filtered Phase 2 input."""
 import asyncio
 import hashlib
 import json
@@ -77,9 +77,18 @@ async def profiles(targets, config, cache, log):
         return dict(await asyncio.gather(*(one(t, w) for t, w in targets.items())))
 
 
+import os
+
 def similarities(docs, edges, cache=None):
     if not edges:
         return {}
+    if os.getenv("CITATIONCLAW_SIMILARITY") == "tfidf":
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        idx = {key: i for i, key in enumerate(docs)}
+        matrix = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True).fit_transform(
+            (row["title"] or "") + " " + (row.get("abstract") or "") for row in docs.values()
+        )
+        return {(t,c): round(float(matrix[idx[t]].multiply(matrix[idx[c]]).sum()), 6) for t,c in edges}
     try:
         from .specter_encoder import encode
     except ImportError as exc:
@@ -174,7 +183,7 @@ async def rank_candidates(collections, result_dir, config, cfg, cache, log, *, s
     features = await profiles(all_targets, config, cache / "profiles", log) if edges else {
         t: dict(status="no_candidates") for t in targets}
     (output / "profiles.json").write_text(json.dumps(features, ensure_ascii=False, indent=2), encoding="utf8")
-    log(f"Phase 1.5 · {len(docs)} 篇论文中 {sum(bool(w['abstract']) for w in docs.values())} 篇有摘要，计算 SPECTER2 相似度")
+    log(f"Phase 1.5 · {len(docs)} 篇论文中 {sum(bool(w['abstract']) for w in docs.values())} 篇有摘要，计算 {os.getenv('CITATIONCLAW_SIMILARITY', 'SPECTER2')} 相似度")
     scores = await asyncio.to_thread(score, targets, citing, docs, edges, features, None if signals_only else cfg,
                                      cache / "vectors" if signals_only else None,
                                      {key: row.get("citation_contexts") for key, row in records.items()}
@@ -216,3 +225,4 @@ def materialize(pool, plan, output, log):
     log(f"Phase 1.5 · 入选 {len(filtered)} 篇目标作、{len(plan['citing_papers'])} 篇施引论文、"
         f"{len(plan['relations'])} 条关系。输出目录 {output}")
     return filtered
+

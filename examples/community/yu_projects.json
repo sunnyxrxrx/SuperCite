@@ -1,0 +1,44 @@
+[
+  {
+    "paper_id": "doi:10.18653/v1/2025.acl-long.313",
+    "title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+    "repository_url": "https://github.com/SWivid/F5-TTS",
+    "evidence_url": "https://github.com/SWivid/F5-TTS",
+    "paper_url": "https://aclanthology.org/2025.acl-long.313/",
+    "basis": "ACL 署名含 Kai Yu。仓库声明为同名论文的官方代码，引用条目对应 arXiv 2410.06885。",
+    "kind": "语音合成 · 代码与模型",
+    "arxiv_id": "2410.06885"
+  },
+  {
+    "paper_id": "doi:10.1109/ICASSP48485.2024.10446023",
+    "title": "StoryTTS: A Highly Expressive Text-to-Speech Dataset with Rich Textual Expressiveness Annotations",
+    "repository_url": "https://github.com/X-LANCE/StoryTTS",
+    "evidence_url": "https://github.com/X-LANCE/StoryTTS",
+    "paper_url": "https://doi.org/10.1109/ICASSP48485.2024.10446023",
+    "basis": "X-LANCE 仓库的 Citation 条目列出 Kai Yu、论文全名和 ICASSP 2024 DOI。项目提供语音合成数据集信息，不能仅据此推断已被使用。",
+    "kind": "语音合成 · 数据集",
+    "page_observation": {
+      "stars": 142,
+      "forks": 4,
+      "source": "https://github.com/X-LANCE/StoryTTS",
+      "checked_on": "2026-12-16",
+      "page_age": "当日抓取"
+    }
+  },
+  {
+    "paper_id": "arxiv:2404.04748",
+    "title": "Multilingual Brain Surgeon: Large Language Models Can be Compressed Leaving No Language Behind",
+    "repository_url": "https://github.com/X-LANCE/MBS",
+    "evidence_url": "https://github.com/X-LANCE/MBS",
+    "paper_url": "https://arxiv.org/abs/2404.04748",
+    "basis": "仓库首页给出论文链接、Kai Yu 署名及上海交通大学 X-LANCE 单位。项目涉及多语言大模型压缩。",
+    "kind": "多语言模型 · 压缩方法",
+    "page_observation": {
+      "stars": 3,
+      "forks": 1,
+      "source": "https://github.com/X-LANCE/MBS",
+      "checked_on": "2026-12-16",
+      "page_age": "上月抓取"
+    }
+  }
+]

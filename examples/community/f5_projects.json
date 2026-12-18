@@ -1,0 +1,9 @@
+[
+  {
+    "paper_id": "doi:10.18653/v1/2025.acl-long.313",
+    "title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+    "repository_url": "https://github.com/SWivid/F5-TTS",
+    "evidence_url": "https://github.com/SWivid/F5-TTS",
+    "basis": "仓库 About 标明为该论文官方代码，README 的 Citation 列出同名论文与 arXiv:2410.06885。"
+  }
+]

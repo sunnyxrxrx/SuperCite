@@ -3,6 +3,7 @@
 
 # IDE
 .idea/
+.vscode/
 
 # Python
 __pycache__/
@@ -18,20 +19,29 @@ build/
 .venv-debug/
 venv/
 env/
+.deps/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.uv-cache/
+.coverage
+.coverage.*
+htmlcov/
 
-# MinerU local models (symlinked, ~2GB)
-data/models/
-
-# Runtime outputs (keep result-template examples)
-data/*
-!data/result-template1/
-!data/result-template2/
+# Local datasets, models, caches and generated reports
+/data/
 runtime/
+/runs/
+/outputs/
 
-# Runtime cache and config
-data/cache/
+# Runtime config and credentials
 config*.json
 /api
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.log
 .superpowers/
 autor-test/.env
 

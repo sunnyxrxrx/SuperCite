@@ -1,0 +1,66 @@
+{% set s=reviewed_pages %}{% set c=s.commits %}{% set hf=s.model %}
+<section id="discovery">
+<small>项目发现　 /　 <a href="https://openalex.org/{{discovery.author}}">{{discovery.author}} ↗</a></small>
+<h2>哪些仓库能与论文对应？</h2>
+<p>按署名中的作者编号选入 {{summary.selected_papers}} 篇论文，补充人工清单后共检索 {{summary.search_papers}} 篇。检索或正文链接返回 {{summary.matched_pairs}} 对关联，其中 {{summary.confirmed_pairs}} 对满足 README 标题、编号与官方声明或双向链接的核对条件。</p>
+{% if discovery.outside_list %}<p class="finding">人工清单外发现 {{discovery.outside_list|length}} 个候选仓库，分别是 {{discovery.outside_list|join('、')}}。是否属于原始项目，按下方逐项证据判断。</p>{% endif %}
+<div class="links"><a href="project_links.csv">论文与仓库关联 CSV</a></div>
+{% if discovery.openalex=="failed" %}<p class="alert">OpenAlex 补查失败（{{discovery.error_type}}），仅使用已有资料。</p>{% endif %}
+{% for r in discovery.matches %}<article class="panel"><small>{{r.label}}</small>
+<h3><a href="{{r.repository_url}}">{{r.repository}}</a>　 /　 {{r.title}}</h3>
+<p>自动核对 · {{r.verification.reason}}</p>
+{% if r.manual_link %}<p class="finding"><b>人工补查 · {{followups.checked_on}}</b><br>{{r.manual_link.note}}<br><a href="{{r.manual_link.paper_url}}">{{r.manual_link.locator}} ↗</a>　<a href="{{r.manual_link.old_url}}">核查旧地址跳转 ↗</a></p>{% endif %}
+<a href="{{r.verification.source_url}}">README ↗</a>　{{r.verification.identifier_match or "未匹配编号"}}　{{r.verification.citation_key or ""}}
+</article>{% endfor %}
+<details class="panel"><summary>查看检索范围与未命中项</summary>
+{% for p in discovery.papers %}{% set q=discovery.searches[loop.index0] %}
+<p><b>{{p.title}}</b><br>{{ {'input':'本地论文记录','openalex':'OpenAlex','reviewed_list':'人工清单'}[p.origin] }} · {{q.paper_id}} · {{'仅筛选快照' if q.origin=='snapshot' else q.origin}} · {{q.status}}{% if q.title_search %} · 标题补查 {{q.title_search.status}}{% endif %} · 候选 {{q.candidates|length}} 个</p>{% endfor %}
+<p class="note">未命中可能源于快照覆盖或编号缺失，不能据此认定项目未开源。</p></details>
+</section>
+<section id="activity"><small>F5-TTS　 /　 已核对的公开页面 · {{s.checked_on}} 查阅</small>
+<h2>维护活动与社区关注</h2>
+<article class="panel"><h3>一年内记录到 {{c.total}} 条提交</h3>
+<p class="note">{{c.start}} 至 {{c.end}}，按 GitHub 默认分支提交页所示日期分月，含合并提交。首尾两个月仅覆盖窗口内日期。</p>
+<div class="plot" role="group" aria-label="每月提交数">{% for month,n in c.months.items() %}<div title="{{month}} · {{n}} 条"><b>{{n}}</b><i style="height:{{(n*121/c.peak)|round|int}}px"></i><span>{{month[5:]}}</span></div>{% endfor %}</div>
+<div class="bounds"><span>2025 年 12 月</span><span>2026 年 12 月</span></div>
+<p>2026 年第一季度有 {{c.months['2026-01']+c.months['2026-02']+c.months['2026-03']}} 条提交。6 月和 8 月未见提交，11 月又有 {{c.months['2026-11']}} 条。提交集中在部分月份，次数无法衡量每次变更的规模。</p>
+<details><summary>核查原始记录</summary><div class="links">{% for link in c.sources %}<a href="{{link}}">GitHub 第 {{loop.index}} 页 ↗</a>{% endfor %}</div>
+<div class="commits">{% for e in c.entries %}<a href="https://github.com/{{s.repository}}/commit/{{e.sha}}">{{e.date}} · {{e.sha}}</a>{% endfor %}</div></details>
+</article>
+<div class="duo"><article class="panel"><small>Stars　 /　 两次观测</small>
+<h3>两次记录相差 {{s.stars[-1].stars-s.stars[0].stars}} Stars</h3>
+{% for p in s.stars %}<p class="statline"><a href="{{p.source}}">{{p.date}} ↗</a><b>{{metric(p.stars)}} Stars</b><span>{{metric(p.forks)}} Forks</span></p>{% endfor %}
+<p class="note">前者为 GitHub API 快照，后者为 GitGenius 记录。两次读数之间未插值。</p>
+<h4>各观测日前 30 天新增 Stars</h4>
+{% for w in s.star_windows %}<div class="starbar"><a href="{{w.source}}">{{w.end}}</a><span><i style="width:{{100*w.gained/(s.star_windows|map(attribute='gained')|max)}}%"></i></span><b>+{{w.gained}}</b></div>{% endfor %}
+<p class="note">GitGenius 的两个滚动窗口有重叠，不能相加。11 月取自索引存档，原网页会更新。两次统计显示新增关注有所放缓。</p>
+</article><article class="panel"><small>协作　 /　 贡献者与 Issue</small><h3>{{s.contributors.count}} 位贡献者 · {{s.issues.open}} 条开放 Issue</h3>
+<p><a href="{{s.contributors.source}}">Repo Radar 检索摘要 ↗</a> 于 {{s.contributors.as_of}} 记录贡献者人数。</p>
+<p><a href="{{s.issues.source}}">GitGenius ↗</a> 于 {{s.issues.as_of}} 记录近 7 天新增 {{s.issues.opened_7d}} 条、关闭 {{s.issues.closed_7d}} 条 Issue。此处不把 PR 计入 Issue。</p></article></div>
+</section>
+<section id="reuse"><small>下游复用　 /　 人工核查的固定版本</small><h2>应用怎样调用 F5-TTS？</h2>
+<p>下列应用从 Python 包导入模型类、构造实例并调用推理接口。代码片段分别摘自不同位置，不能证明服务正在运行，也不能证明使用了原始权重。</p>
+<div class="duo">{% for item in s.usage %}<article class="panel"><h3><a href="{{item.url}}">{{item.space}} ↗</a></h3>
+<small>app.py · {{item.revision[:9]}}</small>
+<pre>{{item.excerpts|join('\n…\n')}}</pre><p>{{item.note}}</p></article>{% endfor %}</div>
+{% if followups %}{% for case in followups.usage %}<article class="panel"><small>独立人工复核　 /　 {{followups.checked_on}} · {{case.revision[:9]}}</small><h3><a href="{{case.url}}">{{case.space}} ↗</a></h3><p>{{case.note}}</p><p class="note">app.py · 导入、构造和调用行号 {{case.lines|join(' / ')}}</p></article>{% endfor %}{% endif %}
+<h3><a href="{{hf.source}}">Hugging Face 基础模型 ↗</a></h3>
+<div class="numbers">{% for key,label in [('downloads_30d','近 30 天下载次数'),('finetunes','微调模型'),('adapters','适配器'),('quantizations','量化模型')] %}<div><strong>{{metric(hf[key])}}</strong>{{label}}</div>{% endfor %}</div>
+<p class="note">以上为 {{s.checked_on}} 查阅时模型页的汇总。下载次数不能换算成独立用户数。下文的逐条核查样本与模型树可能重叠，不能相加。</p></section>
+{% for name,points in activity.history.items() %}{% if points|length>1 %}
+<article class="panel"><h3>{{name}} · 本机累计观测</h3>{% for p in points %}<p class="statline"><a href="{{p.api_url}}">{{p.observed_at[:10]}}</a><b>{{metric(p.stars)}} Stars</b><span>{{metric(p.forks)}} Forks</span></p>{% endfor %}</article>
+{% endif %}{% endfor %}
+{% if activity.log %}<section id="live"><small>活动与模型采集　 /　 {{activity.requests}} 次请求</small><h2>实时查询结果</h2>
+{% if summary.activity_status!='ok' %}<p class="alert">部分请求未完成，请查看请求日志。缺测项保留为空，不用页面摘录填补。</p>{% endif %}
+{% if activity.audit_note %}<p class="finding">{{activity.audit_note}}</p>{% endif %}
+<p class="note"><a href="https://docs.github.com/en/rest/metrics/statistics">GitHub 统计接口 ↗</a> 的 52 周提交量排除合并提交，与上方按页面日期统计的 365 天记录口径不同。贡献者数据也可能来自不同统计日期。</p>
+{% for row in activity.github %}<article class="panel"><h3>{{row.repository}}{% if row.downstream %} · 下游候选，单独展示{% endif %}</h3>
+<p>过去 52 周提交 {{metric(row.commits_52w)}}　 /　 贡献者 {{'至少 ' if row.lower_bound else ''}}{{metric(row.contributors)}}</p>
+<p>{{row.issue_start}} 至 {{row.issue_end}}　 /　 新增 Issue {{metric(row.created_30d)}}　 /　 关闭 Issue {{metric(row.closed_30d)}}</p></article>{% endfor %}
+{% set live=activity.hub %}{% if live %}<article class="panel"><h3>SWivid/F5-TTS · Hugging Face</h3>
+<p>基础模型近 30 天下载 {{metric(live.downloads_30d)}} 次。{% if analytics.n %}<a href="#insights">查看 {{analytics.n}} 个衍生模型的分析与明细 ↑</a>{% endif %}</p>
+<p>尝试检查 {{live.spaces_checked}} 个 Space，静态匹配 {{live.usage|length}} 处导入、实例化与推理调用。{% if live.files_read is defined %}成功读取 {{live.files_read}} 个 Python 文件。{% endif %}仅静态检查所选文件，不执行代码。未命中不能排除其他复用方式。</p>
+{% if live.limited %}<p class="note">请求额度或访问限制影响了 Space 检查范围。</p>{% endif %}
+{% if live.scans %}<details><summary>逐文件检查结果</summary>{% for f in live.scans %}<p>{% if f.url %}<a href="{{f.url}}">{{f.space}} / {{f.file}}</a>{% else %}{{f.space}}{% endif %} · {{ {'inference':'匹配推理调用','import_only':'仅识别到导入','parse_error':'语法解析失败','no_match':'未匹配','no_entry':'未定位入口'}.get(f.status,f.status) }}</p>{% endfor %}</details>{% endif %}
+{% for u in live.usage %}<p><a href="{{u.url}}">{{u.space}} ↗</a> · 行号 {{u.lines|join(' / ')}}</p>{% endfor %}</article>{% endif %}
+<details class="panel"><summary>查看请求日志</summary>{% for item in activity.log %}<p class="note">{{item.observed_at}} · {{item.status}}{% if item.resolved_by %}（已补查）{% endif %} · <a href="{{item.url}}">{{item.url}}</a></p>{% endfor %}</details></section>{% endif %}

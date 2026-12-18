@@ -295,11 +295,26 @@ async def run(args):
 
         if not args.plan_only:
             from citationclaw.agent.cli import investigate
+            from scripts.yu_ecosystem import ParallelSurvey
+            if getattr(args, "yu_ecosystem", False):
+                identity = str(selection["author"].get("authorId", "")).rstrip("/").split("/")[-1]
+                if identity != "A5043098653":
+                    raise ValueError("--yu-ecosystem requires the Kai Yu OpenAlex selection A5043098653")
+            survey = ParallelSurvey(args, output)
             delegated = True
-            return await investigate("根据给定作品清单调查学术影响力", seed=selection, output=output,
+            try:
+                code = await investigate("根据给定作品清单调查学术影响力", seed=selection, output=output,
                 options=dict(paper_limit=args.budget,target_limit=args.target_count,rounds=args.max_rounds,
                              per_target=args.per_paper_max,fresh=args.fresh_cache,
                              no_token_panel=args.no_token_panel,phase0=phase0_usage))
+            finally:
+                result = await asyncio.to_thread(survey.finish)
+                if result is not None:
+                    write_json(output / "ecosystem_status.json", result)
+            if result:
+                from scripts.yu_ecosystem import link_dashboard
+                link_dashboard(output)
+            return 2 if result and result.get("status") == "failed" else code
         author_id = selection["author"].get("authorId")
         if source == "openalex":
             author_id = parse_openalex_author_id(author_id) if author_id else None
@@ -416,6 +431,8 @@ def build_parser():
     parser.add_argument("--fresh-cache", action="store_true", help="Keep downstream caches local to this run")
     parser.add_argument("--no-token-panel", action="store_true",
                         help="不往 scholar_dashboard.html 注入 Token 用量板块（仍写 token_usage.json 并在终端汇总）")
+    from scripts.yu_ecosystem import options
+    options(parser)
     return parser
 
 
@@ -440,3 +457,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
