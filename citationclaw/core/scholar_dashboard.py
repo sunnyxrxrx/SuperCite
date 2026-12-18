@@ -23,6 +23,25 @@ def honors(s):
     return [re.sub(r" \(\d{4}\)$", "", t) for t in s["titles"].split(" / ") if t]
 
 
+def extension_scholar(profile):
+    """结构补查扩展作者 → 看板学者卡片数据。"""
+    verified_honors = [h for h in profile.get("honors") or [] if h.get("status") == "verified"]
+    if not verified_honors or not profile.get("name"):
+        return None
+    titles = " / ".join(h["title"] + (f" ({h['year']})" if h.get("year") else "")
+                        for h in verified_honors)
+    return dict(name=profile["name"], institution=profile.get("affiliation") or "",
+                country=profile.get("country") or "", match_status="verified",
+                key=profile["key"], titles=titles,
+                tier=scholar_tiers.classify_titles([h["title"] for h in verified_honors]),
+                identity_reason=profile.get("identity_reason") or "",
+                identity_urls=list(dict.fromkeys(s.get("url") for s in profile.get("identity_evidence") or []
+                                                 if s.get("url"))),
+                source_urls=" / ".join(dict.fromkeys(s.get("url") for h in verified_honors
+                                                     for s in h.get("evidence") or [] if s.get("url"))),
+                extension=True, citing_paper=profile.get("paper") or "")
+
+
 def impact(r):
     return (r.get("Citation_Impact") or {}).get("impact") or "未知"
 
@@ -152,7 +171,7 @@ def findings(rows, profiles, by_person):
     return "".join(cards) or "<p>暂无可展示的非自引正文证据。</p>"
 
 
-def render_report(records, works, downloads=None):
+def render_report(records, works, downloads=None, extra_profiles=None):
     rank = {"强": 0, "中": 1, "弱": 2}
     rows = sorted({relation_key(r): r for r in records}.values(),
                   key=lambda r: (bool(r.get("Is_Self_Citation")), rank.get(impact(r), 3)))
@@ -165,6 +184,12 @@ def render_report(records, works, downloads=None):
             profiles[s["key"]] = s
             by_person[s["key"]].append(r)
         groups[r.get("Target_Paper_ID") or r["Citing_Paper"]].append(r)
+    for profile in extra_profiles or []:
+        scholar = extension_scholar(profile)
+        if not scholar or scholar["key"] in profiles:
+            continue
+        profiles[scholar["key"]] = scholar
+        by_person.setdefault(scholar["key"], [])
     people = {k: i for i, k in enumerate(profiles)}
     ids = {w["target_id"] or w["title"]: str(i) for i, w in enumerate(works)}
     work_names = {ids[w["target_id"] or w["title"]]: w["title"] for w in works}
@@ -195,22 +220,30 @@ def render_report(records, works, downloads=None):
             edges.append(f'<a data-neighbors="{neighbors}" href="#work-{group}">{short(w["title"])}</a>')
     graph = "暂无可展示的学者关联。"
     if edges:
-        nodes = "".join(f'<a href="#person-{i}">{text(profiles[key]["name"])}</a>' for key, i in people.items())
+        nodes = "".join(f'<a href="#person-{i}">{text(profiles[key]["name"])}</a>'
+                        for key, i in people.items() if by_person[key])
         graph = (f'<div id="graph"><div>{"".join(edges)}</div>'
                  f'<svg aria-hidden="true"></svg><div>{nodes}</div></div>')
     scholars = []
     scholar_tiers_seen = []
     for key, s in profiles.items():
         subset = by_person[key]
-        titles = "、".join(map(short, dict.fromkeys(r["Citing_Paper"] for r in subset)))
         tier = s.get("tier") or scholar_tiers.classify_titles(honors(s))
         scholar_tiers_seen.append(tier)
+        if subset:
+            titles = "、".join(map(short, dict.fromkeys(r["Citing_Paper"] for r in subset)))
+            meta = f"参与 {len(unique(subset))} 篇施引论文 · {titles}"
+            related = f'<p><a href="#author-{people[key]}">查看相关引用 →</a></p>'
+        else:
+            paper = s.get("citing_paper") or ""
+            meta = "施引作品作者" + (f" · 代表施引作品：{text(paper)}" if paper else "")
+            related = ""
         scholars.append(f"""<details class="box" id="person-{people[key]}"><summary>
         <small>{text(tier)} · {text(s['titles'])}</small><h3>{text(s['name'])}</h3>{text(s.get('institution'))}
-        <p>参与 {len(unique(subset))} 篇施引论文 · {titles}</p></summary>
+        <p>{meta}</p></summary>
         <p>{text(s.get('identity_reason'))}</p>{links(s.get('identity_urls') or [], '身份来源')}
         {links((s.get('source_urls') or '').split(' / '), '荣誉来源')}
-        <p><a href="#author-{people[key]}">查看相关引用 →</a></p></details>""")
+        {related}</details>""")
     relations, options = [], defaultdict(set)
     for i, row in enumerate(rows):
         group = ids.get(row.get("Target_Paper_ID") or row["Citing_Paper"], "")

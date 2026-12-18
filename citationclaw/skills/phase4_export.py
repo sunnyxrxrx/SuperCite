@@ -29,6 +29,7 @@ class ExportSkill:
             input_file=input_file,
             excel_output=excel_output,
             json_output=json_output,
+            extra_profiles=kwargs.get("extra_profiles"),
         )
         return SkillResult(
             name=self.name,

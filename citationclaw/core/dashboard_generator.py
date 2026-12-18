@@ -3091,6 +3091,7 @@ new Chart(document.getElementById('cTrend'), {{
         skip_predictions: bool = False,
         target_works: Optional[list] = None,
         source_collections: Optional[list] = None,
+        extra_profiles: Optional[list] = None,
     ) -> Path:
         """
         Full pipeline: load data → LLM analysis → build HTML → write file.
@@ -3132,7 +3133,8 @@ new Chart(document.getElementById('cTrend'), {{
                     for p in citing_pairs if p.get("paragraph_id")
                 ],
             }, ensure_ascii=False, indent=2), encoding="utf8")
-            output_html.write_text(render_report(structured, works, download_filenames), encoding="utf8")
+            output_html.write_text(render_report(structured, works, download_filenames,
+                                                 extra_profiles=extra_profiles), encoding="utf8")
             self.log(f"调查报告已生成: {output_html}")
             return output_html
         self.log("Dashboard: 逐作品分析引用用途...")

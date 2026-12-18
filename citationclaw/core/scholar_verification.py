@@ -102,6 +102,18 @@ def has_name(text, name, aliases=()):
     forms = {norm(name), norm(" ".join(reversed(words)))}
     if any(form and f" {form} " in normalized for form in forms):
         return True
+    # 允许中间名缩写：Xuedong D. Huang / Huang Xuedong D. 等都算同一姓名。
+    if len(words) >= 2:
+        tokens = normalized.split()
+        first, last = words[0], words[-1]
+        for i, token in enumerate(tokens):
+            if token != first:
+                continue
+            for gap in range(2, 5):
+                j = i + gap
+                if (j < len(tokens) and tokens[j] == last
+                        and all(len(part) <= 2 for part in tokens[i + 1:j])):
+                    return True
     # 处理连字符/空格差异：Xiang-Yang Li vs Xiangyang Li；LIU Zhiyuan vs Zhiyuan Liu
     compact = _compact(text)
     compact_forms = {_compact(name), _compact(" ".join(reversed(words)))}
@@ -166,18 +178,21 @@ def supports_identity(c, src, aliases=()):
     return len(paper) >= 12 and paper in norm(text)
 
 
+def _singular(text):
+    return re.sub(r"\b(fellow|member)s?\b", lambda m: m.group(1), norm(text))
+
+
 def title_present(text, title):
-    normalized = norm(text)
-    words = set(normalized.replace("fellows", "fellow").split())
-    compact = normalized.replace(" ", "")
+    words = set(_singular(text).split())
+    compact = _singular(text).replace(" ", "")
     for form in scholar_tiers.honor_variants(title):
-        nf = norm(form)
-        if not nf:
+        singular = _singular(form)
+        if not singular:
             continue
-        if nf.isascii():
-            if all(w in words for w in nf.replace("fellows", "fellow").split()):
+        if singular.isascii():
+            if all(w in words for w in singular.split()):
                 return True
-        elif nf.replace(" ", "") in compact:
+        elif singular.replace(" ", "") in compact:
             return True
     return False
 
@@ -235,8 +250,9 @@ def assess(c, answer, sources, rules):
         if not title or title not in rules["accepted_titles"] or any(h["title"] == title for h in honors):
             continue
         tier = scholar_tiers.tier_of(title)
-        # 模型写的 URL 只作为“指向哪个官方站点”的线索，
-        # 证据必须来自检索工具真实返回、且同站点的官方来源。
+        # 模型写的 URL 只作为“指向哪个官方站点”的线索，不作为唯一证据来源：
+        # 只要检索工具真实返回过、官方域名的来源里有人名 + 荣誉名 + 非否定语境，就采信；
+        # 模型点名的站点只用于证据排序。
         claimed_keys, claimed_sites = set(), set()
         for s in answer["sources"]:
             if norm(s["for"]) not in (norm(raw_title), norm(title)):
@@ -246,14 +262,16 @@ def assess(c, answer, sources, rules):
                 claimed_keys.add(key)
                 claimed_sites.add(_site(key))
         evidence = []
-        for key, actual in official_sources.items():
-            if _site(key) not in claimed_sites:
-                continue
+        # 模型给出的来源 URL 必须落在官方域名、且该站点确实在检索工具返回结果中；
+        # 满足后再从检索工具真实返回的任一官方来源取证据（模型可能只写了名录首页/机构主页）。
+        claimed_sites &= {_site(key) for key in official_sources}
+        for key, actual in (official_sources.items() if claimed_sites else ()):
             text = actual["title"] + " " + actual["snippet"]
             if not has_name(text, c["name"], aliases) or not title_present(text, title) or _negated(text):
                 continue
             evidence.append(actual)
-        evidence.sort(key=lambda s: url_key(s["url"]) not in claimed_keys)
+        evidence.sort(key=lambda s: (url_key(s["url"]) not in claimed_keys,
+                                     _site(url_key(s["url"])) not in claimed_sites))
         evidence = evidence[:4]
         for match in c["matches"]:
             if (match["honor"] == title and (match in known or (

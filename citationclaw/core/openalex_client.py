@@ -153,6 +153,51 @@ class OpenAlexClient:
             return None
         return self._parse_author(resp.json())
 
+    def _parse_author_affiliations(self, author: dict) -> dict:
+        """作者元数据（含最新单位），用于施引作品作者的批量 h-index 查询。"""
+        stats = author.get("summary_stats") or {}
+        affiliations = author.get("affiliations") or []
+        latest, latest_year = {}, -1
+        names = []
+        for item in affiliations:
+            institution = item.get("institution") or {}
+            display = institution.get("display_name") or ""
+            if display and display not in names:
+                names.append(display)
+            years = [y for y in item.get("years") or [] if isinstance(y, int)]
+            year = max(years) if years else -1
+            if display and year > latest_year:
+                latest, latest_year = institution, year
+        return {
+            "name": author.get("display_name", ""),
+            "openalex_id": author.get("id", ""),
+            "orcid": author.get("orcid"),
+            "h_index": stats.get("h_index", 0),
+            "citation_count": author.get("cited_by_count", 0),
+            "affiliation": latest.get("display_name", ""),
+            "country": (latest.get("country_code") or "").upper(),
+            "affiliations": names,
+        }
+
+    async def get_authors_by_ids(self, author_ids, chunk_size: int = 50) -> list[dict]:
+        """按 OpenAlex 作者 ID 批量取元数据（h-index / 最新单位）；单次最多 50 个。"""
+        ids = []
+        for value in author_ids:
+            try:
+                value = parse_openalex_author_id(str(value))
+            except ValueError:
+                continue
+            if value not in ids:
+                ids.append(value)
+        results = []
+        for i in range(0, len(ids), chunk_size):
+            chunk = ids[i:i + chunk_size]
+            data = await self._catalog_json(
+                "/authors", filter="openalex_id:" + "|".join(chunk), per_page=len(chunk),
+                select="id,display_name,orcid,summary_stats,affiliations,cited_by_count,works_count")
+            results.extend(self._parse_author_affiliations(a) for a in data.get("results") or [])
+        return results
+
     async def batch_search_works(self, titles: List[str], concurrency: int = 10) -> List[Optional[dict]]:
         sem = asyncio.Semaphore(concurrency)
         async def _search(t):

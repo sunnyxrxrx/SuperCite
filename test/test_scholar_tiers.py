@@ -254,3 +254,117 @@ def test_rules_fingerprint_invalidates_stale_cache(tmp_path):
     stale["rules_fingerprint"] = "outdated"
     path.write_text(json.dumps(stale, ensure_ascii=False), encoding="utf8")
     assert read_cached(candidate, tmp_path) is None
+
+
+def test_middle_initial_and_plural_nae_evidence_is_grounded():
+    candidate = dict(key="k10", name="Xuedong Huang", affiliation="Microsoft Research",
+                     affiliations=["Microsoft Research"], orcid=None,
+                     paper="The Microsoft 2016 Conversational Speech Recognition System", matches=[])
+    nae_url = "https://www.nae.edu/Default.aspx?id=20412&PTF_LNfilterPerson=Rysavy"
+    acm_url = "https://www.acm.org/articles/people-of-acm/2017/xuedong-huang"
+    tsinghua_url = "https://www.tsinghua.edu.cn/en/info/1311/13411.htm"
+    sources = {
+        nae_url: dict(url=nae_url, title="Members Directory",
+                      snippet="The NAE members directory lists Election Citation - Dr. Xuedong D. Huang "
+                              "Member Chief Technology Officer Zoom Video Communications Election Year2023 "
+                              "Section Computer Science"),
+        acm_url: dict(url=acm_url, title="People of ACM: Xuedong Huang",
+                      snippet="Xuedong Huang is a Microsoft Technical Fellow in AI and Research "
+                              "and the company's Chief Speech Scientist."),
+        tsinghua_url: dict(
+            url=tsinghua_url,
+            title="Two alumni elected as members of the National Academy of Engineering",
+            snippet="Two alumni elected as members of the National Academy of Engineering and Xuedong Huang, "
+                    "Chief Technology Officer of Global Artificial Intelligence, Microsoft."),
+    }
+    answer = dict(identity="verified", identity_reason="姓名、微软身份与 ACM/NAE 来源一致",
+                  name_aliases=[],
+                  honors=[dict(title="NAE Member", status="verified", year=2023, reason="NAE 目录与清华报道")],
+                  sources=[{"for": "NAE Member", "url": nae_url}])
+    result = assess(candidate, answer, sources, RULES)
+    assert result["verification_status"] == "verified"
+    honor = result["honors"][0]
+    assert honor["title"] == "NAE Member" and honor["status"] == "verified"
+    assert honor["tier"] == "其他院士"
+    assert {s["url"] for s in honor["evidence"]} >= {nae_url, tsinghua_url}
+
+
+def test_broad_expansion_from_citing_works_uses_first_last_and_h_index(tmp_path):
+    from citationclaw.core.scholar_investigation import select_citing_works_expansion
+    work = {"openalex_page_1": {"paper_dict": {"paper_0": {"paper_title": "Citing Work", "metadata": {
+        "title": "Citing Work", "authors": [
+            {"name": "First Author", "openalex_id": "https://openalex.org/A1",
+             "author_position": "first", "affiliation": "Tsinghua University", "country": "CN",
+             "orcid": "https://orcid.org/0000-0000-0000-0001"},
+            {"name": "Middle Author", "openalex_id": "https://openalex.org/A2",
+             "author_position": "middle", "affiliation": "Nanjing University", "country": "CN"},
+            {"name": "Low Last", "openalex_id": "https://openalex.org/A3",
+             "author_position": "last", "affiliation": "Nanjing University", "country": "CN"},
+        ]}}}}}
+    (tmp_path / "paper1_citing.jsonl").write_text(json.dumps(work, ensure_ascii=False), encoding="utf8")
+
+    class Client:
+        async def get_authors_by_ids(self, ids):
+            return [
+                {"name": "First Author", "openalex_id": "https://openalex.org/A1", "h_index": 45,
+                 "affiliation": "Tsinghua University", "country": "CN",
+                 "orcid": "https://orcid.org/0000-0000-0000-0001"},
+                {"name": "Middle Author", "openalex_id": "https://openalex.org/A2", "h_index": 99,
+                 "affiliation": "Nanjing University", "country": "CN", "orcid": None},
+                {"name": "Low Last", "openalex_id": "https://openalex.org/A3", "h_index": 5,
+                 "affiliation": "Nanjing University", "country": "CN", "orcid": None},
+            ]
+
+    extra = asyncio.run(select_citing_works_expansion(
+        tmp_path, exclude_names=set(), limit=5, min_h=20, client=Client()))
+    assert [c["name"] for c in extra] == ["First Author"]
+    assert extra[0]["relations"] == [] and extra[0]["source"] == "citing_works"
+    assert extra[0]["paper"] == "Citing Work" and extra[0]["h_index"] == 45
+    assert asyncio.run(select_citing_works_expansion(
+        tmp_path, exclude_ids={"a1"}, limit=5, min_h=20, client=Client())) == []
+
+
+def test_dashboard_extension_scholar_uses_verified_honors():
+    from citationclaw.core.scholar_dashboard import extension_scholar
+    profile = dict(key="kx", name="Talent", affiliation="Nanjing University", paper="Citing Work",
+                   identity_reason="官方主页", identity_evidence=[{"url": "https://www.nju.edu.cn/a"}],
+                   honors=[{"title": "国家杰出青年科学基金", "status": "verified", "year": 2022,
+                            "evidence": [{"url": "https://www.nju.edu.cn/a"}]},
+                           {"title": "IEEE Fellow", "status": "pending", "evidence": []}])
+    scholar = extension_scholar(profile)
+    assert scholar["tier"] == "国家级人才" and scholar["extension"] is True
+    assert scholar["citing_paper"] == "Citing Work"
+    assert "国家杰出青年科学基金 (2022)" in scholar["titles"]
+    assert "IEEE Fellow" not in scholar["titles"]
+
+
+def test_merge_expansion_candidates_prefers_broad_and_dedupes():
+    from citationclaw.core.scholar_investigation import merge_expansion_candidates
+    a = dict(key="k1", name="A", openalex_id="https://openalex.org/A1", orcid=None)
+    b = dict(key="k2", name="B", openalex_id="https://openalex.org/A2", orcid=None)
+    dup = dict(key="k3", name="A", openalex_id="https://openalex.org/A1", orcid=None)
+    merged = merge_expansion_candidates([a, b], [dup], limit=10)
+    assert [c["key"] for c in merged] == ["k1", "k2"]
+    assert [c["key"] for c in merge_expansion_candidates([a, b], [dup], limit=1)] == ["k1"]
+
+
+def test_exporter_includes_extension_profiles_in_renowned_sheets(tmp_path):
+    from citationclaw.core.exporter import ResultExporter
+    row = dict(Is_Self_Citation=False, Paper_Title="Target", Paper_Year=2024, Paper_Link="",
+               Citations=0, Citing_Paper="Citing", **{"Formated Renowned Scholar": []})
+    input_file = tmp_path / "merged.jsonl"
+    input_file.write_text(json.dumps({"1": row}, ensure_ascii=False) + "\n", encoding="utf8")
+    excel = tmp_path / "out.xlsx"
+    json_out = tmp_path / "out.json"
+    profile = dict(key="kx", name="Talent", affiliation="Nanjing University", country="CN",
+                   paper="Citing Work", verification_status="verified",
+                   honors=[dict(title="国家杰出青年科学基金", status="verified", year=2022,
+                                evidence=[dict(url="https://www.nju.edu.cn/a")])])
+    ResultExporter(lambda *a, **k: None).export(input_file, excel, json_out,
+                                              extra_profiles=[profile])
+    import pandas as pd
+    all_sheet = pd.read_excel(tmp_path / "out_all_renowned_scholar.xlsx")
+    assert list(all_sheet["Name"]) == ["Talent"]
+    assert all_sheet.loc[0, "两院院士/其他院士/Fellow"] == "国家级人才"
+    top_sheet = pd.read_excel(tmp_path / "out_top-tier_scholar.xlsx")
+    assert top_sheet.empty

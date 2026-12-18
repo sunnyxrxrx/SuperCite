@@ -194,6 +194,31 @@ class InvestigationTools:
         seen = {c["key"] for c in base}
         return base + [c for k, c in self.extra_candidates.items() if k not in seen]
 
+    def _excluded_people(self, candidates):
+        """扩展候选要排除的身份：已调查/待调查候选、以及代表作目标作者本人。"""
+        ids, names = set(), set()
+        for person in [*candidates, *self.profiles.values()]:
+            for field in ("openalex_id", "orcid"):
+                if person.get(field):
+                    ids.add(scholars.bare(person[field]))
+            if person.get("name"):
+                names.add(scholars.identity_name(person["name"]))
+        output = getattr(self, "output", None)
+        selection = output / "selected_publications.json" if output is not None else None
+        if selection is not None and selection.is_file():
+            try:
+                data = json.loads(selection.read_text(encoding="utf8"))
+                for work in data.get("selected_publications") or []:
+                    for author in work.get("authors") or []:
+                        if author.get("name"):
+                            names.add(scholars.identity_name(author["name"]))
+                        for field in ("openalex_id", "orcid"):
+                            if author.get(field):
+                                ids.add(scholars.bare(author[field]))
+            except (OSError, ValueError, TypeError):
+                pass
+        return ids, names
+
     def _diversity_report(self):
         verified = [p for p in self.profiles.values()
                     if p.get("verification_status") == "verified"]
@@ -214,17 +239,34 @@ class InvestigationTools:
         candidates = self.candidates()
         if not force and any(c["key"] not in self.profiles for c in candidates):
             return False
+        limit = int(rules["max_extra_candidates"])
         extra = scholars.select_expansion(
             list(self.records.values()), list(self.rows.values()),
             {c["key"] for c in candidates}, True,
-            limit=int(rules["max_extra_candidates"]), min_h=int(rules["min_h_index"]))
+            limit=limit, min_h=int(rules["min_h_index"]))
+        source_note = "已精读关系"
+        # 精读关系候选池往往已被首轮榨干；补充已抓取施引作品的第一/末位作者（OpenAlex h-index）。
+        broad = []
+        if getattr(self, "output", None) is not None:
+            exclude_ids, exclude_names = self._excluded_people(candidates)
+            try:
+                broad = await scholars.select_citing_works_expansion(
+                    self.output, exclude_ids=exclude_ids, exclude_names=exclude_names,
+                    limit=limit, min_h=int(rules["min_h_index"]),
+                    api_key=getattr(getattr(self, "config", None), "openalex_api_key", None))
+            except Exception as error:
+                self.log(f"[学者核验] 施引作品候选扩展失败：{error}")
+                broad = []
+        if broad:
+            extra = scholars.merge_expansion_candidates(broad, extra, limit=limit)
+            source_note = "已抓取施引作品作者与已精读关系"
         if not extra:
             self.expansion["triggered"] = True
             return False
         before = set(report["counts"])
         dest = self.folder / f"verification-{len(self.audit)+1}"
         self.log(f"[学者核验] 首轮层级结构 {report['verdict']}（最高层 {report['dominant']} "
-                 f"{report['dominant_share']:.0%}），定向补查 {len(extra)} 位作者")
+                 f"{report['dominant_share']:.0%}），从{source_note}定向补查 {len(extra)} 位作者")
         profiles, stats = await scholars.investigate(
             extra, self.ctx, dest, self.cache / "verified_authors_v1",
             focus=scholar_tiers.focus_hint(report))
@@ -304,6 +346,8 @@ class InvestigationTools:
         candidates = self.candidates()
         profiles = [dict(self.profiles[c["key"]], relations=c["relations"])
                     for c in candidates if c["key"] in self.profiles]
+        extra_profiles = [p for p in profiles
+                          if p["verification_status"] == "verified" and not p.get("relations")]
         directory = out / "phase4"
         directory.mkdir(exist_ok=True)
         scholars.dump_lines(directory / "candidates.jsonl", candidates)
@@ -321,7 +365,8 @@ class InvestigationTools:
         scholars.dump_lines(merged, ({str(i): row} for i, row in enumerate(rows, 1)))
         excel = out / "scholar_results.xlsx"
         await self.executor._run_skill("phase4_export", self.config, input_file=merged,
-                                       excel_output=excel, json_output=out / "scholar_results.json")
+                                       excel_output=excel, json_output=out / "scholar_results.json",
+                                       extra_profiles=extra_profiles)
         sheet = out / "scholar_results_with_citing_desc.xlsx"
         shutil.copyfile(excel, sheet)
         all_file = excel.with_stem(excel.stem + "_all_renowned_scholar")
@@ -332,6 +377,7 @@ class InvestigationTools:
             renowned_all_xlsx=all_file, renowned_top_xlsx=top, output_html=out / "scholar_dashboard.html",
             canonical_titles=[m["title"] for m in targets], target_works=targets,
             source_collections=sources, skip_predictions=True,
+            extra_profiles=extra_profiles,
             download_filenames=dict(excel=sheet.as_posix(), all_renowned=all_file.as_posix(),
                                     top_renowned=top.as_posix()),
             skip_citing_analysis=self.config.dashboard_skip_citing_analysis)

@@ -101,6 +101,11 @@ verification:
   honor_aliases:
     "Fellow of the IEEE": IEEE Fellow
     "Fellow of the ACM": ACM Fellow
+    "Fellow of the Institution of Engineering and Technology": IET Fellow
+    "Fellow of IET": IET Fellow
+    "Fellow of the IET": IET Fellow
+    FIET: IET Fellow
+    FIEEE: IEEE Fellow
     "Fellow of the Association for Computing Machinery": ACM Fellow
     "Fellow of the Association for Computational Linguistics": ACL Fellow
     "Fellow of the Association for the Advancement of Artificial Intelligence": AAAI Fellow

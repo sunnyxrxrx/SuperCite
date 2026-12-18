@@ -236,9 +236,11 @@ def diversity_rules() -> dict:
 
 @lru_cache(maxsize=1)
 def rules_fingerprint() -> str:
-    """荣誉白名单 / 别名 / 层级规则的指纹；规则变化后旧核验缓存自动失效重查。"""
+    """荣誉白名单 / 别名 / 层级 / 机构别名规则的指纹；规则变化后旧核验缓存自动失效重查。"""
     rules = (RulesLoader().get("scholar_tiers") or {}).get("verification") or {}
-    blob = json.dumps(rules, ensure_ascii=False, sort_keys=True, default=str)
+    institutions = RulesLoader().get("institutions") or {}
+    blob = json.dumps({"verification": rules, "institutions": institutions},
+                      ensure_ascii=False, sort_keys=True, default=str)
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
 
 

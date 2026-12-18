@@ -183,6 +183,162 @@ def select_expansion(records, rows, exclude_keys, enabled, limit=12, min_h=20):
     return extra[:limit]
 
 
+def _extract_citing_works(data):
+    """兼容缓存中的施引作品结构：page dict / paper_dict / 单条作品列表。"""
+    works = []
+    if isinstance(data, dict):
+        if isinstance(data.get("paper_dict"), dict):
+            works.extend(data["paper_dict"].values())
+        elif data.get("metadata") or data.get("paper_title") or data.get("title"):
+            works.append(data)
+        else:
+            for value in data.values():
+                works.extend(_extract_citing_works(value))
+    elif isinstance(data, list):
+        for value in data:
+            works.extend(_extract_citing_works(value))
+    return works
+
+
+def _citing_work_authors(directory):
+    """从已抓取的施引作品缓存里读取第一/末位作者；用于扩大结构补查候选池。"""
+    authors = {}
+    for path in sorted(Path(directory).glob("paper*_citing.jsonl")):
+        try:
+            text = path.read_text(encoding="utf8")
+        except OSError:
+            continue
+        try:
+            payload = json.loads(text)
+            records = _extract_citing_works(payload)
+        except ValueError:
+            records = []
+            for line in text.splitlines():
+                if line.strip():
+                    try:
+                        records.extend(_extract_citing_works(json.loads(line)))
+                    except ValueError:
+                        continue
+        for work in records:
+            if not isinstance(work, dict):
+                continue
+            meta = work.get("metadata") or work
+            title = meta.get("title") or work.get("paper_title") or ""
+            entries = meta.get("authors") or []
+            for index, author in enumerate(entries):
+                if not isinstance(author, dict) or not (author.get("name") or "").strip():
+                    continue
+                oid = bare(author.get("openalex_id"))
+                if not oid:
+                    continue
+                position = author.get("author_position") or (
+                    "first" if index == 0 else "last" if index == len(entries) - 1 else "middle")
+                if position not in ("first", "last"):
+                    continue
+                affiliation = (author.get("affiliation") or "").strip()
+                institutions = author.get("institutions") or []
+                if not affiliation and institutions:
+                    affiliation = (institutions[0] or {}).get("display_name") or ""
+                record = authors.setdefault(oid, {
+                    "name": author["name"].strip(), "openalex_id": author.get("openalex_id"),
+                    "orcid": author.get("orcid"), "affiliation": "", "country": author.get("country") or "",
+                    "paper": title, "works": 0,
+                })
+                record["works"] += 1
+                if affiliation and not record["affiliation"]:
+                    record["affiliation"] = affiliation
+                if not record.get("orcid") and author.get("orcid"):
+                    record["orcid"] = author.get("orcid")
+                if not record.get("paper") and title:
+                    record["paper"] = title
+    return authors
+
+
+async def select_citing_works_expansion(directory, exclude_ids=(), exclude_names=(), limit=12,
+                                        min_h=20, api_key=None, client=None):
+    """结构补查的扩展来源：已抓取施引作品的第一/末位作者，按 OpenAlex h-index 过滤。
+
+    仅在已精读关系的候选池补不出人时兜底，避免「只精读了几篇 → 候选池只剩 Fellow」。
+    """
+    directory = Path(directory)
+    authors = _citing_work_authors(directory)
+    if not authors:
+        return []
+    excluded_ids = {str(x).strip().casefold() for x in exclude_ids if str(x or "").strip()}
+    excluded_names = {str(x).strip() for x in exclude_names if str(x or "").strip()}
+    pending = []
+    for oid, info in authors.items():
+        if oid in excluded_ids or bare(info.get("orcid")) in excluded_ids:
+            continue
+        if identity_name(info["name"]) in excluded_names:
+            continue
+        pending.append(info)
+    if not pending:
+        return []
+    created = None
+    if client is None:
+        from .openalex_client import OpenAlexClient
+        created = client = OpenAlexClient(api_key=api_key)
+    try:
+        metas = await client.get_authors_by_ids([info["openalex_id"] for info in pending])
+    finally:
+        if created is not None:
+            await created.close()
+    by_id = {bare(m.get("openalex_id")): m for m in metas}
+    extra = []
+    for info in pending:
+        meta = by_id.get(bare(info.get("openalex_id")))
+        if not meta:
+            continue
+        h = int(meta.get("h_index") or 0)
+        if h < min_h:
+            continue
+        affiliation = (info.get("affiliation") or meta.get("affiliation") or "").strip()
+        country = (info.get("country") or meta.get("country") or "").strip()
+        if not affiliation or not _reputed_affiliation({"country": country, "affiliation": affiliation}):
+            continue
+        orcid = meta.get("orcid") or info.get("orcid")
+        if bare(orcid) in excluded_ids:
+            continue
+        name = info["name"]
+        author_id = meta.get("openalex_id") or info.get("openalex_id")
+        author_key_value = "openalex_id:" + bare(author_id) + ":" + identity_name(name)
+        fingerprint = json.dumps([author_key_value, norm(affiliation), bare(orcid)], ensure_ascii=False)
+        candidate = {
+            "name": name, "affiliation": affiliation, "affiliations": [affiliation],
+            "openalex_id": author_id, "s2_id": None, "orcid": orcid, "country": country,
+            "key": hashlib.sha256(fingerprint.encode()).hexdigest(),
+            "h_index": h, "paper": info.get("paper") or "",
+            "priority": 2, "matches": [], "reasons": ["结构补查候选 · 施引作品作者"],
+            "relations": [], "source": "citing_works",
+        }
+        extra.append(candidate)
+    extra.sort(key=lambda c: (0 if scholar_tiers.institution_kind(c.get("affiliation")) == "academic" else 1,
+                              0 if norm(c.get("country")) in {"cn", "hk", "mo", "tw"} else 1,
+                              -c["h_index"], c["name"]))
+    return extra[:limit]
+
+
+def _identity_of(candidate):
+    return (bare(candidate.get("openalex_id")) or bare(candidate.get("orcid"))
+            or identity_name(candidate.get("name") or ""))
+
+
+def merge_expansion_candidates(*pools, limit=12):
+    """按身份去重合并多个扩展候选池（先出现的优先），并截断到 limit。"""
+    merged, seen = [], set()
+    for pool in pools:
+        for candidate in pool or []:
+            ident = _identity_of(candidate)
+            if not ident or ident in seen:
+                continue
+            seen.add(ident)
+            merged.append(candidate)
+            if len(merged) >= limit:
+                return merged
+    return merged
+
+
 def dump_lines(path, rows):
     with path.open("w", encoding="utf8") as f:
         for row in rows:
@@ -417,13 +573,45 @@ async def run_assessment(records, output, descriptions, ctx, cache):
         rules["dominance_threshold"])
     expansion = {"triggered": False, "added_candidates": 0, "added_verified": 0, "tiers_added": []}
     if rules.get("enabled", True) and report["verdict"] in ("single_tier", "dominated", "insufficient"):
+        limit = int(rules["max_extra_candidates"])
         extra = select_expansion(records, rows, {c["key"] for c in candidates}, enabled,
-                                 limit=int(rules["max_extra_candidates"]),
-                                 min_h=int(rules["min_h_index"]))
+                                 limit=limit, min_h=int(rules["min_h_index"]))
+        exclude_ids, exclude_names = set(), set()
+        for person in [*candidates, *profiles]:
+            for field in ("openalex_id", "orcid"):
+                if person.get(field):
+                    exclude_ids.add(bare(person[field]))
+            if person.get("name"):
+                exclude_names.add(identity_name(person["name"]))
+        selection = output.parent / "selected_publications.json"
+        if selection.is_file():
+            try:
+                data = json.loads(selection.read_text(encoding="utf8"))
+                for work in data.get("selected_publications") or []:
+                    for author in work.get("authors") or []:
+                        if author.get("name"):
+                            exclude_names.add(identity_name(author["name"]))
+                        for field in ("openalex_id", "orcid"):
+                            if author.get(field):
+                                exclude_ids.add(bare(author[field]))
+            except (OSError, ValueError, TypeError):
+                pass
+        source_note = "已精读关系"
+        try:
+            broad = await select_citing_works_expansion(
+                output.parent, exclude_ids=exclude_ids, exclude_names=exclude_names,
+                limit=limit, min_h=int(rules["min_h_index"]),
+                api_key=getattr(getattr(ctx, "config", None), "openalex_api_key", None))
+        except Exception as error:
+            ctx.log(f"[学者核验] 施引作品候选扩展失败：{error}")
+            broad = []
+        if broad:
+            extra = merge_expansion_candidates(broad, extra, limit=limit)
+            source_note = "已抓取施引作品作者与已精读关系"
         if extra:
             before = set(report["counts"])
             ctx.log(f"[学者核验] 首轮层级结构 {report['verdict']}（最高层 {report['dominant']} "
-                    f"{report['dominant_share']:.0%}），定向补查 {len(extra)} 位作者")
+                    f"{report['dominant_share']:.0%}），从{source_note}定向补查 {len(extra)} 位作者")
             more, audit_more, elapsed_more = await _run_wave(extra, ctx, cache,
                                                              focus=scholar_tiers.focus_hint(report))
             profiles += more

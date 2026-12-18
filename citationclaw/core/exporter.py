@@ -25,7 +25,7 @@ class ResultExporter:
         """
         self.log_callback = log_callback
 
-    def highlight_renowned_scholar(self, flattened, renowned_scholar_excel_outputs):
+    def highlight_renowned_scholar(self, flattened, renowned_scholar_excel_outputs, extra_profiles=None):
         ## 标记学者
         def tag_scholar(df):
             """Tag scholar tier via the shared taxonomy (see scholar_tiers.py)."""
@@ -74,6 +74,36 @@ class ResultExporter:
                         'CitingPaper': d.get('Citing_Paper', ''),
                         '两院院士/其他院士/Fellow': ''
                     })
+        # 结构补查扩展作者
+        known = {(s['Name'], s['Institution'], s['Title']) for s in scholar_df}
+        for profile in extra_profiles or []:
+            if profile.get("verification_status") != "verified" or not profile.get("name"):
+                continue
+            honors = [h for h in profile.get("honors") or [] if h.get("status") == "verified"]
+            if not honors:
+                continue
+            titles = " / ".join(h["title"] + (f" ({h['year']})" if h.get("year") else "") for h in honors)
+            institution = profile.get("affiliation") or ""
+            key = (profile["name"], institution, titles)
+            if key in known:
+                continue
+            known.add(key)
+            scholar_df.append({
+                'Name': profile["name"],
+                'Institution': institution,
+                'Country': profile.get("country") or '',
+                'Job': '',
+                'Title': titles,
+                'IdentityStatus': 'verified',
+                'HonorSources': " / ".join(dict.fromkeys(
+                    s.get("url") for h in honors for s in h.get("evidence") or [] if s.get("url"))),
+                'PaperTitle': '（施引作品作者）',
+                'PaperCitations': 0,
+                'PaperYear': '',
+                'PaperLink': '',
+                'CitingPaper': profile.get("paper") or '',
+                '两院院士/其他院士/Fellow': ''
+            })
 
         scholar_df = pd.DataFrame(scholar_df)
         if scholar_df.empty:
@@ -95,7 +125,8 @@ class ResultExporter:
         self,
         input_file: Path,
         excel_output: Path,
-        json_output: Path
+        json_output: Path,
+        extra_profiles=None
     ):
         """
         导出结果为Excel和JSON格式
@@ -168,7 +199,8 @@ class ResultExporter:
         renowned_scholar_excel_outputs = [renowned_scholar_excel_output1,renowned_scholar_excel_output2]
         self.log_callback("正在生成重量级学者Excel文件...")
         try:
-            self.highlight_renowned_scholar(flattened,renowned_scholar_excel_outputs)
+            self.highlight_renowned_scholar(flattened, renowned_scholar_excel_outputs,
+                                            extra_profiles=extra_profiles)
             self.log_callback(f"重量级学者Excel文件已保存: {renowned_scholar_excel_outputs}")
         except Exception as e:
             self.log_callback(f"重量级学者Excel导出失败: {e}")

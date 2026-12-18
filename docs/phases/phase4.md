@@ -67,7 +67,8 @@
   名称相近但不等同的说法（如“国家级人才计划青年项目（海外）” vs `优秀青年科学基金`）不算命中。
 - 职务类层级只在证据出现 `institutions.yaml` 中的顶级机构时成立，普通公司/行政头衔不计数。
 - 核验后还有一道回扫审计：任一条已核验荣誉缺证据或层级不可判定，即降级 `pending`（`stats.json` 的 `audit`）。
-- 缓存带有 `scholar_tiers.yaml` 规则指纹（`rules_fingerprint`）；荣誉白名单 / 别名 / 层级规则更新后旧缓存自动失效并重新联网核验，避免旧结论（如旧口径下被降级的院士荣誉）继续复用。
+- 缓存带有 `scholar_tiers.yaml` 与 `institutions.yaml` 规则指纹（`rules_fingerprint`）；荣誉白名单 / 别名 / 层级 / 机构别名规则更新后旧缓存自动失效并重新联网核验，避免旧结论（如旧口径下被降级的院士荣誉）继续复用。
+- 中文官方主页大量只写中文名与中文校名，`institutions.yaml` 的 `institution_aliases` 覆盖主要中英文高校 / 科研院所 / 科技公司别名（如 `浙江工业大学` ↔ `Zhejiang University of Technology`），否则中文名校证据无法与英文署名单位对齐而被错误降级。
 
 ### 结构多样性
 
@@ -80,9 +81,14 @@
 3. **自适应补查**：首轮核验后统计层级结构，若 `single_tier`（仅一个层级）、`dominated`
    （最高层占比 ≥ 0.75）或 `insufficient`（仅 1 位已核验），从扩展候选池取作者做第二轮定向核验（默认至多 12 位），
    高校 / 科研院所候选优先于企业研究机构（院士、国家级人才、大学领导层主要出现在学术机构）；
+   候选池除了已精读引用关系的作者，还会合并**已抓取施引作品的第一/末位作者**（`select_citing_works_expansion`：
+   读取 `paper*_citing.jsonl`，用 OpenAlex 批量补 h-index 与最新单位，排除首轮候选与代表作作者本人）。
+   精读关系往往只有几篇，候选池会被榨干；施引作品全体作者池大得多，是发现非 Fellow 层级（尤其是中国学者）的关键。
    `focus` 点名缺失层级；结果合并重算，补不出则如实记录。
    主 Agent 流程在 `InvestigationTools.verify_scholars()` 中调用同一逻辑：当前候选池全部核验完后自动触发补查
    （`generate_report()` 前再兜底检查一次），补查得到的候选与画像写回 `candidates/profiles/audit`，随报告一起导出，不在看板生成后二次修改。
+   扩展作者没有精读引用关系（`relations=[]`）：看板学者卡片标注“结构补查”，`all_renowned_scholar` / `top-tier_scholar`
+   表格同样纳入（`PaperTitle=（结构补查扩展作者）`、`CitingPaper=代表施引作品`），与看板学者板块保持一致。
 
 结果写入 `phase4/stats.json`：`tiers`（各层人数，按最高层级计）、`honor_tiers`（已核验荣誉按层级计数，含同一人多头衔）、
 `diversity`（`verdict` / `dominant` / `dominant_share` / `distinct`）、
