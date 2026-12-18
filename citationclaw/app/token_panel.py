@@ -490,6 +490,11 @@ def inject(html_path, summary: dict) -> dict:
         old.decompose()
     panel = BeautifulSoup(render(summary), "html.parser")
     node = panel.find(id=PANEL_ID)
-    soup.body.append(node)
+    slot = soup.find(id="token-slot")
+    if slot is not None:
+        slot.append(node)
+        slot.attrs.pop("hidden", None)
+    else:
+        soup.body.append(node)
     html_path.write_text(str(soup), encoding="utf-8")
     return {"dashboard": str(html_path), "total_tokens": (summary.get("totals") or {}).get("total_tokens", 0)}

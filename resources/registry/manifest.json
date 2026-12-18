@@ -1,0 +1,86 @@
+{
+  "scholars": {
+    "count": 4203,
+    "sources": {
+      "acl": {
+        "url": "https://www.aclweb.org/aclwiki/ACL_Fellows",
+        "count": 107,
+        "date": "2026-12-12",
+        "coverage": "2011–2025 snapshot"
+      },
+      "aaai": {
+        "url": "https://aaai.org/about-aaai/aaai-awards/the-aaai-fellows-program/elected-aaai-fellows/",
+        "count": 378,
+        "duplicates": 0,
+        "date": "2026-12-12"
+      },
+      "isca": {
+        "url": "https://isca-speech.org/ISCA-Fellow-Program",
+        "count": 126,
+        "duplicates": 0,
+        "date": "2026-12-12"
+      },
+      "cas": {
+        "url": "https://casad.cas.cn/ysxx2022/ysmd/qtys/",
+        "count": 879,
+        "duplicates": 0,
+        "date": "2026-12-12"
+      },
+      "cae": {
+        "url": "https://www.cae.cn/cae/sites/main/nav_qtysmd.jsp?ColumnID=48",
+        "count": 968,
+        "duplicates": 78,
+        "date": "2026-12-12"
+      },
+      "ieee2": {
+        "url": "https://signalprocessingsociety.org/community-involvement/ieee-member-elevation",
+        "count": 56,
+        "duplicates": 0,
+        "date": "2026-12-12"
+      },
+      "ieee26": {
+        "url": "https://signalprocessingsociety.org/our-story/news-updates/2026/01/45-sps-members-elevated-fellows",
+        "count": 47,
+        "duplicates": 0,
+        "date": "2026-12-12"
+      },
+      "acm2024": {
+        "url": "https://awards.acm.org/binaries/content/assets/awards/awards-booklet-2024.pdf",
+        "count": 1512,
+        "duplicates": 0,
+        "date": "2026-12-12"
+      },
+      "acm3": {
+        "url": "https://awards.acm.org/binaries/content/assets/awards/awards-booklet-2025.pdf",
+        "count": 57,
+        "duplicates": 0,
+        "date": "2026-12-12"
+      },
+      "acm2026": {
+        "url": "https://awards.acm.org/binaries/content/assets/awards/awards-booklet-2026.pdf",
+        "count": 73,
+        "duplicates": 0,
+        "date": "2026-12-12"
+      }
+    },
+    "counts": {
+      "ACL Fellow": 107,
+      "AAAI Fellow": 378,
+      "ISCA Fellow": 126,
+      "中国科学院院士": 879,
+      "中国工程院院士": 968,
+      "IEEE Fellow": 103,
+      "ACM Fellow": 1561,
+      "Turing Award": 81
+    },
+    "coverage": "IEEE SPS announcements only 2025–26. ACM roster through 2023 plus 2024–25. Turing 1966–2025. CAS/CAE current lists. AAAI/ISCA published election lists. Dates are local snapshot dates. Missing years and identities are unknown."
+  },
+  "venues": {
+    "count": 55,
+    "source_url": "https://kyc.lsu.edu.cn/_upload/article/files/20/77/2cbaa3754eb9aff9ed74cafed8ff/23a8de02-594c-445f-b084-69b0193c05b3.pdf",
+    "date": "2026-12-12",
+    "edition": "CCF 2026",
+    "ranked": 28,
+    "coverage": "Reviewed source IDs from the Kai Yu pilot. Unmapped ranks are unknown."
+  }
+}

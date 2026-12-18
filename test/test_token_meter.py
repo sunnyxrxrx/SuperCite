@@ -118,6 +118,27 @@ def test_install_is_idempotent():
     assert installed() is True
 
 
+def test_selection_usage_is_combined_without_mutating_current_run():
+    from citationclaw.app.token_meter import TokenMeter
+
+    selection = TokenMeter()
+    selection.record(model="fake", prompt_tokens=20, completion_tokens=5,
+                     module="citationclaw.core.byline_search")
+    selection.record_unmetered(model="fake", module="citationclaw.core.byline_search")
+    run = TokenMeter()
+    run.record(model="fake", prompt_tokens=10, completion_tokens=2,
+               module="citationclaw.core.paper_profiler")
+
+    prior = selection.summary()
+    for _ in range(2):
+        combined = run.summary(prior)
+        assert combined["totals"]["total_tokens"] == 37
+        assert combined["totals"]["calls"] == 3
+        assert combined["totals"]["unmetered_calls"] == 1
+        assert len(combined["by_stage"]) == 2
+    assert run.summary()["totals"]["total_tokens"] == 12
+
+
 def test_pipeline_injects_panel_by_default():
     """默认在报告末尾注入板块，--no-token-panel 才关。"""
 

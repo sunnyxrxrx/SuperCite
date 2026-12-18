@@ -71,5 +71,53 @@ tiers:
       condition: "Top 100 university (QS/THE ranking)"
 
 pre_filter:
-  h_index_threshold: 20
+  h_index_threshold: 40
   citation_threshold: 3000
+
+verification:
+  accepted_titles: [IEEE Fellow, ACM Fellow, ACL Fellow, AAAI Fellow, ISCA Fellow, IAPR Fellow,
+    AAAS Fellow, APS Fellow, IET Fellow, IFAC Fellow, ASME Fellow, 中国科学院院士, 中国工程院院士,
+    NAE Member, NAS Member, Fellow of the Royal Society, 欧洲科学院院士, Turing Award,
+    Nobel Prize, Fields Medal, 国家杰出青年科学基金, 长江学者特聘教授]
+  profile_hosts: [edu, edu.cn, edu.hk, edu.sg, ac.uk, ac.jp, ac.kr, edu.au, ac.cn,
+    microsoft.com, research.google, ai.meta.com, about.meta.com, xiaomi.com, alibaba.com,
+    nvidia.com, nus.edu.sg, ntu.edu.sg, ethz.ch, epfl.ch, tum.de, uni-augsburg.de,
+    hkust-gz.edu.cn, mbzuai.ac.ae, research.ibm.com, amazon.science, fb.com,
+    isca-speech.org, aclweb.org, acm.org, ieee.org, aaai.org, iapr.org, cas.cn, cae.cn,
+    nae.edu, nasonline.org, royalsociety.org, aaas.org, ae-info.org, nsfc.gov.cn, moe.gov.cn]
+  official_hosts: [arxiv.org, aclanthology.org, orcid.org, isca-archive.org, ieeexplore.ieee.org,
+    nobelprize.org, mathunion.org, ieee.org, aps.org, ifac-control.org, theiet.org, asme.org]
+  honor_aliases:
+    "Fellow of the IEEE": IEEE Fellow
+    "Fellow of the ACM": ACM Fellow
+    "Fellow of the Institution of Engineering and Technology": IET Fellow
+    "Fellow of IET": IET Fellow
+    "Fellow of the IET": IET Fellow
+    FIET: IET Fellow
+    FIEEE: IEEE Fellow
+    "Fellow of the Association for Computing Machinery": ACM Fellow
+    "Fellow of the Association for Computational Linguistics": ACL Fellow
+    "Fellow of the Association for the Advancement of Artificial Intelligence": AAAI Fellow
+    "Fellow of the International Speech Communication Association": ISCA Fellow
+    "Member of the National Academy of Engineering": NAE Member
+    "National Academy of Engineering Member": NAE Member
+    美国国家工程院院士: NAE Member
+    美国工程院院士: NAE Member
+    "Member of the National Academy of Sciences": NAS Member
+    "National Academy of Sciences Member": NAS Member
+    美国国家科学院院士: NAS Member
+    美国科学院院士: NAS Member
+    "Fellow of the Royal Society": Fellow of the Royal Society
+    英国皇家学会会士: Fellow of the Royal Society
+    英国皇家学会院士: Fellow of the Royal Society
+    "Member of Academia Europaea": 欧洲科学院院士
+    "Academia Europaea Member": 欧洲科学院院士
+    国家杰出青年基金: 国家杰出青年科学基金
+    国家杰出青年科学基金获得者: 国家杰出青年科学基金
+    杰出青年基金: 国家杰出青年科学基金
+    国家杰青: 国家杰出青年科学基金
+    杰青: 国家杰出青年科学基金
+    长江学者: 长江学者特聘教授
+    图灵奖: Turing Award
+    诺贝尔奖: Nobel Prize
+    菲尔兹奖: Fields Medal

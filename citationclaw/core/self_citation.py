@@ -98,6 +98,33 @@ class SelfCitationDetector:
     but not so strict as to false-positive all same-surname authors.
     """
 
+    def indexed(self, target_authors, citing_authors):
+        """Compare coauthors within the same index. Do not merge conflicting IDs by name."""
+        fields = ("openalex_id", "s2_id")
+        def ids(a):
+            return {key: str(a[key]).rstrip("/").split("/")[-1] for key in fields if a.get(key)}
+
+        by_id, by_name = {}, {}
+        for author in target_authors or []:
+            for token in ids(author).items():
+                by_id[token] = author
+            name = _parse_name(author.get("name") or "")["full"]
+            if name and all(len(part) > 1 for part in name.split()):
+                by_name.setdefault(tuple(sorted(name.split())), []).append(author)
+        fallback = None
+        for author in citing_authors or []:
+            keys = ids(author)
+            for token in keys.items():
+                if token in by_id:
+                    return dict(is_self_citation=True, method=token[0], author_id=token[1],
+                                matched_pair=(by_id[token].get("name"), author.get("name")))
+            name = _parse_name(author.get("name") or "")["full"]
+            for other in by_name.get(tuple(sorted(name.split())), []):
+                if not keys.keys() & ids(other).keys():
+                    fallback = dict(is_self_citation=True, method="exact",
+                                    matched_pair=(other.get("name"), author.get("name")))
+        return fallback or dict(is_self_citation=False, method="none", matched_pair=None)
+
     def check(self, target_authors: List[dict], citing_authors: List[dict]) -> dict:
         if not target_authors or not citing_authors:
             return {"is_self_citation": False, "method": "none", "matched_pair": None}

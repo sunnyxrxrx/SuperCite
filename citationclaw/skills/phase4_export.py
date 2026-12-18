@@ -8,13 +8,13 @@ from citationclaw.core.exporter import ResultExporter
 
 
 class ExportSkill:
-    name = "phase3_export"
+    name = "phase4_export"
 
     async def run(self, ctx: SkillContext, **kwargs) -> SkillResult:
         try:
             return await self._run_inner(ctx, **kwargs)
         except Exception as e:
-            ctx.log(f"[Phase3] fatal error: {e}")
+            ctx.log(f"[Phase4] fatal error: {e}")
             raise
 
     async def _run_inner(self, ctx: SkillContext, **kwargs) -> SkillResult:

@@ -1,104 +1,91 @@
+# CitationClaw-plus · 学者引用调查智能体
+
+输入学者的姓名、机构和调查需求，Agent 制定首轮计划、试读各代表作的施引并跨作品分配追加预算，定位后续论文的引用原句，判断引用用途、影响和态度，并核验相关署名作者。报告可以离线浏览，外部原文和身份来源链接需要联网。
+
+[作业要求](docs/作业要求.pdf) · [Agent 如何从输入走到报告](docs/GETTING_STARTED_ZH.md) · [工具接口](docs/phases/README.md)
 
 ## 环境配置
 
 ```bash
 git clone https://github.com/sunnyxrxrx/CitationClaw.git
 cd CitationClaw
-
-conda create -n citationclaw python=3.11
+conda env create -f environment.yml
 conda activate citationclaw
-python -m pip install -e . --index-url https://pypi.org/simple
 ```
 
-#### 首次准备 S2AND （可选，用Semantic Scholar需要）
-这个模型用于对重名学者的论文进行聚类。使用下面命令下载并校验模型所需资源。
+环境文件会安装 Python 3.11、项目和排序依赖。接下来的命令都在仓库根目录、已激活的环境中执行。首次运行前下载 SPECTER2 编码器和适配器：
 
 ```bash
-python scripts/setup_s2and_assets.py
+python -c "from huggingface_hub import snapshot_download as get; get('allenai/specter2_base', local_dir='model/specter2_base'); get('allenai/specter2', local_dir='model/specter2')"
 ```
 
 
-## 配密钥
+## 配置密钥
 
-在项目根目录的 `api` 文件里填写密钥，不加引号。没有 Semantic Scholar 密钥就省略第三行：
+在仓库根目录的 `api` 文件中填写 DeepSeek 和 OpenAlex 密钥。自然语言调查走 OpenAlex，不需要 S2 或 ScraperAPI 密钥。
 
 ```dotenv
-DEEPSEEK_API_KEY=你的实际密钥
-OPENALEX_API_KEY=你的实际密钥
-S2_API_KEY=你的SemanticScholar密钥（可选）
+DEEPSEEK_API_KEY=替换为你的DeepSeek密钥
+OPENALEX_API_KEY=替换为你的OpenAlex密钥
 ```
 
 ```bash
 python scripts/setup_deepseek.py --configure
 ```
 
-这条命令会把两把密钥一起写入 `config.json`，模型默认用 `deepseek-flash`。程序读 `config.json`，不读 `.env`。
+脚本默认使用 `deepseek-flash`，把配置写入本地 `config.json`。修改 `api` 后重新执行配置命令。不要把这两个文件提交到 Git。调查默认复用缓存，可能计费的 OpenAlex Content TEI 默认关闭。
 
-验证 DeepSeek 密钥，可以执行 `python scripts/setup_deepseek.py --check`发真实请求。
+## 实时调查工作台
 
+激活环境并配置密钥后，在项目根目录启动服务。
 
-
-## 运行项目
-
-> [!NOTE]
-> 请先阅读[初步系统设计](./docs/GETTING_STARTED_ZH.md)。
-
-我们直接假设能获取到目标学者的ID（怎么获取到还要考虑一下），一个是走Semantic Scholar，一个是走OpenAlex；前者不保证作者ID下面的论文就是该作者本人，所以使用了S2AND进行聚类消歧（参见阅读[聚类系统设计](./docs/AUTHOR_DISAMBIGUATION_ZH.md)）；后者结果的可信度会好一点。
-
-
-#### 从 Semantic Scholar 作者 ID 开始调查
-例如，俞凯（上海交通大学语音）的 S2 候选作者 ID 是 `47841301`：
-
-```bash
-python scripts/run_scholar.py s2 47841301
+```powershell
+python scripts/run_scholar.py web
 ```
 
-程序从 S2 查候选并分组
+访问 [本地工作台](http://127.0.0.1:8765)。点击「新建调查」输入自然语言需求，展开「调查预算」可设置上限。任务在独立进程运行，关闭网页后仍会继续。命令行启动的调查同样会出现在左侧列表，暂停后可从网页或命令行恢复。
 
-如果 S2 批量请求持续返回 429，已有有效向量达到候选论文的一半（向上取整，最多要求 100 篇）时，系统会先对已有论文分组并标出覆盖范围。若不够，本轮暂停。两种情况都可从已保存作者快照重试，复用有效向量，继续补查缺失特征。
+中间按轮次显示模型决策、工具执行和结果。展开调用可查看输入输出，点击右侧作品可筛选时间线。命中缓存时不会产生新的模型调用。旧任务只回放已保存的记录。每次新调查的事件保存在结果目录的 `agent/events.jsonl`，详情保存在 `agent/event_details/`。这些文件包含请求、论文内容和执行记录，请仅在本地使用，分享前检查隐私信息。
 
-1. 打开终端给出的 `cluster_review.html`，点击组目录，核对每组论文和合作者，再复制确认的完整组 ID。
+## 快速开始
 
-2. 执行终端打印的续跑命令，替换为本轮确认的组 ID（有空格要加引号）：
-
-    ```bash
-    python scripts/run_scholar.py s2 resume data/disambiguation-本轮目录 "本轮的组 ID"
-    ```
-
-如果已确认多个组，可追加多个组 ID。程序在确认范围内自动选被引量最高的 5 篇，每篇最多取 20 条施引，继续下载、分析并生成报告。
-
-
-
-#### 从 OpenAlex 作者 ID 开始 （推荐）
-俞凯（上海交通大学语音）的OpenAlex ID是``A5043098653``
-
-按 OpenAlex 被引量取候选，`--top-n` 默认取 20 篇。
+从学者检索开始，不需要先准备作品清单。首次可以只调查上海交通大学俞凯的 VoiceFlow，确认索引、全文获取和报告都能跑通：
 
 ```bash
-python scripts/run_scholar.py openalex A5043098653 --top-n 20
+python scripts/run_scholar.py investigate "调查上海交通大学（I183067930）俞凯 Kai Yu 的 VoiceFlow，只查这一篇代表作。后续论文是否采用或扩展了它的方法？有没有明确正面评价？" --budget 2 --attempt-limit 4 --target-count 1
 ```
 
-核对 `selected_publications.json` 中的作品归属，再按终端给出的 `--selection-file` 命令继续。
+`--budget 2` 最多完成 2 篇有效精读：找到并完成判读的非自引论文才计入。`--attempt-limit 4` 最多尝试 4 篇不同的施引论文，下载或定位失败也计入尝试。未指定尝试上限时，默认为有效精读上限的两倍。`--target-count 1` 最多调查一篇代表作。要查多个方向，在需求里列出方向并相应提高预算。
 
-施引索引的选择工具和作者代表作选取工具一样，例如，用 OpenAlex 找俞老师的代表作，那么 就继续引用 OpenAlex 找引用他代表作的论文。
+打开终端打印的结果目录：
 
-<!-- **网页入口**用于按目标论文发起调查。服务启动后打开 `http://127.0.0.1:8000`，按 `Ctrl+C` 停止；端口占用就换 `8001`。
+- `scholar_dashboard.html`：最终报告，可查看代表作、引用用途、原文位置和署名核验结果。
+- `investigation.html`：逐轮工具调用、决策依据和执行结果。运行期间也可以打开，刷新后查看新进展。
+- `run_manifest.json`：运行状态、实际精读数、尝试数和停止原因。
+
+### 恢复中断的调查
+
+如果终端显示调查已暂停，把下面的目录换成终端打印的原调查目录。恢复会沿用原需求、参数和已保存的证据，不用重新输入。
 
 ```bash
-python -m citationclaw --host 127.0.0.1 --port 8000 --no-browser
+python scripts/run_scholar.py resume "data/scholar-result-实际目录"
 ```
 
-如果服务在远程机器上，从自己电脑的终端执行 `ssh -N -L 8000:127.0.0.1:8000 主机别名`，再打开同一个地址。 -->
+## 其他入口
 
-#### 最终报告生成
+- **先核对作品清单**：输入论文署名和机构，也可用已确认的 OpenAlex 作者 ID 代替 `--name` 和 `--institution`。不加 `--auto` 时先生成 `selected_publications.json` 供人工检查；加 `--auto` 则直接把生成的清单交给 Agent，使用清单模式继续调查。
 
-最终报告在 `data/scholar-result-*/`。浏览器打开 `scholar_dashboard.html`；执行状态和失败原因见 `run_manifest.json` 与 `run.log`。
+```bash
+python scripts/run_scholar.py openalex --name "Kai Yu" --institution I183067930 --direction "语音识别、语音合成、口语对话系统" --top-n 30
+```
 
-## Token 用量统计
+- **拿已有清单运行**：把路径换成选作步骤打印的清单，可以单独设置预算；`--plan-only` 只预览静态选取，不精读。
 
-主流程运行时会在进程内拦截 `chat.completions.create`，把每次响应自带的 `usage` 累加下来。
-口径与边界：token 数来自供应商返回的 `usage`，本页不折算金额；明细最多保留最近 1500 条，
-汇总数字按完整样本计算；重复注入只保留一份板块。
+```bash
+python scripts/run_scholar_pipeline.py --selection-file "data/openalex-selection-实际目录/selected_publications.json" --target-count 3 --budget 10
+```
+
+- **Semantic Scholar / S2AND**：在同一个 Conda 环境里准备 [S2AND 资源](docs/AUTHOR_DISAMBIGUATION_ZH.md#3-环境与-api)，用 `run_scholar.py s2` 按作者 ID 分组，确认组后再继续调查。需要 S2 密钥时在同一 `api` 文件添加 `S2_API_KEY` 并重新配置。
 
 ## 附录：Git 协作
 

@@ -14,11 +14,7 @@ from citationclaw.app.cost_tracker import CostTracker
 from citationclaw.skills.runtime import SkillsRuntime
 
 
-def _mask_token(token: str) -> str:
-    """Fully mask a token for safe logging."""
-    if not token:
-        return "''"
-    return f"***({len(token)} chars)"
+from citationclaw import live
 
 
 class TaskExecutor:
@@ -67,6 +63,7 @@ class TaskExecutor:
             return None
         return Path(path).resolve().relative_to(DATA_DIR.resolve()).as_posix()
 
+    @live.observed("执行模块", lambda self,skill_name,*a,**kw: dict(subject=skill_name,skill=skill_name))
     async def _run_skill(self, skill_name: str, config: AppConfig, **kwargs):
         """Execute one pipeline skill with shared runtime context."""
         result = await self.skills_runtime.run(
@@ -85,7 +82,7 @@ class TaskExecutor:
                     self.log_manager.warning(f"Skill {skill_name} reported {key}={p} but file does not exist")
         return result
 
-    async def _run_new_phase2_and_3(
+    async def read_citation_batch(
         self,
         citing_files: List[Tuple[Path, str]],
         result_dir: Path,
@@ -94,8 +91,10 @@ class TaskExecutor:
         canonical_titles: List[str] = None,
         target_metadata_map: Optional[dict] = None,
         cache_dir: Optional[Path] = None,
-    ) -> Optional[Tuple[Path, Path, Path, list]]:
-        """Connect metadata preparation, PDF authors, assessment and export skills."""
+        desc_cache=None,
+        prefer_structured: bool = False,
+        verify_citations: bool = False,
+    ):
         cache_args = {"cache_dir": cache_dir} if cache_dir is not None else {}
         metadata_result = await self._run_skill(
             "phase2_metadata", config,
@@ -110,14 +109,51 @@ class TaskExecutor:
             "phase2_pdf_authors", config,
             input_file=metadata_result["output_file"],
             output_file=result_dir / "phase2_pdf_authors.jsonl",
+            prefer_structured=config.enable_citing_description and prefer_structured,
             **cache_args,
         )
         if self.should_cancel or pdf_result["cancelled"]:
             return None
+        if metadata_result["relation_ids"] != pdf_result["relation_ids"]:
+            raise ValueError("Phase 2 changed citation-relation order.")
+        descriptions = None
+        if config.enable_citing_description:
+            descriptions = result_dir / f"{output_prefix}_citing_desc.jsonl"
+            await self._run_skill(
+                "phase3_citation_extract", config, phase2_records=True,
+                input_file=pdf_result["output_file"], output_file=descriptions,
+                target_title=(canonical_titles or [""])[0], target_metadata_map=target_metadata_map,
+                pdf_paths=pdf_result["pdf_paths"], citation_desc_cache=desc_cache,
+                verify_citations=verify_citations, **cache_args,
+            )
+            if self.should_cancel:
+                return None
+        return metadata_result, pdf_result, descriptions
+
+    async def _run_phases_2_to_4(
+        self,
+        citing_files: List[Tuple[Path, str]],
+        result_dir: Path,
+        output_prefix: str,
+        config: AppConfig,
+        canonical_titles: List[str] = None,
+        target_metadata_map: Optional[dict] = None,
+        cache_dir: Optional[Path] = None,
+        desc_cache=None,
+    ) -> Optional[Tuple[Path, Path, Path, list]]:
+        """Run metadata and PDF collection, citation analysis, scholar verification and export."""
+        batch = await self.read_citation_batch(
+            citing_files, result_dir, output_prefix, config, canonical_titles,
+            target_metadata_map, cache_dir, desc_cache,
+        )
+        if batch is None:
+            return None
+        metadata_result, pdf_result, descriptions = batch
+        cache_args = {"cache_dir": cache_dir} if cache_dir is not None else {}
         merged_file = result_dir / "merged_authors.jsonl"
         assessed = await self._run_skill(
-            "phase3_scholar_assess", config,
-            input_file=pdf_result["output_file"], output_file=merged_file,
+            "phase4_scholar_assess", config,
+            input_file=pdf_result["output_file"], output_file=merged_file, descriptions=descriptions,
             **cache_args,
         )
         if self.should_cancel or assessed["cancelled"]:
@@ -125,13 +161,16 @@ class TaskExecutor:
         if metadata_result["relation_ids"] != pdf_result["relation_ids"] or (
             pdf_result["relation_ids"] != assessed["relation_ids"]
         ):
-            raise ValueError("Phase 2/3 changed citation-relation order.")
+            raise ValueError("Phase 2/4 changed citation-relation order.")
         excel_file = result_dir / f"{output_prefix}_results.xlsx"
         json_file = result_dir / f"{output_prefix}_results.json"
         await self._run_skill(
-            "phase3_export", config, input_file=merged_file,
+            "phase4_export", config, input_file=merged_file,
             excel_output=excel_file, json_output=json_file,
         )
+        if descriptions:
+            import shutil
+            shutil.copyfile(excel_file, result_dir / f"{output_prefix}_results_with_citing_desc.xlsx")
         pdf_paths = [Path(path) if path else None for path in pdf_result["pdf_paths"]]
         return merged_file, excel_file, json_file, pdf_paths
 
@@ -270,7 +309,7 @@ class TaskExecutor:
 
     async def execute_stage2_and_3(self):
         """
-        执行阶段2和3: 搜索作者信息 + 导出结果
+        执行阶段2和4: 搜索作者信息 + 导出结果
         需要先执行阶段1，或者有保存的阶段1结果
         """
         if not self.stage1_result:
@@ -309,16 +348,16 @@ class TaskExecutor:
 
             self.log_manager.success("Phase 2 · 作者信息采集 完成")
 
-            # ==================== 阶段3: 导出结果 ====================
+            # ==================== 阶段4: 导出结果 ====================
             self.log_manager.info("=" * 50)
-            self.log_manager.info("Phase 3 · 导出结果")
+            self.log_manager.info("Phase 4 · 导出结果")
             self.log_manager.info("=" * 50)
 
             excel_file = DATA_DIR / "excel" / f"{file_prefix}_author_information.xlsx"
             json_file = DATA_DIR / "json" / f"{file_prefix}_author_information.json"
 
             await self._run_skill(
-                "phase3_export",
+                "phase4_export",
                 config,
                 input_file=author_info_file,
                 excel_output=excel_file,
@@ -335,7 +374,7 @@ class TaskExecutor:
             self.stage1_result = None
 
         except Exception as e:
-            self.log_manager.error(f"阶段2/3执行错误: {str(e)}")
+            self.log_manager.error(f"阶段2/4执行错误: {str(e)}")
             import traceback
             self.log_manager.error(traceback.format_exc())
             raise
@@ -350,13 +389,15 @@ class TaskExecutor:
         result_dir: Optional[Path] = None,
         allow_partial: bool = False,
         fresh_cache: bool = False,
+        planner_config=None,
+        plan_only: bool = False,
     ):
         """
         全自动多论文流水线：
           paper_groups: [{title: str, aliases: [str]}]
           对每篇论文（含曾用名）：Phase 1 + Phase 2
           合并时把曾用名归一化到正式标题 + 去重
-          → Phase 3（导出 Excel/JSON）
+          → Phase 4（导出 Excel/JSON）
         """
         import json as _json
         from citationclaw.core.url_finder import PaperURLFinder
@@ -384,11 +425,7 @@ class TaskExecutor:
             self.log_manager.info(f"结果目录: {result_dir}")
             fresh_dir = result_dir / "cache" if fresh_cache else None
 
-            # 运行前快照 LLM 额度 (token masked in logs)
-            self.log_manager.info(
-                f"[DEBUG] api_access_token={_mask_token(config.api_access_token)}, "
-                f"api_user_id={repr(config.api_user_id)}"
-            )
+            # 运行前快照 LLM 额度
             if config.api_access_token and config.api_user_id:
                 self.log_manager.info("正在查询 LLM API 额度（运行前）...")
                 await cost_tracker.snapshot_before(
@@ -491,6 +528,7 @@ class TaskExecutor:
                             "phase1_citation_fetch", config,
                             title=title, paper_id=search_inputs[i].get("paper_id", ""),
                             target_metadata=search_inputs[i].get("target_metadata"),
+                            planning=planner_config is not None,
                             allow_partial=allow_partial,
                             output_file=citing_file,
                             publication_year=citation_years.get(title),
@@ -560,6 +598,22 @@ class TaskExecutor:
                         break
                     citing_files.append((citing_file, canonical))
 
+            if planner_config is not None and not self.should_cancel:
+                from citationclaw.core.investigation import plan_phase1
+                source_collections = await plan_phase1(
+                    source_collections, result_dir, config, planner_config,
+                    fresh_dir or DATA_DIR / "cache" / "phase1_5", self.log_manager.info,
+                )
+                targets = [s["target_metadata"] for s in source_collections]
+                citing_files = [(Path(s["output_file"]), s["target_metadata"]["title"]) for s in source_collections]
+                paper_groups = [{"title": t["title"], "paper_id": index_work_id(t), "target_metadata": t}
+                                for t in targets]
+                target_metadata_map = {key: t for t in targets for key in (t["title"], index_work_id(t))}
+                (result_dir / "phase1_5" / "collections.json").write_text(
+                    _json.dumps(source_collections, ensure_ascii=False, indent=2), encoding="utf8")
+                if plan_only:
+                    return
+
             if config.citation_source in ("semantic_scholar", "openalex"):
                 canonical_titles = list(dict.fromkeys(canonical for _, canonical in citing_files))
 
@@ -569,7 +623,7 @@ class TaskExecutor:
                 await self._broadcast_task_finished("cancelled", message)
                 return
 
-            # Guard: 检查 Phase 1 是否爬取到任何引用文献
+            # Both flat planned records and original paginated records are supported.
             _total_citing = 0
             for _cf, _ in citing_files:
                 if not _cf.exists():
@@ -580,6 +634,9 @@ class TaskExecutor:
                         continue
                     try:
                         _data = _json.loads(_line)
+                        if "paper_title" in _data:
+                            _total_citing += 1
+                            continue
                         for _page_data in _data.values():
                             _total_citing += len(_page_data.get("paper_dict", {}))
                     except Exception:
@@ -590,8 +647,9 @@ class TaskExecutor:
                 await self._broadcast_task_finished("no_results", message)
                 return
 
-            # ── New Pipeline: Phase 2 (API metadata) + Phase 3 (scholar assess + export) ──
-            pipeline_result = await self._run_new_phase2_and_3(
+            # ── New Pipeline: Phase 2 metadata & PDFs → Phase 3 citations → Phase 4 scholars & export ──
+            pipeline_result = await self._run_phases_2_to_4(
+                desc_cache=desc_cache,
                 citing_files=citing_files,
                 result_dir=result_dir,
                 output_prefix=output_prefix,
@@ -612,74 +670,8 @@ class TaskExecutor:
                 return
             merged_file, excel_file, json_file, phase2_pdf_paths = pipeline_result
 
-            # —— Phase 4：引文语境提取（可选，PDF 下载 + 本地解析）——
-            citing_desc_excel = excel_file
-            if config.enable_citing_description:
-                import pandas as pd
-
-                self.log_manager.info("=" * 50)
-                self.log_manager.info("Phase 4 · 引文语境提取: PDF 解析 + 轻量 LLM (复用 Phase 2 PDF)")
-                self.log_manager.info("=" * 50)
-
-                phase4_output_jsonl = result_dir / f"{output_prefix}_citing_desc.jsonl"
-                target_title = canonical_titles[0] if canonical_titles else ""
-
-                await self._run_skill(
-                    "phase4_citation_extract",
-                    config,
-                    input_file=merged_file,
-                    output_file=phase4_output_jsonl,
-                    target_title=target_title,
-                    target_authors=[],
-                    target_metadata_map=target_metadata_map,
-                    pdf_paths=phase2_pdf_paths,
-                    citation_desc_cache=desc_cache,
-                    **({"cache_dir": fresh_dir} if fresh_dir else {}),
-                )
-                if self.should_cancel:
-                    message = "任务已取消"
-                    self.log_manager.warning(message)
-                    await self._broadcast_task_finished("cancelled", message)
-                    return
-
-                # Merge descriptions back into Excel
-                if phase4_output_jsonl.exists():
-                    descriptions = []
-                    with open(phase4_output_jsonl, encoding="utf-8") as f:
-                        for line in f:
-                            line = line.strip()
-                            if not line:
-                                continue
-                            try:
-                                rec = _json.loads(line)
-                                # Extract from legacy wrapped format {idx: {fields}}
-                                if isinstance(rec, dict):
-                                    inner = rec
-                                    for v in rec.values():
-                                        if isinstance(v, dict) and "Paper_Title" in v:
-                                            inner = v
-                                            break
-                                    descriptions.append(inner)
-                            except Exception:
-                                continue
-
-                    if descriptions:
-                        from citationclaw.core.citation_identity import merge_descriptions
-                        df = pd.read_excel(excel_file)
-                        df = merge_descriptions(df, descriptions)
-                        json_file.write_text(
-                            _json.dumps(descriptions, ensure_ascii=False, indent=2),
-                            encoding="utf-8",
-                        )
-                        citing_desc_excel = result_dir / f"{output_prefix}_results_with_citing_desc.xlsx"
-                        df.to_excel(citing_desc_excel, index=False)
-                        n_with = sum(
-                            record.get("citing_desc_source") in ("pdf", "cache")
-                            for record in descriptions
-                        )
-                        self.log_manager.success(
-                            f"Phase 4 完成: {n_with}/{len(df)} 篇有引文语境描述"
-                        )
+            citing_desc_excel = (result_dir / f"{output_prefix}_results_with_citing_desc.xlsx"
+                                 if config.enable_citing_description else excel_file)
 
             # —— Phase 5：生成 HTML 画像报告（可选）——
             html_file = None

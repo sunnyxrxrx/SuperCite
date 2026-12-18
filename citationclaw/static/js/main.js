@@ -653,8 +653,8 @@ function initIndexPage() {
         'URL': 'Phase 0 · 查找引用链接',
         'Phase 1': 'Phase 1 · 施引文献检索',
         'Phase 2': 'Phase 2 · 作者信息采集',
-        'Phase 3': 'Phase 3 · 学者影响力评估',
-        'Phase 4': 'Phase 4 · 引文语境提取',
+        'Phase 3': 'Phase 3 · 引用分析',
+        'Phase 4': 'Phase 4 · 学者核验与导出',
         'Phase 5': 'Phase 5 · 报告生成与导出',
     };
     let currentPhase = '处理中...';
@@ -1280,10 +1280,10 @@ function initIndexPage() {
         if (msg.includes('Phase 5') || msg.includes('画像报告')) {
             currentPhase = phaseLabels['Phase 5'];
             detectedKey = 'Phase 5';
-        } else if (msg.includes('Phase 4') || msg.includes('引用描述')) {
+        } else if (msg.includes('Phase 4') || msg.includes('导出结果') || msg.includes('[学者核验]')) {
             currentPhase = phaseLabels['Phase 4'];
             detectedKey = 'Phase 4';
-        } else if (msg.includes('Phase 3') || msg.includes('导出结果')) {
+        } else if (msg.includes('Phase 3') || msg.includes('引用描述')) {
             currentPhase = phaseLabels['Phase 3'];
             detectedKey = 'Phase 3';
         } else if (msg.includes('Phase 2') || msg.includes('作者信息') || msg.includes('作者学术')) {

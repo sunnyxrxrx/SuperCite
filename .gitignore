@@ -23,11 +23,7 @@ env/
 data/models/
 
 # Runtime outputs (keep result-template examples)
-data/oa*
-data/result-*/
-data/scholar-result-*/
-data/openalex*/
-data/disambiguation-*/
+data/*
 !data/result-template1/
 !data/result-template2/
 runtime/
@@ -54,5 +50,13 @@ run_benchmark_baseline.py
 # Office temp files
 ~$*
 
-test/
+test/*
+!test/test_goal_evidence.py
+!test/test_work_schedule.py
+!test/test_live_workbench.py
+!test/test_scholar_verification.py
+!test/test_structured_fulltext.py
 model/
+!test/test_citation_verification.py
+
+tmp/*

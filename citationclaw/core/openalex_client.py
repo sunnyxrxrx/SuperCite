@@ -13,7 +13,8 @@ from citationclaw.core.http_utils import make_async_client
 from citationclaw.core.citation_identity import openalex_work_id
 
 BASE_URL = "https://api.openalex.org"
-WORK_FIELDS = "id,title,doi,publication_year,cited_by_count,authorships,best_oa_location,primary_location,type"
+WORK_FIELDS = "id,title,doi,publication_year,cited_by_count,authorships,best_oa_location,primary_location,type,abstract_inverted_index"
+FULLTEXT_FIELDS = "locations,has_content,content_urls"
 
 
 def parse_openalex_author_id(value: str) -> str:
@@ -37,6 +38,11 @@ class OpenAlexClient:
             try:
                 response = await self._client.get(BASE_URL + path, params=query)
             except Exception as error:
+                from citationclaw.agent.budget import active
+
+                budget = active.get()
+                if budget and budget.exhausted():
+                    raise RuntimeError("调查调用预算已用尽") from None
                 raise RuntimeError(f"OpenAlex request to {path} failed ({type(error).__name__}).") from None
             if response.status_code == 200:
                 return response.json()
@@ -64,11 +70,22 @@ class OpenAlexClient:
 
     async def get_author_work_candidates(self, author_id: str, limit: int) -> tuple[dict, list]:
         author_id = parse_openalex_author_id(author_id)
-        if not 1 <= limit <= 100:
+        if limit is not None and not 1 <= limit <= 100:
             raise ValueError("Request between 1 and 100 OpenAlex candidates.")
         author = await self._catalog_json(f"/authors/{author_id}", select="id,display_name,orcid,works_count")
         if author.get("id") != f"https://openalex.org/{author_id}":
             raise RuntimeError("OpenAlex returned a different author ID.")
+        if limit is None:
+            cursor, seen, works = "*", set(), []
+            while cursor:
+                if cursor in seen:
+                    raise RuntimeError("Repeated works cursor")
+                seen.add(cursor)
+                page = await self._catalog_json("/works", filter=f"author.id:{author_id}",
+                    sort="cited_by_count:desc", per_page=100, cursor=cursor, select=WORK_FIELDS)
+                works.extend(page["results"])
+                cursor = (page.get("meta") or {}).get("next_cursor") if page["results"] else None
+            return author, works
         page = await self._catalog_json(
             "/works", filter=f"author.id:{author_id}", sort="cited_by_count:desc", per_page=limit,
             select=WORK_FIELDS,
@@ -83,6 +100,16 @@ class OpenAlexClient:
             raise ValueError("Provide an OpenAlex work ID such as W4226132755.")
         return self._parse_work(await self._catalog_json(f"/works/{work_id}", select=WORK_FIELDS))
 
+    async def get_public_pdf_urls(self, work_id: str) -> list[str]:
+        key = openalex_work_id(work_id)
+        if not key:
+            raise ValueError("Invalid OpenAlex work ID")
+        work = await self._catalog_json(f"/works/{key}", select="id,locations")
+        if openalex_work_id(work.get("id")) != key:
+            return []
+        return [loc["pdf_url"] for loc in work.get("locations") or []
+                if loc.get("is_oa") and loc.get("pdf_url")]
+
     async def get_citing_works_page(self, work_id: str, *, cursor: str, limit: int,
                                     publication_year: Optional[int] = None) -> dict:
         work_id = openalex_work_id(work_id)
@@ -93,7 +120,7 @@ class OpenAlexClient:
             filters += f",publication_year:{publication_year}"
         return await self._catalog_json(
             "/works", filter=filters, cursor=cursor, per_page=limit,
-            sort="cited_by_count:desc", select=WORK_FIELDS,
+            sort="cited_by_count:desc", select=f"{WORK_FIELDS},{FULLTEXT_FIELDS}",
         )
 
     async def search_work(self, title: str) -> Optional[dict]:
@@ -151,27 +178,38 @@ class OpenAlexClient:
     def _parse_work(self, work: dict) -> dict:
         authors = []
         for authorship in work.get("authorships", []):
-            author = authorship.get("author", {})
-            institutions = authorship.get("institutions", [])
+            author = authorship.get("author") or {}
+            institutions = authorship.get("institutions") or []
             inst = institutions[0] if institutions else {}
             authors.append({
-                "name": author.get("display_name", ""),
+                "name": author.get("display_name") or authorship.get("raw_author_name") or "",
                 "openalex_id": author.get("id", ""),
+                "author_position": authorship.get("author_position"),
+                "is_corresponding": authorship.get("is_corresponding"),
+                "orcid": author.get("orcid") or authorship.get("raw_orcid"),
+                "institutions": institutions,
                 "affiliation": inst.get("display_name", ""),
                 # OpenAlex may include the key with a JSON null value.
                 "country": inst.get("country_code") or "",
             })
         oa_loc = work.get("best_oa_location") or {}
-        venue = ((work.get("primary_location") or {}).get("source") or {}).get("display_name", "")
+        primary = work.get("primary_location") or {}
+        venue = (primary.get("source") or {}).get("display_name", "")
         return {
             "title": work.get("title", ""),
+            "abstract": " ".join(word for _, word in sorted(
+                (i, word) for word, positions in (work.get("abstract_inverted_index") or {}).items()
+                for i in positions)),
+            "primary_location": primary,
+            "best_oa_location": oa_loc,
+            **{field: work[field] for field in FULLTEXT_FIELDS.split(",") if field in work},
             "year": work.get("publication_year"),
             "doi": re.sub(r"^https?://(?:dx\.)?doi\.org/", "", work.get("doi") or "", flags=re.I),
             "cited_by_count": work.get("cited_by_count", 0),
             "openalex_id": work.get("id", ""),
             "authors": authors,
             "oa_pdf_url": oa_loc.get("pdf_url", ""),
-            "pdf_url": oa_loc.get("pdf_url") or "",
+            "pdf_url": oa_loc.get("pdf_url") or primary.get("pdf_url") or "",
             "url": work.get("id") or "",
             "publication_types": [work["type"]] if work.get("type") else [],
             "venue": venue,

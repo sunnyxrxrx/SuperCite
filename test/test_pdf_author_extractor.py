@@ -31,7 +31,7 @@ def test_parse_response_empty():
 def test_extract_no_api_key():
     import asyncio
     ext = PDFAuthorExtractor()  # no api_key
-    result = asyncio.get_event_loop().run_until_complete(
+    result = asyncio.run(
         ext.extract([{"text": "Alice Smith"}])
     )
     assert result == []

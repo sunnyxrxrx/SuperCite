@@ -58,6 +58,8 @@ def for_entity_matching(profile):
     return {**profile, "contributions": contributions}
 
 
+from citationclaw import live
+@live.observed("提取贡献", lambda client,model,title,abstract: dict(subject=title))
 async def extract_profile(client, model, title, abstract):
     if not abstract.strip():
         raise ValueError("Missing abstract")

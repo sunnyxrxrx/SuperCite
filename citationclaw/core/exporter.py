@@ -31,10 +31,13 @@ class ResultExporter:
             Supports both Chinese and international scholar categories.
             """
             for idx, row in df.iterrows():
+                if row.get('IdentityStatus') == 'pending':
+                    df.at[idx, '两院院士/其他院士/Fellow'] = '待核验'
+                    continue
                 title = str(row.get('Title', '') or '')
                 job = str(row.get('Job', '') or '')
                 combined = f"{title} {job}".lower()
-                tag = ''
+                tag = '未达判定标准'
                 # 院士级别（最高优先级）
                 if any(k in combined for k in ['中国科学院院士', '中国工程院院士', '两院院士']):
                     tag = '院士'
@@ -65,8 +68,7 @@ class ResultExporter:
                 # 大学领导层
                 elif any(k in combined for k in ['校长', '院长', 'president', 'dean']):
                     tag = '大学领导层'
-                if tag:
-                    df.at[idx, '两院院士/其他院士/Fellow'] = tag
+                df.at[idx, '两院院士/其他院士/Fellow'] = tag
             return df
 
         ## 转换df，找到大佬级别
@@ -92,6 +94,8 @@ class ResultExporter:
                         'Country': scholar.get('country', '') or scholar.get('国家', ''),
                         'Job': scholar.get('position', '') or scholar.get('职务', ''),
                         'Title': scholar.get('titles', '') or scholar.get('荣誉称号', ''),
+                        'IdentityStatus': scholar.get('match_status', ''),
+                        'HonorSources': scholar.get('source_urls', ''),
                         'PaperTitle': paper_title,
                         'PaperCitations': paper_citation,
                         'PaperYear': paper_year,
@@ -102,7 +106,7 @@ class ResultExporter:
 
         scholar_df = pd.DataFrame(scholar_df)
         if scholar_df.empty:
-            scholar_df = pd.DataFrame(columns=['Name','Institution','Country','Job','Title',
+            scholar_df = pd.DataFrame(columns=['Name','Institution','Country','Job','Title','IdentityStatus','HonorSources',
                 'PaperTitle','PaperCitations','PaperYear','PaperLink','CitingPaper','两院院士/其他院士/Fellow'])
             selected_df = scholar_df.copy()
         else:
@@ -169,7 +173,17 @@ class ResultExporter:
         # 导出Excel
         self.log_callback("正在生成Excel文件...")
         try:
-            df = pd.DataFrame(flattened)
+            # Full evidence and attempt traces remain in JSON. Avoid Excel's cell limit.
+            df = pd.DataFrame(flattened).drop(columns=["Citation_Evidence"], errors="ignore")
+            if "Citation_Descriptions" in df:
+                df["Citation_Paragraph_Count"] = df["Citation_Descriptions"].map(
+                    lambda v: len(v) if isinstance(v, list) else 0)
+            for field in ("Citation_Descriptions", "Citation_Impact", "Formated Renowned Scholar", "Pending_Scholars"):
+                if field in df:
+                    df[field] = df[field].map(lambda v: json.dumps(v, ensure_ascii=False)
+                                               if isinstance(v, (list, dict)) else v)
+            # XML forbids control bytes from PDF math fonts. Keep JSON verbatim.
+            df = df.replace(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", regex=True)
             df.to_excel(excel_output, index=False)
             self.log_callback(f"Excel文件已保存: {excel_output}")
         except Exception as e:

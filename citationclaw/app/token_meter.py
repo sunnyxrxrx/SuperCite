@@ -13,11 +13,14 @@ import unicodedata
 
 # 调用方模块 -> 业务阶段名。未列出的模块回退到模块路径末两段。
 STAGE_LABELS = {
+    "citationclaw.core.byline_search": "Phase 0 · 研究方向筛选",
     "citationclaw.app.task_executor": "施引分析与描述抽取",
     "citationclaw.app.main": "Web 会话",
     "citationclaw.core.dashboard_generator": "看板洞察与问答语料",
     "citationclaw.core.scholar_search_agent": "知名学者检索",
     "citationclaw.core.author_searcher": "学者深度检索",
+    "citationclaw.agent.decision": "任务理解、调查决策与整合",
+    "citationclaw.app.decision": "调查调度",
     "citationclaw.core.paper_profiler": "论文画像",
     "citationclaw.core.pdf_author_extractor": "PDF 作者抽取",
     "citationclaw.core.pdf_downloader": "PDF 获取与补全",
@@ -26,8 +29,11 @@ STAGE_LABELS = {
     "citationclaw.core.entity_matcher": "实体匹配",
     "citationclaw.core.pipeline_adapter": "流水线适配",
     "citationclaw.skills.phase2_author_intel": "施引作者情报",
-    "citationclaw.skills.phase3_scholar_assess": "知名学者评估",
-    "citationclaw.skills.phase4_citation_extract": "施引抽取",
+    "citationclaw.core.scholar_verification": "知名学者评估",
+    "citationclaw.core.scholar_investigation": "知名学者评估",
+    "citationclaw.core.citation_impact": "施引抽取",
+    "citationclaw.skills.phase4_scholar_assess": "知名学者评估",
+    "citationclaw.skills.phase3_citation_extract": "施引抽取",
     "citationclaw.skills.phase5_report": "报告生成",
 }
 
@@ -109,9 +115,10 @@ class TokenMeter:
                 "stream": bool(stream),
             })
 
-    def _aggregate(self, key: str) -> list[dict]:
+    @staticmethod
+    def _aggregate(records: list[dict], key: str) -> list[dict]:
         buckets: dict[str, dict] = {}
-        for record in self._records:
+        for record in records:
             name = record[key]
             bucket = buckets.setdefault(name, {
                 key: name, "calls": 0, "prompt_tokens": 0,
@@ -126,7 +133,7 @@ class TokenMeter:
         rows.sort(key=lambda item: (-item["total_tokens"], -item["calls"], item[key]))
         return rows
 
-    def summary(self) -> dict:
+    def summary(self, prior: dict | None = None) -> dict:
         """当前累计结果的快照。"""
 
         with self._lock:
@@ -134,8 +141,15 @@ class TokenMeter:
             unmetered = list(self._unmetered)
             started_at = self._started_at
 
-        by_stage = self._aggregate("stage")
-        by_model = self._aggregate("model")
+        duration = time.time() - started_at
+        if prior is not None:
+            offset = prior["duration_seconds"]
+            records = prior["records"] + [dict(item, t=item["t"] + offset) for item in records]
+            unmetered = prior["unmetered"] + unmetered
+            duration += offset
+
+        by_stage = self._aggregate(records, "stage")
+        by_model = self._aggregate(records, "model")
         # 明细里带上阶段中文名，看板直接消费
         detail = sorted(records, key=lambda item: item["t"])
         totals = {
@@ -152,7 +166,7 @@ class TokenMeter:
         return {
             "schema_version": 1,
             "generated_at": datetime.now().isoformat(timespec="seconds"),
-            "duration_seconds": round(time.time() - started_at, 1),
+            "duration_seconds": round(duration, 1),
             "totals": totals,
             "by_stage": by_stage,
             "by_model": by_model,
@@ -171,10 +185,10 @@ class TokenMeter:
         )
         return path
 
-    def render_terminal(self, width: int = 74) -> str:
+    def render_terminal(self, width: int = 74, *, summary: dict | None = None) -> str:
         """终端汇总块。"""
 
-        data = self.summary()
+        data = self.summary() if summary is None else summary
         totals = data["totals"]
 
         def comma(value) -> str:
@@ -297,13 +311,21 @@ def install() -> bool:
     except Exception:
         return False
 
+    from citationclaw import live
+
     sync_create = Completions.create
     async_create = AsyncCompletions.create
 
     def wrapped_create(self, *args, **kwargs):
         started = time.time()
         stream = bool(kwargs.get("stream"))
-        response = sync_create(self, *args, **kwargs)
+        meta = live.model_start(kwargs, _caller_module()) if live.current.get() else None
+        try:
+            response = sync_create(self, *args, **kwargs)
+        except BaseException as exc:
+            live.model_end(meta, started, error=exc)
+            raise
+        live.model_end(meta, started, response=response)
         try:
             _capture(response, kwargs, _caller_module(), started, stream)
         except Exception:
@@ -314,7 +336,13 @@ def install() -> bool:
     async def wrapped_async_create(self, *args, **kwargs):
         started = time.time()
         stream = bool(kwargs.get("stream"))
-        response = await async_create(self, *args, **kwargs)
+        meta = live.model_start(kwargs, _caller_module()) if live.current.get() else None
+        try:
+            response = await async_create(self, *args, **kwargs)
+        except BaseException as exc:
+            live.model_end(meta, started, error=exc)
+            raise
+        live.model_end(meta, started, response=response)
         try:
             _capture(response, kwargs, _caller_module(), started, stream)
         except Exception:

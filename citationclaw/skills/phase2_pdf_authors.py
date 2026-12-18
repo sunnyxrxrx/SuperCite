@@ -30,6 +30,12 @@ class PDFAuthorsSkill:
             })
         clients = []
         try:
+            if kwargs.get("prefer_structured"):
+                from citationclaw.core.structured_fulltext import prepare_structured_evidence
+
+                await prepare_structured_evidence(records, ctx.config, cancel=ctx.cancel_check)
+                located = sum(bool(r.get("structured_contexts")) for r in records)
+                ctx.log(f"[HTML/TEI] 已定位 {located} 条关系，其余走 PDF")
             return await self._prepare(ctx, kwargs, records, clients)
         finally:
             for client in reversed(clients):
@@ -90,6 +96,7 @@ class PDFAuthorsSkill:
         for paper, metadata, canonical in records_data:
             _meta = metadata or {}
             dl_papers.append({
+                "paper_id": paper.get("paper_id"),
                 "doi": _meta.get("doi", ""),
                 "pdf_url": _meta.get("pdf_url", ""),
                 "oa_pdf_url": _meta.get("oa_pdf_url", ""),
@@ -108,7 +115,10 @@ class PDFAuthorsSkill:
 
         # Parallel PDF download — skip self-citations (saves time + bandwidth)
         _DL_CONCURRENCY = 10
-        need_download = sum(1 for i in range(len(dl_papers)) if not self_cite_map.get(i, False))
+        def needs_pdf(i):
+            return not self_cite_map[i] and not records[i].get("structured_contexts")
+
+        need_download = sum(needs_pdf(i) for i in range(len(dl_papers)))
         ctx.log(
             f"[PDF下载] 并行下载 {need_download} 篇非自引论文 "
             f"(跳过 {self_cite_count} 篇自引) ({_DL_CONCURRENCY} workers)..."
@@ -118,9 +128,9 @@ class PDFAuthorsSkill:
         from citationclaw.core.citation_identity import document_groups
         shared_documents = document_groups(records_data)
         download_indices = [
-            next(i for i in indices if not self_cite_map.get(i, False))
+            next(i for i in indices if needs_pdf(i))
             for indices in shared_documents.values()
-            if any(not self_cite_map.get(i, False) for i in indices)
+            if any(needs_pdf(i) for i in indices)
         ]
         download_batch = [dl_papers[i] for i in download_indices]
         first_attempt_failures: dict[int, list] = {}
@@ -216,7 +226,7 @@ class PDFAuthorsSkill:
         skipped_retry = len(failed_indices) - len(retry_indices)
         if skipped_retry:
             ctx.log(
-                f"[PDF下载] {skipped_retry} 篇未命中可用 PDF 源，跳过重复补充；"
+                f"[PDF下载] {skipped_retry} 篇没有记录到可重试的网络或服务错误，跳过重复下载；"
                 f"{len(retry_indices)} 篇疑似临时失败进入补充获取"
             )
         if retry_indices:
@@ -253,7 +263,7 @@ class PDFAuthorsSkill:
         # Reuse the same downloaded artifact for every target relation.
         for indices in shared_documents.values():
             representative = next(
-                (i for i in indices if not self_cite_map.get(i, False)), indices[0]
+                (i for i in indices if needs_pdf(i)), indices[0]
             )
             for i in indices:
                 pdf_paths[i] = pdf_paths[representative]
@@ -336,9 +346,11 @@ class PDFAuthorsSkill:
                     )
 
                     # Extract authors from first page via LLM
-                    pdf_authors = await author_extractor.extract(
-                        parsed.get("first_page_blocks", [])
-                    )
+                    from citationclaw import live
+                    with live.scope(**live.paper(paper)):
+                        pdf_authors = await author_extractor.extract(
+                            parsed.get("first_page_blocks", [])
+                        )
                     if pdf_authors:
                         parse_cache.store_authors(pkey, pdf_authors)
                         pdf_snapshots[idx] = pdf_authors
@@ -478,8 +490,8 @@ class PDFAuthorsSkill:
                     # Keep PDF affiliation (more reliable), don't overwrite
 
             ctx.log(
-                f"  → {pdf_only_enriched} 位 PDF-only 作者补充了 h-index"
-                f"（共查到 {len(pdf_only_details)} 位）"
+                f"  → 查到 {len(pdf_only_details)} 个不同署名的候选档案，"
+                f"为 {pdf_only_enriched} 条 PDF 作者记录补充了 h-index"
             )
         for index, record in enumerate(records):
             record["pdf_path"] = str(pdf_paths[index]) if pdf_paths[index] else None

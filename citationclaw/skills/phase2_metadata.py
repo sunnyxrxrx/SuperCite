@@ -72,7 +72,7 @@ class MetadataCollectionSkill:
             )
             ctx.log(f"📋 WOS 结构化作者提取已启用（WOS + S2 双源融合）")
         else:
-            ctx.log("⚪ 未配置 WOS Key，使用默认 S2+OpenAlex 流程")
+            ctx.log(f"Phase 2 · 元数据与自引检测，施引来源 {config.citation_source}，未启用 WOS")
         self_cite_detector = SelfCitationDetector()
 
         # ── Phase 2a: 查询目标论文作者（用于自引检测）──
@@ -150,6 +150,8 @@ class MetadataCollectionSkill:
         sem = asyncio.Semaphore(10)
         results_slots: List[Optional[dict]] = [None] * total  # ordered results
 
+        from citationclaw import live
+        @live.observed("整理元数据", lambda idx,paper,canonical: live.paper(paper))
         async def _fetch_one(idx: int, paper: dict, canonical: str):
             nonlocal api_hits, api_queries
             async with sem:
@@ -277,7 +279,7 @@ class MetadataCollectionSkill:
                 f"  [{idx+1}/{total}] [{src_tag}] {paper['paper_title'][:55]}... ({n_authors} 位作者)"
             )
 
-            # Collect authors + IDs for Phase 3 enrichment
+            # Collect authors + IDs for Phase 4 enrichment
             for a in (metadata or {}).get("authors", []):
                 all_author_dicts.append(a)
                 name_lower = a.get("name", "").lower()
@@ -335,6 +337,7 @@ class MetadataCollectionSkill:
         # ── Self-citation detection (BEFORE PDF download — skip downloading self-citations) ──
         ctx.log("[自引检测] 标记自引论文...")
         self_cite_map: dict = {}  # index → bool
+        self_checks = {}
         self_cite_count = 0
         for i, (paper, metadata, canonical) in enumerate(records_data):
             target_authors = (
@@ -342,7 +345,11 @@ class MetadataCollectionSkill:
                 or target_authors_map.get(canonical, [])
             )
             paper_authors = (metadata or {}).get("authors", [])
-            result = self_cite_detector.check(target_authors, paper_authors)
+            if (paper.get("target_metadata") or {}).get("authors") and (paper.get("metadata") or {}).get("authors"):
+                result = self_cite_detector.indexed(target_authors, paper["metadata"]["authors"])
+            else:
+                result = self_cite_detector.check(target_authors, paper_authors)
+            self_checks[i] = result
             is_self = result.get("is_self_citation", False)
             self_cite_map[i] = is_self
             if is_self:
@@ -463,7 +470,7 @@ class MetadataCollectionSkill:
                 "paper": paper,
                 "metadata": metadata,
                 "canonical_title": canonical,
-                "self_citation": {"is_self_citation": self_cite_map.get(index, False), "method": "pre-checked"},
+                "self_citation": self_checks[index],
                 "api_authors_snapshot": api_snapshots.get(index, []),
                 "pdf_path": None,
                 "pdf_authors_snapshot": [],

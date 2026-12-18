@@ -54,7 +54,9 @@ def make_async_client(timeout: float = 30.0, use_proxy: bool = True) -> httpx.As
     """
     proxy = _detect_http_proxy() if use_proxy else None
     ca_bundle = _detect_ca_bundle()
+    from citationclaw.agent.budget import before_http
     return httpx.AsyncClient(
+        event_hooks={"request": [before_http]},
         proxy=proxy,
         timeout=timeout,
         verify=ca_bundle if ca_bundle else True,
