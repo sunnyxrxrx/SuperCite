@@ -2,7 +2,7 @@
 
 规范荣誉名、声望层级、层级优先级和结构多样性度量都在这里定义；
 核验（scholar_verification）、调查（scholar_investigation）、导出（exporter）
-和看板（scholar_dashboard）共用同一套。
+和看板（scholar_dashboard）共用。
 """
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ def catalog() -> dict[str, list[str]]:
 
 
 def canonical_title(title) -> str | None:
-    """把模型输出的荣誉名归一到规范名；不在白名单内返回 None（不猜测）。"""
+    """把模型输出的荣誉名归一到规范名；不在白名单内返回 None。"""
     raw = _clean(title)
     if not raw:
         return None
@@ -162,7 +162,7 @@ def profile_tier(profile: dict, verified_only: bool = True) -> str:
 
 
 def enrich_honors(honors) -> list[dict]:
-    """给荣誉记录补上规范名与 tier（旧缓存没有 tier 字段时也适用）。"""
+    """给荣誉记录补上规范名与 tier。"""
     result = []
     for honor in honors or []:
         honor = dict(honor)
@@ -336,7 +336,7 @@ _POSITION_KEYWORDS = {
 
 
 def classify_position(job, institution="") -> str:
-    """按职务判断层级（仅供导出等离线路径补齐；需机构属于顶级名单）。"""
+    """按职务判断层级。"""
     text = norm(job)
     if not text:
         return UNRANKED

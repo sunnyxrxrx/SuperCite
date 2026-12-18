@@ -44,7 +44,7 @@ class AppConfig(BaseModel):
     # 断点续爬
     resume_page_count: int = Field(default=0, description="从第几页继续")
 
-    # 按年份遍历（绕过Google Scholar 1000条限制）
+    # 按年份遍历
     enable_year_traverse: bool = Field(default=False, description="是否启用按年份遍历模式")
 
     # 调试模式
