@@ -1,0 +1,2890 @@
+[
+ {
+  "id": "W3024869864",
+  "title": "ECAPA-TDNN: Emphasized Channel Attention, Propagation and Aggregation in TDNN Based Speaker Verification",
+  "doi": "https://doi.org/10.21437/interspeech.2020-2650",
+  "publication_year": 2020,
+  "cited_by_count": 3016,
+  "is_retracted": false,
+  "authors": {
+   "A5032699386": "Brecht Desplanques",
+   "A5022199264": "Jenthe Thienpondt",
+   "A5046536366": "Kris Demuynck"
+  },
+  "pdf": "https://biblio.ugent.be/publication/8680078/file/8680892.pdf"
+ },
+ {
+  "id": "W3013020904",
+  "title": "In Defence of Metric Learning for Speaker Recognition",
+  "doi": "https://doi.org/10.21437/interspeech.2020-1064",
+  "publication_year": 2020,
+  "cited_by_count": 534,
+  "is_retracted": false,
+  "authors": {
+   "A5038723822": "Joon Son Chung",
+   "A5114067866": "Jaesung Huh",
+   "A5021831317": "Seongkyu Mun",
+   "A5100449738": "Minjae Lee",
+   "A5070613375": "Hee-Soo Heo",
+   "A5022555543": "Soyeon Choe",
+   "A5004178515": "Chiheon Ham",
+   "A5038045454": "Sunghwan Jung",
+   "A5086369397": "Bong‐Jin Lee",
+   "A5028211638": "Icksang Han"
+  },
+  "pdf": "https://arxiv.org/pdf/2003.11982"
+ },
+ {
+  "id": "W3137249133",
+  "title": "Speaker recognition based on deep learning: An overview",
+  "doi": "https://doi.org/10.1016/j.neunet.2021.03.004",
+  "publication_year": 2021,
+  "cited_by_count": 524,
+  "is_retracted": false,
+  "authors": {
+   "A5041350492": "Zhongxin Bai",
+   "A5100450091": "Xiao-Lei Zhang"
+  },
+  "pdf": "https://arxiv.org/pdf/2012.00931"
+ },
+ {
+  "id": "W4372340947",
+  "title": "Wespeaker: A Research and Production Oriented Speaker Embedding Learning Toolkit",
+  "doi": "https://doi.org/10.1109/icassp49357.2023.10096626",
+  "publication_year": 2023,
+  "cited_by_count": 348,
+  "is_retracted": false,
+  "authors": {
+   "A5101406825": "Hongji Wang",
+   "A5027514862": "Chengdong Liang",
+   "A5100328340": "Shuai Wang",
+   "A5101416769": "Zhengyang Chen",
+   "A5100449716": "Binbin Zhang",
+   "A5055220405": "Xu Xiang",
+   "A5007685018": "Yanlei Deng",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": "https://arxiv.org/pdf/2210.17016"
+ },
+ {
+  "id": "W2981461916",
+  "title": "BUT System Description to VoxCeleb Speaker Recognition Challenge 2019",
+  "doi": "https://doi.org/10.48550/arxiv.1910.12592",
+  "publication_year": 2019,
+  "cited_by_count": 330,
+  "is_retracted": false,
+  "authors": {
+   "A5002474493": "Hossein Zeinali",
+   "A5055716987": "Shuai Wang",
+   "A5043410084": "Anna Silnova",
+   "A5076315361": "Pavel Matějka",
+   "A5064238041": "Oldřich Plchot"
+  },
+  "pdf": "https://arxiv.org/pdf/1910.12592"
+ },
+ {
+  "id": "W3015826515",
+  "title": "Zero-Shot Multi-Speaker Text-To-Speech with State-Of-The-Art Neural Speaker Embeddings",
+  "doi": "https://doi.org/10.1109/icassp40776.2020.9054535",
+  "publication_year": 2020,
+  "cited_by_count": 258,
+  "is_retracted": false,
+  "authors": {
+   "A5082349516": "Erica Cooper",
+   "A5010825170": "Cheng-I Jeff Lai",
+   "A5068072475": "Yusuke Yasuda",
+   "A5012466506": "Fuming Fang",
+   "A5100327839": "Xin Wang",
+   "A5071702566": "Nanxin Chen",
+   "A5007639385": "Junichi Yamagishi"
+  },
+  "pdf": "https://arxiv.org/pdf/1910.10838"
+ },
+ {
+  "id": "W3206189675",
+  "title": "Large-Scale Self-Supervised Speech Representation Learning for Automatic Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp43922.2022.9747814",
+  "publication_year": 2022,
+  "cited_by_count": 233,
+  "is_retracted": false,
+  "authors": {
+   "A5101416769": "Zhengyang Chen",
+   "A5079533447": "Sanyuan Chen",
+   "A5101709477": "Yu Wu",
+   "A5100342006": "Yao Qian",
+   "A5101863385": "Chengyi Wang",
+   "A5101635405": "Shujie Liu",
+   "A5100341993": "Yanmin Qian",
+   "A5089195158": "Michael Zeng"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3015636705",
+  "title": "Improving Speaker Discrimination of Target Speech Extraction With Time-Domain Speakerbeam",
+  "doi": "https://doi.org/10.1109/icassp40776.2020.9054683",
+  "publication_year": 2020,
+  "cited_by_count": 177,
+  "is_retracted": false,
+  "authors": {
+   "A5023868166": "Marc Delcroix",
+   "A5070624983": "Tsubasa Ochiai",
+   "A5067790073": "Kateřina Žmolíková",
+   "A5069398831": "Keisuke Kinoshita",
+   "A5073111123": "Naohiro Tawara",
+   "A5021240106": "Tomohiro Nakatani",
+   "A5009309584": "Shoko Araki"
+  },
+  "pdf": "https://arxiv.org/pdf/2001.08378"
+ },
+ {
+  "id": "W3090254849",
+  "title": "Clova Baseline System for the VoxCeleb Speaker Recognition Challenge 2020",
+  "doi": "https://doi.org/10.48550/arxiv.2009.14153",
+  "publication_year": 2020,
+  "cited_by_count": 172,
+  "is_retracted": false,
+  "authors": {
+   "A5070613375": "Hee-Soo Heo",
+   "A5086369397": "Bong‐Jin Lee",
+   "A5114067866": "Jaesung Huh",
+   "A5038723822": "Joon Son Chung"
+  },
+  "pdf": "https://arxiv.org/pdf/2009.14153"
+ },
+ {
+  "id": "W4292976050",
+  "title": "Augmentation Adversarial Training for Self-Supervised Speaker Representation Learning",
+  "doi": "https://doi.org/10.1109/jstsp.2022.3200915",
+  "publication_year": 2022,
+  "cited_by_count": 96,
+  "is_retracted": false,
+  "authors": {
+   "A5003313894": "Jingu Kang",
+   "A5114067866": "Jaesung Huh",
+   "A5070613375": "Hee-Soo Heo",
+   "A5038723822": "Joon Son Chung"
+  },
+  "pdf": "https://arxiv.org/pdf/2007.12085"
+ },
+ {
+  "id": "W3126757411",
+  "title": "Audio-Visual Deep Neural Network for Robust Person Verification",
+  "doi": "https://doi.org/10.1109/taslp.2021.3057230",
+  "publication_year": 2021,
+  "cited_by_count": 88,
+  "is_retracted": false,
+  "authors": {
+   "A5100341993": "Yanmin Qian",
+   "A5101416769": "Zhengyang Chen",
+   "A5100328340": "Shuai Wang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4388579618",
+  "title": "Self-Supervised Learning With Cluster-Aware-DINO for High-Performance Robust Speaker Verification",
+  "doi": "https://doi.org/10.1109/taslp.2023.3331949",
+  "publication_year": 2023,
+  "cited_by_count": 61,
+  "is_retracted": false,
+  "authors": {
+   "A5100690517": "Bing Han",
+   "A5101416769": "Zhengyang Chen",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": "https://arxiv.org/pdf/2304.05754"
+ },
+ {
+  "id": "W4386557792",
+  "title": "Speaker Anonymization Using Orthogonal Householder Neural Network",
+  "doi": "https://doi.org/10.1109/taslp.2023.3313429",
+  "publication_year": 2023,
+  "cited_by_count": 61,
+  "is_retracted": false,
+  "authors": {
+   "A5102018159": "Xiaoxiao Miao",
+   "A5100327839": "Xin Wang",
+   "A5082349516": "Erica Cooper",
+   "A5007639385": "Junichi Yamagishi",
+   "A5002797542": "Natalia Tomashenko"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6570655/6633080/10244064.pdf"
+ },
+ {
+  "id": "W4404576841",
+  "title": "Overview of Speaker Modeling and Its Applications: From the Lens of Deep Speaker Representation Learning",
+  "doi": "https://doi.org/10.1109/taslp.2024.3492793",
+  "publication_year": 2024,
+  "cited_by_count": 59,
+  "is_retracted": false,
+  "authors": {
+   "A5101416769": "Zhengyang Chen",
+   "A5004287909": "Kong Aik Lee",
+   "A5100341993": "Yanmin Qian",
+   "A5032690182": "Haizhou Li"
+  },
+  "pdf": "https://arxiv.org/pdf/2407.15188"
+ },
+ {
+  "id": "W3160646455",
+  "title": "Self-Supervised Learning Based Domain Adaptation for Robust Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp39728.2021.9414261",
+  "publication_year": 2021,
+  "cited_by_count": 59,
+  "is_retracted": false,
+  "authors": {
+   "A5101416769": "Zhengyang Chen",
+   "A5100328272": "Shuai Wang",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": "https://arxiv.org/pdf/2108.13843"
+ },
+ {
+  "id": "W4402882978",
+  "title": "Automated Speech Analysis for Risk Detection of Depression, Anxiety, Insomnia, and Fatigue: Algorithm Development and Validation Study",
+  "doi": "https://doi.org/10.2196/58572",
+  "publication_year": 2024,
+  "cited_by_count": 57,
+  "is_retracted": false,
+  "authors": {
+   "A5040825352": "Rachid Riad",
+   "A5065908919": "Marc de Gennes",
+   "A5055426190": "Vincent Oustric",
+   "A5040118342": "Stéphane Mouchabac",
+   "A5030749678": "Alexis Bourla"
+  },
+  "pdf": "https://www.jmir.org/2024/1/e58572/PDF"
+ },
+ {
+  "id": "W4400617062",
+  "title": "Advancing speaker embedding learning: Wespeaker toolkit for research and production",
+  "doi": "https://doi.org/10.1016/j.specom.2024.103104",
+  "publication_year": 2024,
+  "cited_by_count": 56,
+  "is_retracted": false,
+  "authors": {
+   "A5100328340": "Shuai Wang",
+   "A5101416769": "Zhengyang Chen",
+   "A5086824490": "Bing Han",
+   "A5101406825": "Hongji Wang",
+   "A5027514862": "Chengdong Liang",
+   "A5100449716": "Binbin Zhang",
+   "A5055220405": "Xu Xiang",
+   "A5100723777": "Wen Ding",
+   "A5043239262": "Johan Rohdin",
+   "A5043410084": "Anna Silnova",
+   "A5100341993": "Yanmin Qian",
+   "A5032690182": "Haizhou Li"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4292387508",
+  "title": "Layer-Wise Fast Adaptation for End-to-End Multi-Accent Speech Recognition",
+  "doi": "https://doi.org/10.1109/taslp.2022.3198546",
+  "publication_year": 2022,
+  "cited_by_count": 54,
+  "is_retracted": false,
+  "authors": {
+   "A5100341993": "Yanmin Qian",
+   "A5086338661": "Xun Gong",
+   "A5074673170": "Houjun Huang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4221152846",
+  "title": "Language-Independent Speaker Anonymization Approach Using Self-Supervised Pre-Trained Models",
+  "doi": "https://doi.org/10.21437/odyssey.2022-39",
+  "publication_year": 2022,
+  "cited_by_count": 53,
+  "is_retracted": false,
+  "authors": {
+   "A5102018159": "Xiaoxiao Miao",
+   "A5100327839": "Xin Wang",
+   "A5082349516": "Erica Cooper",
+   "A5007639385": "Junichi Yamagishi",
+   "A5002797542": "Natalia Tomashenko"
+  },
+  "pdf": "https://arxiv.org/pdf/2202.13097"
+ },
+ {
+  "id": "W3097794099",
+  "title": "Investigating Robustness of Adversarial Samples Detection for Automatic Speaker Verification",
+  "doi": "https://doi.org/10.21437/interspeech.2020-2441",
+  "publication_year": 2020,
+  "cited_by_count": 50,
+  "is_retracted": false,
+  "authors": {
+   "A5100699660": "Li Xu",
+   "A5102355411": "Jinghua Zhong",
+   "A5025119324": "Xixin Wu",
+   "A5037109470": "Xunying Liu",
+   "A5075183307": "Dan Su",
+   "A5034476404": "Dong Yu",
+   "A5019458385": "Helen M. L. Meng"
+  },
+  "pdf": "https://arxiv.org/pdf/2006.06186"
+ },
+ {
+  "id": "W3162096084",
+  "title": "Adversarial Defense for Automatic Speaker Verification by Cascaded Self-Supervised Learning Models",
+  "doi": "https://doi.org/10.1109/icassp39728.2021.9413737",
+  "publication_year": 2021,
+  "cited_by_count": 49,
+  "is_retracted": false,
+  "authors": {
+   "A5101474128": "Haibin Wu",
+   "A5100648031": "Xu Li",
+   "A5018050919": "Andy T. Liu",
+   "A5102869280": "Zhiyong Wu",
+   "A5019458385": "Helen M. L. Meng",
+   "A5040508737": "Hung-yi Lee"
+  },
+  "pdf": "https://arxiv.org/pdf/2102.07047"
+ },
+ {
+  "id": "W3015611708",
+  "title": "Investigation of Specaugment for Deep Speaker Embedding Learning",
+  "doi": "https://doi.org/10.1109/icassp40776.2020.9053481",
+  "publication_year": 2020,
+  "cited_by_count": 49,
+  "is_retracted": false,
+  "authors": {
+   "A5100328272": "Shuai Wang",
+   "A5043239262": "Johan Rohdin",
+   "A5064238041": "Oldřich Plchot",
+   "A5042273299": "Lukáš Burget",
+   "A5043098653": "Kai Yu",
+   "A5045539248": "Jaň Černocký"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3173081491",
+  "title": "Improving the Adversarial Robustness for Speaker Verification by Self-Supervised Learning",
+  "doi": "https://doi.org/10.1109/taslp.2021.3133189",
+  "publication_year": 2021,
+  "cited_by_count": 47,
+  "is_retracted": false,
+  "authors": {
+   "A5101474128": "Haibin Wu",
+   "A5100699660": "Li Xu",
+   "A5018050919": "Andy T. Liu",
+   "A5102869280": "Zhiyong Wu",
+   "A5019458385": "Helen M. L. Meng",
+   "A5040508737": "Hung-yi Lee"
+  },
+  "pdf": "https://arxiv.org/pdf/2106.00273"
+ },
+ {
+  "id": "W4400033122",
+  "title": "Leveraging ASR Pretrained Conformers for Speaker Verification Through Transfer Learning and Knowledge Distillation",
+  "doi": "https://doi.org/10.1109/taslp.2024.3419426",
+  "publication_year": 2024,
+  "cited_by_count": 43,
+  "is_retracted": false,
+  "authors": {
+   "A5090055875": "Danwei Cai",
+   "A5100351449": "Ming Li"
+  },
+  "pdf": "https://arxiv.org/pdf/2309.03019"
+ },
+ {
+  "id": "W3162508345",
+  "title": "AISpeech-SJTU Accent Identification System for the Accented English Speech Recognition Challenge",
+  "doi": "https://doi.org/10.1109/icassp39728.2021.9414292",
+  "publication_year": 2021,
+  "cited_by_count": 36,
+  "is_retracted": false,
+  "authors": {
+   "A5074673170": "Houjun Huang",
+   "A5055220405": "Xu Xiang",
+   "A5057050425": "Yexin Yang",
+   "A5021875467": "Rao Ma",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": "https://arxiv.org/pdf/2102.09828"
+ },
+ {
+  "id": "W4321780088",
+  "title": "Meta-Generalization for Domain-Invariant Speaker Verification",
+  "doi": "https://doi.org/10.1109/taslp.2023.3244518",
+  "publication_year": 2023,
+  "cited_by_count": 32,
+  "is_retracted": false,
+  "authors": {
+   "A5016003450": "Hanyi Zhang",
+   "A5101745213": "Longbiao Wang",
+   "A5004287909": "Kong Aik Lee",
+   "A5100457438": "Meng Liu",
+   "A5017251198": "Jianwu Dang",
+   "A5019458385": "Helen M. L. Meng"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4411337830",
+  "title": "From One Stolen Utterance: Assessing the Risks of Voice Cloning in the AIGC Era",
+  "doi": "https://doi.org/10.1109/sp61157.2025.00238",
+  "publication_year": 2025,
+  "cited_by_count": 31,
+  "is_retracted": false,
+  "authors": {
+   "A5100366600": "Kun Wang",
+   "A5106541035": "Meng Chen",
+   "A5100658678": "Li Lü",
+   "A5045911997": "Jingwen Feng",
+   "A5007508388": "Qianniu Chen",
+   "A5072485378": "Zhongjie Ba",
+   "A5000596496": "Kui Ren",
+   "A5103956520": "Chun Chen"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4372341266",
+  "title": "Exploring Binary Classification Loss for Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp49357.2023.10094954",
+  "publication_year": 2023,
+  "cited_by_count": 31,
+  "is_retracted": false,
+  "authors": {
+   "A5100690517": "Bing Han",
+   "A5101416769": "Zhengyang Chen",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": "https://arxiv.org/pdf/2307.08205"
+ },
+ {
+  "id": "W3206886023",
+  "title": "Real Additive Margin Softmax for Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp43922.2022.9747166",
+  "publication_year": 2022,
+  "cited_by_count": 29,
+  "is_retracted": false,
+  "authors": {
+   "A5101744768": "Lantian Li",
+   "A5059647416": "Ruiqian Nai",
+   "A5100391494": "Dong Wang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3215290109",
+  "title": "EfficientTDNN: Efficient Architecture Search for Speaker Recognition",
+  "doi": "https://doi.org/10.1109/taslp.2022.3182856",
+  "publication_year": 2022,
+  "cited_by_count": 29,
+  "is_retracted": false,
+  "authors": {
+   "A5100431267": "Rui Wang",
+   "A5004301353": "Zhihua Wei",
+   "A5083020611": "Haoran Duan",
+   "A5058611515": "Shouling Ji",
+   "A5011037821": "Yang Long",
+   "A5100626222": "Zhen Hong"
+  },
+  "pdf": "https://durham-repository.worktribe.com/file/1191908/1/Accepted%20Journal%20Article"
+ },
+ {
+  "id": "W4375868932",
+  "title": "Pretraining Conformer with ASR for Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp49357.2023.10096659",
+  "publication_year": 2023,
+  "cited_by_count": 28,
+  "is_retracted": false,
+  "authors": {
+   "A5090055875": "Danwei Cai",
+   "A5100351449": "Ming Li",
+   "A5100605555": "Rui Xia",
+   "A5018343941": "Chuanzeng Huang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4396982346",
+  "title": "DS-TDNN: Dual-Stream Time-Delay Neural Network With Global-Aware Filter for Speaker Verification",
+  "doi": "https://doi.org/10.1109/taslp.2024.3402072",
+  "publication_year": 2024,
+  "cited_by_count": 27,
+  "is_retracted": false,
+  "authors": {
+   "A5008000828": "Yangfu Li",
+   "A5104302139": "Jiapan Gan",
+   "A5033179179": "Xiaodan Lin",
+   "A5017189355": "Yingqiang Qiu",
+   "A5070656918": "Hongjian Zhan",
+   "A5100681240": "Hui Tian"
+  },
+  "pdf": "https://arxiv.org/pdf/2303.11020"
+ },
+ {
+  "id": "W3093674315",
+  "title": "Unsupervised Representation Learning for Speaker Recognition via Contrastive Equilibrium Learning",
+  "doi": "https://doi.org/10.48550/arxiv.2010.11433",
+  "publication_year": 2020,
+  "cited_by_count": 27,
+  "is_retracted": false,
+  "authors": {
+   "A5061659301": "Sung Hwan Mun",
+   "A5082739860": "Woo Hyun Kang",
+   "A5009851092": "Min Hyun Han",
+   "A5051356511": "Nam Soo Kim"
+  },
+  "pdf": "https://arxiv.org/pdf/2010.11433"
+ },
+ {
+  "id": "W4319862473",
+  "title": "A Comprehensive Study on Self-Supervised Distillation for Speaker Representation Learning",
+  "doi": "https://doi.org/10.1109/slt54892.2023.10022470",
+  "publication_year": 2023,
+  "cited_by_count": 25,
+  "is_retracted": false,
+  "authors": {
+   "A5101416769": "Zhengyang Chen",
+   "A5100342006": "Yao Qian",
+   "A5100690517": "Bing Han",
+   "A5100341993": "Yanmin Qian",
+   "A5089195158": "Michael Zeng"
+  },
+  "pdf": "https://arxiv.org/pdf/2210.15936"
+ },
+ {
+  "id": "W4312438979",
+  "title": "Cover Reproducible Steganography via Deep Generative Models",
+  "doi": "https://doi.org/10.1109/tdsc.2022.3217569",
+  "publication_year": 2022,
+  "cited_by_count": 25,
+  "is_retracted": false,
+  "authors": {
+   "A5045121980": "Kejiang Chen",
+   "A5025286392": "Hang Zhou",
+   "A5089749839": "Yaofei Wang",
+   "A5100743027": "Menghan Li",
+   "A5067689180": "Weiming Zhang",
+   "A5064573190": "Nenghai Yu"
+  },
+  "pdf": "https://arxiv.org/pdf/2210.14632"
+ },
+ {
+  "id": "W4206596421",
+  "title": "Transfer Learning, Style Control, and Speaker Reconstruction Loss for Zero-Shot Multilingual Multi-Speaker Text-to-Speech on Low-Resource Languages",
+  "doi": "https://doi.org/10.1109/access.2022.3141200",
+  "publication_year": 2022,
+  "cited_by_count": 25,
+  "is_retracted": false,
+  "authors": {
+   "A5066073372": "Kurniawati Azizah",
+   "A5069933043": "Wisnu Jatmiko"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6287639/9668973/09673749.pdf"
+ },
+ {
+  "id": "W3015737406",
+  "title": "Channel Invariant Speaker Embedding Learning with Joint Multi-Task and Adversarial Training",
+  "doi": "https://doi.org/10.1109/icassp40776.2020.9053905",
+  "publication_year": 2020,
+  "cited_by_count": 25,
+  "is_retracted": false,
+  "authors": {
+   "A5101416769": "Zhengyang Chen",
+   "A5100328272": "Shuai Wang",
+   "A5100341993": "Yanmin Qian",
+   "A5043098653": "Kai Yu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4296068826",
+  "title": "Audio Anti-spoofing Using Simple Attention Module and Joint Optimization Based on Additive Angular Margin Loss and Meta-learning",
+  "doi": "https://doi.org/10.21437/interspeech.2022-904",
+  "publication_year": 2022,
+  "cited_by_count": 24,
+  "is_retracted": false,
+  "authors": {
+   "A5057910370": "John H. L. Hansen",
+   "A5047917936": "Zhenyu Wang"
+  },
+  "pdf": "https://arxiv.org/pdf/2211.09898"
+ },
+ {
+  "id": "W3143332423",
+  "title": "Dr-Vectors: Decision Residual Networks and an Improved Loss for Speaker Recognition",
+  "doi": "https://doi.org/10.21437/interspeech.2021-641",
+  "publication_year": 2021,
+  "cited_by_count": 23,
+  "is_retracted": false,
+  "authors": {
+   "A5029030495": "Jason W. Pelecanos",
+   "A5100418247": "Quan Wang"
+  },
+  "pdf": "https://arxiv.org/pdf/2104.01989"
+ },
+ {
+  "id": "W4396597005",
+  "title": "Zero-Shot Voice Cloning Text-to-Speech for Dysphonia Disorder Speakers",
+  "doi": "https://doi.org/10.1109/access.2024.3396377",
+  "publication_year": 2024,
+  "cited_by_count": 22,
+  "is_retracted": false,
+  "authors": {
+   "A5066073372": "Kurniawati Azizah"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6287639/10380310/10517609.pdf?arnumber=10517609"
+ },
+ {
+  "id": "W4385823104",
+  "title": "Build a SRE Challenge System: Lessons from VoxSRC 2022 and CNSRC 2022",
+  "doi": "https://doi.org/10.21437/interspeech.2023-1217",
+  "publication_year": 2023,
+  "cited_by_count": 21,
+  "is_retracted": false,
+  "authors": {
+   "A5002894983": "Zhengyang Chen",
+   "A5034552115": "Bing Han",
+   "A5074673170": "Houjun Huang",
+   "A5100378226": "Bei Liu",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": "https://arxiv.org/pdf/2211.00815"
+ },
+ {
+  "id": "W3048825472",
+  "title": "Cross Attentive Pooling for Speaker Verification",
+  "doi": "https://doi.org/10.1109/slt48900.2021.9383565",
+  "publication_year": 2021,
+  "cited_by_count": 21,
+  "is_retracted": false,
+  "authors": {
+   "A5043877199": "Seong Min Kye",
+   "A5019238472": "Yoohwan Kwon",
+   "A5038723822": "Joon Son Chung"
+  },
+  "pdf": "https://arxiv.org/pdf/2008.05983"
+ },
+ {
+  "id": "W3136330474",
+  "title": "D-MONA: A dilated mixed-order non-local attention network for speaker and language recognition",
+  "doi": "https://doi.org/10.1016/j.neunet.2021.03.014",
+  "publication_year": 2021,
+  "cited_by_count": 20,
+  "is_retracted": false,
+  "authors": {
+   "A5102018159": "Xiaoxiao Miao",
+   "A5000620878": "Ian Vince McLoughlin",
+   "A5100417712": "Wenchao Wang",
+   "A5036446253": "Pengyuan Zhang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4283458492",
+  "title": "The SJTU X-LANCE Lab System for CNSRC 2022",
+  "doi": "https://doi.org/10.48550/arxiv.2206.11699",
+  "publication_year": 2022,
+  "cited_by_count": 19,
+  "is_retracted": false,
+  "authors": {
+   "A5101416769": "Zhengyang Chen",
+   "A5114910830": "Bei Liu",
+   "A5100767961": "Bing Han",
+   "A5101675228": "Leying Zhang",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": "https://arxiv.org/pdf/2206.11699"
+ },
+ {
+  "id": "W4402111578",
+  "title": "Whisper-PMFA: Partial Multi-Scale Feature Aggregation for Speaker Verification using Whisper Models",
+  "doi": "https://doi.org/10.21437/interspeech.2024-1515",
+  "publication_year": 2024,
+  "cited_by_count": 18,
+  "is_retracted": false,
+  "authors": {
+   "A5115595774": "Shuai Wang",
+   "A5077772423": "Guangzhi Sun",
+   "A5071840296": "Zehua Chen",
+   "A5100460206": "Chao Zhang",
+   "A5083894790": "Mingxing Xu",
+   "A5084318285": "Thomas Fang Zheng"
+  },
+  "pdf": "https://arxiv.org/pdf/2408.15585"
+ },
+ {
+  "id": "W4393192661",
+  "title": "ChildAugment: Data augmentation methods for zero-resource children's speaker verification",
+  "doi": "https://doi.org/10.1121/10.0025178",
+  "publication_year": 2024,
+  "cited_by_count": 17,
+  "is_retracted": false,
+  "authors": {
+   "A5102710292": "Vishwanath Pratap Singh",
+   "A5079693142": "Md Sahidullah",
+   "A5043168931": "Tomi H. Kinnunen"
+  },
+  "pdf": "https://erepo.uef.fi/bitstreams/588af602-cd79-4244-926f-ee2b8bf02643/download"
+ },
+ {
+  "id": "W3198742213",
+  "title": "RSKNet-MTSP: Effective and portable deep architecture for speaker verification",
+  "doi": "https://doi.org/10.1016/j.neucom.2022.09.014",
+  "publication_year": 2022,
+  "cited_by_count": 17,
+  "is_retracted": false,
+  "authors": {
+   "A5049638215": "Yanfeng Wu",
+   "A5049695954": "Chenkai Guo",
+   "A5012579399": "Junan Zhao",
+   "A5035840579": "Xiao Hui Jin",
+   "A5042066408": "Jing Xu"
+  },
+  "pdf": "https://arxiv.org/pdf/2108.13249"
+ },
+ {
+  "id": "W3025804484",
+  "title": "Analysis of ABC Submission to NIST SRE 2019 CMN and VAST Challenge",
+  "doi": "https://doi.org/10.21437/odyssey.2020-41",
+  "publication_year": 2020,
+  "cited_by_count": 17,
+  "is_retracted": false,
+  "authors": {
+   "A5088749621": "Jahangir Alam",
+   "A5079352923": "Gilles Boulianne",
+   "A5042273299": "Lukáš Burget",
+   "A5041988598": "Mohamed Dahmane",
+   "A5063156730": "Alicia Lozano-Díez",
+   "A5008717681": "Ondřej Glembek",
+   "A5007938204": "Pierre-Luc St-Charles",
+   "A5064431175": "Marc Lalonde",
+   "A5076315361": "Pavel Matějka",
+   "A5040000490": "Petr Mizera",
+   "A5024708666": "João Monteiro",
+   "A5055201620": "Ladislav Mošner",
+   "A5090798315": "Cedric Noiseux",
+   "A5075269577": "Ondřej Novotný",
+   "A5064238041": "Oldřich Plchot",
+   "A5043239262": "Johan Rohdin",
+   "A5043410084": "Anna Silnova",
+   "A5046174208": "Josef Slavicek",
+   "A5061939508": "Themos Stafylakis",
+   "A5100328245": "Shuai Wang",
+   "A5002474493": "Hossein Zeinali"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4408345624",
+  "title": "Attacking Voice Anonymization Systems with Augmented Feature and Speaker Identity Difference",
+  "doi": "https://doi.org/10.1109/icassp49660.2025.10889535",
+  "publication_year": 2025,
+  "cited_by_count": 16,
+  "is_retracted": false,
+  "authors": {
+   "A5034912720": "Yanzhe Zhang",
+   "A5119018363": "Zhonghao Bi",
+   "A5062281933": "Feiyang Xiao",
+   "A5014190155": "Xuefeng Yang",
+   "A5104012520": "Qiaoxi Zhu"
+  },
+  "pdf": "https://arxiv.org/pdf/2412.19068"
+ },
+ {
+  "id": "W4375798879",
+  "title": "Depth-First Neural Architecture With Attentive Feature Fusion for Efficient Speaker Verification",
+  "doi": "https://doi.org/10.1109/taslp.2023.3273417",
+  "publication_year": 2023,
+  "cited_by_count": 16,
+  "is_retracted": false,
+  "authors": {
+   "A5114910830": "Bei Liu",
+   "A5101416769": "Zhengyang Chen",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4224924217",
+  "title": "MLP-SVNET: A Multi-Layer Perceptrons Based Network for Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp43922.2022.9747172",
+  "publication_year": 2022,
+  "cited_by_count": 16,
+  "is_retracted": false,
+  "authors": {
+   "A5100690517": "Bing Han",
+   "A5101416769": "Zhengyang Chen",
+   "A5114910830": "Bei Liu",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3200111860",
+  "title": "Text-Independent Speaker Verification Employing CNN-LSTM-TDNN Hybrid Networks",
+  "doi": "https://doi.org/10.1007/978-3-030-87802-3_1",
+  "publication_year": 2021,
+  "cited_by_count": 16,
+  "is_retracted": false,
+  "authors": {
+   "A5088749621": "Jahangir Alam",
+   "A5066980762": "Abderrahim Fathan",
+   "A5082739860": "Woo Hyun Kang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4402115998",
+  "title": "W-GVKT: Within-Global-View Knowledge Transfer for Speaker Verification",
+  "doi": "https://doi.org/10.21437/interspeech.2024-354",
+  "publication_year": 2024,
+  "cited_by_count": 15,
+  "is_retracted": false,
+  "authors": {
+   "A5038120803": "Zezhong Jin",
+   "A5019467579": "Youzhi Tu",
+   "A5068768998": "Man‐Wai Mak"
+  },
+  "pdf": "https://ira.lib.polyu.edu.hk/bitstream/10397/114602/1/jin24b_interspeech.pdf"
+ },
+ {
+  "id": "W4385822420",
+  "title": "Vocoder drift in x-vector–based speaker anonymization",
+  "doi": "https://doi.org/10.21437/interspeech.2023-448",
+  "publication_year": 2023,
+  "cited_by_count": 15,
+  "is_retracted": false,
+  "authors": {
+   "A5011500823": "Michele Panariello",
+   "A5049594655": "Massimiliano Todisco",
+   "A5066811192": "Nicholas W. D. Evans"
+  },
+  "pdf": "https://arxiv.org/pdf/2306.02892"
+ },
+ {
+  "id": "W4226254439",
+  "title": "When Speaker Recognition Meets Noisy Labels: Optimizations for Front-Ends and Back-Ends",
+  "doi": "https://doi.org/10.1109/taslp.2022.3169977",
+  "publication_year": 2022,
+  "cited_by_count": 15,
+  "is_retracted": false,
+  "authors": {
+   "A5103050255": "Lin Li",
+   "A5090944758": "Fuchuan Tong",
+   "A5011997254": "Qingyang Hong"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6570655/9657755/09763412.pdf"
+ },
+ {
+  "id": "W3095201711",
+  "title": "The xx205 System for the VoxCeleb Speaker Recognition Challenge 2020",
+  "doi": "https://doi.org/10.48550/arxiv.2011.00200",
+  "publication_year": 2020,
+  "cited_by_count": 15,
+  "is_retracted": false,
+  "authors": {
+   "A5055220405": "Xu Xiang"
+  },
+  "pdf": "https://arxiv.org/pdf/2011.00200"
+ },
+ {
+  "id": "W4303969290",
+  "title": "Global–Local Self-Attention Based Transformer for Speaker Verification",
+  "doi": "https://doi.org/10.3390/app121910154",
+  "publication_year": 2022,
+  "cited_by_count": 14,
+  "is_retracted": false,
+  "authors": {
+   "A5083837268": "Fei Xie",
+   "A5102743881": "Dalong Zhang",
+   "A5101552843": "Chengming Liu"
+  },
+  "pdf": "https://www.mdpi.com/2076-3417/12/19/10154/pdf?version=1665381484"
+ },
+ {
+  "id": "W4408355022",
+  "title": "Emotion-Preserving Prosody Anonymization Network for Voice Privacy Protection",
+  "doi": "https://doi.org/10.1109/icassp49660.2025.10890338",
+  "publication_year": 2025,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5052465353": "Shiwan Zhao",
+   "A5114859604": "Jiaming Zhou",
+   "A5035524175": "Haoqin Sun",
+   "A5100460850": "Hui Wang",
+   "A5088716214": "Yong Qin"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4402112243",
+  "title": "On the Usefulness of Speaker Embeddings for Speaker Retrieval in the Wild: A Comparative Study of x-vector and ECAPA-TDNN Models",
+  "doi": "https://doi.org/10.21437/interspeech.2024-161",
+  "publication_year": 2024,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5042184515": "Erfan Loweimi",
+   "A5027476226": "Mengjie Qian",
+   "A5111076409": "Kate M. Knill",
+   "A5050766679": "Mark John Francis Gales"
+  },
+  "pdf": "https://api.repository.cam.ac.uk/server/api/core/bitstreams/b2a38e36-b54b-4d47-addc-aaff9141a17e/content"
+ },
+ {
+  "id": "W4378696769",
+  "title": "Cluster-Guided Unsupervised Domain Adaptation for Deep Speaker Embedding",
+  "doi": "https://doi.org/10.1109/lsp.2023.3280851",
+  "publication_year": 2023,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5102748733": "Haiquan Mao",
+   "A5068768998": "Man‐Wai Mak"
+  },
+  "pdf": "https://arxiv.org/pdf/2303.15944"
+ },
+ {
+  "id": "W4205137627",
+  "title": "Use of Speaker Recognition Approaches for Learning and Evaluating Embedding Representations of Musical Instrument Sounds",
+  "doi": "https://doi.org/10.1109/taslp.2022.3140549",
+  "publication_year": 2022,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5101907238": "Xuan Shi",
+   "A5082349516": "Erica Cooper",
+   "A5007639385": "Junichi Yamagishi"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6570655/9657755/09670718.pdf"
+ },
+ {
+  "id": "W3211472619",
+  "title": "Scalable Identity-Oriented Speech Retrieval",
+  "doi": "https://doi.org/10.1109/tkde.2021.3127520",
+  "publication_year": 2021,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5025896467": "Chaotao Chen",
+   "A5101540090": "Di Jiang",
+   "A5021416216": "Jinhua Peng",
+   "A5071553372": "Rongzhong Lian",
+   "A5100633553": "Yawen Li",
+   "A5100374113": "Chen Jason Zhang",
+   "A5100333516": "Lei Chen",
+   "A5100373580": "Lixin Fan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3015678397",
+  "title": "Text Adaptation for Speaker Verification with Speaker-Text Factorized Embeddings",
+  "doi": "https://doi.org/10.1109/icassp40776.2020.9054333",
+  "publication_year": 2020,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5057050425": "Yexin Yang",
+   "A5100328272": "Shuai Wang",
+   "A5086338661": "Xun Gong",
+   "A5100341993": "Yanmin Qian",
+   "A5043098653": "Kai Yu"
+  },
+  "pdf": "https://arxiv.org/pdf/2508.04425"
+ },
+ {
+  "id": "W4406753803",
+  "title": "Adversarially adaptive temperatures for decoupled knowledge distillation with applications to speaker verification",
+  "doi": "https://doi.org/10.1016/j.neucom.2025.129481",
+  "publication_year": 2025,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5111193687": "Zezhong Jin",
+   "A5019467579": "Youzhi Tu",
+   "A5104260046": "Chong-Xin Gan",
+   "A5068768998": "Man‐Wai Mak",
+   "A5004287909": "Kong Aik Lee"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4392904540",
+  "title": "AS-pVAD: A Frame-Wise Personalized Voice Activity Detection Network with Attentive Score Loss",
+  "doi": "https://doi.org/10.1109/icassp48485.2024.10446581",
+  "publication_year": 2024,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5011297325": "Feifei Xiong",
+   "A5007703197": "Yiya Hao",
+   "A5050521239": "Kechenying Zhou",
+   "A5082488018": "Chenhui Zhang",
+   "A5101628650": "Jinwei Feng"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4401328445",
+  "title": "Towards Lightweight Speaker Verification via Adaptive Neural Network Quantization",
+  "doi": "https://doi.org/10.1109/taslp.2024.3437237",
+  "publication_year": 2024,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5114910830": "Bei Liu",
+   "A5114910895": "Haoyu Wang",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": "https://arxiv.org/pdf/2406.05359"
+ },
+ {
+  "id": "W4395057330",
+  "title": "Adversarial Data Augmentation for Robust Speaker Verification",
+  "doi": "https://doi.org/10.1145/3638884.3638917",
+  "publication_year": 2023,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5103279839": "Zhenyu Zhou",
+   "A5102714190": "Junhui Chen",
+   "A5024196194": "Namin Wang",
+   "A5101744768": "Lantian Li",
+   "A5100776545": "Dong Wang"
+  },
+  "pdf": "https://dl.acm.org/doi/pdf/10.1145/3638884.3638917"
+ },
+ {
+  "id": "W4389777340",
+  "title": "Fairness and Privacy in Voice Biometrics: A Study of Gender Influences Using wav2vec 2.0",
+  "doi": "https://doi.org/10.1109/biosig58226.2023.10345975",
+  "publication_year": 2023,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5089963033": "Oubaïda Chouchane",
+   "A5011500823": "Michele Panariello",
+   "A5018835209": "Chiara Galdi",
+   "A5049594655": "Massimiliano Todisco",
+   "A5066811192": "Nicholas W. D. Evans"
+  },
+  "pdf": "https://arxiv.org/pdf/2308.14049"
+ },
+ {
+  "id": "W4375869323",
+  "title": "Adaptive Large Margin Fine-Tuning For Robust Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp49357.2023.10094744",
+  "publication_year": 2023,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5101675228": "Leying Zhang",
+   "A5101416769": "Zhengyang Chen",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4296608375",
+  "title": "SJTU-AISPEECH System for VoxCeleb Speaker Recognition Challenge 2022",
+  "doi": "https://doi.org/10.48550/arxiv.2209.09076",
+  "publication_year": 2022,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5101416769": "Zhengyang Chen",
+   "A5100767961": "Bing Han",
+   "A5055220405": "Xu Xiang",
+   "A5074673170": "Houjun Huang",
+   "A5114910830": "Bei Liu",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": "https://arxiv.org/pdf/2209.09076"
+ },
+ {
+  "id": "W4224795206",
+  "title": "Unifying Cosine and PLDA Back-ends for Speaker Verification",
+  "doi": "https://doi.org/10.21437/interspeech.2022-10021",
+  "publication_year": 2022,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5075223216": "Zhiyuan Peng",
+   "A5102718676": "Xuanji He",
+   "A5086348845": "Ke Ding",
+   "A5001795601": "Tan Lee",
+   "A5072537055": "Guanglu Wan"
+  },
+  "pdf": "https://arxiv.org/pdf/2204.10523"
+ },
+ {
+  "id": "W3203633372",
+  "title": "Multi-Task Voice Activated Framework Using Self-Supervised Learning",
+  "doi": "https://doi.org/10.1109/icassp43922.2022.9746409",
+  "publication_year": 2022,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5015232966": "Shehzeen Hussain",
+   "A5100695012": "Van Huan Nguyen",
+   "A5100394780": "Shuhua Zhang",
+   "A5009801065": "Erik Visser"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4415433670",
+  "title": "You Are What You Say: Exploiting Linguistic Content for VoicePrivacy Attacks",
+  "doi": "https://doi.org/10.21437/interspeech.2025-681",
+  "publication_year": 2025,
+  "cited_by_count": 11,
+  "is_retracted": false,
+  "authors": {
+   "A5019098450": "Ünal Ege Gaznepoglu",
+   "A5012484563": "Anna Leschanowsky",
+   "A5040705553": "Ahmad Aloradi",
+   "A5019066037": "Prachi Singh",
+   "A5026483039": "Daniel Tenbrinck",
+   "A5031626756": "Emanuël A. P. Habets",
+   "A5101869282": "Nils Peters"
+  },
+  "pdf": "https://arxiv.org/pdf/2506.09521"
+ },
+ {
+  "id": "W4408354128",
+  "title": "Denoising Student Features with Diffusion Models for Knowledge Distillation in Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp49660.2025.10889980",
+  "publication_year": 2025,
+  "cited_by_count": 11,
+  "is_retracted": false,
+  "authors": {
+   "A5111193687": "Zezhong Jin",
+   "A5019467579": "Youzhi Tu",
+   "A5100671772": "Zhe Li",
+   "A5101462087": "Zilong Huang",
+   "A5104260046": "Chong-Xin Gan",
+   "A5068768998": "Man‐Wai Mak"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4392904642",
+  "title": "Robust Cross-Domain Speaker Verification with Multi-Level Domain Adapters",
+  "doi": "https://doi.org/10.1109/icassp48485.2024.10446444",
+  "publication_year": 2024,
+  "cited_by_count": 11,
+  "is_retracted": false,
+  "authors": {
+   "A5100566827": "Wen Tao Huang",
+   "A5100690517": "Bing Han",
+   "A5100328340": "Shuai Wang",
+   "A5101416769": "Zhengyang Chen",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4221010269",
+  "title": "Multi-level self-attentive TDNN: A general and efficient approach to summarize speech into discriminative utterance-level representations",
+  "doi": "https://doi.org/10.1016/j.specom.2022.03.008",
+  "publication_year": 2022,
+  "cited_by_count": 11,
+  "is_retracted": false,
+  "authors": {
+   "A5024708666": "João Monteiro",
+   "A5088749621": "Jahangir Alam",
+   "A5065418889": "Tiago Henrique Falk"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4210247112",
+  "title": "SI-Net: Multi-Scale Context-Aware Convolutional Block for Speaker Verification",
+  "doi": "https://doi.org/10.1109/asru51503.2021.9688119",
+  "publication_year": 2021,
+  "cited_by_count": 11,
+  "is_retracted": false,
+  "authors": {
+   "A5100448040": "Zhuo Li",
+   "A5004470954": "Ce Fang",
+   "A5009609913": "Runqiu Xiao",
+   "A5100417712": "Wenchao Wang",
+   "A5100425112": "Yonghong Yan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4402116006",
+  "title": "Speech After Gender: A Trans-Feminine Perspective on Next Steps for Speech Science and Technology",
+  "doi": "https://doi.org/10.21437/interspeech.2024-2269",
+  "publication_year": 2024,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5093013842": "Robin Netzorg",
+   "A5104431133": "Alyssa Cote",
+   "A5104431134": "Sumi Koshin",
+   "A5104431135": "Klo Vivienne Garoute",
+   "A5068922218": "Gopala Krishna Anumanchipalli"
+  },
+  "pdf": "https://arxiv.org/pdf/2407.07235"
+ },
+ {
+  "id": "W4372349226",
+  "title": "A Framework for Unified Real-Time Personalized and Non-Personalized Speech Enhancement",
+  "doi": "https://doi.org/10.1109/icassp49357.2023.10097247",
+  "publication_year": 2023,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5102709539": "Zhepei Wang",
+   "A5091775011": "Ritwik Giri",
+   "A5021269794": "Jean-Marc Valin",
+   "A5082904207": "Michael M. Goodwin",
+   "A5038903729": "Paris Smaragdis"
+  },
+  "pdf": "https://arxiv.org/pdf/2302.11768"
+ },
+ {
+  "id": "W4381327724",
+  "title": "Speaker Verification Based on Single Channel Speech Separation",
+  "doi": "https://doi.org/10.1109/access.2023.3287868",
+  "publication_year": 2023,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5023562009": "Mijit Ablimit",
+   "A5075133420": "Askar Hamdulla"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6287639/6514899/10156847.pdf"
+ },
+ {
+  "id": "W4210486131",
+  "title": "Hybrid Network with Multi-Level Global-Local Statistics Pooling for Robust Text-Independent Speaker Recognition",
+  "doi": "https://doi.org/10.1109/asru51503.2021.9687877",
+  "publication_year": 2021,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5082739860": "Woo Hyun Kang",
+   "A5088749621": "Jahangir Alam",
+   "A5066980762": "Abderrahim Fathan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3134831347",
+  "title": "Text-independent speaker recognition based on adaptive course learning loss and deep residual network",
+  "doi": "https://doi.org/10.1186/s13634-021-00762-2",
+  "publication_year": 2021,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5062285356": "Qinghua Zhong",
+   "A5079142884": "Ruining Dai",
+   "A5100399305": "Han Zhang",
+   "A5100732888": "Yongsheng Zhu",
+   "A5064263084": "Guofu Zhou"
+  },
+  "pdf": "https://asp-eurasipjournals.springeropen.com/track/pdf/10.1186/s13634-021-00762-2"
+ },
+ {
+  "id": "W3163150275",
+  "title": "Unit Selection Synthesis Based Data Augmentation for Fixed Phrase Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp39728.2021.9414550",
+  "publication_year": 2021,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5074673170": "Houjun Huang",
+   "A5055220405": "Xu Xiang",
+   "A5090607458": "Fei Zhao",
+   "A5100328272": "Shuai Wang",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": "https://arxiv.org/pdf/2102.09817"
+ },
+ {
+  "id": "W3006681143",
+  "title": "An end-to-end approach for the verification problem: learning the right distance",
+  "doi": "https://doi.org/10.48550/arxiv.2002.09469",
+  "publication_year": 2020,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5024708666": "João Monteiro",
+   "A5076900336": "Isabela Albuquerque",
+   "A5088749621": "Jahangir Alam",
+   "A5074900697": "R Devon Hjelm",
+   "A5065418889": "Tiago Henrique Falk"
+  },
+  "pdf": "https://proceedings.mlr.press/v119/monteiro20a/monteiro20a.pdf"
+ },
+ {
+  "id": "W3000000254",
+  "title": "Learning Speaker Embedding with Momentum Contrast",
+  "doi": "https://doi.org/10.48550/arxiv.2001.01986",
+  "publication_year": 2020,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5086348845": "Ke Ding",
+   "A5102718676": "Xuanji He",
+   "A5072537055": "Guanglu Wan"
+  },
+  "pdf": "https://arxiv.org/pdf/2001.01986"
+ },
+ {
+  "id": "W4392902960",
+  "title": "SR-HuBERT : An Efficient Pre-Trained Model for Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp48485.2024.10447606",
+  "publication_year": 2024,
+  "cited_by_count": 9,
+  "is_retracted": false,
+  "authors": {
+   "A5112932714": "Yishuang Li",
+   "A5109692702": "Hukai Huang",
+   "A5057983137": "Zhicong Chen",
+   "A5111310824": "Wenhao Guan",
+   "A5111094266": "Jiayan Lin",
+   "A5100412926": "Lin Li",
+   "A5011997254": "Qingyang Hong"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4385478165",
+  "title": "Improving Dino-Based Self-Supervised Speaker Verification with Progressive Cluster-Aware Training",
+  "doi": "https://doi.org/10.1109/icasspw59220.2023.10192957",
+  "publication_year": 2023,
+  "cited_by_count": 9,
+  "is_retracted": false,
+  "authors": {
+   "A5100690517": "Bing Han",
+   "A5100566827": "Wen Tao Huang",
+   "A5101416769": "Zhengyang Chen",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4387350563",
+  "title": "RawSpectrogram: On the Way to Effective Streaming Speech Anti-Spoofing",
+  "doi": "https://doi.org/10.1109/access.2023.3321919",
+  "publication_year": 2023,
+  "cited_by_count": 9,
+  "is_retracted": false,
+  "authors": {
+   "A5048237935": "Petr Grinberg",
+   "A5054472296": "Vladislav Shikhov"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6287639/6514899/10271307.pdf"
+ },
+ {
+  "id": "W4285666836",
+  "title": "Large-scale Self-Supervised Speech Representation Learning for Automatic Speaker Verification",
+  "doi": "https://doi.org/10.48550/arxiv.2110.05777",
+  "publication_year": 2021,
+  "cited_by_count": 9,
+  "is_retracted": false,
+  "authors": {
+   "A5101416769": "Zhengyang Chen",
+   "A5079533447": "Sanyuan Chen",
+   "A5100324098": "Yu Wu",
+   "A5100342006": "Yao Qian",
+   "A5101863385": "Chengyi Wang",
+   "A5101635405": "Shujie Liu",
+   "A5100341993": "Yanmin Qian",
+   "A5089195158": "Michael Zeng"
+  },
+  "pdf": "https://arxiv.org/pdf/2110.05777"
+ },
+ {
+  "id": "W4283023273",
+  "title": "Impostor Score Statistics as Quality Measures for the Calibration of Speaker Verification Systems",
+  "doi": "https://doi.org/10.21437/odyssey.2022-4",
+  "publication_year": 2022,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5015516603": "Sandro Cumani",
+   "A5055584539": "Salvatore Sarni"
+  },
+  "pdf": "https://iris.polito.it/bitstream/11583/2968877/1/22-odyssey-pub.pdf"
+ },
+ {
+  "id": "W4226090390",
+  "title": "MACCIF-TDNN: Multi Aspect Aggregation of Channel and Context Interdependence Features in TDNN-Based Speaker Verification",
+  "doi": "https://doi.org/10.1109/asru51503.2021.9687918",
+  "publication_year": 2021,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5101840024": "Fangyuan Wang",
+   "A5090964459": "Zhigang Song",
+   "A5100439920": "Bo Xu"
+  },
+  "pdf": "https://arxiv.org/pdf/2107.03104"
+ },
+ {
+  "id": "W3023498970",
+  "title": "Application of Convolutional Neural Networks for Multimodal Identification Task",
+  "doi": "https://doi.org/10.23919/fruct48808.2020.9087458",
+  "publication_year": 2020,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5004969008": "Anton Stefanidi",
+   "A5086163007": "Artem Topnikov",
+   "A5058434712": "Gennadiy Tupitsin",
+   "A5008189781": "Andrey L. Priorov"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4408962574",
+  "title": "Enhancing target speaker extraction with Hierarchical Speaker Representation Learning",
+  "doi": "https://doi.org/10.1016/j.neunet.2025.107388",
+  "publication_year": 2025,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5001074019": "Shulin He",
+   "A5100652844": "Wei Xue",
+   "A5100397616": "Yang Yang",
+   "A5000417495": "Huaiwen Zhang",
+   "A5102684542": "Jiahao Pan",
+   "A5100693233": "Xueliang Zhang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4408354960",
+  "title": "Enhancing Age-Related Robustness in Children Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp49660.2025.10888718",
+  "publication_year": 2025,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5043963608": "Vishwas M. Shetty",
+   "A5050206805": "Steven M. Lulich",
+   "A5112421995": "Abeer A. Alwan"
+  },
+  "pdf": "https://arxiv.org/pdf/2502.10511"
+ },
+ {
+  "id": "W4378225851",
+  "title": "Self Attention Networks in Speaker Recognition",
+  "doi": "https://doi.org/10.3390/app13116410",
+  "publication_year": 2023,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5052874187": "Pooyan Safari",
+   "A5085739769": "Miquel India",
+   "A5025633053": "Javier Hernando"
+  },
+  "pdf": "https://www.mdpi.com/2076-3417/13/11/6410/pdf?version=1684923003"
+ },
+ {
+  "id": "W4364323053",
+  "title": "Attentive Training: A New Training Framework for Speech Enhancement",
+  "doi": "https://doi.org/10.1109/taslp.2023.3260711",
+  "publication_year": 2023,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5050492887": "Ashutosh Pandey",
+   "A5051837453": "DeLiang Wang"
+  },
+  "pdf": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10602021/pdf/nihms-1890721.pdf"
+ },
+ {
+  "id": "W4280622041",
+  "title": "Online English Teaching Quality Assessment Based on K-Means and Improved SSD Algorithm",
+  "doi": "https://doi.org/10.1155/2022/8213637",
+  "publication_year": 2022,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5002242005": "Yuhua Dai"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/am/2022/8213637.pdf"
+ },
+ {
+  "id": "W4224931294",
+  "title": "Statistical Pyramid Dense Time Delay Neural Network for Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp43922.2022.9746650",
+  "publication_year": 2022,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5004953676": "Zi-Kai Wan",
+   "A5064159772": "You-cai Qin",
+   "A5068470372": "Qirong Mao"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3165033115",
+  "title": "Speaker Verification Experiments for Adults and Children Using Shared Embedding Spaces",
+  "doi": null,
+  "publication_year": 2021,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5034616922": "Tuomas Kaseva",
+   "A5003438160": "Hemant Kumar Kathania",
+   "A5045737992": "Aku Rouhe",
+   "A5043424064": "Mikko Kurimo"
+  },
+  "pdf": "http://www.ep.liu.se/ecp/178/009/ecp2021178009.pdf"
+ },
+ {
+  "id": "W3015985683",
+  "title": "Orthogonal Training for Text-Independent Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp40776.2020.9053198",
+  "publication_year": 2020,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5064702198": "Yingke Zhu",
+   "A5059141717": "Brian Kan-Wing Mak"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3216312964",
+  "title": "Coupling a Generative Model With a Discriminative Learning Framework for Speaker Verification",
+  "doi": "https://doi.org/10.1109/taslp.2021.3129360",
+  "publication_year": 2021,
+  "cited_by_count": 6,
+  "is_retracted": false,
+  "authors": {
+   "A5034792613": "Xugang Lu",
+   "A5101486855": "Peng Shen",
+   "A5044008055": "Yu Tsao",
+   "A5114514387": "Hisashi Kawai"
+  },
+  "pdf": "https://arxiv.org/pdf/2101.03329"
+ },
+ {
+  "id": "W4414819136",
+  "title": "Joint Optimization of Speaker and Spoof Detectors for Spoofing-Robust Automatic Speaker Verification",
+  "doi": "https://doi.org/10.1109/taslpro.2026.3688932",
+  "publication_year": 2026,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5100257872": "Oğuzhan Kurnaz",
+   "A5013209021": "Jagabandhu Mishra",
+   "A5043168931": "Tomi H. Kinnunen",
+   "A5076100840": "Cemal Hanilçi"
+  },
+  "pdf": "https://erepo.uef.fi/bitstreams/73ec0fdc-960f-447d-8cb0-3d5448cd851b/download"
+ },
+ {
+  "id": "W4407195037",
+  "title": "M-Vec: Matryoshka Speaker Embeddings with Flexible Dimensions",
+  "doi": "https://doi.org/10.1007/978-981-96-1151-5_31",
+  "publication_year": 2025,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5100328340": "Shuai Wang",
+   "A5116170731": "Pengcheng Zhu",
+   "A5032690182": "Haizhou Li"
+  },
+  "pdf": "https://arxiv.org/pdf/2409.15782"
+ },
+ {
+  "id": "W4406138136",
+  "title": "PiVoD: Pitch, Volume and Duration Invariant Representation for Music Tone Quality Evaluation",
+  "doi": "https://doi.org/10.1109/taslpro.2025.3525969",
+  "publication_year": 2025,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5100328543": "Yixin Wang",
+   "A5075845093": "Xiaohong Guan",
+   "A5074080669": "Youtian Du",
+   "A5100455048": "Chenxu Wang",
+   "A5100375519": "Xiaobing Li",
+   "A5064002883": "Yu Pan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4406858676",
+  "title": "Joseph: phonetic-aware speaker embedding for far-field speaker verification",
+  "doi": "https://doi.org/10.1109/apsipaasc63619.2025.10849338",
+  "publication_year": 2024,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5111193687": "Zezhong Jin",
+   "A5019467579": "Youzhi Tu",
+   "A5068768998": "Man‐Wai Mak"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4402112069",
+  "title": "SE/BN Adapter: Parametric Efficient Domain Adaptation for Speaker Recognition",
+  "doi": "https://doi.org/10.21437/interspeech.2024-2476",
+  "publication_year": 2024,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5100610986": "Tianhao Wang",
+   "A5050701255": "Lantian Li",
+   "A5100391494": "Dong Wang"
+  },
+  "pdf": "https://arxiv.org/pdf/2406.07832"
+ },
+ {
+  "id": "W4402118938",
+  "title": "Query-by-Example Keyword Spotting Using Spectral-Temporal Graph Attentive Pooling and Multi-Task Learning",
+  "doi": "https://doi.org/10.21437/interspeech.2024-100",
+  "publication_year": 2024,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5100344962": "Zhenyu Wang",
+   "A5114218841": "Shuyu Kong",
+   "A5100320145": "Wan Li",
+   "A5037276743": "Biqiao Zhang",
+   "A5102111886": "Yiteng Arden Huang",
+   "A5023526681": "Mumin Jin",
+   "A5101535850": "Xin Lei"
+  },
+  "pdf": "https://arxiv.org/pdf/2409.00099"
+ },
+ {
+  "id": "W4392931137",
+  "title": "An Investigation of Distribution Alignment in Multi-Genre Speaker Recognition",
+  "doi": "https://doi.org/10.1109/icassp48485.2024.10448178",
+  "publication_year": 2024,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5039042766": "Zhenyu Zhou",
+   "A5100713230": "Junhui Chen",
+   "A5020246512": "Namin Wang",
+   "A5050701255": "Lantian Li",
+   "A5035406686": "Dong Wang"
+  },
+  "pdf": "https://arxiv.org/pdf/2309.14158"
+ },
+ {
+  "id": "W4392969516",
+  "title": "Learning Emotion-Invariant Speaker Representations for Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp48485.2024.10445819",
+  "publication_year": 2024,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5062412625": "Jingguang Tian",
+   "A5041446566": "Xinhui Hu",
+   "A5000141731": "Xinkang Xu"
+  },
+  "pdf": "https://arxiv.org/pdf/2505.18498"
+ },
+ {
+  "id": "W4392411855",
+  "title": "On the Use of Cross- and Self-Module Attentive Statistics Pooling Techniques for Text-Independent Speaker Verification",
+  "doi": "https://doi.org/10.1109/ijcb57857.2023.10448902",
+  "publication_year": 2023,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5088749621": "Jahangir Alam"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4385002383",
+  "title": "PAS: Partial Additive Speech Data Augmentation Method for Noise Robust Speaker Verification",
+  "doi": "https://doi.org/10.48550/arxiv.2307.10628",
+  "publication_year": 2023,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5109692709": "Wonbin Kim",
+   "A5006973604": "Hyun-seo Shin",
+   "A5101866564": "Ju-ho Kim",
+   "A5046942516": "Jungwoo Heo",
+   "A5036516187": "Chan-yeong Lim",
+   "A5030475312": "Ha-Jin Yu"
+  },
+  "pdf": "https://arxiv.org/pdf/2307.10628"
+ },
+ {
+  "id": "W4386608742",
+  "title": "AWLloss: Speaker Verification Based on the Quality and Difficulty of Speech",
+  "doi": "https://doi.org/10.1109/lsp.2023.3314371",
+  "publication_year": 2023,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5103282306": "Qian Liu",
+   "A5101615251": "Xia Zhang",
+   "A5076391595": "Xinyan Liang",
+   "A5003563112": "Yuhua Qian",
+   "A5101441052": "Shanshan Yao"
+  },
+  "pdf": "https://www.techrxiv.org/doi/pdf/10.36227/techrxiv.22666120.v2"
+ },
+ {
+  "id": "W4297793407",
+  "title": "Learning Audio-Visual embedding for Person Verification in the Wild",
+  "doi": "https://doi.org/10.48550/arxiv.2209.04093",
+  "publication_year": 2022,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5101901002": "Peiwen Sun",
+   "A5100412142": "Shanshan Zhang",
+   "A5052628450": "Zishan Liu",
+   "A5017808406": "Yougen Yuan",
+   "A5101836798": "Taotao Zhang",
+   "A5165941551": "Pengfei Hu"
+  },
+  "pdf": "https://arxiv.org/pdf/2209.04093"
+ },
+ {
+  "id": "W7165757231",
+  "title": "SphereVBx: Spherical Variational Bayes Clustering for Simplified EEND-VC Diarization",
+  "doi": "https://doi.org/10.21437/interspeech.2026-2224",
+  "publication_year": 2026,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5130014188": "Petr Pálka",
+   "A5090367911": "Jiangyu Han",
+   "A5139270574": "Prachi Singh",
+   "A5023868166": "Marc Delcroix",
+   "A5073111123": "Naohiro Tawara",
+   "A5042273299": "Lukáš Burget"
+  },
+  "pdf": "https://www.isca-archive.org/interspeech_2026/palka26_interspeech.pdf"
+ },
+ {
+  "id": "W4408323713",
+  "title": "Dimension-Specific Margins and Element-Wise Gradient Scaling for Enhanced Matryoshka Speaker Embedding",
+  "doi": "https://doi.org/10.1109/access.2025.3550161",
+  "publication_year": 2025,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5077698897": "Sunchan Park",
+   "A5073733529": "Hyung Soon Kim"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4406067722",
+  "title": "Feature Fusion for Performance Enhancement of Text Independent Speaker Identification",
+  "doi": "https://doi.org/10.62762/tis.2024.649374",
+  "publication_year": 2024,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5040495365": "Zahra Shah",
+   "A5046415584": "Adil Farooq"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4390917297",
+  "title": "Speaker-turn aware diarization for speech-based cognitive assessments",
+  "doi": "https://doi.org/10.3389/fnins.2023.1351848",
+  "publication_year": 2024,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5059023760": "Sean Shensheng Xu",
+   "A5100698600": "Xiaoquan Ke",
+   "A5068768998": "Man‐Wai Mak",
+   "A5102891041": "Ka Ho Wong",
+   "A5019458385": "Helen M. L. Meng",
+   "A5083203170": "Timothy C. Y. Kwok",
+   "A5010340252": "Jason J. Gu",
+   "A5011796695": "Chunqi Chang"
+  },
+  "pdf": "https://www.frontiersin.org/articles/10.3389/fnins.2023.1351848/pdf?isPublishedV2=False"
+ },
+ {
+  "id": "W4385822694",
+  "title": "Description and analysis of the KPT system for NIST Language Recognition Evaluation 2022",
+  "doi": "https://doi.org/10.21437/interspeech.2023-155",
+  "publication_year": 2023,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5055584539": "Salvatore Sarni",
+   "A5015516603": "Sandro Cumani",
+   "A5079659476": "Sabato Marco Siniscalchi",
+   "A5040856490": "A. Bottino"
+  },
+  "pdf": "https://www.isca-archive.org/interspeech_2023/sarni23_interspeech.pdf"
+ },
+ {
+  "id": "W4285055464",
+  "title": "An Enroll-to-Verify Approach for Cross-Task Unseen Emotion Class Recognition",
+  "doi": "https://doi.org/10.1109/taffc.2022.3183166",
+  "publication_year": 2022,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5001894880": "Jeng-Lin Li",
+   "A5086107623": "Chi-Chun Lee"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4416250932",
+  "title": "VoxATtack: A Multimodal Attack on Voice Anonymization Systems",
+  "doi": "https://doi.org/10.1109/waspaa66052.2025.11230920",
+  "publication_year": 2025,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5040705553": "Ahmad Aloradi",
+   "A5019098450": "Ünal Ege Gaznepoglu",
+   "A5031626756": "Emanuël A. P. Habets",
+   "A5026483039": "Daniel Tenbrinck"
+  },
+  "pdf": "https://arxiv.org/pdf/2507.12081"
+ },
+ {
+  "id": "W7108631252",
+  "title": "Joint Training of Speaker Embedding Extractor, Speech and Overlap Detection for Diarization",
+  "doi": "https://doi.org/10.23919/eusipco63237.2025.11226253",
+  "publication_year": 2025,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5130014188": "Petr Pálka",
+   "A5084170554": "Federico Landini",
+   "A5090369622": "Dominik Klement",
+   "A5035162271": "Mireia Díez",
+   "A5043410084": "Anna Silnova",
+   "A5023868166": "Marc Delcroix",
+   "A5042273299": "Lukáš Burget"
+  },
+  "pdf": "https://arxiv.org/pdf/2411.02165"
+ },
+ {
+  "id": "W4413848624",
+  "title": "SpeakerMatch: Matching reliable pseudo-labels in semi-supervised and self-supervised speaker recognition with confidence distribution",
+  "doi": "https://doi.org/10.1016/j.sigpro.2025.110263",
+  "publication_year": 2025,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5105308605": "Jinghan Liu",
+   "A5101573668": "Xingmei Wang",
+   "A5066812239": "Jiaxiang Meng",
+   "A5008389208": "Boquan Li"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4410003757",
+  "title": "Speaker Retrieval in the Wild: Challenges, Effectiveness and Robustness",
+  "doi": "https://doi.org/10.2139/ssrn.5238442",
+  "publication_year": 2025,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5042184515": "Erfan Loweimi",
+   "A5027476226": "Mengjie Qian",
+   "A5111076409": "Kate M. Knill",
+   "A5050766679": "Mark John Francis Gales"
+  },
+  "pdf": "https://arxiv.org/pdf/2504.18950"
+ },
+ {
+  "id": "W4402116590",
+  "title": "Challenging margin-based speaker embedding extractors by using the variational information bottleneck",
+  "doi": "https://doi.org/10.21437/interspeech.2024-2058",
+  "publication_year": 2024,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5061939508": "Themos Stafylakis",
+   "A5043410084": "Anna Silnova",
+   "A5043239262": "Johan Rohdin",
+   "A5064238041": "Oldřich Plchot",
+   "A5042273299": "Lukáš Burget"
+  },
+  "pdf": "https://arxiv.org/pdf/2406.12622"
+ },
+ {
+  "id": "W4401287707",
+  "title": "Target speaker filtration by mask estimation for source speaker traceability in voice conversion",
+  "doi": "https://doi.org/10.1016/j.engappai.2024.109071",
+  "publication_year": 2024,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5049509718": "Junfei Zhang",
+   "A5011581435": "Xiongwei Zhang",
+   "A5085248515": "Meng Sun",
+   "A5015867024": "Xia Zou",
+   "A5050894398": "Chong Jia",
+   "A5100630215": "Yihao Li"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4400309251",
+  "title": "Deep modeling based on voice attributes for explainable speaker recognition : application in the forensic domain",
+  "doi": "https://doi.org/10.70675/7f49c144zf750z4f04za5efzb9ee13802913",
+  "publication_year": 2024,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {},
+  "pdf": "https://theses.hal.science/tel-04634215v1/file/These_BEN_AMOR.pdf"
+ },
+ {
+  "id": "W7215149501",
+  "title": "Advances in Deep Speaker Verification: a study on robustness, portability, and security",
+  "doi": null,
+  "publication_year": 2023,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5014303571": "Xuechen Liu"
+  },
+  "pdf": "https://erepo.uef.fi/bitstreams/6aee26b7-8ea6-478b-8dac-d17737f8f073/download"
+ },
+ {
+  "id": "W4387076320",
+  "title": "Multi-Domain Adaptation by Self-Supervised Learning for Speaker Verification",
+  "doi": "https://doi.org/10.48550/arxiv.2309.14149",
+  "publication_year": 2023,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5165998364": "Wan Lin",
+   "A5050701255": "Lantian Li",
+   "A5100391494": "Dong Wang"
+  },
+  "pdf": "https://arxiv.org/pdf/2309.14149"
+ },
+ {
+  "id": "W4303493643",
+  "title": "Real Additive Margin Softmax for Speaker Verification",
+  "doi": "https://doi.org/10.48550/arxiv.2110.09116",
+  "publication_year": 2021,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5050701255": "Lantian Li",
+   "A5059647416": "Ruiqian Nai",
+   "A5100391494": "Dong Wang"
+  },
+  "pdf": "https://arxiv.org/pdf/2110.09116"
+ },
+ {
+  "id": "W3134490682",
+  "title": "Speaker Embedding Augmentation with Noise Distribution Matching",
+  "doi": "https://doi.org/10.1109/iscslp49672.2021.9362090",
+  "publication_year": 2021,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5086338661": "Xun Gong",
+   "A5101416769": "Zhengyang Chen",
+   "A5057050425": "Yexin Yang",
+   "A5100328272": "Shuai Wang",
+   "A5100363653": "Lan Wang",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3127842507",
+  "title": "Methods for fast, robust, and secure speaker recognition",
+  "doi": null,
+  "publication_year": 2020,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5031094144": "Ville Vestman"
+  },
+  "pdf": "https://erepo.uef.fi/bitstreams/bead95f1-d3bd-40e2-bc50-0dc194fadc62/download"
+ },
+ {
+  "id": "W4417051974",
+  "title": "Memory-Efficient Training for Deep Speaker Embedding Learning in Speaker Verification",
+  "doi": "https://doi.org/10.1109/taslpro.2025.3639717",
+  "publication_year": 2025,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": "https://arxiv.org/pdf/2412.01195"
+ },
+ {
+  "id": "W4415539785",
+  "title": "Adaspeaker: Learning Discriminative Speaker Representations with Gradient-Aware Adaptive Scaling",
+  "doi": "https://doi.org/10.1145/3746027.3755682",
+  "publication_year": 2025,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5101573668": "Xingmei Wang",
+   "A5066812239": "Jiaxiang Meng"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4416250997",
+  "title": "Task-Specific Audio Coding for Machines: Machine-Learned Latent Features Are Codes for That Machine",
+  "doi": "https://doi.org/10.1109/waspaa66052.2025.11230960",
+  "publication_year": 2025,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5055422970": "Anastasia Kuznetsova",
+   "A5059001612": "Inseon Jang",
+   "A5026162456": "Wootaek Lım",
+   "A5064582903": "Minje Kim"
+  },
+  "pdf": "https://arxiv.org/pdf/2507.12701"
+ },
+ {
+  "id": "W4414593599",
+  "title": "Effective Modeling of Critical Contextual Information for TDNN-based Speaker Verification",
+  "doi": "https://doi.org/10.48550/arxiv.2509.09932",
+  "publication_year": 2025,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5166020348": "Shilong Weng",
+   "A5101767146": "Liu Yang",
+   "A5101320601": "Ji Mao"
+  },
+  "pdf": "https://arxiv.org/pdf/2509.09932"
+ },
+ {
+  "id": "W4409362521",
+  "title": "Int*-Match: Balancing Intra-Class Compactness and Inter-Class Discrepancy for Semi-Supervised Speaker Recognition",
+  "doi": "https://doi.org/10.1609/aaai.v39i24.34729",
+  "publication_year": 2025,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5101573668": "Xingmei Wang",
+   "A5066812239": "Jiaxiang Meng",
+   "A5008389208": "Boquan Li",
+   "A5100776107": "Zijian Liu"
+  },
+  "pdf": "https://ojs.aaai.org/index.php/AAAI/article/download/34729/36884"
+ },
+ {
+  "id": "W4406928768",
+  "title": "Speaker Verification Based on Channel Attention and Adaptive Joint Loss",
+  "doi": "https://doi.org/10.3390/electronics14030548",
+  "publication_year": 2025,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5104156395": "Houbin Fan",
+   "A5100361756": "Jun Li",
+   "A5102824347": "Fengpei Ge",
+   "A5100513152": "Chunyan Liang"
+  },
+  "pdf": "https://www.mdpi.com/2079-9292/14/3/548/pdf?version=1738151289"
+ },
+ {
+  "id": "W4391253215",
+  "title": "A Simple Unsupervised Knowledge-Free Domain Adaptation for Speaker Recognition",
+  "doi": "https://doi.org/10.3390/app14031064",
+  "publication_year": 2024,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5101744768": "Lantian Li",
+   "A5100391494": "Dong Wang"
+  },
+  "pdf": "https://www.mdpi.com/2076-3417/14/3/1064/pdf?version=1706270407"
+ },
+ {
+  "id": "W4393117624",
+  "title": "Learning Deep Embedding with Acoustic and Phoneme Features for Speaker Recognition in FM Broadcasting",
+  "doi": "https://doi.org/10.1049/2024/6694481",
+  "publication_year": 2024,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5032060670": "X. Y. Li",
+   "A5102714491": "Xiao Chen",
+   "A5060058593": "Rui Fu",
+   "A5101886526": "Xiao Hu",
+   "A5064942846": "M.-L. Chen"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/ietbm/2024/6694481.pdf"
+ },
+ {
+  "id": "W4403331453",
+  "title": "Vietnamese Speaker Verification With Mel-Scale Filter Bank Energies and Deep Learning",
+  "doi": "https://doi.org/10.1109/access.2024.3479092",
+  "publication_year": 2024,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5058529922": "Thi-Thanh-Mai Nguyen",
+   "A5077245907": "Duc-Dung Nguyen",
+   "A5052741228": "Chi Mai Luong"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx8/6287639/10380310/10714325.pdf?arnumber=10714325"
+ },
+ {
+  "id": "W4389116166",
+  "title": "Phonetic-aware speaker embedding for far-field speaker verification",
+  "doi": "https://doi.org/10.48550/arxiv.2311.15627",
+  "publication_year": 2023,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5038120803": "Zezhong Jin",
+   "A5019467579": "Youzhi Tu",
+   "A5068768998": "Man‐Wai Mak"
+  },
+  "pdf": "https://arxiv.org/pdf/2311.15627"
+ },
+ {
+  "id": "W4388118603",
+  "title": "Canonical Voice Conversion and Dual-Channel Processing for Improved Voice Privacy of Speech Recognition Data",
+  "doi": "https://doi.org/10.23919/eusipco58844.2023.10289777",
+  "publication_year": 2023,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5108774400": "Dushyant Sharma",
+   "A5015387266": "Francesco Nespoli",
+   "A5016227729": "Patrick A. Naylor"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4385840365",
+  "title": "Speaker Recognition Based on the Joint Loss Function",
+  "doi": "https://doi.org/10.3390/electronics12163447",
+  "publication_year": 2023,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5104156395": "Houbin Fan",
+   "A5102824347": "Fengpei Ge",
+   "A5103282609": "Shuxin Cao",
+   "A5100513152": "Chunyan Liang"
+  },
+  "pdf": "https://www.mdpi.com/2079-9292/12/16/3447/pdf?version=1692085519"
+ },
+ {
+  "id": "W4382602924",
+  "title": "Wespeaker baselines for VoxSRC2023",
+  "doi": "https://doi.org/10.48550/arxiv.2306.15161",
+  "publication_year": 2023,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5058874152": "Shuai Wang",
+   "A5027514862": "Chengdong Liang",
+   "A5100572730": "Xiang Xu",
+   "A5065851868": "Bing Qing Han",
+   "A5101416768": "Zhengyang Chen",
+   "A5101406825": "Hongji Wang",
+   "A5165996551": "Wen Ding"
+  },
+  "pdf": "https://arxiv.org/pdf/2306.15161"
+ },
+ {
+  "id": "W4372271607",
+  "title": "DASA: Difficulty-Aware Semantic Augmentation for Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp49357.2023.10095066",
+  "publication_year": 2023,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5103325935": "Yuanyuan Wang",
+   "A5100354801": "Yang Zhang",
+   "A5102869280": "Zhiyong Wu",
+   "A5024368167": "Zhihan Yang",
+   "A5012261926": "Tao Wei",
+   "A5101570585": "Kun Zou",
+   "A5019458385": "Helen M. L. Meng"
+  },
+  "pdf": "https://arxiv.org/pdf/2310.12111"
+ },
+ {
+  "id": "W4319783480",
+  "title": "Speaking style compensation on synthetic audio for robust keyword spotting",
+  "doi": "https://doi.org/10.1109/iscslp57327.2022.10038031",
+  "publication_year": 2022,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5074673170": "Houjun Huang",
+   "A5058261576": "BYanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4312866523",
+  "title": "Deep Speaker Embedding Using Hybrid Network of Multi-Feature Aggregation and Multi-Loss Fusion for TI-SV",
+  "doi": "https://doi.org/10.1109/icpr56361.2022.9956552",
+  "publication_year": 2022,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5100375302": "Xiao Li",
+   "A5102114460": "Xiao Hu",
+   "A5011575768": "Xiao Chen",
+   "A5032993198": "Hang Pan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4300712086",
+  "title": "Deep Speaker Embedding with Multi-Part Information Aggregation in Frequency-Time Domain for ASV",
+  "doi": "https://doi.org/10.1109/compsac54236.2022.00011",
+  "publication_year": 2022,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5100375302": "Xiao Li",
+   "A5011575768": "Xiao Chen",
+   "A5057147465": "Dongfei Wang",
+   "A5052641450": "Zhijun Guo"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3201237299",
+  "title": "End-to-End Voice Spoofing Detection Employing Time Delay Neural Networks and Higher Order Statistics",
+  "doi": "https://doi.org/10.1007/978-3-030-87802-3_2",
+  "publication_year": 2021,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5088749621": "Jahangir Alam",
+   "A5066980762": "Abderrahim Fathan",
+   "A5082739860": "Woo Hyun Kang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7158815541",
+  "title": "Dual-LoRA: Parameter-Efficient Adversarial Disentanglement for Cross-Lingual Speaker Verification",
+  "doi": "https://doi.org/10.21437/interspeech.2026-2274",
+  "publication_year": 2026,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5134922671": "Qituan Shangguan",
+   "A5134884005": "Junhao Du",
+   "A5056095201": "Kunyang Peng",
+   "A5160020702": "Feng Xue",
+   "A5134927046": "Hui Zhang",
+   "A5129979866": "Xinsheng Wang",
+   "A5043098653": "Kai Yu",
+   "A5140181304": "Shuai Wang"
+  },
+  "pdf": "https://www.isca-archive.org/interspeech_2026/shangguan26_interspeech.pdf"
+ },
+ {
+  "id": "W7164339205",
+  "title": "The Hidden Cost of Pairwise Verification in Synthetic Speech Source Tracing",
+  "doi": "https://doi.org/10.21437/interspeech.2026-120",
+  "publication_year": 2026,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5012747080": "Anton Firc",
+   "A5129268752": "Zbyněk Lička",
+   "A5138425811": "Vojtěch Staněk",
+   "A5088145356": "Kamil Malinka"
+  },
+  "pdf": "https://www.isca-archive.org/interspeech_2026/firc26_interspeech.pdf"
+ },
+ {
+  "id": "W7212408436",
+  "title": "Learning Temporal-Dynamics Metrics for Attacks on Voice Anonymization",
+  "doi": "https://doi.org/10.21437/spsc.2026-24",
+  "publication_year": 2026,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5002797542": "Natalia Tomashenko",
+   "A5065635001": "Emmanuel Vincent",
+   "A5047374978": "Marc Tommasi"
+  },
+  "pdf": "https://www.isca-archive.org/spsc_2026/tomashenko26_spsc.pdf"
+ },
+ {
+  "id": "W7160424911",
+  "title": "Improving Performance of the Automatic Dysarthria Severity Classification System using Self-Supervised Learning and Advanced Deep Learning Techniques",
+  "doi": "https://doi.org/10.1007/s00034-026-03630-2",
+  "publication_year": 2026,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5101242604": "Md. Talib Ahmad",
+   "A5038771729": "Gayadhar Pradhan",
+   "A5035277232": "Jyoti Prakash Singh"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7151803732",
+  "title": "Bayesian Neural Representation Augmentations for Domain Generalization in Speaker Verification and Anti-Spoofing",
+  "doi": "https://doi.org/10.1109/taslpro.2026.3682044",
+  "publication_year": 2026,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5134110836": "Jin Li",
+   "A5068768998": "Man‐Wai Mak",
+   "A5043239262": "Johan Rohdin",
+   "A5064238041": "Oldřich Plchot",
+   "A5004287909": "Kong Aik Lee",
+   "A5042260050": "Hynek Heřmanský"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7155197514",
+  "title": "Voice Anonymization : from Vocoder Drift to Neural Audio Codecs and Robust Evaluation",
+  "doi": "https://doi.org/10.70675/0e256a5czf589z4d5dzb6f3z955216faa57d",
+  "publication_year": 2025,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5011500823": "Michele Panariello"
+  },
+  "pdf": "https://theses.hal.science/tel-05599960v1/file/154596_PANARIELLO_2025_archivage.pdf"
+ },
+ {
+  "id": "W4416716757",
+  "title": "Alpha Divergence Losses for Biometric Verification",
+  "doi": "https://doi.org/10.48550/arxiv.2511.13621",
+  "publication_year": 2025,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5119979278": "Dimitrios Koutsianos",
+   "A5055201620": "Ladislav Mošner",
+   "A5050734738": "Yannis Panagakis",
+   "A5061939508": "Themos Stafylakis"
+  },
+  "pdf": "https://arxiv.org/pdf/2511.13621"
+ },
+ {
+  "id": "W7169761283",
+  "title": "Enhancing Speaker Representations via Graph Attention Networks and Contrastive Learning",
+  "doi": "https://doi.org/10.1109/icei68356.2025.11603690",
+  "publication_year": 2025,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5141183465": "Anupama P Bidargaddi",
+   "A5141213134": "Dileep A D",
+   "A5113163486": "SRM Prasanna"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4392544280",
+  "title": "Exploring the Horizons of Speaker Recognition: Contemporary Advancements and Prospective Trajectories in the Age of Deep Learning",
+  "doi": "https://doi.org/10.1109/punecon58714.2023.10449990",
+  "publication_year": 2023,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5087800610": "Sibadatta Sasmal",
+   "A5020052890": "Pavan Dhote",
+   "A5067709823": "Mahesh Bhargava",
+   "A5034849533": "Hruturaj Nikam",
+   "A5054809532": "Sanhita Patil",
+   "A5070455018": "Swati Mehta",
+   "A5025310119": "Lenali Singh",
+   "A5110807316": "Ajai Kumar"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4392298619",
+  "title": "Robustness of DNN-based speaker recognition systems against environmental variabilities",
+  "doi": "https://doi.org/10.70675/71fff61az5052z4301zafafzf2cb1db72bdc",
+  "publication_year": 2023,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5030850681": "Mohammad Mohammadamini"
+  },
+  "pdf": "https://hal.science/tel-04166008/document"
+ },
+ {
+  "id": "W4382053133",
+  "title": "On the Use of Cross-module Attention Statistics Pooling for Speaker Verification",
+  "doi": "https://doi.org/10.1109/iwbf57495.2023.10157564",
+  "publication_year": 2023,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5088749621": "Jahangir Alam",
+   "A5066980762": "Abderrahim Fathan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4214949904",
+  "title": "Dual Path Residual Network for Speaker Verification",
+  "doi": "https://doi.org/10.1109/citce54390.2021.00030",
+  "publication_year": 2021,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5021274571": "Yibin Zhan",
+   "A5100431222": "Rui Wang",
+   "A5004301353": "Zhihua Wei",
+   "A5022064063": "Yitong Pang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4286911824",
+  "title": "Multi-task Voice Activated Framework using Self-supervised Learning",
+  "doi": "https://doi.org/10.48550/arxiv.2110.01077",
+  "publication_year": 2021,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5015232966": "Shehzeen Hussain",
+   "A5100769134": "Van Nguyen",
+   "A5100394780": "Shuhua Zhang",
+   "A5009801065": "Erik Visser"
+  },
+  "pdf": "https://arxiv.org/pdf/2110.01077"
+ },
+ {
+  "id": "W3162184950",
+  "title": "Improving Reconstruction Loss Based Speaker Embedding in Unsupervised and Semi-Supervised Scenarios",
+  "doi": "https://doi.org/10.1109/icassp39728.2021.9413739",
+  "publication_year": 2021,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5027217976": "Piotr Żelasko",
+   "A5057010207": "Jesús Villalba",
+   "A5050632169": "Najim Dehak"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7222343452",
+  "title": "Model Optimization and Quantization for Efficient Neural Networks",
+  "doi": "https://doi.org/10.1002/9781394392834.ch10",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5158834106": "Abhishek Kumar",
+   "A5023743061": "Harpreet Singh Bedi",
+   "A5117845005": "Tanishk Singhal"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7221086299",
+  "title": "Injecting Label Structure Into Embedding Space for Ordinal and Circular Speech Classification",
+  "doi": "https://doi.org/10.1007/978-981-92-6513-8_2",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5061271010": "Kirill Igorevich Abrosimov",
+   "A5010445045": "George Tzanetakis"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7239398357",
+  "title": "Efficient Speaker Verification via Fine-grained Fusion of Layer-Selected Whisper Features and Handcrafted Cues",
+  "doi": "https://doi.org/10.1109/ialp70789.2026.11787613",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5164165983": "Bairui Wang",
+   "A5164182253": "Zhi Li",
+   "A5062078743": "Yue Zhao",
+   "A5164187617": "Xin Fang",
+   "A5016072306": "Minggang Gan",
+   "A5164058277": "Haizhou Li"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7165675366",
+  "title": "Exploiting Neural Audio Codec Latents for Adversarial Audio Attacks",
+  "doi": "https://doi.org/10.21437/interspeech.2026-3055",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5153505649": "Sameek Bhattacharya",
+   "A5040281185": "Bharath Krishnamurthy",
+   "A5081904333": "Ajita Rattani"
+  },
+  "pdf": "https://www.isca-archive.org/interspeech_2026/bhattacharya26b_interspeech.pdf"
+ },
+ {
+  "id": "W7166892268",
+  "title": "Sparsity-Inducing Divergence Losses for Biometric Verification",
+  "doi": "https://doi.org/10.1007/978-3-032-37574-2_16",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5119979278": "Dimitrios Koutsianos",
+   "A5055201620": "Ladislav Mošner",
+   "A5050734738": "Yannis Panagakis",
+   "A5061939508": "Themos Stafylakis"
+  },
+  "pdf": "https://arxiv.org/pdf/2606.31664"
+ },
+ {
+  "id": "W7167717983",
+  "title": "Beyond CosFace: Analysing Sparsity-Inducing Losses in Speaker Verification",
+  "doi": "https://doi.org/10.21437/odyssey.2026-9",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5055201620": "Ladislav Mošner",
+   "A5119979278": "Dimitrios Koutsianos",
+   "A5061939508": "Themos Stafylakis"
+  },
+  "pdf": "https://www.isca-archive.org/odyssey_2026/mosner26_odyssey.pdf"
+ },
+ {
+  "id": "W7204267537",
+  "title": "Suivi de locuteurs mobiles et intermittents par exploitation de l'identité du locuteur",
+  "doi": "https://doi.org/10.70675/7d00a820zd012z4672zadf6z678e337e7454",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5119725465": "Taous Iatariene"
+  },
+  "pdf": "https://theses.hal.science/tel-05727497v1/file/DDOC_T_2026_0059_IATARIENE.pdf"
+ },
+ {
+  "id": "W7160848400",
+  "title": "Adaptive Regularization for Sparsity Control in Bregman-Based Optimizers",
+  "doi": "https://doi.org/10.48550/arxiv.2605.07892",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5040705553": "Ahmad Aloradi",
+   "A5051931414": "Tim Roith",
+   "A5031626756": "Emanuël A. P. Habets",
+   "A5026483039": "Daniel Tenbrinck"
+  },
+  "pdf": "https://arxiv.org/pdf/2605.07892"
+ },
+ {
+  "id": "W7213482047",
+  "title": "Perceptually Grounded Modeling and Modification of Speaker Identity",
+  "doi": null,
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5093013842": "Robin Netzorg"
+  },
+  "pdf": "https://escholarship.org/content/qt0cj2720t/qt0cj2720t.pdf"
+ },
+ {
+  "id": "W7155031745",
+  "title": "ECSA: Dual-Branch Emotion Compensation for Emotion-Consistent Speaker Anonymization",
+  "doi": "https://doi.org/10.1109/icassp55912.2026.11463860",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5134197507": "Chenghan Lin",
+   "A5134123615": "Junjie Li",
+   "A5134193823": "Tingting Wang",
+   "A5135986371": "Meng Ge",
+   "A5101745213": "Longbiao Wang",
+   "A5004287909": "Kong Aik Lee",
+   "A5134168480": "Jianwu Dang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7154632140",
+  "title": "AAM-SA-ASR: Compact Architecture for Speaker-Attributed Transcription",
+  "doi": "https://doi.org/10.1109/dspa69176.2026.11476748",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5140235396": "Anikin Alexandr",
+   "A5133801123": "Sergey Novoselov",
+   "A5043808428": "Yuri N. Matveev"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7152519511",
+  "title": "Self-supervised learning for speaker recognition",
+  "doi": "https://doi.org/10.70675/37eeee64z8057z4164za568zf08905d00164",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5058658512": "Théo Lepage"
+  },
+  "pdf": "https://theses.hal.science/tel-05558165v1/file/159344_LEPAGE_2026_archivage.pdf"
+ },
+ {
+  "id": "W7224149905",
+  "title": "From Voice to Vector: Design, Training and Applications of Speaker Embeddings",
+  "doi": null,
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5022199264": "Jenthe Thienpondt"
+  },
+  "pdf": "https://biblio.ugent.be/publication/01M5VPN0P76GZSV15903PEMFD2/file/01M5NKDQ6HE9N7WT6HYJ01ABTH.pdf"
+ },
+ {
+  "id": "W4415368098",
+  "title": "Research and Implementation of Bird Species Identification Method Around Overhead Transmission Lines Based on Voiceprint Recognition",
+  "doi": "https://doi.org/10.1109/ippr66507.2025.11198560",
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5020075443": "Jian Wang",
+   "A5113080280": "Danyu Li",
+   "A5084044330": "Xiulong Wang",
+   "A5100701325": "Bin Liu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4412923489",
+  "title": "AFDS-Net: An Attention-Fused Depthwise Separable Network for Acoustic Scene Classification",
+  "doi": "https://doi.org/10.1007/978-981-96-9805-9_35",
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5065625240": "Qing Qian",
+   "A5080379416": "Huan Wang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4412441524",
+  "title": "Enhancing Res2Net with cross-scale feature association and attention optimization for speaker recognition",
+  "doi": "https://doi.org/10.1016/j.bspc.2025.108219",
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5118994010": "Yishen Jiang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4412415939",
+  "title": "Enhancing Matryoshka speaker embeddings with partial element sharing*",
+  "doi": "https://doi.org/10.13064/ksss.2025.17.2.049",
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5077698897": "Sunchan Park",
+   "A5073733529": "Hyung Soon Kim"
+  },
+  "pdf": "https://www.eksss.org/download/download_pdf?pid=pss-17-2-49"
+ },
+ {
+  "id": "W4411484849",
+  "title": "Voiceprint Database Construction Method Based on Temporal Dynamic Multi-Scale Channel Attention Fusion",
+  "doi": "https://doi.org/10.1109/icccbda64898.2025.11030514",
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5028412545": "Ze Wang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4405796259",
+  "title": "ExARN: Target Speaker Extraction with Attentive Recurrent Networks",
+  "doi": "https://doi.org/10.1007/978-981-96-1045-7_20",
+  "publication_year": 2024,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5027731526": "Pengjie Shen",
+   "A5103195569": "Shulin He",
+   "A5100693230": "Xueliang Zhang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4404570145",
+  "title": "Memory-Efficient Training for Text-Dependent SV with Independent Pre-trained Models",
+  "doi": "https://doi.org/10.48550/arxiv.2411.10828",
+  "publication_year": 2024,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5147027641": "Seyed Ali Farokh",
+   "A5002474493": "Hossein Zeinali"
+  },
+  "pdf": "https://arxiv.org/pdf/2411.10828"
+ },
+ {
+  "id": "W4405709823",
+  "title": "Combining Self-Supervised Learning and Adversarial Training Based Domain Adaptation for Speaker Verification",
+  "doi": "https://doi.org/10.1109/iscslp63861.2024.10800283",
+  "publication_year": 2024,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5101416769": "Zhengyang Chen",
+   "A5055716987": "Shuai Wang",
+   "A5076786676": "Bing Han",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4402673820",
+  "title": "AAM-Sinc-MV1D:A Model of Short-term Speaker Recognition Based on The Raw Waveform",
+  "doi": "https://doi.org/10.1109/nana63151.2024.00081",
+  "publication_year": 2024,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5101420527": "Yong Bo Zhao",
+   "A5015944074": "Liumei Zhang",
+   "A5058120371": "Ximeng Liu",
+   "A5074133703": "Yuanjiao Hu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4400612158",
+  "title": "Securing Meta-Learning: Methods and Applications",
+  "doi": "https://doi.org/10.21275/sr24623064445",
+  "publication_year": 2024,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5104453462": "Virender Dhiman"
+  },
+  "pdf": "https://doi.org/10.21275/sr24623064445"
+ },
+ {
+  "id": "W7216852549",
+  "title": "Speaker Verification and Language Recognition",
+  "doi": null,
+  "publication_year": 2024,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5055584539": "Salvatore Sarni"
+  },
+  "pdf": "https://iris.polito.it/bitstream/11583/2990186/2/Polito_phd_thesis_Salvatore_Sarni.pdf"
+ },
+ {
+  "id": "W7151990797",
+  "title": "Advances in Privacy Preservation and Fairness Assessment for Voice Biometrics",
+  "doi": "https://doi.org/10.70675/27834b1az6b2bz404fza44ez2ee7f9ce2ea7",
+  "publication_year": 2024,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5089963033": "Oubaïda Chouchane"
+  },
+  "pdf": "https://theses.hal.science/tel-04684430/document"
+ },
+ {
+  "id": "W4391807237",
+  "title": "Within- and Between-Class Sample Interpolation Based Supervised Metric Learning for Speaker Verification",
+  "doi": "https://doi.org/10.1007/978-981-97-0601-3_7",
+  "publication_year": 2024,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5100781674": "Jiantao Zhang",
+   "A5108901077": "Hao-Yu Song",
+   "A5038369085": "Wu Guo",
+   "A5100381758": "Yan Song",
+   "A5057227915": "Li-Rong Dai"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4317940254",
+  "title": "Leveraging Speaker Embeddings with Adversarial Multi-task Learning for Age Group Classification",
+  "doi": "https://doi.org/10.48550/arxiv.2301.09058",
+  "publication_year": 2023,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5047406619": "Kwangje Baeg",
+   "A5091862835": "Yeong-Gwan Kim",
+   "A5069250010": "Young-Sub Han",
+   "A5012410425": "Byoung-Ki Jeon"
+  },
+  "pdf": "https://arxiv.org/pdf/2301.09058"
+ },
+ {
+  "id": "W4312815639",
+  "title": "Neural Embedding Extractors for Text-Independent Speaker Verification",
+  "doi": "https://doi.org/10.1007/978-3-031-20980-2_2",
+  "publication_year": 2022,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5088749621": "Jahangir Alam",
+   "A5082739860": "Woo Hyun Kang",
+   "A5066980762": "Abderrahim Fathan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7133583051",
+  "title": "Maximal speaker separability via robust speaker representation learning",
+  "doi": null,
+  "publication_year": null,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5128036703": "Zhe Li"
+  },
+  "pdf": "https://theses.lib.polyu.edu.hk/bitstream/200/14169/3/8624.pdf"
+ }
+]

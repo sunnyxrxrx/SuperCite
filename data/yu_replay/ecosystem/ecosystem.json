@@ -1,0 +1,4418 @@
+{
+  "summary": {
+    "status": "ok",
+    "curated_repositories": 3,
+    "measured_projects": 3,
+    "page_observations": 0,
+    "other_mentioned_repositories": 1,
+    "models": 3,
+    "languages": 3,
+    "license_conflicts": 1,
+    "github_requests": 24,
+    "search_papers": 10,
+    "selected_papers": 8,
+    "matched_pairs": 6,
+    "confirmed_pairs": 1,
+    "reviewed_code_examples": 2,
+    "activity_requests": 49,
+    "activity_status": "ok",
+    "derivative_models": 61,
+    "language_tags": 43,
+    "sample_downloads_30d": 317022,
+    "top3_share": 92.2
+  },
+  "projects": [
+    {
+      "paper_id": "doi:10.18653/v1/2025.acl-long.313",
+      "title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+      "repository": "SWivid/F5-TTS",
+      "repository_url": "https://github.com/SWivid/F5-TTS",
+      "relation": "curated_project",
+      "evidence": [
+        {
+          "kind": "curated",
+          "source_url": "https://github.com/SWivid/F5-TTS",
+          "basis": "ACL 署名含 Kai Yu。仓库声明为同名论文的官方代码，引用条目对应 arXiv 2410.06885。",
+          "original_repository": "SWivid/F5-TTS"
+        },
+        {
+          "kind": "search",
+          "source_url": "https://api.github.com/search/repositories?q=%222410.06885%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10",
+          "basis": "候选来源 · live",
+          "original_repository": "SWivid/F5-TTS"
+        }
+      ],
+      "github": {
+        "api_url": "https://api.github.com/repos/swivid/f5-tts",
+        "status": "ok",
+        "observed_at": "2026-12-18T06:34:03.016898+00:00",
+        "stars": 15774,
+        "forks": 2315,
+        "watchers": 132,
+        "open_issues_and_prs": 72,
+        "description": "Official code for \"F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching\"",
+        "canonical_repository": "SWivid/F5-TTS",
+        "github_id": 869549554,
+        "language": "Python",
+        "license": "MIT",
+        "archived": false,
+        "fork": false,
+        "pushed_at": "2026-12-08T07:35:00Z",
+        "origin": "live",
+        "http_status": 200
+      },
+      "original_names": [
+        "SWivid/F5-TTS"
+      ],
+      "migrations": [],
+      "verification": {
+        "paper_link": false,
+        "expected_ids": {
+          "arxiv": "2410.06885",
+          "doi": "10.18653/v1/2025.acl-long.313"
+        },
+        "readme_status": "ok",
+        "source_url": "https://github.com/SWivid/F5-TTS#readme",
+        "origin": "live",
+        "observed_at": "2026-12-18T06:34:03.412156+00:00",
+        "sha": "e0903aea55ae3e02c0cfa77407dcf7a49940633d",
+        "title_match": true,
+        "identifier_match": "arXiv:2410.06885",
+        "official_claim": true,
+        "claim_excerpt": "Official code for \"F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching\"",
+        "matched_title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+        "match_kind": "bibtex",
+        "citation_key": "chen-etal-2024-f5tts",
+        "status": "official_claim",
+        "reason": "仓库针对该论文声明官方实现，README 的标题和编号一致。仍需区分自述与作者认证。"
+      },
+      "page_observation": null,
+      "paper_url": "https://aclanthology.org/2025.acl-long.313/",
+      "basis": "ACL 署名含 Kai Yu。仓库声明为同名论文的官方代码，引用条目对应 arXiv 2410.06885。",
+      "kind": "语音合成 · 代码与模型",
+      "status_label": "已获取"
+    },
+    {
+      "paper_id": "doi:10.1109/ICASSP48485.2024.10446023",
+      "title": "StoryTTS: A Highly Expressive Text-to-Speech Dataset with Rich Textual Expressiveness Annotations",
+      "repository": "X-LANCE/StoryTTS",
+      "repository_url": "https://github.com/X-LANCE/StoryTTS",
+      "relation": "curated_project",
+      "evidence": [
+        {
+          "kind": "curated",
+          "source_url": "https://github.com/X-LANCE/StoryTTS",
+          "basis": "X-LANCE 仓库的 Citation 条目列出 Kai Yu、论文全名和 ICASSP 2024 DOI。项目提供语音合成数据集信息，不能仅据此推断已被使用。",
+          "original_repository": "X-LANCE/StoryTTS"
+        },
+        {
+          "kind": "search",
+          "source_url": "https://api.github.com/search/repositories?q=%2210.1109%2Ficassp48485.2024.10446023%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10",
+          "basis": "候选来源 · live",
+          "original_repository": "X-LANCE/StoryTTS"
+        }
+      ],
+      "github": {
+        "api_url": "https://api.github.com/repos/x-lance/storytts",
+        "status": "ok",
+        "observed_at": "2026-12-18T06:34:03.845073+00:00",
+        "stars": 142,
+        "forks": 4,
+        "watchers": 15,
+        "open_issues_and_prs": 2,
+        "description": "[ICASSP 2024] StoryTTS: A Highly Expressive Text-to-Speech Dataset with Rich Textual Expressiveness Annotations",
+        "canonical_repository": "X-LANCE/StoryTTS",
+        "github_id": 688441549,
+        "language": "HTML",
+        "license": "NOASSERTION",
+        "archived": false,
+        "fork": false,
+        "pushed_at": "2024-04-27T14:49:36Z",
+        "origin": "live",
+        "http_status": 200
+      },
+      "original_names": [
+        "X-LANCE/StoryTTS"
+      ],
+      "migrations": [],
+      "verification": {
+        "paper_link": false,
+        "expected_ids": {
+          "arxiv": null,
+          "doi": "10.1109/icassp48485.2024.10446023"
+        },
+        "readme_status": "ok",
+        "source_url": "https://github.com/X-LANCE/StoryTTS#readme",
+        "origin": "live",
+        "observed_at": "2026-12-18T06:34:04.241192+00:00",
+        "sha": "9946fc922b059f01b2052aa8617144ae034453b1",
+        "title_match": true,
+        "identifier_match": "doi:10.1109/icassp48485.2024.10446023",
+        "official_claim": false,
+        "matched_title": "StoryTTS: A Highly Expressive Text-to-Speech Dataset with Rich Textual Expressiveness Annotations",
+        "match_kind": "bibtex",
+        "citation_key": "storytts",
+        "status": "review",
+        "reason": "README 引用了该论文，但尚缺论文反向链接或对应的官方声明。"
+      },
+      "page_observation": null,
+      "paper_url": "https://doi.org/10.1109/ICASSP48485.2024.10446023",
+      "basis": "X-LANCE 仓库的 Citation 条目列出 Kai Yu、论文全名和 ICASSP 2024 DOI。项目提供语音合成数据集信息，不能仅据此推断已被使用。",
+      "kind": "语音合成 · 数据集",
+      "status_label": "已获取"
+    },
+    {
+      "paper_id": "arxiv:2404.04748",
+      "title": "Multilingual Brain Surgeon: Large Language Models Can be Compressed Leaving No Language Behind",
+      "repository": "X-LANCE/MBS",
+      "repository_url": "https://github.com/X-LANCE/MBS",
+      "relation": "curated_project",
+      "evidence": [
+        {
+          "kind": "curated",
+          "source_url": "https://github.com/X-LANCE/MBS",
+          "basis": "仓库首页给出论文链接、Kai Yu 署名及上海交通大学 X-LANCE 单位。项目涉及多语言大模型压缩。",
+          "original_repository": "X-LANCE/MBS"
+        }
+      ],
+      "github": {
+        "api_url": "https://api.github.com/repos/x-lance/mbs",
+        "status": "ok",
+        "observed_at": "2026-12-18T06:34:04.685248+00:00",
+        "stars": 3,
+        "forks": 1,
+        "watchers": 1,
+        "open_issues_and_prs": 0,
+        "description": "[COLING 2024] Multilingual Brain Surgeon: Large Language Models Can be Compressed Leaving No Language Behind",
+        "canonical_repository": "X-LANCE/MBS",
+        "github_id": 767750782,
+        "language": "Python",
+        "license": null,
+        "archived": false,
+        "fork": false,
+        "pushed_at": "2024-10-12T07:48:11Z",
+        "origin": "live",
+        "http_status": 200
+      },
+      "original_names": [
+        "X-LANCE/MBS"
+      ],
+      "migrations": [],
+      "verification": {
+        "paper_link": false,
+        "expected_ids": {
+          "arxiv": "2404.04748",
+          "doi": null
+        },
+        "readme_status": "ok",
+        "source_url": "https://github.com/X-LANCE/MBS#readme",
+        "origin": "live",
+        "observed_at": "2026-12-18T06:34:05.071296+00:00",
+        "sha": "7307ff3b641338a9c91213583e9fc0cd6360dd34",
+        "title_match": true,
+        "identifier_match": "arXiv:2404.04748",
+        "official_claim": false,
+        "matched_title": "Multilingual Brain Surgeon: Large Language Models Can be Compressed Leaving No Language Behind",
+        "match_kind": "paragraph",
+        "status": "review",
+        "reason": "README 引用了该论文，但尚缺论文反向链接或对应的官方声明。"
+      },
+      "page_observation": null,
+      "paper_url": "https://arxiv.org/abs/2404.04748",
+      "basis": "仓库首页给出论文链接、Kai Yu 署名及上海交通大学 X-LANCE 单位。项目涉及多语言大模型压缩。",
+      "kind": "多语言模型 · 压缩方法",
+      "status_label": "已获取"
+    }
+  ],
+  "models": [
+    {
+      "model": "RASPIAUDIO/F5-French-MixedSpeakers-reduced",
+      "language": "法语",
+      "index_license": "cc-by-nc-4.0",
+      "card_license": "cc-by-nc-4.0",
+      "basis": "模型树将 SWivid/F5-TTS 列为基础模型。模型卡说明先在单人语音上训练，再扩展到多位说话人。",
+      "relation": "模型树确认微调",
+      "url": "https://huggingface.co/RASPIAUDIO/F5-French-MixedSpeakers-reduced",
+      "upstream": "SWivid/F5-TTS",
+      "index": "https://github.com/SWivid/F5-TTS/blob/main/src/f5_tts/infer/SHARED.md",
+      "observed_at": "2026-12-16",
+      "license_conflict": false
+    },
+    {
+      "model": "hvoss-techfak/F5-TTS-German",
+      "language": "德语",
+      "index_license": "cc-by-nc-4.0",
+      "card_license": "cc-by-nc-4.0",
+      "basis": "项目目录标注为微调，模型卡说明使用德语 Common Voice 19.0 与内部录音训练。",
+      "relation": "项目目录标注微调",
+      "url": "https://huggingface.co/hvoss-techfak/F5-TTS-German",
+      "upstream": "SWivid/F5-TTS",
+      "index": "https://github.com/SWivid/F5-TTS/blob/main/src/f5_tts/infer/SHARED.md",
+      "observed_at": "2026-12-16",
+      "license_conflict": false
+    },
+    {
+      "model": "alien79/F5-TTS-italian",
+      "language": "意大利语",
+      "index_license": "cc-by-nc-4.0",
+      "card_license": "cc-by-4.0",
+      "basis": "发布者说明以 F5-TTS 做意大利语微调，并披露单语训练后英语能力下降。两个来源对授权标记的记录不同。",
+      "relation": "模型卡声明微调",
+      "url": "https://huggingface.co/alien79/F5-TTS-italian",
+      "upstream": "SWivid/F5-TTS",
+      "index": "https://github.com/SWivid/F5-TTS/blob/main/src/f5_tts/infer/SHARED.md",
+      "observed_at": "2026-12-16",
+      "license_conflict": true
+    }
+  ],
+  "discovery": {
+    "author": "A5043098653",
+    "openalex": "ok",
+    "skipped": 0,
+    "limit": 8,
+    "selected": 8,
+    "papers": [
+      {
+        "title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+        "canonical_paper_id": "doi:10.18653/v1/2025.acl-long.313",
+        "doi": "10.18653/v1/2025.acl-long.313",
+        "origin": "openalex",
+        "arxiv_id": "2410.06885"
+      },
+      {
+        "title": "The Hidden Information State model: A practical framework for POMDP-based spoken dialogue management",
+        "canonical_paper_id": "doi:10.1016/j.csl.2009.04.001",
+        "doi": "10.1016/j.csl.2009.04.001",
+        "origin": "openalex",
+        "arxiv_id": null
+      },
+      {
+        "title": "Very Deep Convolutional Neural Networks for Noise Robust Speech Recognition",
+        "canonical_paper_id": "doi:10.1109/taslp.2016.2602884",
+        "doi": "10.1109/taslp.2016.2602884",
+        "origin": "openalex",
+        "arxiv_id": null
+      },
+      {
+        "title": "Towards a new generation of artificial intelligence in China",
+        "canonical_paper_id": "doi:10.1038/s42256-020-0183-4",
+        "doi": "10.1038/s42256-020-0183-4",
+        "origin": "openalex",
+        "arxiv_id": null
+      },
+      {
+        "title": "LGESQL: Line Graph Enhanced Text-to-SQL Model with Mixed Local and Non-Local Relations",
+        "canonical_paper_id": "doi:10.18653/v1/2021.acl-long.198",
+        "doi": "10.18653/v1/2021.acl-long.198",
+        "origin": "openalex",
+        "arxiv_id": null
+      },
+      {
+        "title": "Is LLM a Reliable Reviewer? A Comprehensive Evaluation of LLM on Automatic Paper Reviewing Tasks",
+        "canonical_paper_id": "doi:10.63317/48d359hjdvog",
+        "doi": "10.63317/48d359hjdvog",
+        "origin": "openalex",
+        "arxiv_id": null
+      },
+      {
+        "title": "MMAR: A Challenging Benchmark for Deep Reasoning in Speech, Audio, Music, and Their Mix",
+        "canonical_paper_id": "doi:10.52202/085713-2252",
+        "doi": "10.52202/085713-2252",
+        "origin": "openalex",
+        "arxiv_id": null
+      },
+      {
+        "title": "SciEval: A Multi-Level Large Language Model Evaluation Benchmark for Scientific Research",
+        "canonical_paper_id": "doi:10.1609/aaai.v38i17.29872",
+        "doi": "10.1609/aaai.v38i17.29872",
+        "origin": "openalex",
+        "arxiv_id": null
+      },
+      {
+        "canonical_paper_id": "doi:10.1109/ICASSP48485.2024.10446023",
+        "title": "StoryTTS: A Highly Expressive Text-to-Speech Dataset with Rich Textual Expressiveness Annotations",
+        "arxiv_id": null,
+        "origin": "reviewed_list"
+      },
+      {
+        "canonical_paper_id": "arxiv:2404.04748",
+        "title": "Multilingual Brain Surgeon: Large Language Models Can be Compressed Leaving No Language Behind",
+        "arxiv_id": null,
+        "origin": "reviewed_list"
+      }
+    ],
+    "searches": [
+      {
+        "status": "ok",
+        "observed_at": "2026-12-18T06:33:58.906145+00:00",
+        "origin": "live",
+        "strategy": "identifier",
+        "candidates": [
+          "SWivid/F5-TTS",
+          "sinhprous/F5-TTS"
+        ],
+        "paper_id": "doi:10.18653/v1/2025.acl-long.313"
+      },
+      {
+        "status": "ok",
+        "observed_at": "2026-12-18T06:33:59.282927+00:00",
+        "origin": "live",
+        "strategy": "identifier",
+        "candidates": [],
+        "paper_id": "doi:10.1016/j.csl.2009.04.001",
+        "title_search": {
+          "status": "rate_limited",
+          "origin": "none",
+          "url": "https://api.github.com/search/repositories?q=%22The+Hidden+Information+State+model+A+practical+framework+for+POMDP+based+spoken+dialogue+management%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10"
+        }
+      },
+      {
+        "status": "ok",
+        "observed_at": "2026-12-18T06:33:59.665869+00:00",
+        "origin": "live",
+        "strategy": "identifier",
+        "candidates": [],
+        "paper_id": "doi:10.1109/taslp.2016.2602884",
+        "title_search": {
+          "status": "rate_limited",
+          "origin": "none",
+          "url": "https://api.github.com/search/repositories?q=%22Very+Deep+Convolutional+Neural+Networks+for+Noise+Robust+Speech+Recognition%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10"
+        }
+      },
+      {
+        "status": "ok",
+        "observed_at": "2026-12-18T06:34:00.066752+00:00",
+        "origin": "live",
+        "strategy": "identifier",
+        "candidates": [],
+        "paper_id": "doi:10.1038/s42256-020-0183-4",
+        "title_search": {
+          "status": "rate_limited",
+          "origin": "none",
+          "url": "https://api.github.com/search/repositories?q=%22Towards+a+new+generation+of+artificial+intelligence+in+China%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10"
+        }
+      },
+      {
+        "status": "ok",
+        "observed_at": "2026-12-18T06:34:00.529225+00:00",
+        "origin": "live",
+        "strategy": "identifier",
+        "candidates": [
+          "X-LANCE/text2sql-lgesql",
+          "LightWind1/lgesql-cspider"
+        ],
+        "paper_id": "doi:10.18653/v1/2021.acl-long.198"
+      },
+      {
+        "status": "ok",
+        "observed_at": "2026-12-18T06:34:00.916548+00:00",
+        "origin": "live",
+        "strategy": "identifier",
+        "candidates": [],
+        "paper_id": "doi:10.63317/48d359hjdvog",
+        "title_search": {
+          "status": "rate_limited",
+          "origin": "none",
+          "url": "https://api.github.com/search/repositories?q=%22Is+LLM+a+Reliable+Reviewer+A+Comprehensive+Evaluation+of+LLM+on+Automatic+Paper+Reviewing+Tasks%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10"
+        }
+      },
+      {
+        "status": "ok",
+        "observed_at": "2026-12-18T06:34:01.359849+00:00",
+        "origin": "live",
+        "strategy": "identifier",
+        "candidates": [],
+        "paper_id": "doi:10.52202/085713-2252",
+        "title_search": {
+          "status": "rate_limited",
+          "origin": "none",
+          "url": "https://api.github.com/search/repositories?q=%22MMAR+A+Challenging+Benchmark+for+Deep+Reasoning+in+Speech+Audio+Music+and+Their+Mix%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10"
+        }
+      },
+      {
+        "status": "ok",
+        "observed_at": "2026-12-18T06:34:01.758342+00:00",
+        "origin": "live",
+        "strategy": "identifier",
+        "candidates": [],
+        "paper_id": "doi:10.1609/aaai.v38i17.29872",
+        "title_search": {
+          "status": "rate_limited",
+          "origin": "none",
+          "url": "https://api.github.com/search/repositories?q=%22SciEval+A+Multi+Level+Large+Language+Model+Evaluation+Benchmark+for+Scientific+Research%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10"
+        }
+      },
+      {
+        "status": "ok",
+        "observed_at": "2026-12-18T06:34:02.156042+00:00",
+        "origin": "live",
+        "strategy": "identifier",
+        "candidates": [
+          "X-LANCE/StoryTTS"
+        ],
+        "paper_id": "doi:10.1109/ICASSP48485.2024.10446023"
+      },
+      {
+        "status": "ok",
+        "observed_at": "2026-12-18T06:34:02.565881+00:00",
+        "origin": "live",
+        "strategy": "identifier",
+        "candidates": [],
+        "paper_id": "arxiv:2404.04748",
+        "title_search": {
+          "status": "rate_limited",
+          "origin": "none",
+          "url": "https://api.github.com/search/repositories?q=%22Multilingual+Brain+Surgeon+Large+Language+Models+Can+be+Compressed+Leaving+No+Language+Behind%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10"
+        }
+      }
+    ],
+    "matches": [
+      {
+        "paper_id": "doi:10.18653/v1/2025.acl-long.313",
+        "title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+        "repository": "SWivid/F5-TTS",
+        "repository_url": "https://github.com/SWivid/F5-TTS",
+        "relation": "curated_project",
+        "evidence": [
+          {
+            "kind": "curated",
+            "source_url": "https://github.com/SWivid/F5-TTS",
+            "basis": "ACL 署名含 Kai Yu。仓库声明为同名论文的官方代码，引用条目对应 arXiv 2410.06885。",
+            "original_repository": "SWivid/F5-TTS"
+          },
+          {
+            "kind": "search",
+            "source_url": "https://api.github.com/search/repositories?q=%222410.06885%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10",
+            "basis": "候选来源 · live",
+            "original_repository": "SWivid/F5-TTS"
+          }
+        ],
+        "github": {
+          "api_url": "https://api.github.com/repos/swivid/f5-tts",
+          "status": "ok",
+          "observed_at": "2026-12-18T06:34:03.016898+00:00",
+          "stars": 15774,
+          "forks": 2315,
+          "watchers": 132,
+          "open_issues_and_prs": 72,
+          "description": "Official code for \"F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching\"",
+          "canonical_repository": "SWivid/F5-TTS",
+          "github_id": 869549554,
+          "language": "Python",
+          "license": "MIT",
+          "archived": false,
+          "fork": false,
+          "pushed_at": "2026-12-08T07:35:00Z",
+          "origin": "live",
+          "http_status": 200
+        },
+        "original_names": [
+          "SWivid/F5-TTS"
+        ],
+        "migrations": [],
+        "verification": {
+          "paper_link": false,
+          "expected_ids": {
+            "arxiv": "2410.06885",
+            "doi": "10.18653/v1/2025.acl-long.313"
+          },
+          "readme_status": "ok",
+          "source_url": "https://github.com/SWivid/F5-TTS#readme",
+          "origin": "live",
+          "observed_at": "2026-12-18T06:34:03.412156+00:00",
+          "sha": "e0903aea55ae3e02c0cfa77407dcf7a49940633d",
+          "title_match": true,
+          "identifier_match": "arXiv:2410.06885",
+          "official_claim": true,
+          "claim_excerpt": "Official code for \"F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching\"",
+          "matched_title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+          "match_kind": "bibtex",
+          "citation_key": "chen-etal-2024-f5tts",
+          "status": "official_claim",
+          "reason": "仓库针对该论文声明官方实现，README 的标题和编号一致。仍需区分自述与作者认证。"
+        },
+        "label": "仓库自称官方 · 标题及编号吻合"
+      },
+      {
+        "paper_id": "doi:10.1109/ICASSP48485.2024.10446023",
+        "title": "StoryTTS: A Highly Expressive Text-to-Speech Dataset with Rich Textual Expressiveness Annotations",
+        "repository": "X-LANCE/StoryTTS",
+        "repository_url": "https://github.com/X-LANCE/StoryTTS",
+        "relation": "curated_project",
+        "evidence": [
+          {
+            "kind": "curated",
+            "source_url": "https://github.com/X-LANCE/StoryTTS",
+            "basis": "X-LANCE 仓库的 Citation 条目列出 Kai Yu、论文全名和 ICASSP 2024 DOI。项目提供语音合成数据集信息，不能仅据此推断已被使用。",
+            "original_repository": "X-LANCE/StoryTTS"
+          },
+          {
+            "kind": "search",
+            "source_url": "https://api.github.com/search/repositories?q=%2210.1109%2Ficassp48485.2024.10446023%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10",
+            "basis": "候选来源 · live",
+            "original_repository": "X-LANCE/StoryTTS"
+          }
+        ],
+        "github": {
+          "api_url": "https://api.github.com/repos/x-lance/storytts",
+          "status": "ok",
+          "observed_at": "2026-12-18T06:34:03.845073+00:00",
+          "stars": 142,
+          "forks": 4,
+          "watchers": 15,
+          "open_issues_and_prs": 2,
+          "description": "[ICASSP 2024] StoryTTS: A Highly Expressive Text-to-Speech Dataset with Rich Textual Expressiveness Annotations",
+          "canonical_repository": "X-LANCE/StoryTTS",
+          "github_id": 688441549,
+          "language": "HTML",
+          "license": "NOASSERTION",
+          "archived": false,
+          "fork": false,
+          "pushed_at": "2024-04-27T14:49:36Z",
+          "origin": "live",
+          "http_status": 200
+        },
+        "original_names": [
+          "X-LANCE/StoryTTS"
+        ],
+        "migrations": [],
+        "verification": {
+          "paper_link": false,
+          "expected_ids": {
+            "arxiv": null,
+            "doi": "10.1109/icassp48485.2024.10446023"
+          },
+          "readme_status": "ok",
+          "source_url": "https://github.com/X-LANCE/StoryTTS#readme",
+          "origin": "live",
+          "observed_at": "2026-12-18T06:34:04.241192+00:00",
+          "sha": "9946fc922b059f01b2052aa8617144ae034453b1",
+          "title_match": true,
+          "identifier_match": "doi:10.1109/icassp48485.2024.10446023",
+          "official_claim": false,
+          "matched_title": "StoryTTS: A Highly Expressive Text-to-Speech Dataset with Rich Textual Expressiveness Annotations",
+          "match_kind": "bibtex",
+          "citation_key": "storytts",
+          "status": "review",
+          "reason": "README 引用了该论文，但尚缺论文反向链接或对应的官方声明。"
+        },
+        "label": "待人工复核"
+      },
+      {
+        "paper_id": "doi:10.1609/aaai.v38i17.29872",
+        "title": "SciEval: A Multi-Level Large Language Model Evaluation Benchmark for Scientific Research",
+        "repository": "OpenDFM/SciEval",
+        "repository_url": "https://github.com/OpenDFM/SciEval",
+        "relation": "mentioned",
+        "evidence": [
+          {
+            "kind": "text",
+            "document_id": null,
+            "version_id": null,
+            "content_hash": null,
+            "source_url": "https://openalex.org/W4393161039",
+            "source_locator": {
+              "field": "abstract"
+            },
+            "original_repository": "OpenDFM/SciEval"
+          }
+        ],
+        "github": {
+          "api_url": "https://api.github.com/repos/opendfm/scieval",
+          "status": "ok",
+          "observed_at": "2026-12-18T06:34:05.494658+00:00",
+          "stars": 33,
+          "forks": 0,
+          "watchers": 0,
+          "open_issues_and_prs": 2,
+          "description": "[AAAI 2024] SciEval: A Multi-Level Large Language Model Evaluation Benchmark for Scientific Research",
+          "canonical_repository": "OpenDFM/SciEval",
+          "github_id": 671381080,
+          "language": "Python",
+          "license": null,
+          "archived": false,
+          "fork": false,
+          "pushed_at": "2024-08-06T09:35:40Z",
+          "origin": "live",
+          "http_status": 200
+        },
+        "original_names": [
+          "OpenDFM/SciEval"
+        ],
+        "migrations": [],
+        "verification": {
+          "paper_link": true,
+          "expected_ids": {
+            "arxiv": null,
+            "doi": "10.1609/aaai.v38i17.29872"
+          },
+          "readme_status": "ok",
+          "source_url": "https://github.com/OpenDFM/SciEval#readme",
+          "origin": "live",
+          "observed_at": "2026-12-18T06:34:05.869161+00:00",
+          "sha": "ac567d6211b7dc2742cd1e6908c33a422bb76997",
+          "title_match": true,
+          "identifier_match": null,
+          "official_claim": false,
+          "status": "review",
+          "reason": "未在同一段落或同一条引用中同时找到标题和对应论文编号。"
+        },
+        "label": "待人工复核"
+      },
+      {
+        "paper_id": "doi:10.18653/v1/2025.acl-long.313",
+        "title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+        "repository": "sinhprous/F5-TTS",
+        "repository_url": "https://github.com/sinhprous/F5-TTS",
+        "relation": "candidate",
+        "evidence": [
+          {
+            "kind": "search",
+            "source_url": "https://api.github.com/search/repositories?q=%222410.06885%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10",
+            "basis": "候选来源 · live",
+            "original_repository": "sinhprous/F5-TTS"
+          }
+        ],
+        "github": {
+          "api_url": "https://api.github.com/repos/sinhprous/f5-tts",
+          "status": "ok",
+          "observed_at": "2026-12-18T06:34:06.308384+00:00",
+          "stars": 10,
+          "forks": 5,
+          "watchers": 0,
+          "open_issues_and_prs": 1,
+          "description": "Based on Official code of \"F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching\". This work uses phoneme-level forced alignment to stabilize the generation process.",
+          "canonical_repository": "sinhprous/F5-TTS",
+          "github_id": 904245318,
+          "language": "Jupyter Notebook",
+          "license": "MIT",
+          "archived": false,
+          "fork": false,
+          "pushed_at": "2025-01-03T16:08:36Z",
+          "origin": "live",
+          "http_status": 200
+        },
+        "original_names": [
+          "sinhprous/F5-TTS"
+        ],
+        "migrations": [],
+        "verification": {
+          "paper_link": false,
+          "expected_ids": {
+            "arxiv": "2410.06885",
+            "doi": "10.18653/v1/2025.acl-long.313"
+          },
+          "readme_status": "ok",
+          "source_url": "https://github.com/sinhprous/F5-TTS#readme",
+          "origin": "live",
+          "observed_at": "2026-12-18T06:34:06.705979+00:00",
+          "sha": "79db8a6d9641d4a6cb57065bde7e376800fef74e",
+          "title_match": true,
+          "identifier_match": "arXiv:2410.06885",
+          "official_claim": false,
+          "derivative_excerpt": "Based on Official code of \"F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching\". This work uses phoneme-level forced alignment to stabilize the generation process.",
+          "matched_title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+          "match_kind": "bibtex",
+          "citation_key": "chen-etal-2024-f5tts",
+          "status": "review",
+          "reason": "仓库说明基于该论文的官方代码开发，属于下游候选，不计作官方实现。"
+        },
+        "label": "待人工复核"
+      },
+      {
+        "paper_id": "doi:10.18653/v1/2021.acl-long.198",
+        "title": "LGESQL: Line Graph Enhanced Text-to-SQL Model with Mixed Local and Non-Local Relations",
+        "repository": "X-LANCE/text2sql-lgesql",
+        "repository_url": "https://github.com/X-LANCE/text2sql-lgesql",
+        "relation": "candidate",
+        "evidence": [
+          {
+            "kind": "search",
+            "source_url": "https://api.github.com/search/repositories?q=%2210.18653%2Fv1%2F2021.acl-long.198%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10",
+            "basis": "候选来源 · live",
+            "original_repository": "X-LANCE/text2sql-lgesql"
+          }
+        ],
+        "github": {
+          "api_url": "https://api.github.com/repos/x-lance/text2sql-lgesql",
+          "status": "ok",
+          "observed_at": "2026-12-18T06:34:07.193444+00:00",
+          "stars": 157,
+          "forks": 38,
+          "watchers": 1,
+          "open_issues_and_prs": 16,
+          "description": "[ACL 2021] This is the project containing source codes and pre-trained models about ACL2021 Long Paper ``LGESQL: Line Graph Enhanced Text-to-SQL Model with Mixed Local and Non-Local Relations\".",
+          "canonical_repository": "X-LANCE/text2sql-lgesql",
+          "github_id": 373155611,
+          "language": "Python",
+          "license": "Apache-2.0",
+          "archived": false,
+          "fork": false,
+          "pushed_at": "2022-08-02T06:45:58Z",
+          "origin": "live",
+          "http_status": 200
+        },
+        "original_names": [
+          "X-LANCE/text2sql-lgesql"
+        ],
+        "migrations": [],
+        "verification": {
+          "paper_link": false,
+          "expected_ids": {
+            "arxiv": null,
+            "doi": "10.18653/v1/2021.acl-long.198"
+          },
+          "readme_status": "ok",
+          "source_url": "https://github.com/X-LANCE/text2sql-lgesql#readme",
+          "origin": "live",
+          "observed_at": "2026-12-18T06:34:07.591925+00:00",
+          "sha": "8390166708a2d7c25f00b370835d67ffd24cc4be",
+          "title_match": true,
+          "identifier_match": "doi:10.18653/v1/2021.acl-long.198",
+          "official_claim": false,
+          "matched_title": "LGESQL: Line Graph Enhanced Text-to-SQL Model with Mixed Local and Non-Local Relations",
+          "match_kind": "bibtex",
+          "citation_key": "cao-etal-2021-lgesql",
+          "status": "review",
+          "reason": "README 引用了该论文，但尚缺论文反向链接或对应的官方声明。"
+        },
+        "label": "待人工复核",
+        "manual_link": {
+          "paper_id": "doi:10.18653/v1/2021.acl-long.198",
+          "repository": "X-LANCE/text2sql-lgesql",
+          "github_id": 373155611,
+          "paper_url": "https://aclanthology.org/2021.acl-long.198.pdf#page=6",
+          "locator": "PDF 第 6 页，脚注 5",
+          "old_url": "https://github.com/rhythmcao/text2sql-lgesql",
+          "note": "论文脚注给出的代码地址现跳转至该仓库，且仓库 README 的论文标题与 DOI 均相符。可确认论文与代码关联，不能由此判断俞凯个人的维护职责。"
+        }
+      },
+      {
+        "paper_id": "doi:10.18653/v1/2021.acl-long.198",
+        "title": "LGESQL: Line Graph Enhanced Text-to-SQL Model with Mixed Local and Non-Local Relations",
+        "repository": "LightWind1/lgesql-cspider",
+        "repository_url": "https://github.com/LightWind1/lgesql-cspider",
+        "relation": "candidate",
+        "evidence": [
+          {
+            "kind": "search",
+            "source_url": "https://api.github.com/search/repositories?q=%2210.18653%2Fv1%2F2021.acl-long.198%22+in%3Areadme%2Cdescription+fork%3Afalse&per_page=10",
+            "basis": "候选来源 · live",
+            "original_repository": "LightWind1/lgesql-cspider"
+          }
+        ],
+        "github": {
+          "api_url": "https://api.github.com/repos/lightwind1/lgesql-cspider",
+          "status": "ok",
+          "observed_at": "2026-12-18T06:34:08.076778+00:00",
+          "stars": 1,
+          "forks": 0,
+          "watchers": 0,
+          "open_issues_and_prs": 2,
+          "description": "LGESQL validation with Cspider datasets",
+          "canonical_repository": "LightWind1/lgesql-cspider",
+          "github_id": 596575774,
+          "language": "Python",
+          "license": "Apache-2.0",
+          "archived": false,
+          "fork": false,
+          "pushed_at": "2023-05-28T05:17:25Z",
+          "origin": "live",
+          "http_status": 200
+        },
+        "original_names": [
+          "LightWind1/lgesql-cspider"
+        ],
+        "migrations": [],
+        "verification": {
+          "paper_link": false,
+          "expected_ids": {
+            "arxiv": null,
+            "doi": "10.18653/v1/2021.acl-long.198"
+          },
+          "readme_status": "ok",
+          "source_url": "https://github.com/LightWind1/lgesql-cspider#readme",
+          "origin": "live",
+          "observed_at": "2026-12-18T06:34:08.550041+00:00",
+          "sha": "95ddbf1a8ad4752765bfe6d5484112a2669431a3",
+          "title_match": true,
+          "identifier_match": "doi:10.18653/v1/2021.acl-long.198",
+          "official_claim": false,
+          "matched_title": "LGESQL: Line Graph Enhanced Text-to-SQL Model with Mixed Local and Non-Local Relations",
+          "match_kind": "bibtex",
+          "citation_key": "cao-etal-2021-lgesql",
+          "status": "review",
+          "reason": "README 引用了该论文，但尚缺论文反向链接或对应的官方声明。"
+        },
+        "label": "待人工复核"
+      }
+    ],
+    "outside_list": [
+      "LightWind1/lgesql-cspider",
+      "OpenDFM/SciEval",
+      "X-LANCE/text2sql-lgesql",
+      "sinhprous/F5-TTS"
+    ]
+  },
+  "reviewed_pages": {
+    "repository": "SWivid/F5-TTS",
+    "checked_on": "2026-12-17",
+    "origin": "reviewed_pages",
+    "commits": {
+      "start": "2025-12-18",
+      "end": "2026-12-17",
+      "sources": [
+        "https://github.com/SWivid/F5-TTS/commits",
+        "https://github.com/SWivid/F5-TTS/commits?after=aed054c8d7f5f2ad1d9e87901b45bb8b1edbe3ba+34",
+        "https://github.com/SWivid/F5-TTS/commits?after=aed054c8d7f5f2ad1d9e87901b45bb8b1edbe3ba+69"
+      ],
+      "entries": [
+        {
+          "date": "2026-12-08",
+          "sha": "aed054c"
+        },
+        {
+          "date": "2026-12-04",
+          "sha": "668465c"
+        },
+        {
+          "date": "2026-12-03",
+          "sha": "97dc546"
+        },
+        {
+          "date": "2026-11-26",
+          "sha": "e37d184"
+        },
+        {
+          "date": "2026-11-26",
+          "sha": "c68dafb"
+        },
+        {
+          "date": "2026-11-26",
+          "sha": "973e376"
+        },
+        {
+          "date": "2026-11-26",
+          "sha": "ac85f3f"
+        },
+        {
+          "date": "2026-11-26",
+          "sha": "eb6eb74"
+        },
+        {
+          "date": "2026-11-26",
+          "sha": "85a274c"
+        },
+        {
+          "date": "2026-11-26",
+          "sha": "654864f"
+        },
+        {
+          "date": "2026-11-03",
+          "sha": "600e5fd"
+        },
+        {
+          "date": "2026-11-03",
+          "sha": "c6a3984"
+        },
+        {
+          "date": "2026-10-23",
+          "sha": "45868ab"
+        },
+        {
+          "date": "2026-10-14",
+          "sha": "2f86664"
+        },
+        {
+          "date": "2026-10-11",
+          "sha": "d852486"
+        },
+        {
+          "date": "2026-09-21",
+          "sha": "2832525"
+        },
+        {
+          "date": "2026-09-20",
+          "sha": "ee13ddf"
+        },
+        {
+          "date": "2026-07-23",
+          "sha": "9c614e9"
+        },
+        {
+          "date": "2026-07-23",
+          "sha": "c03c5e1"
+        },
+        {
+          "date": "2026-07-23",
+          "sha": "7a36057"
+        },
+        {
+          "date": "2026-07-05",
+          "sha": "91f4996"
+        },
+        {
+          "date": "2026-05-18",
+          "sha": "2ae2c9b"
+        },
+        {
+          "date": "2026-05-18",
+          "sha": "0556b2c"
+        },
+        {
+          "date": "2026-05-13",
+          "sha": "2f53ded"
+        },
+        {
+          "date": "2026-05-12",
+          "sha": "25dc4e8"
+        },
+        {
+          "date": "2026-04-20",
+          "sha": "6f91022"
+        },
+        {
+          "date": "2026-04-17",
+          "sha": "650c177"
+        },
+        {
+          "date": "2026-04-17",
+          "sha": "761643b"
+        },
+        {
+          "date": "2026-04-16",
+          "sha": "25874ca"
+        },
+        {
+          "date": "2026-04-16",
+          "sha": "428050a"
+        },
+        {
+          "date": "2026-04-04",
+          "sha": "22299b3"
+        },
+        {
+          "date": "2026-04-04",
+          "sha": "5486a15"
+        },
+        {
+          "date": "2026-03-24",
+          "sha": "82fc4fe"
+        },
+        {
+          "date": "2026-03-24",
+          "sha": "1a63dda"
+        },
+        {
+          "date": "2026-03-24",
+          "sha": "2414e3d"
+        },
+        {
+          "date": "2026-03-24",
+          "sha": "543fe4f"
+        },
+        {
+          "date": "2026-03-23",
+          "sha": "deb5540"
+        },
+        {
+          "date": "2026-03-23",
+          "sha": "a25de67"
+        },
+        {
+          "date": "2026-03-16",
+          "sha": "623c96c"
+        },
+        {
+          "date": "2026-03-07",
+          "sha": "5005714"
+        },
+        {
+          "date": "2026-03-04",
+          "sha": "4533426"
+        },
+        {
+          "date": "2026-03-04",
+          "sha": "b5ab1af"
+        },
+        {
+          "date": "2026-03-04",
+          "sha": "ab75dc2"
+        },
+        {
+          "date": "2026-03-04",
+          "sha": "4361b0b"
+        },
+        {
+          "date": "2026-02-26",
+          "sha": "097772c"
+        },
+        {
+          "date": "2026-02-25",
+          "sha": "76c00b1"
+        },
+        {
+          "date": "2026-02-23",
+          "sha": "d7c7a11"
+        },
+        {
+          "date": "2026-02-16",
+          "sha": "54c50eb"
+        },
+        {
+          "date": "2026-02-16",
+          "sha": "6525015"
+        },
+        {
+          "date": "2026-02-16",
+          "sha": "c817d6a"
+        },
+        {
+          "date": "2026-02-16",
+          "sha": "04459f7"
+        },
+        {
+          "date": "2026-02-16",
+          "sha": "57dc698"
+        },
+        {
+          "date": "2026-02-16",
+          "sha": "6b6ce47"
+        },
+        {
+          "date": "2026-02-16",
+          "sha": "6768b1b"
+        },
+        {
+          "date": "2026-02-14",
+          "sha": "ecfdccb"
+        },
+        {
+          "date": "2026-02-14",
+          "sha": "bb5526f"
+        },
+        {
+          "date": "2026-02-02",
+          "sha": "655fbca"
+        },
+        {
+          "date": "2026-01-28",
+          "sha": "fc0fa67"
+        },
+        {
+          "date": "2026-01-26",
+          "sha": "a3c2ea9"
+        },
+        {
+          "date": "2026-01-26",
+          "sha": "d71a69d"
+        },
+        {
+          "date": "2026-01-25",
+          "sha": "b9d9230"
+        },
+        {
+          "date": "2026-01-22",
+          "sha": "c279a2b"
+        },
+        {
+          "date": "2026-01-22",
+          "sha": "5d473e9"
+        },
+        {
+          "date": "2026-01-22",
+          "sha": "2aefa7c"
+        },
+        {
+          "date": "2026-01-22",
+          "sha": "97fdc7f"
+        },
+        {
+          "date": "2026-01-21",
+          "sha": "1d2f7c5"
+        },
+        {
+          "date": "2026-01-21",
+          "sha": "37a2633"
+        },
+        {
+          "date": "2026-01-21",
+          "sha": "bc1df7a"
+        },
+        {
+          "date": "2026-01-17",
+          "sha": "eca786e"
+        },
+        {
+          "date": "2025-12-26",
+          "sha": "27e20fc"
+        },
+        {
+          "date": "2025-12-26",
+          "sha": "dff57eb"
+        },
+        {
+          "date": "2025-12-21",
+          "sha": "46ccc57"
+        },
+        {
+          "date": "2025-12-20",
+          "sha": "39617fc"
+        },
+        {
+          "date": "2025-12-20",
+          "sha": "5b82f97"
+        }
+      ],
+      "months": {
+        "2025-12": 5,
+        "2026-01": 12,
+        "2026-02": 13,
+        "2026-03": 12,
+        "2026-04": 7,
+        "2026-05": 4,
+        "2026-06": 0,
+        "2026-07": 4,
+        "2026-08": 0,
+        "2026-09": 2,
+        "2026-10": 3,
+        "2026-11": 9,
+        "2026-12": 3
+      },
+      "total": 74,
+      "peak": 13
+    },
+    "stars": [
+      {
+        "date": "2026-12-15",
+        "stars": 15757,
+        "forks": 2312,
+        "source": "https://api.github.com/repos/SWivid/F5-TTS"
+      },
+      {
+        "date": "2026-12-17",
+        "stars": 15771,
+        "forks": 2315,
+        "source": "https://www.gitgenius.co/repos/SWivid/F5-TTS"
+      }
+    ],
+    "issues": {
+      "as_of": "2026-12-17",
+      "source": "https://www.gitgenius.co/repos/SWivid/F5-TTS",
+      "open": 50,
+      "opened_7d": 0,
+      "closed_7d": 0
+    },
+    "contributors": {
+      "as_of": "2026-10-25",
+      "count": 66,
+      "source": "https://grasppy.com/radar/repo/SWivid/F5-TTS/"
+    },
+    "model": {
+      "source": "https://huggingface.co/SWivid/F5-TTS",
+      "downloads_30d": 1050182,
+      "adapters": 3,
+      "finetunes": 160,
+      "quantizations": 8
+    },
+    "usage": [
+      {
+        "space": "hvoss-techfak/F5-TTS-Deutsch",
+        "revision": "4529ee3e295fb3d3617da4b70c4031599b54a3f6",
+        "excerpts": [
+          "from f5_tts.api import F5TTS",
+          "f5tts = F5TTS()",
+          "wav, sr, _ = f5tts.infer("
+        ],
+        "note": "德语语音合成示例在应用代码中构造 F5TTS 并调用推理接口。页面显示运行错误，不能据此认定服务可用。",
+        "url": "https://huggingface.co/spaces/hvoss-techfak/F5-TTS-Deutsch/blob/4529ee3e295fb3d3617da4b70c4031599b54a3f6/app.py"
+      },
+      {
+        "space": "mrfakename/OpenF5-TTS",
+        "revision": "cff403bfddfde9712c31f6c6db73b3ac921238bd",
+        "excerpts": [
+          "from f5_tts.api import F5TTS",
+          "models[variant] = F5TTS(",
+          "api = models[variant]",
+          "api.infer("
+        ],
+        "note": "按版本创建模型后调用推理接口。代码还加载其他权重，因此仅计入接口复用。",
+        "url": "https://huggingface.co/spaces/mrfakename/OpenF5-TTS/blob/cff403bfddfde9712c31f6c6db73b3ac921238bd/app.py"
+      }
+    ],
+    "star_windows": [
+      {
+        "end": "2026-11-18",
+        "gained": 232,
+        "source": "https://www.gitgenius.co/repos/SWivid/F5-TTS",
+        "origin": "indexed_page"
+      },
+      {
+        "end": "2026-12-17",
+        "gained": 177,
+        "source": "https://www.gitgenius.co/repos/SWivid/F5-TTS",
+        "origin": "reviewed_page"
+      }
+    ]
+  },
+  "activity": {
+    "history": {
+      "SWivid/F5-TTS": [
+        {
+          "observed_at": "2026-12-18T06:34:03.016898+00:00",
+          "stars": 15774,
+          "forks": 2315,
+          "api_url": "https://api.github.com/repos/swivid/f5-tts",
+          "origin": "live"
+        }
+      ],
+      "X-LANCE/StoryTTS": [
+        {
+          "observed_at": "2026-12-18T06:34:03.845073+00:00",
+          "stars": 142,
+          "forks": 4,
+          "api_url": "https://api.github.com/repos/x-lance/storytts",
+          "origin": "live"
+        }
+      ],
+      "X-LANCE/MBS": [
+        {
+          "observed_at": "2026-12-18T06:34:04.685248+00:00",
+          "stars": 3,
+          "forks": 1,
+          "api_url": "https://api.github.com/repos/x-lance/mbs",
+          "origin": "live"
+        }
+      ]
+    },
+    "github": [
+      {
+        "repository": "SWivid/F5-TTS",
+        "commits_52w": 55,
+        "contributors": 55,
+        "weeks": [
+          {
+            "week": 1766275200,
+            "total": 2
+          },
+          {
+            "week": 1766880000,
+            "total": 0
+          },
+          {
+            "week": 1767484800,
+            "total": 0
+          },
+          {
+            "week": 1768089600,
+            "total": 1
+          },
+          {
+            "week": 1768694400,
+            "total": 6
+          },
+          {
+            "week": 1769299200,
+            "total": 3
+          },
+          {
+            "week": 1769904000,
+            "total": 1
+          },
+          {
+            "week": 1770508800,
+            "total": 1
+          },
+          {
+            "week": 1771113600,
+            "total": 5
+          },
+          {
+            "week": 1771718400,
+            "total": 2
+          },
+          {
+            "week": 1772323200,
+            "total": 4
+          },
+          {
+            "week": 1772928000,
+            "total": 0
+          },
+          {
+            "week": 1773532800,
+            "total": 1
+          },
+          {
+            "week": 1774137600,
+            "total": 4
+          },
+          {
+            "week": 1774742400,
+            "total": 1
+          },
+          {
+            "week": 1775347200,
+            "total": 0
+          },
+          {
+            "week": 1775952000,
+            "total": 3
+          },
+          {
+            "week": 1776556800,
+            "total": 1
+          },
+          {
+            "week": 1777161600,
+            "total": 0
+          },
+          {
+            "week": 1777766400,
+            "total": 0
+          },
+          {
+            "week": 1778371200,
+            "total": 1
+          },
+          {
+            "week": 1778976000,
+            "total": 1
+          },
+          {
+            "week": 1779580800,
+            "total": 0
+          },
+          {
+            "week": 1780185600,
+            "total": 0
+          },
+          {
+            "week": 1780790400,
+            "total": 0
+          },
+          {
+            "week": 1781395200,
+            "total": 0
+          },
+          {
+            "week": 1782000000,
+            "total": 0
+          },
+          {
+            "week": 1782604800,
+            "total": 0
+          },
+          {
+            "week": 1783209600,
+            "total": 1
+          },
+          {
+            "week": 1783814400,
+            "total": 0
+          },
+          {
+            "week": 1784419200,
+            "total": 2
+          },
+          {
+            "week": 1785024000,
+            "total": 0
+          },
+          {
+            "week": 1785628800,
+            "total": 0
+          },
+          {
+            "week": 1786233600,
+            "total": 0
+          },
+          {
+            "week": 1786838400,
+            "total": 0
+          },
+          {
+            "week": 1787443200,
+            "total": 0
+          },
+          {
+            "week": 1788048000,
+            "total": 0
+          },
+          {
+            "week": 1788652800,
+            "total": 0
+          },
+          {
+            "week": 1789257600,
+            "total": 0
+          },
+          {
+            "week": 1789862400,
+            "total": 1
+          },
+          {
+            "week": 1790467200,
+            "total": 0
+          },
+          {
+            "week": 1791072000,
+            "total": 0
+          },
+          {
+            "week": 1791676800,
+            "total": 2
+          },
+          {
+            "week": 1792281600,
+            "total": 1
+          },
+          {
+            "week": 1792886400,
+            "total": 0
+          },
+          {
+            "week": 1793491200,
+            "total": 2
+          },
+          {
+            "week": 1794096000,
+            "total": 0
+          },
+          {
+            "week": 1794700800,
+            "total": 0
+          },
+          {
+            "week": 1795305600,
+            "total": 7
+          },
+          {
+            "week": 1795910400,
+            "total": 2
+          },
+          {
+            "week": 1796515200,
+            "total": 0
+          },
+          {
+            "week": 1797120000,
+            "total": 0
+          }
+        ],
+        "lower_bound": false,
+        "issue_start": "2026-11-19",
+        "issue_end": "2026-12-18",
+        "created_30d": 0,
+        "closed_30d": 0
+      },
+      {
+        "repository": "X-LANCE/StoryTTS",
+        "commits_52w": 0,
+        "contributors": 2,
+        "weeks": [
+          {
+            "week": 1766275200,
+            "total": 0
+          },
+          {
+            "week": 1766880000,
+            "total": 0
+          },
+          {
+            "week": 1767484800,
+            "total": 0
+          },
+          {
+            "week": 1768089600,
+            "total": 0
+          },
+          {
+            "week": 1768694400,
+            "total": 0
+          },
+          {
+            "week": 1769299200,
+            "total": 0
+          },
+          {
+            "week": 1769904000,
+            "total": 0
+          },
+          {
+            "week": 1770508800,
+            "total": 0
+          },
+          {
+            "week": 1771113600,
+            "total": 0
+          },
+          {
+            "week": 1771718400,
+            "total": 0
+          },
+          {
+            "week": 1772323200,
+            "total": 0
+          },
+          {
+            "week": 1772928000,
+            "total": 0
+          },
+          {
+            "week": 1773532800,
+            "total": 0
+          },
+          {
+            "week": 1774137600,
+            "total": 0
+          },
+          {
+            "week": 1774742400,
+            "total": 0
+          },
+          {
+            "week": 1775347200,
+            "total": 0
+          },
+          {
+            "week": 1775952000,
+            "total": 0
+          },
+          {
+            "week": 1776556800,
+            "total": 0
+          },
+          {
+            "week": 1777161600,
+            "total": 0
+          },
+          {
+            "week": 1777766400,
+            "total": 0
+          },
+          {
+            "week": 1778371200,
+            "total": 0
+          },
+          {
+            "week": 1778976000,
+            "total": 0
+          },
+          {
+            "week": 1779580800,
+            "total": 0
+          },
+          {
+            "week": 1780185600,
+            "total": 0
+          },
+          {
+            "week": 1780790400,
+            "total": 0
+          },
+          {
+            "week": 1781395200,
+            "total": 0
+          },
+          {
+            "week": 1782000000,
+            "total": 0
+          },
+          {
+            "week": 1782604800,
+            "total": 0
+          },
+          {
+            "week": 1783209600,
+            "total": 0
+          },
+          {
+            "week": 1783814400,
+            "total": 0
+          },
+          {
+            "week": 1784419200,
+            "total": 0
+          },
+          {
+            "week": 1785024000,
+            "total": 0
+          },
+          {
+            "week": 1785628800,
+            "total": 0
+          },
+          {
+            "week": 1786233600,
+            "total": 0
+          },
+          {
+            "week": 1786838400,
+            "total": 0
+          },
+          {
+            "week": 1787443200,
+            "total": 0
+          },
+          {
+            "week": 1788048000,
+            "total": 0
+          },
+          {
+            "week": 1788652800,
+            "total": 0
+          },
+          {
+            "week": 1789257600,
+            "total": 0
+          },
+          {
+            "week": 1789862400,
+            "total": 0
+          },
+          {
+            "week": 1790467200,
+            "total": 0
+          },
+          {
+            "week": 1791072000,
+            "total": 0
+          },
+          {
+            "week": 1791676800,
+            "total": 0
+          },
+          {
+            "week": 1792281600,
+            "total": 0
+          },
+          {
+            "week": 1792886400,
+            "total": 0
+          },
+          {
+            "week": 1793491200,
+            "total": 0
+          },
+          {
+            "week": 1794096000,
+            "total": 0
+          },
+          {
+            "week": 1794700800,
+            "total": 0
+          },
+          {
+            "week": 1795305600,
+            "total": 0
+          },
+          {
+            "week": 1795910400,
+            "total": 0
+          },
+          {
+            "week": 1796515200,
+            "total": 0
+          },
+          {
+            "week": 1797120000,
+            "total": 0
+          }
+        ],
+        "lower_bound": false,
+        "issue_start": "2026-11-19",
+        "issue_end": "2026-12-18",
+        "created_30d": 0,
+        "closed_30d": 0
+      },
+      {
+        "repository": "X-LANCE/MBS",
+        "commits_52w": 0,
+        "contributors": 1,
+        "weeks": [
+          {
+            "week": 1766275200,
+            "total": 0
+          },
+          {
+            "week": 1766880000,
+            "total": 0
+          },
+          {
+            "week": 1767484800,
+            "total": 0
+          },
+          {
+            "week": 1768089600,
+            "total": 0
+          },
+          {
+            "week": 1768694400,
+            "total": 0
+          },
+          {
+            "week": 1769299200,
+            "total": 0
+          },
+          {
+            "week": 1769904000,
+            "total": 0
+          },
+          {
+            "week": 1770508800,
+            "total": 0
+          },
+          {
+            "week": 1771113600,
+            "total": 0
+          },
+          {
+            "week": 1771718400,
+            "total": 0
+          },
+          {
+            "week": 1772323200,
+            "total": 0
+          },
+          {
+            "week": 1772928000,
+            "total": 0
+          },
+          {
+            "week": 1773532800,
+            "total": 0
+          },
+          {
+            "week": 1774137600,
+            "total": 0
+          },
+          {
+            "week": 1774742400,
+            "total": 0
+          },
+          {
+            "week": 1775347200,
+            "total": 0
+          },
+          {
+            "week": 1775952000,
+            "total": 0
+          },
+          {
+            "week": 1776556800,
+            "total": 0
+          },
+          {
+            "week": 1777161600,
+            "total": 0
+          },
+          {
+            "week": 1777766400,
+            "total": 0
+          },
+          {
+            "week": 1778371200,
+            "total": 0
+          },
+          {
+            "week": 1778976000,
+            "total": 0
+          },
+          {
+            "week": 1779580800,
+            "total": 0
+          },
+          {
+            "week": 1780185600,
+            "total": 0
+          },
+          {
+            "week": 1780790400,
+            "total": 0
+          },
+          {
+            "week": 1781395200,
+            "total": 0
+          },
+          {
+            "week": 1782000000,
+            "total": 0
+          },
+          {
+            "week": 1782604800,
+            "total": 0
+          },
+          {
+            "week": 1783209600,
+            "total": 0
+          },
+          {
+            "week": 1783814400,
+            "total": 0
+          },
+          {
+            "week": 1784419200,
+            "total": 0
+          },
+          {
+            "week": 1785024000,
+            "total": 0
+          },
+          {
+            "week": 1785628800,
+            "total": 0
+          },
+          {
+            "week": 1786233600,
+            "total": 0
+          },
+          {
+            "week": 1786838400,
+            "total": 0
+          },
+          {
+            "week": 1787443200,
+            "total": 0
+          },
+          {
+            "week": 1788048000,
+            "total": 0
+          },
+          {
+            "week": 1788652800,
+            "total": 0
+          },
+          {
+            "week": 1789257600,
+            "total": 0
+          },
+          {
+            "week": 1789862400,
+            "total": 0
+          },
+          {
+            "week": 1790467200,
+            "total": 0
+          },
+          {
+            "week": 1791072000,
+            "total": 0
+          },
+          {
+            "week": 1791676800,
+            "total": 0
+          },
+          {
+            "week": 1792281600,
+            "total": 0
+          },
+          {
+            "week": 1792886400,
+            "total": 0
+          },
+          {
+            "week": 1793491200,
+            "total": 0
+          },
+          {
+            "week": 1794096000,
+            "total": 0
+          },
+          {
+            "week": 1794700800,
+            "total": 0
+          },
+          {
+            "week": 1795305600,
+            "total": 0
+          },
+          {
+            "week": 1795910400,
+            "total": 0
+          },
+          {
+            "week": 1796515200,
+            "total": 0
+          },
+          {
+            "week": 1797120000,
+            "total": 0
+          }
+        ],
+        "lower_bound": false,
+        "issue_start": "2026-11-19",
+        "issue_end": "2026-12-18",
+        "created_30d": 0,
+        "closed_30d": 0
+      }
+    ],
+    "hub": {
+      "downloads_30d": 1050182,
+      "derivatives": [
+        {
+          "model": "instavar/f5-tts-v1-lora-female01",
+          "url": "https://huggingface.co/instavar/f5-tts-v1-lora-female01",
+          "relation": "adapter",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en"
+          ],
+          "downloads_30d": 7,
+          "license": "mit"
+        },
+        {
+          "model": "akshan-main/glossolalia-dial-lora",
+          "url": "https://huggingface.co/akshan-main/glossolalia-dial-lora",
+          "relation": "adapter",
+          "base": "SWivid/F5-TTS",
+          "languages": [],
+          "downloads_30d": 7,
+          "license": "apache-2.0"
+        },
+        {
+          "model": "JohnsonLin0216/ReConSE",
+          "url": "https://huggingface.co/JohnsonLin0216/ReConSE",
+          "relation": "adapter",
+          "base": "SWivid/F5-TTS",
+          "languages": [],
+          "downloads_30d": 26,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "JTS-AI/OpenJaiTTS-v1.0",
+          "url": "https://huggingface.co/JTS-AI/OpenJaiTTS-v1.0",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en",
+            "th"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "Misha24-10/F5-TTS_RUSSIAN",
+          "url": "https://huggingface.co/Misha24-10/F5-TTS_RUSSIAN",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "ru"
+          ],
+          "downloads_30d": 121063,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "praharshbhatt/jarvis-f5-tts",
+          "url": "https://huggingface.co/praharshbhatt/jarvis-f5-tts",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en"
+          ],
+          "downloads_30d": 263,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "VIZINTZOR/F5-TTS-TH-V2",
+          "url": "https://huggingface.co/VIZINTZOR/F5-TTS-TH-V2",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "th"
+          ],
+          "downloads_30d": 102,
+          "license": null
+        },
+        {
+          "model": "Eempostor/F5-TTS-INDO-FINETUNE-V2",
+          "url": "https://huggingface.co/Eempostor/F5-TTS-INDO-FINETUNE-V2",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "id"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "namprice227/F5-TTS-Vietnamese1000h-Pretrain",
+          "url": "https://huggingface.co/namprice227/F5-TTS-Vietnamese1000h-Pretrain",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "vi"
+          ],
+          "downloads_30d": 0,
+          "license": "mit"
+        },
+        {
+          "model": "SWivid/Habibi-TTS",
+          "url": "https://huggingface.co/SWivid/Habibi-TTS",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "ar"
+          ],
+          "downloads_30d": 100328,
+          "license": "cc-by-nc-sa-4.0"
+        },
+        {
+          "model": "dedadev/f5-serbian",
+          "url": "https://huggingface.co/dedadev/f5-serbian",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "sr"
+          ],
+          "downloads_30d": 102,
+          "license": "mit"
+        },
+        {
+          "model": "mp3pintyo/F5-TTS-Hun",
+          "url": "https://huggingface.co/mp3pintyo/F5-TTS-Hun",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "hu"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "PetrosStav/F5-TTS-Greek",
+          "url": "https://huggingface.co/PetrosStav/F5-TTS-Greek",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "el",
+            "en"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "Gregniuki/F5-tts_English_German_Polish",
+          "url": "https://huggingface.co/Gregniuki/F5-tts_English_German_Polish",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "de",
+            "en",
+            "es",
+            "fr",
+            "it",
+            "ja",
+            "pl",
+            "pt",
+            "ru",
+            "ta",
+            "uk",
+            "zh"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "jpgallegoar/F5-Spanish",
+          "url": "https://huggingface.co/jpgallegoar/F5-Spanish",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "es"
+          ],
+          "downloads_30d": 70859,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "RASPIAUDIO/F5-French-MixedSpeakers-reduced",
+          "url": "https://huggingface.co/RASPIAUDIO/F5-French-MixedSpeakers-reduced",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "fr"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "anantoj/f5-id-v1",
+          "url": "https://huggingface.co/anantoj/f5-id-v1",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "id"
+          ],
+          "downloads_30d": 0,
+          "license": "apache-2.0"
+        },
+        {
+          "model": "toandev/F5-TTS-Vietnamese",
+          "url": "https://huggingface.co/toandev/F5-TTS-Vietnamese",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "vi"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "marduk-ra/F5-TTS-Turkish",
+          "url": "https://huggingface.co/marduk-ra/F5-TTS-Turkish",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "tr"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "Eempostor/F5-TTS-INDO-FINETUNE",
+          "url": "https://huggingface.co/Eempostor/F5-TTS-INDO-FINETUNE",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "id"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "alien79/f5-ita-test",
+          "url": "https://huggingface.co/alien79/f5-ita-test",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "it"
+          ],
+          "downloads_30d": 3769,
+          "license": "cc-by-4.0"
+        },
+        {
+          "model": "aihpi/F5-TTS-German",
+          "url": "https://huggingface.co/aihpi/F5-TTS-German",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "de"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "Muscari/F5-TTS-TH_Finetuned",
+          "url": "https://huggingface.co/Muscari/F5-TTS-TH_Finetuned",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "th"
+          ],
+          "downloads_30d": 0,
+          "license": "cc0-1.0"
+        },
+        {
+          "model": "AsmoKoskinen/F5-TTS_Finnish_Model",
+          "url": "https://huggingface.co/AsmoKoskinen/F5-TTS_Finnish_Model",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "fi"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "benjamin-paine/fairytaler",
+          "url": "https://huggingface.co/benjamin-paine/fairytaler",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "Juanfa/F5-Spanish-MLX-Compat",
+          "url": "https://huggingface.co/Juanfa/F5-Spanish-MLX-Compat",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "es"
+          ],
+          "downloads_30d": 239,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "alien79/F5-TTS-italian",
+          "url": "https://huggingface.co/alien79/F5-TTS-italian",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "it"
+          ],
+          "downloads_30d": 3799,
+          "license": "cc-by-4.0"
+        },
+        {
+          "model": "mesolitica/Malaysian-F5-TTS",
+          "url": "https://huggingface.co/mesolitica/Malaysian-F5-TTS",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en",
+            "ms"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "hotstone228/F5-TTS-Russian",
+          "url": "https://huggingface.co/hotstone228/F5-TTS-Russian",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en",
+            "ru"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-sa-4.0"
+        },
+        {
+          "model": "akhbar/F5_Norwegian",
+          "url": "https://huggingface.co/akhbar/F5_Norwegian",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "no"
+          ],
+          "downloads_30d": 0,
+          "license": "afl-3.0"
+        },
+        {
+          "model": "yukiakai/F5-TTS-Vietnamese",
+          "url": "https://huggingface.co/yukiakai/F5-TTS-Vietnamese",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "vi"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "sinhprous/F5TTS-stabilized-LJSpeech",
+          "url": "https://huggingface.co/sinhprous/F5TTS-stabilized-LJSpeech",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-sa-4.0"
+        },
+        {
+          "model": "mesolitica/Malaysian-F5-TTS-v2",
+          "url": "https://huggingface.co/mesolitica/Malaysian-F5-TTS-v2",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en",
+            "ms"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "hvoss-techfak/F5-TTS-German",
+          "url": "https://huggingface.co/hvoss-techfak/F5-TTS-German",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "de"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "firstpixel/F5-TTS-pt-br",
+          "url": "https://huggingface.co/firstpixel/F5-TTS-pt-br",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "pt"
+          ],
+          "downloads_30d": 11843,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "telecmiusa/F5_TTS_Hindi",
+          "url": "https://huggingface.co/telecmiusa/F5_TTS_Hindi",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "hi"
+          ],
+          "downloads_30d": 0,
+          "license": null
+        },
+        {
+          "model": "united-link/f5-tts-ami-xiuguluan-finetune",
+          "url": "https://huggingface.co/united-link/f5-tts-ami-xiuguluan-finetune",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "ami"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "IbrahimSalah/F5-TTS-Arabic",
+          "url": "https://huggingface.co/IbrahimSalah/F5-TTS-Arabic",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "ar"
+          ],
+          "downloads_30d": 872,
+          "license": null
+        },
+        {
+          "model": "united-link/f5-tts-ami-finetune",
+          "url": "https://huggingface.co/united-link/f5-tts-ami-finetune",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "ami"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "united-link/f5-tts-ami-finetune-with-ithuan-trv",
+          "url": "https://huggingface.co/united-link/f5-tts-ami-finetune-with-ithuan-trv",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "ami",
+            "trv"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "SyntaxBreakers/Norsk_TTS",
+          "url": "https://huggingface.co/SyntaxBreakers/Norsk_TTS",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "no"
+          ],
+          "downloads_30d": 0,
+          "license": "apache-2.0"
+        },
+        {
+          "model": "VIZINTZOR/F5-TTS-THAI",
+          "url": "https://huggingface.co/VIZINTZOR/F5-TTS-THAI",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "th"
+          ],
+          "downloads_30d": 519,
+          "license": "cc-by-4.0"
+        },
+        {
+          "model": "HarshBhanushali7705/F5-TTS-for-Gujarati-Language",
+          "url": "https://huggingface.co/HarshBhanushali7705/F5-TTS-for-Gujarati-Language",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en",
+            "gu"
+          ],
+          "downloads_30d": 70,
+          "license": "gpl-3.0"
+        },
+        {
+          "model": "erax-ai/EraX-Smile-Female-F5-V1.0",
+          "url": "https://huggingface.co/erax-ai/EraX-Smile-Female-F5-V1.0",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "vi"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "mesolitica/Malaysian-F5-TTS-v3",
+          "url": "https://huggingface.co/mesolitica/Malaysian-F5-TTS-v3",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en",
+            "ms"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "zalopay/vietnamese-tts",
+          "url": "https://huggingface.co/zalopay/vietnamese-tts",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "vi"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-4.0"
+        },
+        {
+          "model": "Tharyck/multispeaker-ptbr-f5tts",
+          "url": "https://huggingface.co/Tharyck/multispeaker-ptbr-f5tts",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "pt"
+          ],
+          "downloads_30d": 0,
+          "license": "apache-2.0"
+        },
+        {
+          "model": "erax-ai/EraX-Smile-UnixSex-F5",
+          "url": "https://huggingface.co/erax-ai/EraX-Smile-UnixSex-F5",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "vi"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "VoicePoweredAI/VoicePoweredAI_Spanish_v1",
+          "url": "https://huggingface.co/VoicePoweredAI/VoicePoweredAI_Spanish_v1",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "es"
+          ],
+          "downloads_30d": 637,
+          "license": "cc-by-nc-2.0"
+        },
+        {
+          "model": "petercheben/F5_TTS_Slovak",
+          "url": "https://huggingface.co/petercheben/F5_TTS_Slovak",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "sk"
+          ],
+          "downloads_30d": 0,
+          "license": "gpl"
+        },
+        {
+          "model": "ILRDF/f5-tts-formosan-all-finetune",
+          "url": "https://huggingface.co/ILRDF/f5-tts-formosan-all-finetune",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "ami",
+            "bnn",
+            "ckv",
+            "dru",
+            "pwn",
+            "pyu",
+            "ssf",
+            "sxr",
+            "szy",
+            "tao",
+            "tay",
+            "trv",
+            "tsu",
+            "xnb",
+            "xsy"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "cstr/aihpi_f5_german_mlx_q4",
+          "url": "https://huggingface.co/cstr/aihpi_f5_german_mlx_q4",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "de"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "sm079/f5-tts-nepali-romanized-oslr43",
+          "url": "https://huggingface.co/sm079/f5-tts-nepali-romanized-oslr43",
+          "relation": "finetune",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "ne"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-nc-sa-4.0"
+        },
+        {
+          "model": "wgs/F5-TTS-Faster",
+          "url": "https://huggingface.co/wgs/F5-TTS-Faster",
+          "relation": "quantized",
+          "base": "SWivid/F5-TTS",
+          "languages": [],
+          "downloads_30d": 0,
+          "license": "mit"
+        },
+        {
+          "model": "TVI/f5-tts-ru-accent",
+          "url": "https://huggingface.co/TVI/f5-tts-ru-accent",
+          "relation": "quantized",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "ru"
+          ],
+          "downloads_30d": 0,
+          "license": "cc-by-4.0"
+        },
+        {
+          "model": "VIZINTZOR/F5-TH-ONNX",
+          "url": "https://huggingface.co/VIZINTZOR/F5-TH-ONNX",
+          "relation": "quantized",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "th"
+          ],
+          "downloads_30d": 78,
+          "license": null
+        },
+        {
+          "model": "cstr/f5-tts-GGUF",
+          "url": "https://huggingface.co/cstr/f5-tts-GGUF",
+          "relation": "quantized",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en",
+            "zh"
+          ],
+          "downloads_30d": 1950,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "aufklarer/F5TTS-v1-Base-MLX-fp16",
+          "url": "https://huggingface.co/aufklarer/F5TTS-v1-Base-MLX-fp16",
+          "relation": "quantized",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en",
+            "zh"
+          ],
+          "downloads_30d": 140,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "sajilck/f5-tts-malayalam-v2",
+          "url": "https://huggingface.co/sajilck/f5-tts-malayalam-v2",
+          "relation": "quantized",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "ml"
+          ],
+          "downloads_30d": 188,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "loom-ai-org/f5-tts-v1-base-loom",
+          "url": "https://huggingface.co/loom-ai-org/f5-tts-v1-base-loom",
+          "relation": "quantized",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en",
+            "zh"
+          ],
+          "downloads_30d": 99,
+          "license": "cc-by-nc-4.0"
+        },
+        {
+          "model": "PrinceAlhassanNasamu/tekyerema-ghen-f5",
+          "url": "https://huggingface.co/PrinceAlhassanNasamu/tekyerema-ghen-f5",
+          "relation": "quantized",
+          "base": "SWivid/F5-TTS",
+          "languages": [
+            "en"
+          ],
+          "downloads_30d": 62,
+          "license": "cc-by-nc-4.0"
+        }
+      ],
+      "usage": [
+        {
+          "space": "mrfakename/E2-F5-TTS",
+          "lines": [
+            9,
+            26,
+            33
+          ],
+          "url": "https://huggingface.co/spaces/mrfakename/E2-F5-TTS/blob/dfeb730c38c9280f921398d29017114e8eb113df/app.py#L33"
+        }
+      ],
+      "spaces_checked": 12,
+      "files_read": 20,
+      "unlocated": [],
+      "languages": [
+        "ami",
+        "ar",
+        "bnn",
+        "ckv",
+        "de",
+        "dru",
+        "el",
+        "en",
+        "es",
+        "fi",
+        "fr",
+        "gu",
+        "hi",
+        "hu",
+        "id",
+        "it",
+        "ja",
+        "ml",
+        "ms",
+        "ne",
+        "no",
+        "pl",
+        "pt",
+        "pwn",
+        "pyu",
+        "ru",
+        "sk",
+        "sr",
+        "ssf",
+        "sxr",
+        "szy",
+        "ta",
+        "tao",
+        "tay",
+        "th",
+        "tr",
+        "trv",
+        "tsu",
+        "uk",
+        "vi",
+        "xnb",
+        "xsy",
+        "zh"
+      ],
+      "scans": [
+        {
+          "space": "mrfakename/E2-F5-TTS",
+          "revision": "dfeb730c38c9280f921398d29017114e8eb113df",
+          "file": "app.py",
+          "url": "https://huggingface.co/spaces/mrfakename/E2-F5-TTS/blob/dfeb730c38c9280f921398d29017114e8eb113df/app.py",
+          "status": "inference",
+          "lines": [
+            9,
+            26,
+            33
+          ]
+        },
+        {
+          "space": "kevinwang676/F5-TTS",
+          "revision": "9bb5cb0b31b68c9f4bd8dd900357abd71b17bb4e",
+          "file": "app.py",
+          "url": "https://huggingface.co/spaces/kevinwang676/F5-TTS/blob/9bb5cb0b31b68c9f4bd8dd900357abd71b17bb4e/app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "abidlabs/E2-F5-TTS",
+          "revision": "48c37002520c0e45ed8d6c42521e3b4ab7affacd",
+          "file": "app.py",
+          "url": "https://huggingface.co/spaces/abidlabs/E2-F5-TTS/blob/48c37002520c0e45ed8d6c42521e3b4ab7affacd/app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "hynt/F5-TTS-Vietnamese-100h",
+          "revision": "20fefa8493677691bc71d5b6f33b6f5082bcd6e9",
+          "file": "app.py",
+          "url": "https://huggingface.co/spaces/hynt/F5-TTS-Vietnamese-100h/blob/20fefa8493677691bc71d5b6f33b6f5082bcd6e9/app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "redradios/E2-F5-TTS",
+          "revision": "a652f56ce0b5eff7b06fac22c88f93f86e951dd2",
+          "file": "app.py",
+          "url": "https://huggingface.co/spaces/redradios/E2-F5-TTS/blob/a652f56ce0b5eff7b06fac22c88f93f86e951dd2/app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "ThreadAbort/E2-F5-TTS",
+          "revision": "c0ed04d521ee7b09ba79750676f0f06c0898122c",
+          "file": "app.py",
+          "url": "https://huggingface.co/spaces/ThreadAbort/E2-F5-TTS/blob/c0ed04d521ee7b09ba79750676f0f06c0898122c/app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "toandev/F5-TTS-Vietnamese",
+          "revision": "9d2e25d69a3de8d0c482a9fdf2bba7dcfc36b18e",
+          "file": "app.py",
+          "url": "https://huggingface.co/spaces/toandev/F5-TTS-Vietnamese/blob/9d2e25d69a3de8d0c482a9fdf2bba7dcfc36b18e/app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "kevinwang676/E2-F5-TTS",
+          "revision": "f4b4bd5abec5def82e9031aba5cefd45622164ea",
+          "file": "app.py",
+          "url": "https://huggingface.co/spaces/kevinwang676/E2-F5-TTS/blob/f4b4bd5abec5def82e9031aba5cefd45622164ea/app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "emilalvaro/E2-F5-TTS",
+          "revision": "5dc73663fff8a994323fd598c39e968efe49ef32",
+          "file": "app.py",
+          "url": "https://huggingface.co/spaces/emilalvaro/E2-F5-TTS/blob/5dc73663fff8a994323fd598c39e968efe49ef32/app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "wildflowerdewdrop/eBook_to_Audiobook_with_F5-TTS",
+          "revision": "17f027d11646770fb2658a4322c4bbe8177667eb",
+          "file": "app.py",
+          "url": "https://huggingface.co/spaces/wildflowerdewdrop/eBook_to_Audiobook_with_F5-TTS/blob/17f027d11646770fb2658a4322c4bbe8177667eb/app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "RASPIAUDIO/f5-tts_french",
+          "revision": "f381620eb270856e8632e113888665f7821addab",
+          "file": "app.py",
+          "url": "https://huggingface.co/spaces/RASPIAUDIO/f5-tts_french/blob/f381620eb270856e8632e113888665f7821addab/app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "zchipitt/E2-F5-TTS",
+          "revision": "44cc540c1d1957cde32782493ae4ece852b97bef",
+          "file": "app.py",
+          "url": "https://huggingface.co/spaces/zchipitt/E2-F5-TTS/blob/44cc540c1d1957cde32782493ae4ece852b97bef/app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "kevinwang676/F5-TTS",
+          "revision": "9bb5cb0b31b68c9f4bd8dd900357abd71b17bb4e",
+          "file": "gradio_app.py",
+          "url": "https://huggingface.co/spaces/kevinwang676/F5-TTS/blob/9bb5cb0b31b68c9f4bd8dd900357abd71b17bb4e/gradio_app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "kevinwang676/F5-TTS",
+          "revision": "9bb5cb0b31b68c9f4bd8dd900357abd71b17bb4e",
+          "file": "src/f5_tts/infer/infer_cli.py",
+          "url": "https://huggingface.co/spaces/kevinwang676/F5-TTS/blob/9bb5cb0b31b68c9f4bd8dd900357abd71b17bb4e/src/f5_tts/infer/infer_cli.py",
+          "status": "no_match"
+        },
+        {
+          "space": "abidlabs/E2-F5-TTS",
+          "revision": "48c37002520c0e45ed8d6c42521e3b4ab7affacd",
+          "file": "gradio_app.py",
+          "url": "https://huggingface.co/spaces/abidlabs/E2-F5-TTS/blob/48c37002520c0e45ed8d6c42521e3b4ab7affacd/gradio_app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "hynt/F5-TTS-Vietnamese-100h",
+          "revision": "20fefa8493677691bc71d5b6f33b6f5082bcd6e9",
+          "file": "f5_tts/infer/infer_cli.py",
+          "url": "https://huggingface.co/spaces/hynt/F5-TTS-Vietnamese-100h/blob/20fefa8493677691bc71d5b6f33b6f5082bcd6e9/f5_tts/infer/infer_cli.py",
+          "status": "no_match"
+        },
+        {
+          "space": "redradios/E2-F5-TTS",
+          "revision": "a652f56ce0b5eff7b06fac22c88f93f86e951dd2",
+          "file": "gradio_app.py",
+          "url": "https://huggingface.co/spaces/redradios/E2-F5-TTS/blob/a652f56ce0b5eff7b06fac22c88f93f86e951dd2/gradio_app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "redradios/E2-F5-TTS",
+          "revision": "a652f56ce0b5eff7b06fac22c88f93f86e951dd2",
+          "file": "src/f5_tts/infer/infer_cli.py",
+          "url": "https://huggingface.co/spaces/redradios/E2-F5-TTS/blob/a652f56ce0b5eff7b06fac22c88f93f86e951dd2/src/f5_tts/infer/infer_cli.py",
+          "status": "no_match"
+        },
+        {
+          "space": "kevinwang676/E2-F5-TTS",
+          "revision": "f4b4bd5abec5def82e9031aba5cefd45622164ea",
+          "file": "gradio_app.py",
+          "url": "https://huggingface.co/spaces/kevinwang676/E2-F5-TTS/blob/f4b4bd5abec5def82e9031aba5cefd45622164ea/gradio_app.py",
+          "status": "no_match"
+        },
+        {
+          "space": "zchipitt/E2-F5-TTS",
+          "revision": "44cc540c1d1957cde32782493ae4ece852b97bef",
+          "file": "gradio_app.py",
+          "url": "https://huggingface.co/spaces/zchipitt/E2-F5-TTS/blob/44cc540c1d1957cde32782493ae4ece852b97bef/gradio_app.py",
+          "status": "no_match"
+        }
+      ],
+      "space_limit": 12,
+      "limited": false
+    },
+    "requests": 49,
+    "log": [
+      {
+        "url": "https://api.github.com/repos/SWivid/F5-TTS/stats/commit_activity",
+        "observed_at": "2026-12-18T06:34:08.660673+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://api.github.com/repos/SWivid/F5-TTS/contributors?per_page=100&page=1",
+        "observed_at": "2026-12-18T06:34:09.242453+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://api.github.com/search/issues?q=repo%3ASWivid%2FF5-TTS+is%3Aissue+created%3A2026-11-19..2026-12-18&per_page=1",
+        "observed_at": "2026-12-18T06:34:09.634093+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://api.github.com/search/issues?q=repo%3ASWivid%2FF5-TTS+is%3Aissue+closed%3A2026-11-19..2026-12-18&per_page=1",
+        "observed_at": "2026-12-18T06:34:10.104825+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/models/SWivid/F5-TTS",
+        "observed_at": "2026-12-18T06:34:10.460663+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/models?filter=base_model%3Aadapter%3ASWivid%2FF5-TTS&cardData=true&full=true&limit=50",
+        "observed_at": "2026-12-18T06:34:11.127190+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/models?filter=base_model%3Afinetune%3ASWivid%2FF5-TTS&cardData=true&full=true&limit=50",
+        "observed_at": "2026-12-18T06:34:11.501274+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/models?filter=base_model%3Amerge%3ASWivid%2FF5-TTS&cardData=true&full=true&limit=50",
+        "observed_at": "2026-12-18T06:34:11.835203+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/models?filter=base_model%3Aquantized%3ASWivid%2FF5-TTS&cardData=true&full=true&limit=50",
+        "observed_at": "2026-12-18T06:34:12.144240+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/spaces/mrfakename/E2-F5-TTS",
+        "observed_at": "2026-12-18T06:34:12.441928+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/mrfakename/E2-F5-TTS/raw/dfeb730c38c9280f921398d29017114e8eb113df/app.py",
+        "observed_at": "2026-12-18T06:34:12.780851+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/spaces/kevinwang676/F5-TTS",
+        "observed_at": "2026-12-18T06:34:13.083863+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/kevinwang676/F5-TTS/raw/9bb5cb0b31b68c9f4bd8dd900357abd71b17bb4e/app.py",
+        "observed_at": "2026-12-18T06:34:13.398603+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/spaces/abidlabs/E2-F5-TTS",
+        "observed_at": "2026-12-18T06:34:13.873431+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/abidlabs/E2-F5-TTS/raw/48c37002520c0e45ed8d6c42521e3b4ab7affacd/app.py",
+        "observed_at": "2026-12-18T06:34:14.183778+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/spaces/hynt/F5-TTS-Vietnamese-100h",
+        "observed_at": "2026-12-18T06:34:14.533314+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/hynt/F5-TTS-Vietnamese-100h/raw/20fefa8493677691bc71d5b6f33b6f5082bcd6e9/app.py",
+        "observed_at": "2026-12-18T06:34:14.891437+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/spaces/redradios/E2-F5-TTS",
+        "observed_at": "2026-12-18T06:34:15.208772+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/redradios/E2-F5-TTS/raw/a652f56ce0b5eff7b06fac22c88f93f86e951dd2/app.py",
+        "observed_at": "2026-12-18T06:34:15.522922+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/spaces/ThreadAbort/E2-F5-TTS",
+        "observed_at": "2026-12-18T06:34:15.841767+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/ThreadAbort/E2-F5-TTS/raw/c0ed04d521ee7b09ba79750676f0f06c0898122c/app.py",
+        "observed_at": "2026-12-18T06:34:16.146422+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/spaces/toandev/F5-TTS-Vietnamese",
+        "observed_at": "2026-12-18T06:34:16.459815+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/toandev/F5-TTS-Vietnamese/raw/9d2e25d69a3de8d0c482a9fdf2bba7dcfc36b18e/app.py",
+        "observed_at": "2026-12-18T06:34:16.782657+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/spaces/kevinwang676/E2-F5-TTS",
+        "observed_at": "2026-12-18T06:34:17.086090+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/kevinwang676/E2-F5-TTS/raw/f4b4bd5abec5def82e9031aba5cefd45622164ea/app.py",
+        "observed_at": "2026-12-18T06:34:17.394306+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/spaces/emilalvaro/E2-F5-TTS",
+        "observed_at": "2026-12-18T06:34:17.728820+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/emilalvaro/E2-F5-TTS/raw/5dc73663fff8a994323fd598c39e968efe49ef32/app.py",
+        "observed_at": "2026-12-18T06:34:18.056163+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/spaces/wildflowerdewdrop/eBook_to_Audiobook_with_F5-TTS",
+        "observed_at": "2026-12-18T06:34:18.384818+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/wildflowerdewdrop/eBook_to_Audiobook_with_F5-TTS/raw/17f027d11646770fb2658a4322c4bbe8177667eb/app.py",
+        "observed_at": "2026-12-18T06:34:18.716784+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/spaces/RASPIAUDIO/f5-tts_french",
+        "observed_at": "2026-12-18T06:34:19.040779+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/RASPIAUDIO/f5-tts_french/raw/f381620eb270856e8632e113888665f7821addab/app.py",
+        "observed_at": "2026-12-18T06:34:19.565796+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/api/spaces/zchipitt/E2-F5-TTS",
+        "observed_at": "2026-12-18T06:34:19.893395+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/zchipitt/E2-F5-TTS/raw/44cc540c1d1957cde32782493ae4ece852b97bef/app.py",
+        "observed_at": "2026-12-18T06:34:20.240518+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/kevinwang676/F5-TTS/raw/9bb5cb0b31b68c9f4bd8dd900357abd71b17bb4e/gradio_app.py",
+        "observed_at": "2026-12-18T06:34:20.567024+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/kevinwang676/F5-TTS/raw/9bb5cb0b31b68c9f4bd8dd900357abd71b17bb4e/src/f5_tts/infer/infer_cli.py",
+        "observed_at": "2026-12-18T06:34:20.899179+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/abidlabs/E2-F5-TTS/raw/48c37002520c0e45ed8d6c42521e3b4ab7affacd/gradio_app.py",
+        "observed_at": "2026-12-18T06:34:21.225555+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/hynt/F5-TTS-Vietnamese-100h/raw/20fefa8493677691bc71d5b6f33b6f5082bcd6e9/f5_tts/infer/infer_cli.py",
+        "observed_at": "2026-12-18T06:34:21.576449+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/redradios/E2-F5-TTS/raw/a652f56ce0b5eff7b06fac22c88f93f86e951dd2/gradio_app.py",
+        "observed_at": "2026-12-18T06:34:21.885805+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/redradios/E2-F5-TTS/raw/a652f56ce0b5eff7b06fac22c88f93f86e951dd2/src/f5_tts/infer/infer_cli.py",
+        "observed_at": "2026-12-18T06:34:22.224732+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/kevinwang676/E2-F5-TTS/raw/f4b4bd5abec5def82e9031aba5cefd45622164ea/gradio_app.py",
+        "observed_at": "2026-12-18T06:34:22.540057+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://huggingface.co/spaces/zchipitt/E2-F5-TTS/raw/44cc540c1d1957cde32782493ae4ece852b97bef/gradio_app.py",
+        "observed_at": "2026-12-18T06:34:22.892655+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://api.github.com/repos/X-LANCE/StoryTTS/stats/commit_activity",
+        "observed_at": "2026-12-18T06:34:23.201497+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://api.github.com/repos/X-LANCE/StoryTTS/contributors?per_page=100&page=1",
+        "observed_at": "2026-12-18T06:34:23.648642+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://api.github.com/search/issues?q=repo%3AX-LANCE%2FStoryTTS+is%3Aissue+created%3A2026-11-19..2026-12-18&per_page=1",
+        "observed_at": "2026-12-18T06:34:23.990551+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://api.github.com/search/issues?q=repo%3AX-LANCE%2FStoryTTS+is%3Aissue+closed%3A2026-11-19..2026-12-18&per_page=1",
+        "observed_at": "2026-12-18T06:34:24.363765+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://api.github.com/repos/X-LANCE/MBS/stats/commit_activity",
+        "observed_at": "2026-12-18T06:34:24.740500+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://api.github.com/repos/X-LANCE/MBS/contributors?per_page=100&page=1",
+        "observed_at": "2026-12-18T06:34:25.193489+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://api.github.com/search/issues?q=repo%3AX-LANCE%2FMBS+is%3Aissue+created%3A2026-11-19..2026-12-18&per_page=1",
+        "observed_at": "2026-12-18T06:34:25.608928+00:00",
+        "status": "ok"
+      },
+      {
+        "url": "https://api.github.com/search/issues?q=repo%3AX-LANCE%2FMBS+is%3Aissue+closed%3A2026-11-19..2026-12-18&per_page=1",
+        "observed_at": "2026-12-18T06:34:26.077851+00:00",
+        "status": "ok"
+      }
+    ]
+  },
+  "analytics": {
+    "quant_case": {
+      "model": "cstr/f5-tts-GGUF",
+      "url": "https://huggingface.co/cstr/f5-tts-GGUF",
+      "relation": "quantized",
+      "languages": [
+        "en",
+        "zh"
+      ],
+      "downloads": 1950,
+      "license": "cc-by-nc-4.0",
+      "rank": 7,
+      "kind": "量化",
+      "language_names": [
+        "英语",
+        "中文"
+      ]
+    },
+    "rows": [
+      {
+        "model": "Misha24-10/F5-TTS_RUSSIAN",
+        "url": "https://huggingface.co/Misha24-10/F5-TTS_RUSSIAN",
+        "relation": "finetune",
+        "languages": [
+          "ru"
+        ],
+        "downloads": 121063,
+        "license": "cc-by-nc-4.0",
+        "rank": 1,
+        "kind": "微调",
+        "language_names": [
+          "俄语"
+        ]
+      },
+      {
+        "model": "SWivid/Habibi-TTS",
+        "url": "https://huggingface.co/SWivid/Habibi-TTS",
+        "relation": "finetune",
+        "languages": [
+          "ar"
+        ],
+        "downloads": 100328,
+        "license": "cc-by-nc-sa-4.0",
+        "rank": 2,
+        "kind": "微调",
+        "language_names": [
+          "阿拉伯语"
+        ]
+      },
+      {
+        "model": "jpgallegoar/F5-Spanish",
+        "url": "https://huggingface.co/jpgallegoar/F5-Spanish",
+        "relation": "finetune",
+        "languages": [
+          "es"
+        ],
+        "downloads": 70859,
+        "license": "cc-by-nc-4.0",
+        "rank": 3,
+        "kind": "微调",
+        "language_names": [
+          "西班牙语"
+        ]
+      },
+      {
+        "model": "firstpixel/F5-TTS-pt-br",
+        "url": "https://huggingface.co/firstpixel/F5-TTS-pt-br",
+        "relation": "finetune",
+        "languages": [
+          "pt"
+        ],
+        "downloads": 11843,
+        "license": "cc-by-nc-4.0",
+        "rank": 4,
+        "kind": "微调",
+        "language_names": [
+          "葡萄牙语"
+        ]
+      },
+      {
+        "model": "alien79/F5-TTS-italian",
+        "url": "https://huggingface.co/alien79/F5-TTS-italian",
+        "relation": "finetune",
+        "languages": [
+          "it"
+        ],
+        "downloads": 3799,
+        "license": "cc-by-4.0",
+        "rank": 5,
+        "kind": "微调",
+        "language_names": [
+          "意大利语"
+        ]
+      },
+      {
+        "model": "alien79/f5-ita-test",
+        "url": "https://huggingface.co/alien79/f5-ita-test",
+        "relation": "finetune",
+        "languages": [
+          "it"
+        ],
+        "downloads": 3769,
+        "license": "cc-by-4.0",
+        "rank": 6,
+        "kind": "微调",
+        "language_names": [
+          "意大利语"
+        ]
+      },
+      {
+        "model": "cstr/f5-tts-GGUF",
+        "url": "https://huggingface.co/cstr/f5-tts-GGUF",
+        "relation": "quantized",
+        "languages": [
+          "en",
+          "zh"
+        ],
+        "downloads": 1950,
+        "license": "cc-by-nc-4.0",
+        "rank": 7,
+        "kind": "量化",
+        "language_names": [
+          "英语",
+          "中文"
+        ]
+      },
+      {
+        "model": "IbrahimSalah/F5-TTS-Arabic",
+        "url": "https://huggingface.co/IbrahimSalah/F5-TTS-Arabic",
+        "relation": "finetune",
+        "languages": [
+          "ar"
+        ],
+        "downloads": 872,
+        "license": null,
+        "rank": 8,
+        "kind": "微调",
+        "language_names": [
+          "阿拉伯语"
+        ]
+      },
+      {
+        "model": "VoicePoweredAI/VoicePoweredAI_Spanish_v1",
+        "url": "https://huggingface.co/VoicePoweredAI/VoicePoweredAI_Spanish_v1",
+        "relation": "finetune",
+        "languages": [
+          "es"
+        ],
+        "downloads": 637,
+        "license": "cc-by-nc-2.0",
+        "rank": 9,
+        "kind": "微调",
+        "language_names": [
+          "西班牙语"
+        ]
+      },
+      {
+        "model": "VIZINTZOR/F5-TTS-THAI",
+        "url": "https://huggingface.co/VIZINTZOR/F5-TTS-THAI",
+        "relation": "finetune",
+        "languages": [
+          "th"
+        ],
+        "downloads": 519,
+        "license": "cc-by-4.0",
+        "rank": 10,
+        "kind": "微调",
+        "language_names": [
+          "泰语"
+        ]
+      },
+      {
+        "model": "praharshbhatt/jarvis-f5-tts",
+        "url": "https://huggingface.co/praharshbhatt/jarvis-f5-tts",
+        "relation": "finetune",
+        "languages": [
+          "en"
+        ],
+        "downloads": 263,
+        "license": "cc-by-nc-4.0",
+        "rank": 11,
+        "kind": "微调",
+        "language_names": [
+          "英语"
+        ]
+      },
+      {
+        "model": "Juanfa/F5-Spanish-MLX-Compat",
+        "url": "https://huggingface.co/Juanfa/F5-Spanish-MLX-Compat",
+        "relation": "finetune",
+        "languages": [
+          "es"
+        ],
+        "downloads": 239,
+        "license": "cc-by-nc-4.0",
+        "rank": 12,
+        "kind": "微调",
+        "language_names": [
+          "西班牙语"
+        ]
+      },
+      {
+        "model": "sajilck/f5-tts-malayalam-v2",
+        "url": "https://huggingface.co/sajilck/f5-tts-malayalam-v2",
+        "relation": "quantized",
+        "languages": [
+          "ml"
+        ],
+        "downloads": 188,
+        "license": "cc-by-nc-4.0",
+        "rank": 13,
+        "kind": "量化",
+        "language_names": [
+          "ml"
+        ]
+      },
+      {
+        "model": "aufklarer/F5TTS-v1-Base-MLX-fp16",
+        "url": "https://huggingface.co/aufklarer/F5TTS-v1-Base-MLX-fp16",
+        "relation": "quantized",
+        "languages": [
+          "en",
+          "zh"
+        ],
+        "downloads": 140,
+        "license": "cc-by-nc-4.0",
+        "rank": 14,
+        "kind": "量化",
+        "language_names": [
+          "英语",
+          "中文"
+        ]
+      },
+      {
+        "model": "dedadev/f5-serbian",
+        "url": "https://huggingface.co/dedadev/f5-serbian",
+        "relation": "finetune",
+        "languages": [
+          "sr"
+        ],
+        "downloads": 102,
+        "license": "mit",
+        "rank": 15,
+        "kind": "微调",
+        "language_names": [
+          "sr"
+        ]
+      },
+      {
+        "model": "VIZINTZOR/F5-TTS-TH-V2",
+        "url": "https://huggingface.co/VIZINTZOR/F5-TTS-TH-V2",
+        "relation": "finetune",
+        "languages": [
+          "th"
+        ],
+        "downloads": 102,
+        "license": null,
+        "rank": 16,
+        "kind": "微调",
+        "language_names": [
+          "泰语"
+        ]
+      },
+      {
+        "model": "loom-ai-org/f5-tts-v1-base-loom",
+        "url": "https://huggingface.co/loom-ai-org/f5-tts-v1-base-loom",
+        "relation": "quantized",
+        "languages": [
+          "en",
+          "zh"
+        ],
+        "downloads": 99,
+        "license": "cc-by-nc-4.0",
+        "rank": 17,
+        "kind": "量化",
+        "language_names": [
+          "英语",
+          "中文"
+        ]
+      },
+      {
+        "model": "VIZINTZOR/F5-TH-ONNX",
+        "url": "https://huggingface.co/VIZINTZOR/F5-TH-ONNX",
+        "relation": "quantized",
+        "languages": [
+          "th"
+        ],
+        "downloads": 78,
+        "license": null,
+        "rank": 18,
+        "kind": "量化",
+        "language_names": [
+          "泰语"
+        ]
+      },
+      {
+        "model": "HarshBhanushali7705/F5-TTS-for-Gujarati-Language",
+        "url": "https://huggingface.co/HarshBhanushali7705/F5-TTS-for-Gujarati-Language",
+        "relation": "finetune",
+        "languages": [
+          "en",
+          "gu"
+        ],
+        "downloads": 70,
+        "license": "gpl-3.0",
+        "rank": 19,
+        "kind": "微调",
+        "language_names": [
+          "英语",
+          "gu"
+        ]
+      },
+      {
+        "model": "PrinceAlhassanNasamu/tekyerema-ghen-f5",
+        "url": "https://huggingface.co/PrinceAlhassanNasamu/tekyerema-ghen-f5",
+        "relation": "quantized",
+        "languages": [
+          "en"
+        ],
+        "downloads": 62,
+        "license": "cc-by-nc-4.0",
+        "rank": 20,
+        "kind": "量化",
+        "language_names": [
+          "英语"
+        ]
+      },
+      {
+        "model": "JohnsonLin0216/ReConSE",
+        "url": "https://huggingface.co/JohnsonLin0216/ReConSE",
+        "relation": "adapter",
+        "languages": [],
+        "downloads": 26,
+        "license": "cc-by-nc-4.0",
+        "rank": 21,
+        "kind": "适配器",
+        "language_names": []
+      },
+      {
+        "model": "akshan-main/glossolalia-dial-lora",
+        "url": "https://huggingface.co/akshan-main/glossolalia-dial-lora",
+        "relation": "adapter",
+        "languages": [],
+        "downloads": 7,
+        "license": "apache-2.0",
+        "rank": 22,
+        "kind": "适配器",
+        "language_names": []
+      },
+      {
+        "model": "instavar/f5-tts-v1-lora-female01",
+        "url": "https://huggingface.co/instavar/f5-tts-v1-lora-female01",
+        "relation": "adapter",
+        "languages": [
+          "en"
+        ],
+        "downloads": 7,
+        "license": "mit",
+        "rank": 23,
+        "kind": "适配器",
+        "language_names": [
+          "英语"
+        ]
+      },
+      {
+        "model": "aihpi/F5-TTS-German",
+        "url": "https://huggingface.co/aihpi/F5-TTS-German",
+        "relation": "finetune",
+        "languages": [
+          "de"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 24,
+        "kind": "微调",
+        "language_names": [
+          "德语"
+        ]
+      },
+      {
+        "model": "akhbar/F5_Norwegian",
+        "url": "https://huggingface.co/akhbar/F5_Norwegian",
+        "relation": "finetune",
+        "languages": [
+          "no"
+        ],
+        "downloads": 0,
+        "license": "afl-3.0",
+        "rank": 25,
+        "kind": "微调",
+        "language_names": [
+          "no"
+        ]
+      },
+      {
+        "model": "anantoj/f5-id-v1",
+        "url": "https://huggingface.co/anantoj/f5-id-v1",
+        "relation": "finetune",
+        "languages": [
+          "id"
+        ],
+        "downloads": 0,
+        "license": "apache-2.0",
+        "rank": 26,
+        "kind": "微调",
+        "language_names": [
+          "印尼语"
+        ]
+      },
+      {
+        "model": "AsmoKoskinen/F5-TTS_Finnish_Model",
+        "url": "https://huggingface.co/AsmoKoskinen/F5-TTS_Finnish_Model",
+        "relation": "finetune",
+        "languages": [
+          "fi"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 27,
+        "kind": "微调",
+        "language_names": [
+          "fi"
+        ]
+      },
+      {
+        "model": "benjamin-paine/fairytaler",
+        "url": "https://huggingface.co/benjamin-paine/fairytaler",
+        "relation": "finetune",
+        "languages": [],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 28,
+        "kind": "微调",
+        "language_names": []
+      },
+      {
+        "model": "cstr/aihpi_f5_german_mlx_q4",
+        "url": "https://huggingface.co/cstr/aihpi_f5_german_mlx_q4",
+        "relation": "finetune",
+        "languages": [
+          "de"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 29,
+        "kind": "微调",
+        "language_names": [
+          "德语"
+        ]
+      },
+      {
+        "model": "Eempostor/F5-TTS-INDO-FINETUNE",
+        "url": "https://huggingface.co/Eempostor/F5-TTS-INDO-FINETUNE",
+        "relation": "finetune",
+        "languages": [
+          "id"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 30,
+        "kind": "微调",
+        "language_names": [
+          "印尼语"
+        ]
+      },
+      {
+        "model": "Eempostor/F5-TTS-INDO-FINETUNE-V2",
+        "url": "https://huggingface.co/Eempostor/F5-TTS-INDO-FINETUNE-V2",
+        "relation": "finetune",
+        "languages": [
+          "id"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 31,
+        "kind": "微调",
+        "language_names": [
+          "印尼语"
+        ]
+      },
+      {
+        "model": "erax-ai/EraX-Smile-Female-F5-V1.0",
+        "url": "https://huggingface.co/erax-ai/EraX-Smile-Female-F5-V1.0",
+        "relation": "finetune",
+        "languages": [
+          "vi"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 32,
+        "kind": "微调",
+        "language_names": [
+          "越南语"
+        ]
+      },
+      {
+        "model": "erax-ai/EraX-Smile-UnixSex-F5",
+        "url": "https://huggingface.co/erax-ai/EraX-Smile-UnixSex-F5",
+        "relation": "finetune",
+        "languages": [
+          "vi"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 33,
+        "kind": "微调",
+        "language_names": [
+          "越南语"
+        ]
+      },
+      {
+        "model": "Gregniuki/F5-tts_English_German_Polish",
+        "url": "https://huggingface.co/Gregniuki/F5-tts_English_German_Polish",
+        "relation": "finetune",
+        "languages": [
+          "de",
+          "en",
+          "es",
+          "fr",
+          "it",
+          "ja",
+          "pl",
+          "pt",
+          "ru",
+          "ta",
+          "uk",
+          "zh"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 34,
+        "kind": "微调",
+        "language_names": [
+          "德语",
+          "英语",
+          "西班牙语",
+          "法语",
+          "意大利语",
+          "日语",
+          "波兰语",
+          "葡萄牙语",
+          "俄语",
+          "泰米尔语",
+          "乌克兰语",
+          "中文"
+        ]
+      },
+      {
+        "model": "hotstone228/F5-TTS-Russian",
+        "url": "https://huggingface.co/hotstone228/F5-TTS-Russian",
+        "relation": "finetune",
+        "languages": [
+          "en",
+          "ru"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-sa-4.0",
+        "rank": 35,
+        "kind": "微调",
+        "language_names": [
+          "英语",
+          "俄语"
+        ]
+      },
+      {
+        "model": "hvoss-techfak/F5-TTS-German",
+        "url": "https://huggingface.co/hvoss-techfak/F5-TTS-German",
+        "relation": "finetune",
+        "languages": [
+          "de"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 36,
+        "kind": "微调",
+        "language_names": [
+          "德语"
+        ]
+      },
+      {
+        "model": "ILRDF/f5-tts-formosan-all-finetune",
+        "url": "https://huggingface.co/ILRDF/f5-tts-formosan-all-finetune",
+        "relation": "finetune",
+        "languages": [
+          "ami",
+          "bnn",
+          "ckv",
+          "dru",
+          "pwn",
+          "pyu",
+          "ssf",
+          "sxr",
+          "szy",
+          "tao",
+          "tay",
+          "trv",
+          "tsu",
+          "xnb",
+          "xsy"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 37,
+        "kind": "微调",
+        "language_names": [
+          "阿美语",
+          "bnn",
+          "ckv",
+          "dru",
+          "pwn",
+          "pyu",
+          "ssf",
+          "sxr",
+          "szy",
+          "tao",
+          "tay",
+          "trv",
+          "tsu",
+          "xnb",
+          "xsy"
+        ]
+      },
+      {
+        "model": "JTS-AI/OpenJaiTTS-v1.0",
+        "url": "https://huggingface.co/JTS-AI/OpenJaiTTS-v1.0",
+        "relation": "finetune",
+        "languages": [
+          "en",
+          "th"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 38,
+        "kind": "微调",
+        "language_names": [
+          "英语",
+          "泰语"
+        ]
+      },
+      {
+        "model": "marduk-ra/F5-TTS-Turkish",
+        "url": "https://huggingface.co/marduk-ra/F5-TTS-Turkish",
+        "relation": "finetune",
+        "languages": [
+          "tr"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 39,
+        "kind": "微调",
+        "language_names": [
+          "土耳其语"
+        ]
+      },
+      {
+        "model": "mesolitica/Malaysian-F5-TTS",
+        "url": "https://huggingface.co/mesolitica/Malaysian-F5-TTS",
+        "relation": "finetune",
+        "languages": [
+          "en",
+          "ms"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 40,
+        "kind": "微调",
+        "language_names": [
+          "英语",
+          "马来语"
+        ]
+      },
+      {
+        "model": "mesolitica/Malaysian-F5-TTS-v2",
+        "url": "https://huggingface.co/mesolitica/Malaysian-F5-TTS-v2",
+        "relation": "finetune",
+        "languages": [
+          "en",
+          "ms"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 41,
+        "kind": "微调",
+        "language_names": [
+          "英语",
+          "马来语"
+        ]
+      },
+      {
+        "model": "mesolitica/Malaysian-F5-TTS-v3",
+        "url": "https://huggingface.co/mesolitica/Malaysian-F5-TTS-v3",
+        "relation": "finetune",
+        "languages": [
+          "en",
+          "ms"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 42,
+        "kind": "微调",
+        "language_names": [
+          "英语",
+          "马来语"
+        ]
+      },
+      {
+        "model": "mp3pintyo/F5-TTS-Hun",
+        "url": "https://huggingface.co/mp3pintyo/F5-TTS-Hun",
+        "relation": "finetune",
+        "languages": [
+          "hu"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 43,
+        "kind": "微调",
+        "language_names": [
+          "hu"
+        ]
+      },
+      {
+        "model": "Muscari/F5-TTS-TH_Finetuned",
+        "url": "https://huggingface.co/Muscari/F5-TTS-TH_Finetuned",
+        "relation": "finetune",
+        "languages": [
+          "th"
+        ],
+        "downloads": 0,
+        "license": "cc0-1.0",
+        "rank": 44,
+        "kind": "微调",
+        "language_names": [
+          "泰语"
+        ]
+      },
+      {
+        "model": "namprice227/F5-TTS-Vietnamese1000h-Pretrain",
+        "url": "https://huggingface.co/namprice227/F5-TTS-Vietnamese1000h-Pretrain",
+        "relation": "finetune",
+        "languages": [
+          "vi"
+        ],
+        "downloads": 0,
+        "license": "mit",
+        "rank": 45,
+        "kind": "微调",
+        "language_names": [
+          "越南语"
+        ]
+      },
+      {
+        "model": "petercheben/F5_TTS_Slovak",
+        "url": "https://huggingface.co/petercheben/F5_TTS_Slovak",
+        "relation": "finetune",
+        "languages": [
+          "sk"
+        ],
+        "downloads": 0,
+        "license": "gpl",
+        "rank": 46,
+        "kind": "微调",
+        "language_names": [
+          "sk"
+        ]
+      },
+      {
+        "model": "PetrosStav/F5-TTS-Greek",
+        "url": "https://huggingface.co/PetrosStav/F5-TTS-Greek",
+        "relation": "finetune",
+        "languages": [
+          "el",
+          "en"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 47,
+        "kind": "微调",
+        "language_names": [
+          "el",
+          "英语"
+        ]
+      },
+      {
+        "model": "RASPIAUDIO/F5-French-MixedSpeakers-reduced",
+        "url": "https://huggingface.co/RASPIAUDIO/F5-French-MixedSpeakers-reduced",
+        "relation": "finetune",
+        "languages": [
+          "fr"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 48,
+        "kind": "微调",
+        "language_names": [
+          "法语"
+        ]
+      },
+      {
+        "model": "sinhprous/F5TTS-stabilized-LJSpeech",
+        "url": "https://huggingface.co/sinhprous/F5TTS-stabilized-LJSpeech",
+        "relation": "finetune",
+        "languages": [
+          "en"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-sa-4.0",
+        "rank": 49,
+        "kind": "微调",
+        "language_names": [
+          "英语"
+        ]
+      },
+      {
+        "model": "sm079/f5-tts-nepali-romanized-oslr43",
+        "url": "https://huggingface.co/sm079/f5-tts-nepali-romanized-oslr43",
+        "relation": "finetune",
+        "languages": [
+          "ne"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-sa-4.0",
+        "rank": 50,
+        "kind": "微调",
+        "language_names": [
+          "ne"
+        ]
+      },
+      {
+        "model": "SyntaxBreakers/Norsk_TTS",
+        "url": "https://huggingface.co/SyntaxBreakers/Norsk_TTS",
+        "relation": "finetune",
+        "languages": [
+          "no"
+        ],
+        "downloads": 0,
+        "license": "apache-2.0",
+        "rank": 51,
+        "kind": "微调",
+        "language_names": [
+          "no"
+        ]
+      },
+      {
+        "model": "telecmiusa/F5_TTS_Hindi",
+        "url": "https://huggingface.co/telecmiusa/F5_TTS_Hindi",
+        "relation": "finetune",
+        "languages": [
+          "hi"
+        ],
+        "downloads": 0,
+        "license": null,
+        "rank": 52,
+        "kind": "微调",
+        "language_names": [
+          "印地语"
+        ]
+      },
+      {
+        "model": "Tharyck/multispeaker-ptbr-f5tts",
+        "url": "https://huggingface.co/Tharyck/multispeaker-ptbr-f5tts",
+        "relation": "finetune",
+        "languages": [
+          "pt"
+        ],
+        "downloads": 0,
+        "license": "apache-2.0",
+        "rank": 53,
+        "kind": "微调",
+        "language_names": [
+          "葡萄牙语"
+        ]
+      },
+      {
+        "model": "toandev/F5-TTS-Vietnamese",
+        "url": "https://huggingface.co/toandev/F5-TTS-Vietnamese",
+        "relation": "finetune",
+        "languages": [
+          "vi"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 54,
+        "kind": "微调",
+        "language_names": [
+          "越南语"
+        ]
+      },
+      {
+        "model": "TVI/f5-tts-ru-accent",
+        "url": "https://huggingface.co/TVI/f5-tts-ru-accent",
+        "relation": "quantized",
+        "languages": [
+          "ru"
+        ],
+        "downloads": 0,
+        "license": "cc-by-4.0",
+        "rank": 55,
+        "kind": "量化",
+        "language_names": [
+          "俄语"
+        ]
+      },
+      {
+        "model": "united-link/f5-tts-ami-finetune",
+        "url": "https://huggingface.co/united-link/f5-tts-ami-finetune",
+        "relation": "finetune",
+        "languages": [
+          "ami"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 56,
+        "kind": "微调",
+        "language_names": [
+          "阿美语"
+        ]
+      },
+      {
+        "model": "united-link/f5-tts-ami-finetune-with-ithuan-trv",
+        "url": "https://huggingface.co/united-link/f5-tts-ami-finetune-with-ithuan-trv",
+        "relation": "finetune",
+        "languages": [
+          "ami",
+          "trv"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 57,
+        "kind": "微调",
+        "language_names": [
+          "阿美语",
+          "trv"
+        ]
+      },
+      {
+        "model": "united-link/f5-tts-ami-xiuguluan-finetune",
+        "url": "https://huggingface.co/united-link/f5-tts-ami-xiuguluan-finetune",
+        "relation": "finetune",
+        "languages": [
+          "ami"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 58,
+        "kind": "微调",
+        "language_names": [
+          "阿美语"
+        ]
+      },
+      {
+        "model": "wgs/F5-TTS-Faster",
+        "url": "https://huggingface.co/wgs/F5-TTS-Faster",
+        "relation": "quantized",
+        "languages": [],
+        "downloads": 0,
+        "license": "mit",
+        "rank": 59,
+        "kind": "量化",
+        "language_names": []
+      },
+      {
+        "model": "yukiakai/F5-TTS-Vietnamese",
+        "url": "https://huggingface.co/yukiakai/F5-TTS-Vietnamese",
+        "relation": "finetune",
+        "languages": [
+          "vi"
+        ],
+        "downloads": 0,
+        "license": "cc-by-nc-4.0",
+        "rank": 60,
+        "kind": "微调",
+        "language_names": [
+          "越南语"
+        ]
+      },
+      {
+        "model": "zalopay/vietnamese-tts",
+        "url": "https://huggingface.co/zalopay/vietnamese-tts",
+        "relation": "finetune",
+        "languages": [
+          "vi"
+        ],
+        "downloads": 0,
+        "license": "cc-by-4.0",
+        "rank": 61,
+        "kind": "微调",
+        "language_names": [
+          "越南语"
+        ]
+      }
+    ],
+    "n": 61,
+    "measured": 61,
+    "zero": 38,
+    "missing": 0,
+    "total": 317022,
+    "multilingual": 13,
+    "untagged": 4,
+    "tag_count": 43,
+    "top": [
+      {
+        "model": "Misha24-10/F5-TTS_RUSSIAN",
+        "url": "https://huggingface.co/Misha24-10/F5-TTS_RUSSIAN",
+        "relation": "finetune",
+        "languages": [
+          "ru"
+        ],
+        "downloads": 121063,
+        "license": "cc-by-nc-4.0",
+        "rank": 1,
+        "kind": "微调",
+        "language_names": [
+          "俄语"
+        ]
+      },
+      {
+        "model": "SWivid/Habibi-TTS",
+        "url": "https://huggingface.co/SWivid/Habibi-TTS",
+        "relation": "finetune",
+        "languages": [
+          "ar"
+        ],
+        "downloads": 100328,
+        "license": "cc-by-nc-sa-4.0",
+        "rank": 2,
+        "kind": "微调",
+        "language_names": [
+          "阿拉伯语"
+        ]
+      },
+      {
+        "model": "jpgallegoar/F5-Spanish",
+        "url": "https://huggingface.co/jpgallegoar/F5-Spanish",
+        "relation": "finetune",
+        "languages": [
+          "es"
+        ],
+        "downloads": 70859,
+        "license": "cc-by-nc-4.0",
+        "rank": 3,
+        "kind": "微调",
+        "language_names": [
+          "西班牙语"
+        ]
+      }
+    ],
+    "top_sum": 292250,
+    "top_share": 92.2,
+    "peak": 121063,
+    "types": [
+      {
+        "key": "finetune",
+        "name": "微调",
+        "n": 50,
+        "pct": 82.0
+      },
+      {
+        "key": "quantized",
+        "name": "量化",
+        "n": 8,
+        "pct": 13.1
+      },
+      {
+        "key": "adapter",
+        "name": "适配器",
+        "n": 3,
+        "pct": 4.9
+      }
+    ],
+    "languages": [
+      {
+        "tag": "en",
+        "name": "英语",
+        "n": 15
+      },
+      {
+        "tag": "vi",
+        "name": "越南语",
+        "n": 6
+      },
+      {
+        "tag": "th",
+        "name": "泰语",
+        "n": 5
+      },
+      {
+        "tag": "ami",
+        "name": "阿美语",
+        "n": 4
+      },
+      {
+        "tag": "de",
+        "name": "德语",
+        "n": 4
+      },
+      {
+        "tag": "es",
+        "name": "西班牙语",
+        "n": 4
+      },
+      {
+        "tag": "ru",
+        "name": "俄语",
+        "n": 4
+      },
+      {
+        "tag": "zh",
+        "name": "中文",
+        "n": 4
+      },
+      {
+        "tag": "id",
+        "name": "印尼语",
+        "n": 3
+      },
+      {
+        "tag": "it",
+        "name": "意大利语",
+        "n": 3
+      },
+      {
+        "tag": "ms",
+        "name": "马来语",
+        "n": 3
+      },
+      {
+        "tag": "pt",
+        "name": "葡萄牙语",
+        "n": 3
+      },
+      {
+        "tag": "ar",
+        "name": "阿拉伯语",
+        "n": 2
+      },
+      {
+        "tag": "fr",
+        "name": "法语",
+        "n": 2
+      },
+      {
+        "tag": "no",
+        "name": "no",
+        "n": 2
+      },
+      {
+        "tag": "trv",
+        "name": "trv",
+        "n": 2
+      },
+      {
+        "tag": "bnn",
+        "name": "bnn",
+        "n": 1
+      },
+      {
+        "tag": "ckv",
+        "name": "ckv",
+        "n": 1
+      },
+      {
+        "tag": "dru",
+        "name": "dru",
+        "n": 1
+      },
+      {
+        "tag": "el",
+        "name": "el",
+        "n": 1
+      },
+      {
+        "tag": "fi",
+        "name": "fi",
+        "n": 1
+      },
+      {
+        "tag": "gu",
+        "name": "gu",
+        "n": 1
+      },
+      {
+        "tag": "hi",
+        "name": "印地语",
+        "n": 1
+      },
+      {
+        "tag": "hu",
+        "name": "hu",
+        "n": 1
+      },
+      {
+        "tag": "ja",
+        "name": "日语",
+        "n": 1
+      },
+      {
+        "tag": "ml",
+        "name": "ml",
+        "n": 1
+      },
+      {
+        "tag": "ne",
+        "name": "ne",
+        "n": 1
+      },
+      {
+        "tag": "pl",
+        "name": "波兰语",
+        "n": 1
+      },
+      {
+        "tag": "pwn",
+        "name": "pwn",
+        "n": 1
+      },
+      {
+        "tag": "pyu",
+        "name": "pyu",
+        "n": 1
+      },
+      {
+        "tag": "sk",
+        "name": "sk",
+        "n": 1
+      },
+      {
+        "tag": "sr",
+        "name": "sr",
+        "n": 1
+      },
+      {
+        "tag": "ssf",
+        "name": "ssf",
+        "n": 1
+      },
+      {
+        "tag": "sxr",
+        "name": "sxr",
+        "n": 1
+      },
+      {
+        "tag": "szy",
+        "name": "szy",
+        "n": 1
+      },
+      {
+        "tag": "ta",
+        "name": "泰米尔语",
+        "n": 1
+      },
+      {
+        "tag": "tao",
+        "name": "tao",
+        "n": 1
+      },
+      {
+        "tag": "tay",
+        "name": "tay",
+        "n": 1
+      },
+      {
+        "tag": "tr",
+        "name": "土耳其语",
+        "n": 1
+      },
+      {
+        "tag": "tsu",
+        "name": "tsu",
+        "n": 1
+      },
+      {
+        "tag": "uk",
+        "name": "乌克兰语",
+        "n": 1
+      },
+      {
+        "tag": "xnb",
+        "name": "xnb",
+        "n": 1
+      },
+      {
+        "tag": "xsy",
+        "name": "xsy",
+        "n": 1
+      }
+    ]
+  },
+  "followups": {
+    "checked_on": "2026-12-18",
+    "usage": [
+      {
+        "space": "mrfakename/E2-F5-TTS",
+        "revision": "52d26b28a022271d7656a7c9af4ec93475252c81",
+        "url": "https://huggingface.co/spaces/mrfakename/E2-F5-TTS/blob/52d26b28a022271d7656a7c9af4ec93475252c81/app.py#L33",
+        "lines": [
+          9,
+          26,
+          33
+        ],
+        "note": "模块顶层导入并创建模型，run_tts 函数内部调用 infer。该次人工复核使用应用文件的独立版本，未将它计入原始自动扫描的命中数。"
+      }
+    ]
+  },
+  "replay_info": {
+    "source": "yu_expanded_20261218_143355",
+    "network_requests": 0
+  }
+}

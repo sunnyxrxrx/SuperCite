@@ -1,0 +1,21 @@
+[
+  "tests/test_ecosystem_activity.py::test_based_on_official_is_not_a_claim",
+  "tests/test_ecosystem_activity.py::test_find_non_curated_project_from_selection",
+  "tests/test_ecosystem_activity.py::test_history_keeps_real_days_only",
+  "tests/test_ecosystem_activity.py::test_hub_pin_and_limit",
+  "tests/test_ecosystem_activity.py::test_hub_rejects_name_and_different_base",
+  "tests/test_ecosystem_activity.py::test_live_failures_still_export",
+  "tests/test_ecosystem_activity.py::test_network_backoff_and_host_boundary",
+  "tests/test_ecosystem_activity.py::test_openalex_attribution",
+  "tests/test_ecosystem_activity.py::test_pending_and_budget_are_missing",
+  "tests/test_ecosystem_activity.py::test_pending_rechecked_after_other_calls",
+  "tests/test_ecosystem_activity.py::test_reuse_detection",
+  "tests/test_ecosystem_activity.py::test_reviewed_commit_dates",
+  "tests/test_ecosystem_activity.py::test_space_entry_reads_manifest_paths_only",
+  "tests/test_ecosystem_activity.py::test_year_and_issue_filters",
+  "tests/test_yu_insights.py::test_arithmetic",
+  "tests/test_yu_insights.py::test_global_model_and_alias",
+  "tests/test_yu_insights.py::test_replay_no_http",
+  "tests/test_yu_insights.py::test_space_fallback",
+  "tests/test_yu_insights.py::test_title_recovery_and_ambiguity"
+]

@@ -1,0 +1,192 @@
+[
+  {
+    "idx": 1,
+    "title": "CosyVoice 3: Towards In-the-wild Speech Generation via Scaling-up and Post-training",
+    "canonical": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Zhihao Du",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Changfeng Gao",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yuxuan Wang",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Fan Yu",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Tianyu Zhao",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Hao Wang",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xiang Lv",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Hui Wang",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Chongjia Ni",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xian Shi",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Keyu An",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Guanrou Yang",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yabin Li",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yanni Chen",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Zhifu Gao",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Qian Chen",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yue Gu",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Mengzhe Chen",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yafeng Chen",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Shiliang Zhang",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Wen Wang",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Jieping Ye",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  },
+  {
+    "idx": 2,
+    "title": "Zero-Shot Multi-Speaker Text-To-Speech with State-Of-The-Art Neural Speaker Embeddings",
+    "canonical": "Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Erica Cooper",
+        "affiliation": "National Institute of Informatics",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Cheng-I Jeff Lai",
+        "affiliation": "Massachusetts Institute of Technology",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yusuke Yasuda",
+        "affiliation": "National Institute of Informatics",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Fuming Fang",
+        "affiliation": "National Institute of Informatics",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xin Wang",
+        "affiliation": "National Institute of Informatics",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Nanxin Chen",
+        "affiliation": "Johns Hopkins University",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Junichi Yamagishi",
+        "affiliation": "National Institute of Informatics",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  }
+]

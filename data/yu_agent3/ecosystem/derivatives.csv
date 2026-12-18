@@ -1,0 +1,54 @@
+﻿rank,model,relation,languages,downloads_30d,license,base,url
+1,Misha24-10/F5-TTS_RUSSIAN,finetune,ru,120774,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/Misha24-10/F5-TTS_RUSSIAN
+2,SWivid/Habibi-TTS,finetune,ar,99265,cc-by-nc-sa-4.0,SWivid/F5-TTS,https://huggingface.co/SWivid/Habibi-TTS
+3,jpgallegoar/F5-Spanish,finetune,es,71801,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/jpgallegoar/F5-Spanish
+4,firstpixel/F5-TTS-pt-br,finetune,pt,11905,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/firstpixel/F5-TTS-pt-br
+5,alien79/F5-TTS-italian,finetune,it,3812,cc-by-4.0,SWivid/F5-TTS,https://huggingface.co/alien79/F5-TTS-italian
+6,alien79/f5-ita-test,finetune,it,3776,cc-by-4.0,SWivid/F5-TTS,https://huggingface.co/alien79/f5-ita-test
+7,IbrahimSalah/F5-TTS-Arabic,finetune,ar,868,,SWivid/F5-TTS,https://huggingface.co/IbrahimSalah/F5-TTS-Arabic
+8,VoicePoweredAI/VoicePoweredAI_Spanish_v1,finetune,es,630,cc-by-nc-2.0,SWivid/F5-TTS,https://huggingface.co/VoicePoweredAI/VoicePoweredAI_Spanish_v1
+9,VIZINTZOR/F5-TTS-THAI,finetune,th,513,cc-by-4.0,SWivid/F5-TTS,https://huggingface.co/VIZINTZOR/F5-TTS-THAI
+10,praharshbhatt/jarvis-f5-tts,finetune,en,270,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/praharshbhatt/jarvis-f5-tts
+11,Juanfa/F5-Spanish-MLX-Compat,finetune,es,242,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/Juanfa/F5-Spanish-MLX-Compat
+12,VIZINTZOR/F5-TTS-TH-V2,finetune,th,105,,SWivid/F5-TTS,https://huggingface.co/VIZINTZOR/F5-TTS-TH-V2
+13,dedadev/f5-serbian,finetune,sr,98,mit,SWivid/F5-TTS,https://huggingface.co/dedadev/f5-serbian
+14,HarshBhanushali7705/F5-TTS-for-Gujarati-Language,finetune,en | gu,69,gpl-3.0,SWivid/F5-TTS,https://huggingface.co/HarshBhanushali7705/F5-TTS-for-Gujarati-Language
+15,JohnsonLin0216/ReConSE,adapter,,26,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/JohnsonLin0216/ReConSE
+16,akshan-main/glossolalia-dial-lora,adapter,,8,apache-2.0,SWivid/F5-TTS,https://huggingface.co/akshan-main/glossolalia-dial-lora
+17,instavar/f5-tts-v1-lora-female01,adapter,en,6,mit,SWivid/F5-TTS,https://huggingface.co/instavar/f5-tts-v1-lora-female01
+18,aihpi/F5-TTS-German,finetune,de,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/aihpi/F5-TTS-German
+19,akhbar/F5_Norwegian,finetune,no,0,afl-3.0,SWivid/F5-TTS,https://huggingface.co/akhbar/F5_Norwegian
+20,anantoj/f5-id-v1,finetune,id,0,apache-2.0,SWivid/F5-TTS,https://huggingface.co/anantoj/f5-id-v1
+21,AsmoKoskinen/F5-TTS_Finnish_Model,finetune,fi,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/AsmoKoskinen/F5-TTS_Finnish_Model
+22,benjamin-paine/fairytaler,finetune,,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/benjamin-paine/fairytaler
+23,cstr/aihpi_f5_german_mlx_q4,finetune,de,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/cstr/aihpi_f5_german_mlx_q4
+24,Eempostor/F5-TTS-INDO-FINETUNE,finetune,id,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/Eempostor/F5-TTS-INDO-FINETUNE
+25,Eempostor/F5-TTS-INDO-FINETUNE-V2,finetune,id,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/Eempostor/F5-TTS-INDO-FINETUNE-V2
+26,erax-ai/EraX-Smile-Female-F5-V1.0,finetune,vi,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/erax-ai/EraX-Smile-Female-F5-V1.0
+27,erax-ai/EraX-Smile-UnixSex-F5,finetune,vi,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/erax-ai/EraX-Smile-UnixSex-F5
+28,Gregniuki/F5-tts_English_German_Polish,finetune,de | en | es | fr | it | ja | pl | pt | ru | ta | uk | zh,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/Gregniuki/F5-tts_English_German_Polish
+29,hotstone228/F5-TTS-Russian,finetune,en | ru,0,cc-by-nc-sa-4.0,SWivid/F5-TTS,https://huggingface.co/hotstone228/F5-TTS-Russian
+30,hvoss-techfak/F5-TTS-German,finetune,de,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/hvoss-techfak/F5-TTS-German
+31,ILRDF/f5-tts-formosan-all-finetune,finetune,ami | bnn | ckv | dru | pwn | pyu | ssf | sxr | szy | tao | tay | trv | tsu | xnb | xsy,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/ILRDF/f5-tts-formosan-all-finetune
+32,JTS-AI/OpenJaiTTS-v1.0,finetune,en | th,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/JTS-AI/OpenJaiTTS-v1.0
+33,marduk-ra/F5-TTS-Turkish,finetune,tr,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/marduk-ra/F5-TTS-Turkish
+34,mesolitica/Malaysian-F5-TTS,finetune,en | ms,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/mesolitica/Malaysian-F5-TTS
+35,mesolitica/Malaysian-F5-TTS-v2,finetune,en | ms,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/mesolitica/Malaysian-F5-TTS-v2
+36,mesolitica/Malaysian-F5-TTS-v3,finetune,en | ms,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/mesolitica/Malaysian-F5-TTS-v3
+37,mp3pintyo/F5-TTS-Hun,finetune,hu,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/mp3pintyo/F5-TTS-Hun
+38,Muscari/F5-TTS-TH_Finetuned,finetune,th,0,cc0-1.0,SWivid/F5-TTS,https://huggingface.co/Muscari/F5-TTS-TH_Finetuned
+39,namprice227/F5-TTS-Vietnamese1000h-Pretrain,finetune,vi,0,mit,SWivid/F5-TTS,https://huggingface.co/namprice227/F5-TTS-Vietnamese1000h-Pretrain
+40,petercheben/F5_TTS_Slovak,finetune,sk,0,gpl,SWivid/F5-TTS,https://huggingface.co/petercheben/F5_TTS_Slovak
+41,PetrosStav/F5-TTS-Greek,finetune,el | en,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/PetrosStav/F5-TTS-Greek
+42,RASPIAUDIO/F5-French-MixedSpeakers-reduced,finetune,fr,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/RASPIAUDIO/F5-French-MixedSpeakers-reduced
+43,sinhprous/F5TTS-stabilized-LJSpeech,finetune,en,0,cc-by-nc-sa-4.0,SWivid/F5-TTS,https://huggingface.co/sinhprous/F5TTS-stabilized-LJSpeech
+44,sm079/f5-tts-nepali-romanized-oslr43,finetune,ne,0,cc-by-nc-sa-4.0,SWivid/F5-TTS,https://huggingface.co/sm079/f5-tts-nepali-romanized-oslr43
+45,SyntaxBreakers/Norsk_TTS,finetune,no,0,apache-2.0,SWivid/F5-TTS,https://huggingface.co/SyntaxBreakers/Norsk_TTS
+46,telecmiusa/F5_TTS_Hindi,finetune,hi,0,,SWivid/F5-TTS,https://huggingface.co/telecmiusa/F5_TTS_Hindi
+47,Tharyck/multispeaker-ptbr-f5tts,finetune,pt,0,apache-2.0,SWivid/F5-TTS,https://huggingface.co/Tharyck/multispeaker-ptbr-f5tts
+48,toandev/F5-TTS-Vietnamese,finetune,vi,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/toandev/F5-TTS-Vietnamese
+49,united-link/f5-tts-ami-finetune,finetune,ami,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/united-link/f5-tts-ami-finetune
+50,united-link/f5-tts-ami-finetune-with-ithuan-trv,finetune,ami | trv,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/united-link/f5-tts-ami-finetune-with-ithuan-trv
+51,united-link/f5-tts-ami-xiuguluan-finetune,finetune,ami,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/united-link/f5-tts-ami-xiuguluan-finetune
+52,yukiakai/F5-TTS-Vietnamese,finetune,vi,0,cc-by-nc-4.0,SWivid/F5-TTS,https://huggingface.co/yukiakai/F5-TTS-Vietnamese
+53,zalopay/vietnamese-tts,finetune,vi,0,cc-by-4.0,SWivid/F5-TTS,https://huggingface.co/zalopay/vietnamese-tts

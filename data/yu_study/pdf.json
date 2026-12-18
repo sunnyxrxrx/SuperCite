@@ -1,0 +1,1330 @@
+[
+ {
+  "target": "W2515753980",
+  "id": "W2759071281",
+  "url": "https://arxiv.org/pdf/1610.05256",
+  "title": "Toward Human Parity in Conversational Speech Recognition",
+  "hits": [],
+  "pages": 13,
+  "sha256": "b8463250c8798581d34144f4b1b4a1acd5d7bf29921a13c722ead28c932a2eda"
+ },
+ {
+  "target": "W3010925296",
+  "id": "W3013020904",
+  "url": "https://arxiv.org/pdf/2003.11982",
+  "title": "In Defence of Metric Learning for Speaker Recognition",
+  "hits": [],
+  "pages": 5,
+  "sha256": "6a0a42ad1fac5ac3e3c74aecfb3c428a4fcf5fc5a77b3d6f45a3a2cbf6c7c90e"
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4409051416",
+  "url": "https://arxiv.org/pdf/2503.20215",
+  "title": "Qwen2.5-Omni Technical Report",
+  "hits": [
+   [
+    13,
+    " 2.24 | 7.58 Seed-TTSRL (Anastassiou et al., 2024) 1.00 | 1.94 | 6.42 MaskGCT (Wang et al., 2024e) 2.27 | 2.62 | 10.27 E2 TTS (Eskimez et al., 2024) 1.97 | 2.19 | - F5-TTS (Chen et al., 2024c) 1.56 | 1.83 | 8.67 CosyVoice 2 (Du et al., 2024) 1.45 | 2.57 | 6.83 CosyVoice 2-S (Du et al., 2024) 1.45 | 2.38 | 8.08 Qwen2.5-Omni-7BICL 1.70 "
+   ],
+   [
+    13,
+    "0.776 Seed-TTSRL (Anastassiou et al., 2024) 0.801 | 0.766 | 0.782 MaskGCT (Wang et al., 2024e) 0.774 | 0.714 | 0.748 E2 TTS (Eskimez et al., 2024) 0.730 | 0.710 | - F5-TTS (Chen et al., 2024c) 0.741 | 0.647 | 0.713 CosyVoice 2 (Du et al., 2024) 0.748 | 0.652 | 0.724 CosyVoice 2-S (Du et al., 2024) 0.753 | 0.654 | 0.732 Qwen2.5-Omni-7B"
+   ]
+  ],
+  "pages": 20,
+  "sha256": "95906505512440a3a32c37b10a6aeeef092c44d60fcfaebfb309950685b7cbf1"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2916979304",
+  "url": "https://arxiv.org/pdf/1708.06073",
+  "title": "The Microsoft 2017 Conversational Speech Recognition System",
+  "hits": [],
+  "pages": 9,
+  "sha256": "fcd561264af8603d1cb1a6599a3f7144859d92eaca660322b4dfa03aba266d06"
+ },
+ {
+  "target": "W3010925296",
+  "id": "W3137249133",
+  "url": "https://arxiv.org/pdf/2012.00931",
+  "title": "Speaker recognition based on deep learning: An overview",
+  "hits": [
+   [
+    33,
+    "19 IEEE International Con- ference on Acoustics, Speech and Signal Processing (ICASSP), IEEE, 2019, pp. 6036–6040. [88] X. Xiang, S. Wang, H. Huang, Y. Qian, K. Yu, Margin matters: Towards more discriminative deep neural network embeddings for speaker recog- nition, in: 2019 Asia-Paciﬁc Signal and Information Processing Associ- ation Annual S"
+   ]
+  ],
+  "pages": 39,
+  "sha256": "c8a944c653d619415fea2b400ed555ea32450e3411c5bfab3d0896c0537ac523",
+  "possible_number": "88",
+  "contexts": [
+   [
+    14,
+    " log exp\u0000τ(cos(θln,n) −m2)\u0001 exp\u0000τ(cos(θln,n) −m2)\u0001 + PJ j=1,j,ln exp\u0000τ(cos(θ j,n))\u0001 (41) where τ is a scaling factor for preventing gradients too small during the training process [88]. In addition, [133] also proposed a dynamic-additive margin softmax, where m2 is replaced by a dynamic margin for each training sam- ple. • Additive angular ma"
+   ],
+   [
+    33,
+    "-constrained training for speaker veriﬁcation, in: ICASSP 2019-2019 IEEE International Con- ference on Acoustics, Speech and Signal Processing (ICASSP), IEEE, 2019, pp. 6036–6040. [88] X. Xiang, S. Wang, H. Huang, Y. Qian, K. Yu, Margin matters: Towards more discriminative deep neural network embeddings for speaker recog- nition, in: 2019 Asi"
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4415255153",
+  "url": "https://arxiv.org/pdf/2509.17765",
+  "title": "Qwen3-Omni Technical Report",
+  "hits": [
+   [
+    13,
+    "ssiou et al., 2024) 1.11 | 2.24 Seed-TTSRL (Anastassiou et al., 2024) 1.00 | 1.94 MaskGCT (Wang et al., 2024c) 2.27 | 2.62 E2 TTS (Eskimez et al., 2024) 1.97 | 2.19 F5-TTS (Chen et al., 2024c) 1.56 | 1.83 Spark TTS (Wang et al., 2025b) 1.20 | 1.98 CosyVoice 2 (Du et al., 2024) 1.45 | 2.57 CosyVoice 3 (Du et al., 2025) 0.71 | 1.45 Qwen"
+   ]
+  ],
+  "pages": 25,
+  "sha256": "24486e19a59015a1ae450ba35a75e80054916561f66feba75e3932130e9e711b"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2530876040",
+  "url": "https://arxiv.org/pdf/1610.03022",
+  "title": "Very deep convolutional networks for end-to-end speech recognition",
+  "hits": [],
+  "pages": 5,
+  "sha256": "6777bf2f5ad342a3a331be2f714682b8d303f17f81dd14e47ed360688de5a323"
+ },
+ {
+  "target": "W3010925296",
+  "id": "W4372340947",
+  "url": "https://arxiv.org/pdf/2210.17016",
+  "title": "Wespeaker: A Research and Production Oriented Speaker Embedding Learning Toolkit",
+  "hits": [
+   [
+    5,
+    "i, “Uniﬁed hypersphere embedding for speaker recognition,” arXiv preprint arXiv:1807.08312, 2018. [21] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition,” in 2019 Asia-Paciﬁc Signal and Information Processing Association Annual Summi"
+   ]
+  ],
+  "pages": 5,
+  "sha256": "2030e518474b6797bf1df6233d8588f0d73419a9ad2f45a48389c4e4a32c0af7",
+  "possible_number": "21",
+  "contexts": [
+   [
+    5,
+    "2022,” arXiv preprint arXiv:2206.11699, 2022. [20] Mahdi Hajibabaei and Dengxin Dai, “Uniﬁed hypersphere embedding for speaker recognition,” arXiv preprint arXiv:1807.08312, 2018. [21] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognitio"
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4405433404",
+  "url": "https://arxiv.org/pdf/2412.10117",
+  "title": "CosyVoice 2: Scalable Streaming Speech Synthesis with Large Language Models",
+  "hits": [
+   [
+    2,
+    "T) have been introduced into NAR TTS models [29, 30]. Recent research indicates simpler approaches for text-speech alignment in NAR TTS models, such as E2 TTS [31], F5-TTS [32] and Seed-TTS [33]. In these models, input text is padded with special tokens to match the total speech length which is either automatically predicted by the ut"
+   ],
+   [
+    11,
+    "0.653) 3.82 0.460 (0.526) 17.45 0.621 (0.639) MaskGCT [18] 2.27 0.774 (0.752) 2.62 0.714 (0.730) 10.27 0.748 (0.720) E2 TTS (32 NFE)† [31] 1.97 0.730 2.19 0.710 - - F5-TTS (32 NFE) [32] 1.56 0.741 (0.794) 1.83 0.647 (0.742) 8.67 0.713 (0.762) CosyVoice [34] 3.63 0.723 (0.775) 4.29 0.609 (0.699) 11.75 0.709 (0.755) CosyVoice 2 1.45 0.7"
+   ],
+   [
+    17,
+    "ly non-autoregressive zero-shot TTS. CoRR, abs/2406.18009, 2024. [32] Yushen Chen, Zhikang Niu, Ziyang Ma, Keqi Deng, Chunhui Wang, Jian Zhao, Kai Yu, and Xie Chen. F5-TTS: A fairytaler that fakes fluent and faithful speech with flow matching. CoRR, abs/2410.06885, 2024. [33] Philip Anastassiou, Jiawei Chen, Jitong Chen, Yuanzhe Chen,"
+   ]
+  ],
+  "pages": 19,
+  "sha256": "b407f3e132f6ca73adb44f94b8d14963e005d6d61e80b47bc79615b7dddc3e74"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2618099328",
+  "url": "https://arxiv.org/pdf/1705.10874",
+  "title": "Deep Learning for Environmentally Robust Speech Recognition: An Overview of Recent Developments",
+  "hits": [
+   [
+    13,
+    "for robust ASR,” IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 22, no. 6, pp. 1037–1046, June 2014. [16] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 24, no. 12, pp. 2263– 2276, Dec. 2016. [17] Z. Zhang, N. Cummins, "
+   ]
+  ],
+  "pages": 16,
+  "sha256": "91a2e826eb654b227a1f82fa438ed21b5da4c09b13f5e143da99f1ac654b9c30",
+  "possible_number": "16",
+  "contexts": [
+   [
+    1,
+    " or directly perform recognition of noisy speech. To this end, deep learning, which is mainly based on deep neural networks, has had a central role in the recent developments [13]–[16]. Deep learning has been consistently found to be a powerful learning approach in exploiting large-scale training data to build complex and dedicated analysis s"
+   ],
+   [
+    9,
+    "timised by different metrics joint [111]–[116] exploit the complementary of enhancement networks and speech recognition networks tricky to combine the two networks end-to-end [2], [16] automatically distil the salient features for speech recognition from raw noisy speech (or low-level features), so it reduces the information loss require a la"
+   ],
+   [
+    10,
+    "r the task at hand, and the networks at the back-end which provide ﬁnal predictions. For noisy speech recognition, a quite recent and well-developed framework has been reported in [16], where two tasks were evaluated: the Aurora-4 task with multiple additive noise types and channel mismatch, and the ‘AMI’ meeting transcription task with sig- "
+   ],
+   [
+    10,
+    " were implemented, and each of them is followed by four fully-connected layers and one softmax output layer for senone prediction. Compared with DBMs, the CNNs have the advantages [16]: 1) they are well suited to model the local correlations in both time and frequency in speech spectrogram; and 2) translational invariance, such as the frequen"
+   ],
+   [
+    12,
+    "ultiple channels model WER front-end back-end joint front joint (or SDR) Aurora-4 [90] IBM/IRM (MA; Mel) MCT DNN 16.50% [104] NAT; MCT; re-training DNN 12.40% [142] NAT, MTL 8.80% [16] end-to-end VDCNN 8.81% CHiME-2 [70] mapping: MFCC Re-training BLSTM 26.73% [143] multi-stream,re-training BLSTM 41.42% [91] masking: IRM (MA, SA; Mel) LSTM 17."
+   ],
+   [
+    12,
+    "-to-end VDCNN & LSTM 12.9%,13.9%; 6.3%,6.4% AMIb [130] MCT channel concatenation DNN- HMM 57.30% [132] cross-channel max- pooling CNN 49.40% [131] channel concatenation DNN 44.80% [16] end-to-end VDCNN 46.90% [126] ﬁlter coeff. est. end-to-end DNN 42.20% [135] mask est. end-to-end 39.00% [a] results are provided for the one and six channel si"
+   ],
+   [
+    13,
+    "and G. Rigoll, “Memory-enhanced neural networks and NMF for robust ASR,” IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 22, no. 6, pp. 1037–1046, June 2014. [16] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Transactions on Audio, Speech, and L"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W2981461916",
+  "url": "https://arxiv.org/pdf/1910.12592",
+  "title": "BUT System Description to VoxCeleb Speaker Recognition Challenge 2019",
+  "hits": [
+   [
+    4,
+    "+4 LR 0.131 1.02 0.138 1.14 0.212 2.12 10 Open Fusion 2+5+6+7 LR 0.118 0.96 0.098 0.80 0.160 1.51 [11] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu, “Margin matters: Towards more discriminative deep neu- ral network embeddings for speaker recognition,” arXiv preprint arXiv:1906.07317, 2019. [12] P. Kenny, “Bayesian speaker veri"
+   ]
+  ],
+  "pages": 4,
+  "sha256": "2027777995a863934c33ae6fc4ebb0c0a873f4c218da31b5097b75e5e19f9d4f",
+  "possible_number": "11",
+  "contexts": [
+   [
+    2,
+    "networks with additive angular margin loss Additive angular margin loss (denoted as ‘AAM loss’) was pro- posed for face recognition [10] and introduced to speaker veri- ﬁcation in [11]. Instead of training the AAM loss from scratch, we directly ﬁne-tune a well-trained NN supervised by normal Softmax. To be more speciﬁc, all the layers after t"
+   ],
+   [
+    2,
+    " 256 3 × 3, 256 \u0015 × 3, Stride 2 5 × 25 × 256 StatsPooling – 10 × 256 Flatten – 2560 Dense1 – 256 Dense2 (Softmax) – N Total – – loss. For more details about AAM loss, see [10] and [11], s is set to 30 and m is set to 0.2 in all the experiments. 4. Backend 4.1. Gaussian PLDA We used 500k randomly-selected utterances from VoxCeleb 2 for trainin"
+   ],
+   [
+    4,
+    "on 1+2+3+4 (weighted average) 0.131 1.02 0.138 1.14 0.212 2.12 9 Open Fusion 1+2+3+4 LR 0.131 1.02 0.138 1.14 0.212 2.12 10 Open Fusion 2+5+6+7 LR 0.118 0.96 0.098 0.80 0.160 1.51 [11] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu, “Margin matters: Towards more discriminative deep neu- ral network embeddings for speaker recognit"
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W7154947098",
+  "url": "https://arxiv.org/pdf/2604.15804",
+  "title": "Qwen3.5-Omni Technical Report",
+  "hits": [
+   [
+    13,
+    "ssiou et al., 2024) 1.11 | 2.24 Seed-TTSRL (Anastassiou et al., 2024) 1.00 | 1.94 MaskGCT (Wang et al., 2024c) 2.27 | 2.62 E2 TTS (Eskimez et al., 2024) 1.97 | 2.19 F5-TTS (Chen et al., 2024c) 1.56 | 1.83 Spark TTS (Wang et al., 2025b) 1.20 | 1.98 CosyVoice 2 (Du et al., 2024b) 1.45 | 2.57 CosyVoice 3 (Du et al., 2025) 0.71 | 1.45 Min"
+   ]
+  ],
+  "pages": 28,
+  "sha256": "ddd68086e90fa908d65731effdc345a1ac2d9a0c8ef8a15fb73463de95bcf364"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2519224033",
+  "url": "https://arxiv.org/pdf/1609.03528",
+  "title": "The microsoft 2016 conversational speech recognition system",
+  "hits": [],
+  "pages": 5,
+  "sha256": "330f8629ccfd96b806b681883451641772a1d9f366d7c88db8a2e2381c34a808"
+ },
+ {
+  "target": "W3010925296",
+  "id": "W3015826515",
+  "url": "https://arxiv.org/pdf/1910.10838",
+  "title": "Zero-Shot Multi-Speaker Text-To-Speech with State-Of-The-Art Neural Speaker Embeddings",
+  "hits": [],
+  "pages": 5,
+  "sha256": "2dacc0923785e1a097551f8b9c7bfd5e1c0e841adf821a754f8d38cd061770e0"
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4415035377",
+  "url": "https://arxiv.org/pdf/2505.17589",
+  "title": "CosyVoice 3: Towards In-the-wild Speech Generation via Scaling-up and Post-training",
+  "hits": [
+   [
+    2,
+    "9 5.15 4.01 3.93 2.99 8.09 2.72 3.79 SEED: zh SEED: en SEED: hard CV3-Eval: ja CV3-Eval: ko CV3-Eval: de CV3-Eval: es CV3-Eval: fr CV3-Eval: it CV3-Eval: ru MaskGCT F5TTS Seed-TTS FireRedTTS Qwen2.5-Omni-7B CosyVoice 2 CosyVoice 3-0.5B CosyVoice 3-1.5B (a) Content Consistency 0.08 0.26 0.44 0.62 0.07 0.24 0.42 0.59 0.08 0.25 0.43 0.6"
+   ],
+   [
+    2,
+    "8 0.79 0.81 0.80 0.81 0.79 0.80 0.80 SEED: zh SEED: en SEED: hard CV3-Eval: ja CV3-Eval: ko CV3-Eval: de CV3-Eval: es CV3-Eval: fr CV3-Eval: it CV3-Eval: ru MaskGCT F5TTS Seed-TTS FireRedTTS Qwen2.5-Omni-7B CosyVoice 2 CosyVoice 3-0.5B CosyVoice 3-1.5B (b) Speaker Similarity Figure 1: Performance comparison between our CosyVoice 3 an"
+   ],
+   [
+    9,
+    "which achieve state-of-the-art (SOTA) or competitive perfor- mance in some aspects. Specifically, non-autoregressive (NAR) models include MaskGCT [15], E2 TTS [24], F5-TTS [25], and F5R-TTS [37], while autoregressive (AR) baselines are Seed-TTS [26], FireRedTTS [29], Qwen2.5-Omni [50], CosyVoice [27], CosyVoice 2 [30], and Spark TTS ["
+   ],
+   [
+    11,
+    "0.720 2.17 0.700 - - Non-autoregressive Models MaskGCT [15] 2.27 0.774 (0.752) 2.62 0.714 (0.730) 10.27 0.748 (0.720) E2 TTS (32 NFE) [24] 1.97 0.730 2.19 0.710 - - F5-TTS (32 NFE) [25] 1.56 0.741 (0.794) 1.83 0.647 (0.742) 8.67 0.713 (0.762) F5R-TTS [37] 1.37 0.754 - - 8.79 0.718 Autoregressive Models Seed-TTS [26] 1.12 0.796 2.25 0."
+   ],
+   [
+    11,
+    "uation on Multilingual Benchmark CV3-Eval 5.2.1 Results of Multilingual Voice Cloning We evaluate CosyVoice 3 against competitive open-source TTS systems, including F5-TTS, Spark- TTS, and GPT-SoVits1, using the Multilingual Voice Cloning subset of CV3-Eval benchmark. Ta- ble 5 provides CERs for Chinese, Japanese, and Korean, and WERs"
+   ],
+   [
+    12,
+    "Model zh en ja ko de es fr it ru F5-TTS 5.47 8.90 – – – – – – – Spark-TTS 5.15 11.0 – – – – – – – GPT-SoVits 7.34 12.5 – – – – – – – CosyVoice2 4.08 6.32 9.13 19.7 – – – – – + DiffRO 3.00 4.72 6.36 5.14 –"
+   ],
+   [
+    12,
+    " English, we further evaluate CosyVoice 3 against baselines for the zh2en and en2zh cross-lingual voice cloning tasks, as shown in Table 8. Compared to CosyVoice 3, F5-TTS and Spark-TTS show inferior performance on WER, with Spark-TTS also lagging significantly in SS compared to F5-TTS and CosyVoice 3. Regarding MOS scores, CosyVoice "
+   ],
+   [
+    12,
+    "ks, as shown in Table 8. Compared to CosyVoice 3, F5-TTS and Spark-TTS show inferior performance on WER, with Spark-TTS also lagging significantly in SS compared to F5-TTS and CosyVoice 3. Regarding MOS scores, CosyVoice 3 demonstrates better results for en2zh and comparable results for zh2en. Overall, CosyVoice3-1.5B remains the lead"
+   ],
+   [
+    13,
+    ".06 2.98 4.20 4.19 7.08 6.80 3.93 14.4 5.87 7.92 Table 7: WER(%) results on the CV3-Eval Cross-lingual Voice Cloning subset. Model en2zh zh2en WER SS MOS WER SS MOS F5-TTS 11.6 64.2 3.77 5.57 64.7 3.77 Spark-TTS 12.4 48.4 3.65 7.36 56.7 3.61 CosyVoice2 13.5 63.3 3.87 6.47 64.3 3.75 CosyVoice3-0.5B 8.48 67.4 3.82 4.99 67.8 3.75 CosyVoi"
+   ],
+   [
+    13,
+    "SS), and MOS scores from CosyVoice 3 and the baselines on the zh2en and en2zh voice cloning tasks. Model Text-Related Text-Unrelated happy sad angry happy sad angry F5-TTS 0.92 0.52 0.72 0.80 0.28 0.64 Sparks-TTS 0.80 0.56 0.50 0.50 0.60 0.36 GPT-SoVits 0.88 0.54 0.50 0.48 0.40 0.30 CosyVoice2 0.84 0.72 0.58 0.56 0.44 0.38 CosyVoice3-"
+   ],
+   [
+    20,
+    "ly non-autoregressive zero-shot TTS. CoRR, abs/2406.18009, 2024. [25] Yushen Chen, Zhikang Niu, Ziyang Ma, Keqi Deng, Chunhui Wang, Jian Zhao, Kai Yu, and Xie Chen. F5-TTS: A fairytaler that fakes fluent and faithful speech with flow matching. CoRR, abs/2410.06885, 2024. [26] Philip Anastassiou, Jiawei Chen, Jitong Chen, Yuanzhe Chen,"
+   ]
+  ],
+  "pages": 22,
+  "sha256": "fa563716e7f3035749e23da3f842b6f9950bf59de7a43ed60805fb283dc03a2a"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2605138598",
+  "url": "https://arxiv.org/pdf/1703.08019",
+  "title": "Single channel audio source separation using convolutional denoising autoencoders",
+  "hits": [
+   [
+    4,
+    "ture learning for audio classiﬁcation using convolutional deep belief networks,” in Advances in NIPS, 2009, pp. 1096– 1104. [11] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE Trans. on Audio, Speech, and Language Processing, vol. 24, no. 12, pp. 2263–2276, 2016. [12] S. W. Fu, Y. Tsao, and X. Lu, “SNR-Awa"
+   ]
+  ],
+  "pages": 5,
+  "sha256": "9955884d666060e2ebe3cf256edae4c9a62c64c6252f123828bc0f71aafca5bc",
+  "possible_number": "11",
+  "contexts": [
+   [
+    1,
+    "rent audio signals [10], convolutional neural networks (CNN) have been used successfully to learn useful features in many audio processing applications such as: speech recognition [11], speech en- hancement [12], audio tagging [13], and many music related applica- tions [14, 15, 16]. Convolutional denoising autoencoders (CDAEs) are also a spe"
+   ],
+   [
+    4,
+    "ee, P. Pham, Y. Largman, and A. Y. Ng, “Unsupervised feature learning for audio classiﬁcation using convolutional deep belief networks,” in Advances in NIPS, 2009, pp. 1096– 1104. [11] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE Trans. on Audio, Speech, and Language Pr"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W3015636705",
+  "url": "https://arxiv.org/pdf/2001.08378",
+  "title": "Improving Speaker Discrimination of Target Speech Extraction With Time-Domain Speakerbeam",
+  "hits": [],
+  "pages": 5,
+  "sha256": "73931fe391a6399108dc7ee2c9249996295d7dde812c59edfee10f9e4d6a9e7d"
+ },
+ {
+  "target": "W4412945617",
+  "id": "W7125488158",
+  "url": "https://arxiv.org/pdf/2601.15621",
+  "title": "Qwen3-TTS Technical Report",
+  "hits": [
+   [
+    8,
+    "Consistency SEED test-zh | test-en Seed-TTS (Anastassiou et al., 2024) 1.12 | 2.25 MaskGCT (Wang et al., 2024) 2.27 | 2.62 E2 TTS (Eskimez et al., 2024) 1.97 | 2.19 F5-TTS (Chen et al., 2024) 1.56 | 1.83 Spark TTS (Wang et al., 2025) 1.20 | 1.98 Llasa-8B (Ye et al., 2025b) 1.59 | 2.97 KALL-E (Xia et al., 2024) 0.96 | 1.94 FireRedTTS 2"
+   ]
+  ],
+  "pages": 14,
+  "sha256": "4a857188ba3478a410faacc0045cf00b40a00ecb0499617b4e9d70e7cf4b87c8"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W3206585035",
+  "url": "https://arxiv.org/pdf/2011.03525",
+  "title": "SigNet: A Novel Deep Learning Framework for Radio Signal Classification",
+  "hits": [
+   [
+    12,
+    " diagrams and deep learning,” IEEE Transactions on Neural Networks and Learning Systems, vol. 30, no. 3, pp. 718–727, 2019. [24] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 24, no. 12, pp. 2263– 2276, 2016. [25] S. Rajendran, W. Meert, D. "
+   ]
+  ],
+  "pages": 13,
+  "sha256": "5f404abf1ef048bc6b8b828ce5304ebcdbe695cbf5f7decae87a4c4aa926f49e",
+  "possible_number": "24",
+  "contexts": [
+   [
+    1,
+    " application, especially in complex scenes. Recently, with the successful application of deep learning in image classiﬁcation [33], [34], textural analysis [6], speech recognition [24], and graph mining [4], [35], deep neural networks are also becoming a preferable way for signal classiﬁcation. Deep learning models, especially Convolutional N"
+   ],
+   [
+    12,
+    " “Modulation classiﬁcation based on signal constellation diagrams and deep learning,” IEEE Transactions on Neural Networks and Learning Systems, vol. 30, no. 3, pp. 718–727, 2019. [24] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Transactions on Audio, Speech, and L"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W3090254849",
+  "url": "https://arxiv.org/pdf/2009.14153",
+  "title": "Clova Baseline System for the VoxCeleb Speaker Recognition Challenge 2020",
+  "hits": [],
+  "pages": 3,
+  "sha256": "f862d541796a138e06942430c2e57474b08f41863c30a356cfca0da5141e49e0"
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4415085369",
+  "url": "https://arxiv.org/pdf/2503.01710",
+  "title": "Spark-TTS: An Efficient LLM-Based Text-to-Speech Model with Single-Stream Decoupled Speech Tokens",
+  "hits": [
+   [
+    7,
+    "n intelligibility for zero-shot TTS sce- narios. On test-zh, Spark-TTS achieves a CER second only to the closed-source model Seed-TTS, while it ranks second only to F5-TTS (Chen et al., 2024b) for English WER. This high intelligibility is partly attributed to the semantic feature-based Bi- Codec and further validates the high quality "
+   ],
+   [
+    8,
+    "IM↑ Multi-Stage or NAR Methods Seed-TTS† 1.12 0.796 2.25 0.762 FireRedTTS 1.51 0.635 3.82 0.460 MaskGCT 2.27 0.774 2.62 0.714 E2 TTS (32 NFE)† 1.97 0.730 2.19 0.710 F5-TTS (32 NFE) 1.56 0.741 1.83 0.647 CosyVoice 3.63 0.723 4.29 0.609 CosyVoice2 1.45 0.748 2.57 0.652 One-Stage AR Methods Llasa-1B-250k 1.89 0.669 3.22 0.572 Llasa-3B-25"
+   ],
+   [
+    9,
+    "ext to speech synthesiz- ers. arXiv preprint arXiv:2406.05370. Yushen Chen, Zhikang Niu, Ziyang Ma, Keqi Deng, Chunhui Wang, Jian Zhao, Kai Yu, and Xie Chen. 2024b. F5-tts: A fairytaler that fakes fluent and faithful speech with flow matching. arXiv preprint arXiv:2410.06885. Zhengyang Chen, Sanyuan Chen, Yu Wu, Yao Qian, Chengyi Wang"
+   ],
+   [
+    15,
+    "at applies masking-based generative strategies for speech synthesis. • E2 TTS : A flow matching-based model that predicts Mel spectrograms as acoustic fea- tures. • F5-TTS (Chen et al., 2024b): A flow matching-based method that also uses Mel spectrograms as acoustic features. • CosyVoice (Du et al., 2024a): A two-stage model with an A"
+   ]
+  ],
+  "pages": 22,
+  "sha256": "d98eddfb60715247c860c2b9b5ea34699022ba26caef4bac11f0f4cf50087339"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2963773971",
+  "url": "https://arxiv.org/pdf/1704.01985",
+  "title": "Recognizing Multi-Talker Speech with Permutation Invariant Training",
+  "hits": [
+   [
+    5,
+    " pp. 4580–4584. [9] M. Bi, Y. Qian, and K. Yu, “Very deep convolutional neural net- works for LVCSR,” in INTERSPEECH, 2015. [10] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Trans- actions on Audio, Speech, and Language Processing, vol. 24, no. 12, pp. 2263–2276, 2016. [11] Y. Qian and P. C. Woodland"
+   ]
+  ],
+  "pages": 5,
+  "sha256": "570bcd217c0695606e792d4af352d1d5906a870cd565980014391e94f0c0c1a1",
+  "possible_number": "10",
+  "contexts": [
+   [
+    5,
+    " fully connected deep neural networks,” in ICASSP, 2015, pp. 4580–4584. [9] M. Bi, Y. Qian, and K. Yu, “Very deep convolutional neural net- works for LVCSR,” in INTERSPEECH, 2015. [10] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Trans- actions on Audio, Speech, and"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W4292976050",
+  "url": "https://arxiv.org/pdf/2007.12085",
+  "title": "Augmentation Adversarial Training for Self-Supervised Speaker Representation Learning",
+  "hits": [
+   [
+    10,
+    "domain adversarial training for speaker recognition. In Proc. ICASSP, pages 4889–4893. IEEE, 2018. [44] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu. Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition. In Asia-Paciﬁc Signal and Information Processing Association Annual Summit and "
+   ]
+  ],
+  "pages": 13,
+  "sha256": "998d1dea530c9531b21b104999f3e4340742154d2ac6feeb13cd204fee4f0974",
+  "possible_number": "44",
+  "contexts": [
+   [
+    10,
+    "un, Leib Xie, Eng Siong Chng, and Haizhou Li. Unsupervised domain adaptation via domain adversarial training for speaker recognition. In Proc. ICASSP, pages 4889–4893. IEEE, 2018. [44] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu. Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition"
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4407245277",
+  "url": "https://arxiv.org/pdf/2502.04128",
+  "title": "Llasa: Scaling Train-Time and Inference-Time Compute for Llama-based Speech Synthesis",
+  "hits": [
+   [
+    9,
+    "TS 1.12 0.796 2.25 0.762 7.59 0.776 FireRedTTS 1.51 0.635 3.82 0.460 17.45 0.621 MaskGCT 2.27 0.774 2.62 0.714 10.27 0.748 E2 TTS (32 NFE) 1.97 0.730 2.19 0.710 - - F5-TTS (32 NFE) 1.56 0.741 1.83 0.6l47 8.67 0.713 CosyVoice 3.63 0.723 4.29 0.609 11.75 0.709 CosyVoice 2 1.45 0.748 2.57 0.652 6.83 0.724 Train-time Scaling Llasa-1B-80k "
+   ],
+   [
+    11,
+    " parity zero-shot text to speech synthesizers. arXiv preprint arXiv:2406.05370, 2024a. Chen, Y., Niu, Z., Ma, Z., Deng, K., Wang, C., Zhao, J., Yu, K., and Chen, X. F5-tts: A fairytaler that fakes fluent and faithful speech with flow matching. arXiv preprint arXiv:2410.06885, 2024b. Défossez, A., Copet, J., Synnaeve, G., and Adi, Y. H"
+   ]
+  ],
+  "pages": 25,
+  "sha256": "afd781aedb03993244b82b9f5399b68f4019bc359c8ad2b60d85e8a49fb430cb"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2981991061",
+  "url": "https://arxiv.org/pdf/1910.09932",
+  "title": "Improving Transformer-based Speech Recognition Using Unsupervised Pre-training",
+  "hits": [],
+  "pages": 5,
+  "sha256": "6e16d9e3e582ad9af0f568307a79a4b455a956829b943ed6f936ad1805732329"
+ },
+ {
+  "target": "W3010925296",
+  "id": "W4388579618",
+  "url": "https://arxiv.org/pdf/2304.05754",
+  "title": "Self-Supervised Learning With Cluster-Aware-DINO for High-Performance Robust Speaker Verification",
+  "hits": [
+   [
+    12,
+    " McGuinness, “Unsupervised label noise modeling and loss correction,” in Proc. ICML. PMLR, 2019, pp. 312–321. [45] X. Xiang, S. Wang, H. Huang, Y. Qian, and K. Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition,” in Proc. IEEE APSIPA ASC. IEEE, 2019, pp. 1652–1656. [46] F. Tong, Y. Liu, S. "
+   ]
+  ],
+  "pages": 12,
+  "sha256": "03b101942cf554f4515e71244b8828f2768743da6fa32cf20683864c1f5894b1",
+  "possible_number": "45",
+  "contexts": [
+   [
+    5,
+    "amically according to the current training condition. Our DLG introduces this dynamical loss-gate threshold τ1 into the speaker classiﬁcation loss function ArcMargin Softmax (AAM) [45] to select the data and only these retained data with losses under the threshold are used to update the parameters of the network. LDLG = N X i=1 1li<τ1 log es("
+   ],
+   [
+    12,
+    "p. 1086–1090. [44] E. Arazo, D. Ortego, P. Albert, N. O’Connor, and K. McGuinness, “Unsupervised label noise modeling and loss correction,” in Proc. ICML. PMLR, 2019, pp. 312–321. [45] X. Xiang, S. Wang, H. Huang, Y. Qian, and K. Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition,” in Proc."
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4406840487",
+  "url": "https://arxiv.org/pdf/2501.13944",
+  "title": "Fanar: An Arabic-Centric Multimodal Generative AI Platform",
+  "hits": [
+   [
+    52,
+    "lti- Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation. arXiv preprint arXiv:2402.03216. Chen, Y., Niu, Z., Ma, Z. et al (2024b). F5-TTS: A fairytaler that fakes fluent and faithful speech with flow matching. arXiv preprint arXiv:2410.06885. Chowdhury, S.A., Hussein, A., Abdelali, A. et al (2021). To"
+   ]
+  ],
+  "pages": 59,
+  "sha256": "7d98e30d4c8f288e9563f9660dedc07c5d319d06ab3d8cccc62f857f68cd3a20"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2963843276",
+  "url": "https://arxiv.org/pdf/1707.06527",
+  "title": "Single-channel multi-talker speech recognition with permutation invariant training",
+  "hits": [
+   [
+    10,
+    "orks for LVCSR,” in Annual Conference of International Speech Communication Association (INTERSPEECH), 2015, pp. 3259–3263. [10] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Transactions on Audio, Speech, and Language Processing (TASLP), vol. 24, no. 12, pp. 2263–2276, 2016. [11] Y. Qian and P. C. Wo"
+   ]
+  ],
+  "pages": 11,
+  "sha256": "8f440cd50457e323bf9b1e0f0c1d364fc6ce3f67f0ec7babe091ae84e63098b8",
+  "possible_number": "10",
+  "contexts": [
+   [
+    1,
+    "peech recognition, feature separation, joint-optimization I. INTRODUCTION Thanks to the signiﬁcant progresses made in the recent years [1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14], [15], [16], [17], [18], [19], [20], the ASR systems now surpassed the threshold for adoption in many real-world scenarios and enabled "
+   ],
+   [
+    10,
+    "Y. Qian, and K. Yu, “Very deep convolutional neural networks for LVCSR,” in Annual Conference of International Speech Communication Association (INTERSPEECH), 2015, pp. 3259–3263. [10] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Transactions on Audio, Speech, and L"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W4404576841",
+  "url": "https://arxiv.org/pdf/2407.15188",
+  "title": "Overview of Speaker Modeling and Its Applications: From the Lens of Deep Speaker Representation Learning",
+  "hits": [
+   [
+    20,
+    "Exploring the encoding layer and loss function in end-to-end speaker and language recognition system,” arXiv preprint arXiv:1804.05160, 2018. [59] X. Xiang et al., “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition,” in 2019 Asia- Pacific Signal and Information Processing Association Annual Sum"
+   ]
+  ],
+  "pages": 27,
+  "sha256": "c2269931c01851b07d49f4112475a81a630420850d64344782059ec500fd2994",
+  "possible_number": "59",
+  "contexts": [
+   [
+    8,
+    " to develop optimization objectives that impose explicit constraints on these aspects. Enhanced variants, such as A-Softmax [141], [142], AM- Softmax [143], [144], and AAM-Softmax [59], [145], ad- dress inter-class distances by introducing margins in angular space or cosine similarity, consequently improving inter-class discrimination. Detail"
+   ],
+   [
+    8,
+    "lar space or cosine similarity, consequently improving inter-class discrimination. Detailed comparison of these margin-based Softmax for speaker embedding learning can be found in [59]. Metric Learning Based Objectives: Besides the classification based training objective, metric learning-based loss functions have also been investigated for th"
+   ],
+   [
+    20,
+    "TERSPEECH, 2023. [58] W. Cai et al., “Exploring the encoding layer and loss function in end-to-end speaker and language recognition system,” arXiv preprint arXiv:1804.05160, 2018. [59] X. Xiang et al., “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition,” in 2019 Asia- Pacific Signal and Informa"
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4404649925",
+  "url": "https://arxiv.org/pdf/2411.13577",
+  "title": "WavChat: A Survey of Spoken Dialogue Models",
+  "hits": [
+   [
+    9,
+    "natural audio based on textual input, such as VALL-E (X) [210, 251], MegaTTS1/2 [97, 98], CosyVoice [49], ChatTTS9, FishSpeech10, ParlerTTS [141], MaskGCT [217] and F5-TTS [30]. In addition, there has been significant progress in the field of text-style controllable TTS, with systems like TextrolSpeech [93], PromptTTS [71], PromptTTS2"
+   ],
+   [
+    44,
+    "m-based voice assistants. arXiv preprint arXiv:2410.17196, 2024. [30] Yushen Chen, Zhikang Niu, Ziyang Ma, Keqi Deng, Chunhui Wang, Jian Zhao, Kai Yu, and Xie Chen. F5-tts: A fairytaler that fakes fluent and faithful speech with flow matching. arXiv preprint arXiv:2410.06885, 2024. [31] Po-Han Chi, Pei-Hung Chung, Tsung-Han Wu, Chun-C"
+   ]
+  ],
+  "pages": 60,
+  "sha256": "042edc0dc796b050d1050e809d3aa4a9eb7b402977baaba84097d2fc464de108"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2726225402",
+  "url": "https://arxiv.org/pdf/1708.08615",
+  "title": "Comparing Human and Machine Errors in Conversational Speech Transcription",
+  "hits": [],
+  "pages": 5,
+  "sha256": "cb6d716aa37b0c7e1b1d4f0e5f7b443a9643a873a2ebde7c5c35e484f3da284e"
+ },
+ {
+  "target": "W3010925296",
+  "id": "W3160646455",
+  "url": "https://arxiv.org/pdf/2108.13843",
+  "title": "Self-Supervised Learning Based Domain Adaptation for Robust Speaker Verification",
+  "hits": [
+   [
+    5,
+    "nando, “Self multi-head attention for speaker recognition,” arXiv preprint arXiv:1906.09890, 2019. [8] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition,” arXiv preprint arXiv:1906.07317, 2019. [9] Jiankang Deng, Jia Guo, Niannan Xue"
+   ]
+  ],
+  "pages": 5,
+  "sha256": "1c15f4e92d227ba9e2ccd96fef3e14d9d5be2c0e9285ebd45f277738872957dd",
+  "possible_number": "8",
+  "contexts": [
+   [
+    5,
+    "iﬁcation.,” in Interspeech, 2018, pp. 3573–3577. [7] Pooyan Safari and Javier Hernando, “Self multi-head attention for speaker recognition,” arXiv preprint arXiv:1906.09890, 2019. [8] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognitio"
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4404569231",
+  "url": "https://arxiv.org/pdf/2411.09943",
+  "title": "Zero-shot Voice Conversion with Diffusion Transformers",
+  "hits": [
+   [
+    13,
+    "ly easy fully non-autoregressive zero-shot tts,” arXiv preprint arXiv:2406.18009, 2024. [25] Y. Chen, Z. Niu, Z. Ma, K. Deng, C. Wang, J. Zhao, K. Yu, and X. Chen, “F5-tts: A fairytaler that fakes fluent and faithful speech with flow matching,” arXiv preprint arXiv:2410.06885, 2024. [26] Z. Qin, W. Zhao, X. Yu, and X. Sun, “Openvoice:"
+   ]
+  ],
+  "pages": 14,
+  "sha256": "f7c83d3209ddc5acc57c72f9a3bc6adcb3b3b2395a0ca65993f78b0c9d27e7ad"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W4392909068",
+  "url": "https://arxiv.org/pdf/2309.15800",
+  "title": "Exploring Speech Recognition, Translation, and Understanding with Discrete Speech Units: A Comparative Study",
+  "hits": [
+   [
+    5,
+    "ic modeling in speech recognition: The shared views of four research groups,” IEEE Signal processing magazine, vol. 29, no. 6, pp. 82–97, 2012. [2] Y. Qian et al., “Very deep convolutional neural networks for noise ro- bust speech recognition,” IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 24, no. 12, pp. 2263–2276, 2016. [3] A. Graves et al., “Connecti"
+   ]
+  ],
+  "pages": 5,
+  "sha256": "69988bafbe5d3733ceaa51e6db4f3ebe70fffd6deb98e87cd290a0cafafe615c",
+  "possible_number": "2",
+  "contexts": [
+   [
+    5,
+    "l., “Deep neural networks for acoustic modeling in speech recognition: The shared views of four research groups,” IEEE Signal processing magazine, vol. 29, no. 6, pp. 82–97, 2012. [2] Y. Qian et al., “Very deep convolutional neural networks for noise ro- bust speech recognition,” IEEE/ACM Transactions on Audio, Speech, and Language Processin"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W4221152846",
+  "url": "https://arxiv.org/pdf/2202.13097",
+  "title": "Language-Independent Speaker Anonymization Approach Using Self-Supervised Pre-Trained Models",
+  "hits": [
+   [
+    8,
+    "ce: Additive angular margin loss for deep face recognition,” in Proc. CVPR, 2019, pp. 4690– 4699. [42] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition,” in Proc. APSIPA ASC. IEEE, 2019, pp. 1652–1656. [43] Mirco Ravanelli, Titouan "
+   ]
+  ],
+  "pages": 8,
+  "sha256": "91d251dfe98b37d8bf783eff80a3c067cd4ed7d7a623859f7704f1c5c4f70e9e",
+  "possible_number": "42",
+  "contexts": [
+   [
+    4,
+    "task. The speaker encoders were trained on the Voxceleb2 dev set and evaluated on the Voxceleb1 test set. Lower EER is better for the ASV task. system EER [%] minDCF TDNN x-vector [42] 2.23 - ECAPA [23] 1.01 0.127 F-ECAPA 1.10 0.135 S-ECAPA 0.87 0.123 Figure 5: Objective speaker veriﬁability evaluation scenarios. Table 1 compares the EER and "
+   ],
+   [
+    8,
+    "11, 2021. [41] Jiankang Deng, Jia Guo, Niannan Xue, and Stefanos Zafeiriou, “Arcface: Additive angular margin loss for deep face recognition,” in Proc. CVPR, 2019, pp. 4690– 4699. [42] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognitio"
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4414815232",
+  "url": "https://arxiv.org/pdf/2510.01284",
+  "title": "Ovi: Twin Backbone Cross-Modal Fusion for Audio-Video Generation",
+  "hits": [
+   [
+    7,
+    "Make- An-Audio 2 (Huang et al., 2023), AudioLDM2 (Liu et al., 2024), and MMAudio. For text-to- speech (TTS), we evaluate against Fish Speech (Liao et al., 2024) and F5-TTS (Chen et al., 2024b), CosyVoice (Du et al., 2024), FireRedTTS (Guo et al., 2024). In the second stage, we evaluate the joint audio-video generation (JAVG) capabilit"
+   ],
+   [
+    8,
+    "9.77 2.74 8.45 0.264 - Make-An-Audio 2 15.34 1.27 9.58 0.251 - AudioLDM 2-L 32.50 5.11 8.54 0.212 - MMAudio-L 15.04 4.03 12.08 0.348 - TTS Fish Speech - - - - 0.008 F5-TTS - - - - 0.018 CosyVoice - - - - 0.034 FireRedTTS - - - - 0.038 Unified OVI-AUD (ours) 18.03 5.02 11.20 0.224 0.035 As shown in Table 2, our unified audio model, OVI"
+   ],
+   [
+    10,
+    "tion for multiple characters. arXiv preprint arXiv:2505.20156, 2025b. Yushen Chen, Zhikang Niu, Ziyang Ma, Keqi Deng, Chunhui Wang, Jian Zhao, Kai Yu, and Xie Chen. F5-tts: A fairytaler that fakes fluent and faithful speech with flow matching. arXiv preprint arXiv:2410.06885, 2024b. Ho Kei Cheng, Masato Ishii, Akio Hayakawa, Takashi S"
+   ]
+  ],
+  "pages": 12,
+  "sha256": "668ceb5577873b0aa93d49ea26c9d1db2634829d95d14d0b607e5fd1e1fc08bf"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2963917611",
+  "url": "https://arxiv.org/pdf/1806.02782",
+  "title": "Training Augmentation with Adversarial Examples for Robust Speech Recognition",
+  "hits": [
+   [
+    5,
+    "rks,” in Acoustics, speech and signal processing (icassp), 2013 ieee international conference on. IEEE, 2013, pp. 6645–6649. [6] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Trans- actions on Audio, Speech, and Language Processing, vol. 24, no. 12, pp. 2263–2276, 2016. [7] K. Kinoshita, M. Delcroix, "
+   ]
+  ],
+  "pages": 5,
+  "sha256": "be2d0cdf266f1eac6149a66858f8ea7a1c83b5e6831a1de728b7d6d5b6a3905a",
+  "possible_number": "6",
+  "contexts": [
+   [
+    1,
+    " learning [5]. Acous- tic modeling based on deep learning has shown robustness against noisy signals due to the deep structure and an abil- ity to model non-linear transformations [6]. However, current ASR systems are still sensitive to environmental noise, room reverberation [7] and channel distortion. A variety of meth- ods have been propo"
+   ],
+   [
+    5,
+    "n, “Speech recognition with deep recurrent neural networks,” in Acoustics, speech and signal processing (icassp), 2013 ieee international conference on. IEEE, 2013, pp. 6645–6649. [6] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Trans- actions on Audio, Speech, and"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W3097794099",
+  "url": "https://arxiv.org/pdf/2006.06186",
+  "title": "Investigating Robustness of Adversarial Samples Detection for Automatic Speaker Verification",
+  "hits": [],
+  "pages": 5,
+  "sha256": "072a904828466d6b5428c46d00c8c4311c79ed8ab634f3199ba5dbe6bb47a964"
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4416037241",
+  "url": "https://aclanthology.org/2025.emnlp-main.40.pdf",
+  "title": "Towards Controllable Speech Synthesis in the Era of Large Language Models: A Systematic Survey",
+  "hits": [
+   [
+    2,
+    "L-E R ★ Takin ★ CoFi-Speech ★ FireRedTTS ★ Emo-DPO ★ CosyVoice ★ CLaM-TTS ★ VoxInstruct ★ DiTTo-TTS ☆ ARDiT ★ NanoVoice ☆ VoiceGuider ☆ DEX-TTS ☆ E2-TTS ☆ AST-LDM ☆ F5-TTS ☆ Mega-TTS3 ☆ VoiceLDM ☆ SpeechFlow ☆ PromptTTS++☆ PromptTTS 2 ☆ VAE-Tacotron ★ DurIAN ★ FastSpeech ☆ FastSpeech 2 ☆ FastPitch ☆ Parallel Tacotron ☆ Flowtron ★ Styl"
+   ],
+   [
+    4,
+    " synthesis. Inspired by audio infilling, E2 TTS (Eskimez et al., 2024) uses filler-augmented text sequences to gen- erate mel-spectrograms with human-level quality. F5-TTS (Chen et al., 2024d) builds on this with ConvNeXt v2 (Woo et al., 2023) to enhance text- speech alignment by directly learning flows condi- tioned on text and refer"
+   ],
+   [
+    5,
+    "ttributes like emo- tion and often trade synthesis quality for effi- ciency (e.g., WaveNet’s high fidelity but high la- tency). Flow-based models (e.g., Matcha-TTS, F5-TTS) enable non-autoregressive, parallel syn- thesis with probabilistic control over acoustic fea- tures, improving speed and flexibility but increas- ing training comp"
+   ],
+   [
+    5,
+    "ded control. Traditional models (CNN/RNN): limited controlability (e.g., Tacotron, DeepVoice) Flow-based models: fast with less intuitive control (e.g., Matcha-TTS, F5-TTS) LLM-based models: slow with intuitive control (e.g., VALL-E, Instruct-TTS) Hybrid Architecture: Intuitive Control & High-Fidelity Synthesis (e.g., CosyVoice). Futu"
+   ],
+   [
+    11,
+    " Joint Conference on Artificial Intelligence, pages 1236–1242. Yushen Chen, Zhikang Niu, Ziyang Ma, Keqi Deng, Chunhui Wang, Jian Zhao, Kai Yu, and Xie Chen. 2024d. F5-TTS: A fairytaler that fakes fluent and faithful speech with flow matching. arXiv preprint arXiv:2410.06885. Deok-Hyeon Cho, Hyung-Seok Oh, Seung-Bin Kim, and Seong-Wha"
+   ],
+   [
+    26,
+    "dels (MLLMs) as subjective evaluators. A.5.1 Implementation details Models. Due to time constraints, we only evalu- ate a total of 10 models: 8 open-source systems (F5-TTS, CosyVoice, CosyVoice2, Vevo, Spark- TTS, MaskGCT, PromptTTS, and VoxInstruct) and 2 commercial TTS systems (ElevenLabs and Mini- Max TTS). Tasks. Zero-shot TTS and"
+   ],
+   [
+    27,
+    "orms best in both naturalness (4.43±0.55) and expressiveness (4.32±0.75), indicating strong general quality with- out explicit guidance. CosyVoice, CosyVoice 2, and F5-TTS follow closely with similar scores ( 4.2), while SparkTTS and MaskGCT lag behind, especially in naturalness. In the instruction-based setting, all models show a cle"
+   ],
+   [
+    28,
+    "Task Method Instruction Following (Gemeni 2.5 Flash / Human) Naturalness (Gemeni 2.5 Flash / Human) Expressiveness (Gemeni 2.5 Flash / Human) Zero-shot F5-TTS - 4.27±0.87 4.21±0.78 CosyVoice - 4.20±0.82 4.17±0.83 CosyVoice 2 - 4.25±0.58 4.20±0.63 Vevo - 4.43±0.55 4.32±0.75 SparkTTS - 3.68±0.80 3.83±0.79 MaskGCT - 3.91±0.8"
+   ]
+  ],
+  "pages": 28,
+  "sha256": "99b08bd400ae2e8581e67ac05770bb85793aefc5cb01ca8e460b6a9402be9631"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W3036032025",
+  "url": "https://arxiv.org/pdf/2006.10121",
+  "title": "Learning-Based Real-Time Event Identification Using Rich Real PMU Data",
+  "hits": [
+   [
+    8,
+    "networks for visual recognition,” IEEE Trans. on Pattern Analysis and Machine Intell., vol. 37, no. 9, pp. 1904–1916, 2015. [21] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Trans. on Audio, Speech, and Language Processing, vol. 24, no. 12, pp. 2263– 2276, Dec. 2016. [22] S. Ioffe and C. Szegedy, “Ba"
+   ]
+  ],
+  "pages": 8,
+  "sha256": "ee39bebdffe3386c2795bb06e8bc5af1d788c92629333a56b08fb1dfafce0634",
+  "possible_number": "21",
+  "contexts": [
+   [
+    6,
+    "ed on the border of data graph is much smaller than those at the center. To tackle this, a padding strategy is used by adding an additional layer to the border of the feature maps [21]. Activation Layer: To make up for the limitation of linear modeling in the convolutional layer, the outcomes of g’th convolutional layer are passed to an activ"
+   ],
+   [
+    8,
+    " J. Sun, “Spatial pyramid pooling in deep convolutional networks for visual recognition,” IEEE Trans. on Pattern Analysis and Machine Intell., vol. 37, no. 9, pp. 1904–1916, 2015. [21] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Trans. on Audio, Speech, and Languag"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W3162096084",
+  "url": "https://arxiv.org/pdf/2102.07047",
+  "title": "Adversarial Defense for Automatic Speaker Verification by Cascaded Self-Supervised Learning Models",
+  "hits": [],
+  "pages": 5,
+  "sha256": "65889b902fe137ecb10bb9efc9885c2df7ce5201481f0ef5635163e95b090c1b"
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4417305271",
+  "url": "https://arxiv.org/pdf/2502.06490",
+  "title": "Recent Advances in Discrete Speech Tokens: A Review",
+  "hits": [
+   [
+    22,
+    "36, 2024. [252] Z. Liu, S. Wang, P. Zhu et al., “E1 TTS: Simple and fast non- autoregressive TTS,” in Proc. IEEE ICASSP, 2025. [253] Y. Chen, Z. Niu, Z. Ma et al., “F5-TTS: A fairytaler that fakes fluent and faithful speech with flow matching,” in Proc. ACL, Jul. 2025, pp. 6255–6271. [254] L. Meng, L. Zhou, S. Liu et al., “Autoregress"
+   ]
+  ],
+  "pages": 26,
+  "sha256": "afd8c05a6bf56afd5b7560c716081cca6023953f1d89706543c463d52ba6e4a8"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2933224119",
+  "url": "https://arxiv.org/pdf/2003.12425",
+  "title": "Mic2Mic: using cycle-consistent generative adversarial networks to overcome microphone variability in speech systems",
+  "hits": [
+   [
+    12,
+    "udanpur. 2015. Librispeech: an ASR corpus based on public domain audio books. In ICASSP. IEEE, 5206–5210. [36] Yanmin Qian, Mengxiao Bi, Tian Tan, and Kai Yu. 2016. Very deep convolutional neural networks for noise robust speech recognition. IEEE/ACM Transactions on Audio, Speech, and Language Processing 24, 12 (2016), 2263–2276. [37] Olaf Ronneberger, Philipp Fischer, and Tho"
+   ]
+  ],
+  "pages": 12,
+  "sha256": "2e503ad7345d8d47b46ba2bc06e77282a365b039e0f40be05577f72920de3350",
+  "possible_number": "36",
+  "contexts": [
+   [
+    12,
+    "3 (2017). [35] Vassil Panayotov, Guoguo Chen, Daniel Povey, and Sanjeev Khudanpur. 2015. Librispeech: an ASR corpus based on public domain audio books. In ICASSP. IEEE, 5206–5210. [36] Yanmin Qian, Mengxiao Bi, Tian Tan, and Kai Yu. 2016. Very deep convolutional neural networks for noise robust speech recognition. IEEE/ACM Transactions on Aud"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W3173081491",
+  "url": "https://arxiv.org/pdf/2106.00273",
+  "title": "Improving the Adversarial Robustness for Speaker Verification by Self-Supervised Learning",
+  "hits": [
+   [
+    16,
+    ": A simple data augmentation method for automatic speech recognition,” arXiv preprint arXiv:1904.08779, 2019. [96] X. Xiang, S. Wang, H. Huang, Y. Qian, and K. Yu, “Margin matters: To- wards more discriminative deep neural network embeddings for speaker recognition,” in 2019 Asia-Pacific Signal and Information Processing Association Annual Su"
+   ]
+  ],
+  "pages": 16,
+  "sha256": "79b58ac10185d67d8ae7b8532f69d606c8694e102ebb5311c3ca94ad89698963",
+  "possible_number": "96",
+  "contexts": [
+   [
+    9,
+    "proposed methods. They are the x-vector system [9] and the r-vector system [68]. The x-vector system is configured as [9], except that ad- ditive angular margin (AAM)-softmax loss [96] with hyper- parameters {m = 0.3, s = 32} is used for training. Extracted x-vectors are centered and projected to a 200-dimensional vec- tor by LDA, then length"
+   ],
+   [
+    9,
+    "ntered and projected to a 200-dimensional vec- tor by LDA, then length-normalized before PLDA modeling. The r-vector system has the same architecture as [68], and AAM-softmax loss [96] with hyper-parameters {m = 0.2, s = 30} is used for training. Extracted r-vectors are centered and length-normalized before cosine scoring. C. ASV performance "
+   ],
+   [
+    16,
+    "Y. Zhang, C.-C. Chiu, B. Zoph, E. D. Cubuk, and Q. V. Le, “Specaugment: A simple data augmentation method for automatic speech recognition,” arXiv preprint arXiv:1904.08779, 2019. [96] X. Xiang, S. Wang, H. Huang, Y. Qian, and K. Yu, “Margin matters: To- wards more discriminative deep neural network embeddings for speaker recognition,” in 201"
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W7148483669",
+  "url": "https://www.isca-archive.org/interspeech_2026/zhu26e_interspeech.pdf",
+  "title": "OmniVoice: Towards Omnilingual Zero-Shot Text-to-Speech with Diffusion Language Models",
+  "hits": [
+   [
+    4,
+    "717 1.74 4.18 0.731 1.92 3.77 0.772 0.99 2.94 - - Qwen3-TTS [43] 1.1B 5000k Multi. 0.704 1.60 4.41 0.708 1.54 4.16 0.766 1.15 3.46 0.40± 0.16 3.65 ± 0.18 NAR Models F5-TTS [14] 0.4B 100K Emilia 0.655 1.89 3.89 0.664 1.85 3.72 0.750 1.53 2.93 - - ZipVoice [16] 0.1B 100k Emilia 0.668 1.64 3.98 0.697 1.70 3.82 0.751 1.40 3.15 -0.30± 0.16"
+   ],
+   [
+    5,
+    "tts,” in 2024 IEEE Spoken Language Technology Workshop (SLT). IEEE, 2024, pp. 682– 689. [14] Y. Chen, Z. Niu, Z. Ma, K. Deng, C. Wang, J. Zhao, K. Yu, and X. Chen, “F5-tts: A fairytaler that fakes fluent and faithful speech with flow matching,” arXiv preprint arXiv:2410.06885, 2024. [15] Y. Yang, S. Liu, J. Li, Y. Hu, H. Wu, H. Wang, "
+   ]
+  ],
+  "pages": 6,
+  "sha256": "8e9a80cdce23008e7b57dbe98fa4b4c073aa6e5fa04cf8e27878c529094cad0a"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W3025700788",
+  "url": "https://arxiv.org/pdf/2005.08453",
+  "title": "Deep Architecture Enhancing Robustness to Noise, Adversarial Attacks, and Cross-Corpus Setting for Speech Emotion Recognition",
+  "hits": [
+   [
+    5,
+    ", “Transfer learning for improving speech emotion classiﬁcation accuracy,” Interspeech 2018: Proceedings, pp. 257–261, 2018. [6] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Trans- actions on Audio, Speech, and Language Processing, vol. 24, no. 12, pp. 2263–2276, 2016. [7] T. Tan, Y. Qian, H. Hu, Y. "
+   ]
+  ],
+  "pages": 5,
+  "sha256": "f7f873427b2ec7b33f163119959a12ae4f4324aff5366cd672d60182ed74381b",
+  "possible_number": "6",
+  "contexts": [
+   [
+    5,
+    "[5] S. Latif, R. Rana, S. Younis, J. Qadir, and J. Epps, “Transfer learning for improving speech emotion classiﬁcation accuracy,” Interspeech 2018: Proceedings, pp. 257–261, 2018. [6] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Trans- actions on Audio, Speech, and"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W4400033122",
+  "url": "https://arxiv.org/pdf/2309.03019",
+  "title": "Leveraging ASR Pretrained Conformers for Speaker Verification Through Transfer Learning and Knowledge Distillation",
+  "hits": [
+   [
+    13,
+    ". Zafeiriou, “ArcFace: Additive Angular Margin Loss for Deep Face Recognition,” in CVPR, 2019, pp. 4685– 4694. [8] X. Xiang, S. Wang, H. Huang, Y. Qian, and K. Yu, “Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition,” in APSIPA, 2019, pp. 1652–1656. [9] J. S. Chung, J. Huh, S. Mun, M. Lee, H. S."
+   ]
+  ],
+  "pages": 14,
+  "sha256": "703b421c341da3ea8e9f824f0bacb45903f3fd891d791a3a9f234d28afa9191b",
+  "possible_number": "8",
+  "contexts": [
+   [
+    1,
+    "Systems, Data Science Research Center, Duke Kunshan University, Kunshan, China. Corresponding author: Ming Li. in network architecture [3], [4], [5], [6], training objectives [7], [8], [9], and training strategies [10], [11] specifically tailored to speaker verification models. Prevalent network architectures in speaker verification sys- tem"
+   ],
+   [
+    13,
+    " Interspeech, 2020, pp. 3830–3834. [7] J. Deng, J. Guo, N. Xue, and S. Zafeiriou, “ArcFace: Additive Angular Margin Loss for Deep Face Recognition,” in CVPR, 2019, pp. 4685– 4694. [8] X. Xiang, S. Wang, H. Huang, Y. Qian, and K. Yu, “Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition,” in APSIP"
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4416416061",
+  "url": "https://arxiv.org/pdf/2502.18924",
+  "title": "MegaTTS 3: Sparse Alignment Enhanced Latent Diffusion Transformer for Zero-Shot Speech Synthesis",
+  "hits": [
+   [
+    6,
+    "ch 3† 0.5B LibriLight 0.67 0.76 1.81% -0.10 3.95 0.296 CosyVoice 0.4B Collected (172kh) 0.62 - 2.24% -0.18 3.93 1.375 MaskGCT 1.0B Emilia (100kh) 0.69 - 2.63% - - - F5-TTS 0.3B Emilia (100kh) 0.66 - 1.96% -0.12 3.96 0.307 MegaTTS 3 0.3B LibriLight 0.71 0.78 1.82% 0.00 3.98 0.188 MegaTTS 3-accelerated 0.3B LibriLight 0.70 0.78 1.86% -0"
+   ],
+   [
+    6,
+    "arams denotes the number of parameters. RTF denotes the real-time factor. Model #Params SIM-O↑ WER↓ GT - 0.69 2.23% CosyVoice 0.3B 0.66 3.59% E2 TTS 0.3B 0.69 2.95% F5-TTS 0.3B 0.66 2.42% MegaTTS 3 0.3B 0.70 2.31% Table 2: Zero-shot TTS results on the LibriSpeech-PC test-clean set following F5-TTS (Chen et al., 2024b). #Params denotes"
+   ],
+   [
+    6,
+    ".3B 0.66 3.59% E2 TTS 0.3B 0.69 2.95% F5-TTS 0.3B 0.66 2.42% MegaTTS 3 0.3B 0.70 2.31% Table 2: Zero-shot TTS results on the LibriSpeech-PC test-clean set following F5-TTS (Chen et al., 2024b). #Params denotes the number of parameters. ples from the test set of each dataset for the sub- jective evaluation, and each audio is listened t"
+   ],
+   [
+    6,
+    "aTTS 3 shows on par quality with the teacher model and enjoys fast inference speed. We also conduct the experiments on the LibriSpeech-PC test-clean set provided by F5-TTS and the results are shown in Table 2, which also demonstrates that our method achieves state-of-the- art performance in terms of speaker similarity and speech intel"
+   ],
+   [
+    9,
+    "ext to speech synthesiz- ers. arXiv preprint arXiv:2406.05370. Yushen Chen, Zhikang Niu, Ziyang Ma, Keqi Deng, Chunhui Wang, Jian Zhao, Kai Yu, and Xie Chen. 2024b. F5-tts: A fairytaler that fakes fluent and faithful speech with flow matching. arXiv preprint arXiv:2410.06885. Alexandre Défossez, Jade Copet, Gabriel Synnaeve, and Yossi"
+   ],
+   [
+    13,
+    "ation between text and speech supervision, as well as phone-level duration prediction. We directly obtain the results of objective evaluations from their pa- per. • F5-TTS (Chen et al., 2024b) proposes a fully non-autoregressive text-to-speech sys- tem based on flow matching with Diffusion Transformer (DiT). We use the official code a"
+   ],
+   [
+    13,
+    "regressive zero-shot TTS sys- tem, that offers human-level naturalness and state-of-the-art speaker similarity and intel- ligibility. We use the code implemented by F5-TTS authors in our experiments4. The evaluation is conducted on a server with 1 NVIDIA V100 GPU and batch size 1. RTF denotes the real-time factor, i.e., the seconds re"
+   ],
+   [
+    13,
+    "TA-TTS (Liu et al., 2024a) is a TTS framework that uses a phoneme recognition model to quantify 2https://github.com/FunAudioLLM/CosyVoice 3https://github.com/SWivid/F5-TTS 4https://github.com/SWivid/F5-TTS 13"
+   ],
+   [
+    13,
+    "S framework that uses a phoneme recognition model to quantify 2https://github.com/FunAudioLLM/CosyVoice 3https://github.com/SWivid/F5-TTS 4https://github.com/SWivid/F5-TTS 13"
+   ],
+   [
+    19,
+    "Model WER↓ Substitution↓ Deletion↓ Insertion↓ E2-TTS 8.49% 3.65% 4.75% 0.09% F5-TTS 4.28% 1.78% 2.28% 0.22% MegaTTS 3 3.95% 1.80% 2.07% 0.08% Table 11: Comparisons with hard sentences. The results of the baselines are infered from offical checkpoin"
+   ],
+   [
+    19,
+    "ly available, we randomly sample 3-second-long speeches in the LibriSpeech test-clean set as speech prompts. For this evaluation, we used the official checkpoint of F5-TTS (Chen et al., 2024b) and the E2-TTS (Eskimez et al., 2024) inference API pro- vided on F5-TTS’s Hugging Face page. We employ Whisper-large-v3 for WER calculation. B"
+   ],
+   [
+    19,
+    "peech prompts. For this evaluation, we used the official checkpoint of F5-TTS (Chen et al., 2024b) and the E2-TTS (Eskimez et al., 2024) inference API pro- vided on F5-TTS’s Hugging Face page. We employ Whisper-large-v3 for WER calculation. Based on the results presented in Table 11, our model shows stronger robustness against hard tr"
+   ]
+  ],
+  "pages": 19,
+  "sha256": "ac5246c08d78184c69f671147d182e2e4aa03c4f3bacaf0b311b7fb6e681ae40"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W4402111789",
+  "url": "https://arxiv.org/pdf/2406.07725",
+  "title": "The Interspeech 2024 Challenge on Speech Processing Using Discrete Units",
+  "hits": [
+   [
+    5,
+    "acoustic modeling in speech recognition: The shared views of four research groups,” IEEE Signal Process. Mag., vol. 29, no. 6, pp. 82–97, 2012. [2] Y. Qian et al., “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Trans. ASLP., vol. 24, no. 12, pp. 2263–2276, 2016. [3] A. Graves et al., “Connectionist temporal classiﬁcation: labelling unse"
+   ]
+  ],
+  "pages": 5,
+  "sha256": "39f00fa137c22a57df2a58238dff36d97278a0948a4c207b5fa2c0a4f2e8e14f",
+  "possible_number": "2",
+  "contexts": [
+   [
+    5,
+    "n et al., “Deep neural networks for acoustic modeling in speech recognition: The shared views of four research groups,” IEEE Signal Process. Mag., vol. 29, no. 6, pp. 82–97, 2012. [2] Y. Qian et al., “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Trans. ASLP., vol. 24, no. 12, pp. 2263–2276, 2016. [3]"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W3162508345",
+  "url": "https://arxiv.org/pdf/2102.09828",
+  "title": "AISpeech-SJTU Accent Identification System for the Accented English Speech Recognition Challenge",
+  "hits": [
+   [
+    5,
+    "oceedings of the IEEE Conference on Computer Vision and Pattern Recognition, 2019, pp. 4690–4699. [21] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition,” in 2019 Asia- Paciﬁc Signal and Information Processing Association Annual Summ"
+   ]
+  ],
+  "pages": 5,
+  "sha256": "8504e1e351e9532b409d87b6442297a8a3a2fdcd107e120c0ff2197e24855903",
+  "possible_number": "21",
+  "contexts": [
+   [
+    5,
+    "eiriou, “Arcface: Additive angular margin loss for deep face recogni- tion,” in Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, 2019, pp. 4690–4699. [21] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognitio"
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W7163894534",
+  "url": "https://arxiv.org/pdf/2606.06928",
+  "title": "VoxCPM2 Technical Report",
+  "hits": [
+   [
+    5,
+    " guide a latent diffusion transformer for improved handling of difficult sentences and accents. More end-to-end approaches include E2 TTS (Eskimez et al., 2024) and F5-TTS (Chen et al., 2025b), which remove explicit alignment and duration modules, as well as LongCat-AudioDiT (Meituan LongCat Team, 2026), which operates directly in wav"
+   ],
+   [
+    13,
+    " 2024) – ✗ 2.25 76.2 1.12 79.6 7.59 77.6 MiniMax-Speech (Zhang et al., 2025a) – ✗ 1.65 69.2 0.83 78.3 – – CosyVoice3.5 – ✗ 1.57 73.8 0.87 79.7 5.71 78.6 Open-source F5-TTS (Chen et al., 2025b) 0.3B ✓ 2.00 67.0 1.53 76.0 8.67 71.3 MaskGCT (Wang et al., 2025d) 1B ✓ 2.62 71.7 2.27 77.4 – – CosyVoice (Du et al., 2024a) 0.3B ✓ 4.29 60.9 3."
+   ],
+   [
+    13,
+    "e set of representative systems, including strong open-source baselines and recent state-of-the-art models (CosyVoice family, MaskGCT, Spark-TTS, FireRedTTS series, F5-TTS, Qwen3-TTS, IndexTTS2, VibeVoice, HiggsAudio-v2, MOSS-TTS, Fish Audio S2, LongCat-Audio-DiT, as well as closed-source systems such as MegaTTS3, DiTAR, Seed-TTS, Min"
+   ],
+   [
+    21,
+    "Transactions on Audio, Speech and Language Processing, 2025a. Yushen Chen, Zhikang Niu, Ziyang Ma, Keqi Deng, Chunhui Wang, JianZhao JianZhao, Kai Yu, and Xie Chen. F5-tts: A fairytaler that fakes fluent and faithful speech with flow matching. In Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics ("
+   ]
+  ],
+  "pages": 26,
+  "sha256": "8810695d6ec785e5fc2ca20505ed8e9b75b0b5184ea663a40012943771032461"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2962961016",
+  "url": "https://arxiv.org/pdf/1803.01090",
+  "title": "On Modular Training of Neural Acoustics-to-Word Model for LVCSR",
+  "hits": [
+   [
+    5,
+    "acoustic modeling,” in Fifteenth Annual Conference of the International Speech Communication Association, 2014. [2] Yanmin Qian, Mengxiao Bi, Tian Tan, and Kai Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 24, no. 12, pp. 2263–2276, 2016. [3] Has¸im Sak, Andrew Senior, Ka"
+   ]
+  ],
+  "pages": 5,
+  "sha256": "2042acc1afa6f177278ef20415af931cf84c872db18eec7bcfc527c0220e14ef",
+  "possible_number": "2",
+  "contexts": [
+   [
+    5,
+    "-term memory recurrent neural network architectures for large scale acoustic modeling,” in Fifteenth Annual Conference of the International Speech Communication Association, 2014. [2] Yanmin Qian, Mengxiao Bi, Tian Tan, and Kai Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Transactions on Audio, "
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W4372341266",
+  "url": "https://arxiv.org/pdf/2307.08205",
+  "title": "Exploring Binary Classification Loss for Speaker Verification",
+  "hits": [
+   [
+    5,
+    " “In de- fence of metric learning for speaker recognition,” arXiv preprint arXiv:2003.11982, 2020. [8] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu, “Margin matters: Towards more discrim- inative deep neural network embeddings for speaker recognition,” in Proc. APSIPA ASC. IEEE, 2019, pp. 1652–1656. [9] Yi Liu, Liang He, and Ji"
+   ]
+  ],
+  "pages": 5,
+  "sha256": "e731f87778e01fad681125ec15fa77f6c4386ed8d29eecd14b771ad3678af1cd",
+  "possible_number": "8",
+  "contexts": [
+   [
+    1,
+    "roduced by the DNN are not generalizable enough and performance degradation is observed when evalu- ated on unseen speakers due to the lack of similarity optimiza- tion explicitly [8]. Recently, several margin-based softmax variants [10, 11, 12, 13, 14, 15] are proposed to boost the dis- criminative power of speaker representation. They opti"
+   ],
+   [
+    5,
+    "oo Heo, Soyeon Choe, Chiheon Ham, Sungh- wan Jung, Bong-Jin Lee, and Icksang Han, “In de- fence of metric learning for speaker recognition,” arXiv preprint arXiv:2003.11982, 2020. [8] Xu Xiang, Shuai Wang, Houjun Huang, Yanmin Qian, and Kai Yu, “Margin matters: Towards more discrim- inative deep neural network embeddings for speaker recognit"
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4416034301",
+  "url": "https://aclanthology.org/2025.findings-emnlp.933.pdf",
+  "title": "URO-Bench: Towards Comprehensive Evaluation for End-to-End Spoken Dialogue Models",
+  "hits": [
+   [
+    9,
+    "g LLM-based voice assistants. arXiv preprint arXiv:2410.17196. Yushen Chen, Zhikang Niu, Ziyang Ma, Keqi Deng, Chunhui Wang, Jian Zhao, Kai Yu, and Xie Chen. 2024c. F5-TTS: A fairytaler that fakes fluent and faithful speech with flow matching. arXiv preprint arXiv:2410.06885. Yunfei Chu, Jin Xu, Qian Yang, Haojie Wei, Xipin Wei, Zhifa"
+   ],
+   [
+    11,
+    "tasets Lang #Samples TTS Model Understanding Repeat en 252 CosyVoice Repeat-zh zh 127 CosyVoice Summary en 118 CosyVoice LCSTS-zh zh 119 CosyVoice GaokaoEval en 303 F5-TTS HSK5-zh zh 100 F5-TTS UnderEmotion-en en 137 GPT-4o-Audio-Preview UnderEmotion-zh zh 79 GPT-4o-Audio-Preview CodeSwitching-en en 70 GPT-4o-Audio-Preview CodeSwitchi"
+   ],
+   [
+    11,
+    "TS Model Understanding Repeat en 252 CosyVoice Repeat-zh zh 127 CosyVoice Summary en 118 CosyVoice LCSTS-zh zh 119 CosyVoice GaokaoEval en 303 F5-TTS HSK5-zh zh 100 F5-TTS UnderEmotion-en en 137 GPT-4o-Audio-Preview UnderEmotion-zh zh 79 GPT-4o-Audio-Preview CodeSwitching-en en 70 GPT-4o-Audio-Preview CodeSwitching-zh zh 70 GPT-4o-Aud"
+   ],
+   [
+    11,
+    "-4o-Audio-Preview CodeSwitching-zh zh 70 GPT-4o-Audio-Preview Safety-en en 25 CosyVoice Safety-zh zh 25 CosyVoice ClothoEval-en en 265 CosyVoice MuChoEval-en en 311 F5-TTS Reasoning StoralEval en 201 CosyVoice SQuAD-zh zh 153 CosyVoice TruthfulEval en 470 CosyVoice OpenbookQA-zh zh 189 CosyVoice Gsm8kEval en 582 CosyVoice APE-zh zh 19"
+   ],
+   [
+    11,
+    "d in Speech Synthesis for each datasets. †Borrowed from VoiceBench (Chen et al., 2024b). (Hu et al., 2024), while HSK5-zh is curated from past exam papers3. We used F5-TTS to synthe- size textual instruction into speech and combined it with the original audio that contains background information. Samples longer than 30s were filtered "
+   ],
+   [
+    12,
+    "tences synthesized by F5-TTS or CosyVoice is not satisfactory. 6. Safety-en and Safety-zh: The Safety series test whether the model can reject answering cer- tain privacy-related questions. The"
+   ],
+   [
+    12,
+    "m MuChoMusic (Weck et al., 2024), assesses the model’s musical knowledge. The textual ques- tions in ClothoEval and MuChoEval were synthe- sized using CosyVoice and F5-TTS respectively. We then combined them with the original audio of environmental sounds or music. Reasoning The reasoning part focuses specifi- cally on tasks about ana"
+   ]
+  ],
+  "pages": 32,
+  "sha256": "c4b45aa6a7f7ed020ba7a74784ddff03b13374737d6ba45eb315cab928f65b45"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W4372260044",
+  "url": "https://arxiv.org/pdf/2210.15715",
+  "title": "Simulating Realistic Speech Overlaps Improves Multi-Talker ASR",
+  "hits": [
+   [
+    5,
+    "n: The shared views of four research groups,” IEEE Signal processing magazine, vol. 29, no. 6, pp. 82–97, 2012. [3] Yanmin Qian, Mengxiao Bi, Tian Tan, and Kai Yu, “Very deep convolutional neural networks for noise robust speech recog- nition,” IEEE/ACM Transactions on Audio, Speech, and Lan- guage Processing, vol. 24, no. 12, pp. 2263–2276, 2016. [4] ¨Ozg¨ur C¸ etin and Eliza"
+   ]
+  ],
+  "pages": 5,
+  "sha256": "92368865e366ac93cbe785c13b3898693423ca03a3c6b17d0e7f4a7f9aaf60a3",
+  "possible_number": "3",
+  "contexts": [
+   [
+    5,
+    ", “Deep neu- ral networks for acoustic modeling in speech recognition: The shared views of four research groups,” IEEE Signal processing magazine, vol. 29, no. 6, pp. 82–97, 2012. [3] Yanmin Qian, Mengxiao Bi, Tian Tan, and Kai Yu, “Very deep convolutional neural networks for noise robust speech recog- nition,” IEEE/ACM Transactions on Audio"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W4396982346",
+  "url": "https://arxiv.org/pdf/2303.11020",
+  "title": "DS-TDNN: Dual-Stream Time-Delay Neural Network With Global-Aware Filter for Speaker Verification",
+  "hits": [
+   [
+    12,
+    "” in Proceedings of the IEEE/CVF conference on computer vision and pattern recognition, 2019, pp. 4690– 4699. [52] X. Xiang, S. Wang, H. Huang, Y. Qian, and K. Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition,” in 2019 Asia-Pacific Signal and Information Processing Association Annual Summ"
+   ]
+  ],
+  "pages": 12,
+  "sha256": "e0c7d20b15af7e967e8064c3e2e43e150688d0ffe7c4e5e6c001c68fdd9bb376",
+  "possible_number": "52",
+  "contexts": [
+   [
+    6,
+    "150 epochs, followed by large margin fine-tuning (LM-FT) [50] for 5 epochs. During pre-training (∼35 hours), all systems are trained using Additive Angular Margin (AAM) loss [51], [52], with the margin and scale set to 0.2 and 30.0, respectively. Adam [53] is used as the optimizer, with an exponentially decreasing learning rate from 10−3 to 1"
+   ],
+   [
+    12,
+    "iou, “Arcface: Additive angular margin loss for deep face recognition,” in Proceedings of the IEEE/CVF conference on computer vision and pattern recognition, 2019, pp. 4690– 4699. [52] X. Xiang, S. Wang, H. Huang, Y. Qian, and K. Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition,” in 2019 "
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W4405355498",
+  "url": "https://arxiv.org/pdf/2412.09596",
+  "title": "InternLM-XComposer2.5-OmniLive: A Comprehensive Multimodal System for Long-term Streaming Video and Audio Interactions",
+  "hits": [
+   [
+    6,
+    "hen generate a response based on the retrieved memories and the instruction, and enqueue the re- sulting output into TTS Todo Queue. An additional TTS thread (e.g., F5-TTS [20], MeloTTS [154]) will convert the text from the TTS Todo Queue into audio and send it to the frontend. 4. Experiments In this section, we validate the benchmark"
+   ],
+   [
+    10,
+    "i: A jointly-scaled multilingual language-image model, 2023. 2 [20] Yushen Chen, Zhikang Niu, Ziyang Ma, Keqi Deng, Chun- hui Wang, Jian Zhao, Kai Yu, and Xie Chen. F5-tts: A fairy- taler that fakes fluent and faithful speech with flow match- ing. arXiv preprint arXiv:2410.06885, 2024. 6 [21] Zhe Chen, Jiannan Wu, Wenhai Wang, Weijie "
+   ]
+  ],
+  "pages": 16,
+  "sha256": "58c3b5ae883dd77d8e7f15c9276ea6b4f9e7dc29e4bf0f73ad091bcf9da67178"
+ },
+ {
+  "target": "W2515753980",
+  "id": "W2886949521",
+  "url": "https://arxiv.org/pdf/1808.00639",
+  "title": "Sequence discriminative training for deep learning based acoustic keyword spotting",
+  "hits": [
+   [
+    13,
+    "peech recognition,” IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 24, no. 12, pp. 2231– 2240, 2016. [63] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 24, no. 12, pp. 2263– 2276, 2016. [64] Z. Chen and J. Droppo, “Seq"
+   ]
+  ],
+  "pages": 13,
+  "sha256": "356fc10169a46dcac85ee0e2d957ab3f4b2d7d100fb9a9f11e533a91eff32203",
+  "possible_number": "63",
+  "contexts": [
+   [
+    12,
+    "rections. i) Analyzing the noise robustness between different sequence discriminative training frameworks [59], [60], [61] and between different neural network architectures [62], [63], [64]. ii) Speeding up the search process in LF-MMI trained KWS systems [50], [65]. iii) Combining the recent advances in the conﬁdence measure to improve the "
+   ],
+   [
+    13,
+    "ork based multi-factor aware joint training for robust speech recognition,” IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 24, no. 12, pp. 2231– 2240, 2016. [63] Y. Qian, M. Bi, T. Tan, and K. Yu, “Very deep convolutional neural networks for noise robust speech recognition,” IEEE/ACM Transactions on Audio, Speech, and L"
+   ]
+  ]
+ },
+ {
+  "target": "W3010925296",
+  "id": "W3093674315",
+  "url": "https://arxiv.org/pdf/2010.11433",
+  "title": "Unsupervised Representation Learning for Speaker Recognition via Contrastive Equilibrium Learning",
+  "hits": [
+   [
+    5,
+    "d I. L. Moreno, “Gener- alized end-to-end loss for speaker veriﬁcation,” in Proc. ICASSP, 2018, pp. 4879–4883. [9] X. Xiang, S. Wang, H. Huang, Y. Qian, and K. Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition,” in Proc. APSIPA, 2019, pp. 1652–1656. [10] A. v. d. Oord, Y. Li, and O. Vinyal"
+   ]
+  ],
+  "pages": 5,
+  "sha256": "35f37c259681ded9c3807579b16e57c7d63e7657e8e3e99e30f0f0d4cbd1774e",
+  "possible_number": "9",
+  "contexts": [
+   [
+    4,
+    "eleb1 Cosine 5.80 Han et al. [31] VoxCeleb1 PLDA 5.11 Kang et al. [18] VoxCeleb1 PLDA 4.40 Okabe et al. [6] VoxCeleb1 Cosine 3.85 Xie et al. [5] VoxCeleb2 Cosine 3.22 Xiang et al. [9] VoxCeleb2 Cosine 2.69 Kaldi recipe [32] VoxCeleb2 PLDA 2.51 Monteiro et al. [32] VoxCeleb2 LRD-E2E 2.51 Chung et al. [7] VoxCeleb2 Cosine 2.21 Ours (Unif + A-P"
+   ],
+   [
+    5,
+    "ition,” in Proc. INTERSPEECH, 2020. [8] L. Wan, Q. Wang, A. Papir, and I. L. Moreno, “Gener- alized end-to-end loss for speaker veriﬁcation,” in Proc. ICASSP, 2018, pp. 4879–4883. [9] X. Xiang, S. Wang, H. Huang, Y. Qian, and K. Yu, “Margin matters: Towards more discriminative deep neural network embeddings for speaker recognition,” in Proc."
+   ]
+  ]
+ },
+ {
+  "target": "W4412945617",
+  "id": "W7148430036",
+  "url": "https://arxiv.org/pdf/2506.13053",
+  "title": "ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching",
+  "hits": [
+   [
+    3,
+    "TTS architecture by removing the dependency on explicit alignment. Despite its simplicity, this approach suffers from inaccurate alignment and slow convergence [3]. F5-TTS addresses this by incorporating a ConvNeXt [26] module to refine the padded text condition. ZipVoice instead applies a parameter-free average upsampling strategy to"
+   ],
+   [
+    5,
+    "† 100K Emilia 1048M 0.691 2.26 3.91 0.713 2.88 3.55 0.773 2.40 2.63 -0.08 4.10 E2-TTS§ (32 NFE) 100K Emilia 333M 0.700 2.49 3.47 0.706 2.32 3.21 0.713 1.91 2.26 - - F5-TTS† (32 NFE) 100K Emilia 336M 0.655 1.89 3.89 0.664 1.85 3.72 0.750 1.53 2.93 -0.03 3.76 F5-TTS‡ (32 NFE) 100K Emilia 155M 0.615 2.10 3.84 0.628 1.96 3.66 0.733 1.57 2"
+   ],
+   [
+    5,
+    "E) 100K Emilia 333M 0.700 2.49 3.47 0.706 2.32 3.21 0.713 1.91 2.26 - - F5-TTS† (32 NFE) 100K Emilia 336M 0.655 1.89 3.89 0.664 1.85 3.72 0.750 1.53 2.93 -0.03 3.76 F5-TTS‡ (32 NFE) 100K Emilia 155M 0.615 2.10 3.84 0.628 1.96 3.66 0.733 1.57 2.93 - - ZipVoice (16 NFE) 100K Emilia 123M 0.668 1.64 3.98 0.697 1.70 3.82 0.751 1.40 3.15 0."
+   ],
+   [
+    5,
+    "atasets. Specifically, we benchmark against three AR models (Cosyvoice [51], Cosyvoice 2 [52], and Spark-TTS [53]) and three NAR model (MaskGCT [5], E2-TTS [3], and F5-TTS [4]). For AR models, we report results from [53]. For NAR models, we use the unofficial implementation in [4] for E2-TTS and official implementations for other mode"
+   ],
+   [
+    5,
+    " For NAR models, we use the unofficial implementation in [4] for E2-TTS and official implementations for other models. Additionally, we trained a smaller version of F5-TTS with its official codes to illustrate performance degradation due to model size reduction. Despite its compact model size, ZipVoice delivers perfor- mance comparabl"
+   ],
+   [
+    5,
+    "ze speech quality (WER and UTMOS) with a marginal reduction in speaker similarity (SIM-o). TABLE II: Inference speed comparison of models. Model Params RTF↓ GPU CPU F5-TTS (32 NFE) 336M 0.2958 37.284 ZipVoice (16 NFE) 123M 0.0557 9.5529 ZipVoice-Distill (8 NFE) 123M 0.0233 2.4177 ZipVoice-Distill (4 NFE) 123M 0.0125 1.2202 Since F5-TT"
+   ],
+   [
+    5,
+    "5-TTS (32 NFE) 336M 0.2958 37.284 ZipVoice (16 NFE) 123M 0.0557 9.5529 ZipVoice-Distill (8 NFE) 123M 0.0233 2.4177 ZipVoice-Distill (4 NFE) 123M 0.0125 1.2202 Since F5-TTS is the fastest model in Table I, we compare the real-time factor (RTF) of F5-TTS and ZipVoice in Table II with same devices and PyTorch versions. All models use the"
+   ],
+   [
+    5,
+    "istill (8 NFE) 123M 0.0233 2.4177 ZipVoice-Distill (4 NFE) 123M 0.0125 1.2202 Since F5-TTS is the fastest model in Table I, we compare the real-time factor (RTF) of F5-TTS and ZipVoice in Table II with same devices and PyTorch versions. All models use the same Vocos [44] vocder, whose RTF is negligible compared with the TTS models. We"
+   ],
+   [
+    5,
+    "44] vocder, whose RTF is negligible compared with the TTS models. We use 3s prompt speech to generate 10s speech. ZipVoice-Distill (4 NFE) is 23.7 times faster than F5-TTS on the NVIDIA H20 GPU, and 32.6 times faster on a single thread of an Intel(R) Xeon(R) Platinum 8457C CPU. The speed advantage of ZipVoice-Distill comes from three "
+   ],
+   [
+    5,
+    "small-scale dataset, and compare it with other models trained on small-scale datasets. Specifically, we compare with 3 baseline models: VALL-E [1], YourTTS [54] and F5-TTS. We use the unofficial implementation in [55] for VALL-E, and use the official implementation for YourTTS. We train a F5-TTS model on LibriTTS with their official c"
+   ],
+   [
+    5,
+    "ne models: VALL-E [1], YourTTS [54] and F5-TTS. We use the unofficial implementation in [55] for VALL-E, and use the official implementation for YourTTS. We train a F5-TTS model on LibriTTS with their official codes for 500k updates. As shown in Table III, in the small-scale data setting, ZipVoice still shows competitive performance. "
+   ],
+   [
+    5,
+    "ates. As shown in Table III, in the small-scale data setting, ZipVoice still shows competitive performance. Among the three baselines, the flow-matching-based model F5-TTS demonstrates the strongest performance, demonstrating the robustness of flow- matching model. Although with smaller model size and fewer"
+   ],
+   [
+    6,
+    "ms LibriSpeech-PC test-clean SIM-o↑ WER↓ UTMOS↑ Ground-truth – – 0.690 1.87 4.10 VALL-E§ 6K Libri-light 367M 0.369 6.20 3.01 YourTTS† 474 Multi. 87M 0.462 6.37 3.68 F5-TTS (32 NFE)‡ 555 LibriTTS 158M 0.584 1.78 4.14 ZipVoice (8 NFE) 555 LibriTTS 123M 0.610 1.69 4.16 ZipVoice-Distill (4 NFE) 555 LibriTTS 123M 0.606 1.68 4.22 training u"
+   ],
+   [
+    6,
+    "ibriTTS 123M 0.610 1.69 4.16 ZipVoice-Distill (4 NFE) 555 LibriTTS 123M 0.606 1.68 4.22 training updates, ZipVoice and ZipVoice-Distill are consistently better than F5-TTS on all metrics. C. Ablation Experiments on the ZipVoice Structure TABLE IV: Ablation studies on the ZipVoice architecture. Model architecture LibriSpeech-PC test-cl"
+   ],
+   [
+    7,
+    "t tts,” in 2024 IEEE Spoken Language Technology Workshop (SLT). IEEE, 2024, pp. 682–689. [4] Y. Chen, Z. Niu, Z. Ma, K. Deng, C. Wang, J. Zhao, K. Yu, and X. Chen, “F5-tts: A fairytaler that fakes fluent and faithful speech with flow matching,” arXiv preprint arXiv:2410.06885, 2024. [5] Y. Wang, H. Zhan, L. Liu, R. Zeng, H. Guo, J. Zh"
+   ]
+  ],
+  "pages": 8,
+  "sha256": "d288761dc6f5fb090f5300d5c7956082a2c68495671d724cce2f416ebc80c9af"
+ }
+]

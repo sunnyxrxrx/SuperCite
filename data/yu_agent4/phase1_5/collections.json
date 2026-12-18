@@ -1,0 +1,125 @@
+[
+  {
+    "output_file": "D:\\NLPP1\\CitationClaw-main (2)\\CitationClaw-main\\data\\yu_agent4\\phase1_5\\paper1_citing.jsonl",
+    "source": "openalex",
+    "target_metadata": {
+      "title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+      "abstract": "This paper introduces F5-TTS, a fully non-autoregressive text-to-speech system based on flow matching with Diffusion Transformer (DiT). Without requiring complex designs such as duration model, text encoder, and phoneme alignment, the text input is simply padded with filler tokens to the same length as input speech, and then the denoising is performed for speech generation, which was originally proved feasible by E2 TTS. However, the original design of E2 TTS makes it hard to follow due to its slow convergence and low robustness. To address these issues, we first model the input with ConvNeXt to refine the text representation, making it easy to align with the speech. We further propose an inference-time Sway Sampling strategy, which significantly improves our model’s performance and efficiency. This sampling strategy for flow step can be easily applied to existing flow matching based models without retraining. Our design allows faster training and achieves an inference RTF of 0.15, which is greatly improved compared to state-of-the-art diffusion-based TTS models. Trained on a public 100K hours multilingual dataset, our F5-TTS exhibits highly natural and expressive zero-shot ability, seamless code-switching capability, and speed control efficiency. We have released all codes and checkpoints to promote community development, at https://SWivid.github.io/F5-TTS/ .",
+      "openalex_id": "W4412945617",
+      "doi": "https://doi.org/10.18653/v1/2025.acl-long.313",
+      "year": 2025,
+      "cited_by_count": 774,
+      "citationCount": 774,
+      "authors": [
+        {
+          "name": "Yushen Chen",
+          "openalex_id": "A5079946802"
+        },
+        {
+          "name": "Zhikang Niu",
+          "openalex_id": "A5108896784"
+        },
+        {
+          "name": "Ziyang Ma",
+          "openalex_id": "A5100438492"
+        },
+        {
+          "name": "Keqi Deng",
+          "openalex_id": "A5068367173"
+        },
+        {
+          "name": "Chunhui Wang",
+          "openalex_id": "A5115695439"
+        },
+        {
+          "name": "JianZhao JianZhao",
+          "openalex_id": "A5119204549"
+        },
+        {
+          "name": "Kai Yu",
+          "openalex_id": "A5043098653"
+        },
+        {
+          "name": "Xie Chen",
+          "openalex_id": "A5100329117"
+        }
+      ],
+      "citation_index": "openalex",
+      "selection_reason": "从已展示施引中选4篇与目标方法直接相关的论文入队：CosyVoice 2（流式语音合成，可能采用/扩展F5-TTS的flow matching）、ECAPA-TDNN（TDNN说话人验证，与Margin Matters同域）、In Defence of Metric Learning（VoxCeleb损失函数评估，直接评价Margin Matters类方法）、Qwen3-Omni（多模态语音，可能引用F5-TTS）。",
+      "primary_topic": "",
+      "contribution_summary": "F5-TTS 是一种无需时长模型和音素对齐的非自回归语音合成系统，用 ConvNeXt 优化文本表示并引入推理时 Sway Sampling，实现快速训练与高效生成。",
+      "contributions": [
+        {
+          "type": "model",
+          "name": "F5-TTS"
+        },
+        {
+          "type": "method",
+          "name": "Sway Sampling"
+        }
+      ]
+    },
+    "target_id": "openalex:W4412945617",
+    "indexed_citation_count": 774,
+    "collected": 4,
+    "max_papers": 15,
+    "publication_year": null,
+    "complete": false,
+    "next_cursor": "IlsxMDcsIDEwMC4wLCAxMDcsICdodHRwczovL29wZW5hbGV4Lm9yZy9XNDQxNjAzNzI0MSddIg==",
+    "collection_stop": "user_limit",
+    "cancelled": false,
+    "error": null,
+    "candidate_count": 15
+  },
+  {
+    "output_file": "D:\\NLPP1\\CitationClaw-main (2)\\CitationClaw-main\\data\\yu_agent4\\phase1_5\\paper3_citing.jsonl",
+    "source": "openalex",
+    "target_metadata": {
+      "title": "Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition",
+      "abstract": "Recently, speaker embeddings extracted from a speaker discriminative deep neural network (DNN) yield better performance than the conventional methods such as i-vector. In most cases, the DNN speaker classifier is trained using cross entropy loss with softmax. However, this kind of loss function does not explicitly encourage inter-class separability and intra-class compactness. As a result, the embeddings are not optimal for speaker recognition tasks. In this paper, to address this issue, three different margin based losses which not only separate classes but also demand a fixed margin between classes are introduced to deep speaker embedding learning. It could be demonstrated that the margin is the key to obtain more discriminative speaker embeddings. Experiments are conducted on two public text independent tasks: VoxCeleb1 and Speaker in The Wild (SITW). The proposed approach can achieve the state-of-the-art performance, with 25% ~ 30% equal error rate (EER) reduction on both tasks when compared to strong baselines using cross entropy loss with softmax, obtaining 2.238% EER on VoxCeleb1 test set and 2.761% EER on SITW core-core test set, respectively.",
+      "openalex_id": "W3010925296",
+      "doi": "https://doi.org/10.1109/apsipaasc47483.2019.9023039",
+      "year": 2019,
+      "cited_by_count": 198,
+      "citationCount": 198,
+      "authors": [
+        {
+          "name": "Xu Xiang",
+          "openalex_id": "A5055220405"
+        },
+        {
+          "name": "Shuai Wang",
+          "openalex_id": "A5100328272"
+        },
+        {
+          "name": "Houjun Huang",
+          "openalex_id": "A5074673170"
+        },
+        {
+          "name": "Yanmin Qian",
+          "openalex_id": "A5100341993"
+        },
+        {
+          "name": "Kai Yu",
+          "openalex_id": "A5043098653"
+        }
+      ],
+      "citation_index": "openalex",
+      "selection_reason": "从已展示施引中选4篇与目标方法直接相关的论文入队：CosyVoice 2（流式语音合成，可能采用/扩展F5-TTS的flow matching）、ECAPA-TDNN（TDNN说话人验证，与Margin Matters同域）、In Defence of Metric Learning（VoxCeleb损失函数评估，直接评价Margin Matters类方法）、Qwen3-Omni（多模态语音，可能引用F5-TTS）。",
+      "primary_topic": "",
+      "contribution_summary": "该论文将三种基于间隔的损失函数引入深度说话人嵌入学习，以增强类间可分性和类内紧凑性，在 VoxCeleb1 和 SITW 上显著降低等错误率。",
+      "contributions": []
+    },
+    "target_id": "openalex:W3010925296",
+    "indexed_citation_count": 198,
+    "collected": 3,
+    "max_papers": 15,
+    "publication_year": null,
+    "complete": false,
+    "next_cursor": "Ils1OSwgOTcuMCwgNTksICdodHRwczovL29wZW5hbGV4Lm9yZy9XMzE2MDY0NjQ1NSddIg==",
+    "collection_stop": "user_limit",
+    "cancelled": false,
+    "error": null,
+    "candidate_count": 15
+  }
+]

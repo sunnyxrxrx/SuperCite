@@ -1,0 +1,478 @@
+[
+ {
+  "batch": "yu_agent3",
+  "status": "complete",
+  "ranking": "TF-IDF",
+  "steps": [
+   {
+    "turn": 1,
+    "status": "ok",
+    "tool": "fetch_citations",
+    "seconds": 16.61,
+    "tokens": 4415,
+    "requests": 4,
+    "excluded_self": 43,
+    "readings": []
+   },
+   {
+    "turn": 2,
+    "status": "ok",
+    "tool": "inspect_candidates",
+    "seconds": 2.11,
+    "tokens": 6664,
+    "requests": 1,
+    "readings": []
+   },
+   {
+    "turn": 3,
+    "status": "ok",
+    "tool": "inspect_candidates",
+    "seconds": 3.19,
+    "tokens": 7327,
+    "requests": 1,
+    "readings": []
+   },
+   {
+    "turn": 4,
+    "status": "ok",
+    "tool": "update_queue",
+    "seconds": 2.55,
+    "tokens": 6439,
+    "requests": 1,
+    "readings": []
+   },
+   {
+    "turn": 5,
+    "status": "partial",
+    "tool": "investigate_papers",
+    "seconds": 311.31,
+    "tokens": 14049,
+    "requests": 25,
+    "readings": [
+     {
+      "relation": "openalex:W4412945617::openalex:W4416526676",
+      "title": "F5R-TTS: Improving Flow-Matching based Text-to-Speech with Group Relative Policy Optimization",
+      "status": "not_run",
+      "location": "pdf_unavailable",
+      "summary": [],
+      "pdf_failure": "batch_timeout:reason=per_paper_deadline"
+     },
+     {
+      "relation": "openalex:W2515753980::openalex:W2530876040",
+      "title": "Very deep convolutional networks for end-to-end speech recognition",
+      "status": "not_run",
+      "location": "pdf_unavailable",
+      "summary": [],
+      "pdf_failure": "attempt1/arxiv:error_type=ReadTimeout; attempt1/batch_timeout:reason=per_paper_deadline; attempt2/arxiv:error_type=ReadTimeout; attempt2/oa_pdf:error_type=ReadTimeout; attempt2/batch_timeout:reason=per_paper_deadline"
+     },
+     {
+      "relation": "openalex:W3010925296::openalex:W3134831347",
+      "title": "Text-independent speaker recognition based on adaptive course learning loss and deep residual network",
+      "status": "completed",
+      "location": "located",
+      "summary": [
+       "施引论文明确将 AAM-Softmax 作为损失函数用于说话人识别实验，并引用目标作品[32]作为该损失函数的来源。",
+       "表4将目标作品[32]的 TDNN(x-vector)+AAM-Softmax 方法列为对比方法之一，报告其 Vox1/Vox1-E/Vox1-H 分数，属实验比较。"
+      ],
+      "pdf_failure": null
+     },
+     {
+      "relation": "openalex:W3010925296::openalex:W3206886023",
+      "title": "Real Additive Margin Softmax for Speaker Verification",
+      "status": "completed",
+      "location": "located",
+      "summary": [
+       "施引论文在介绍最大间隔softmax损失谱系时，将目标作品列为AAM-Softmax的代表性工作之一，属背景性列举，未说明实际使用或依赖其具体成果。"
+      ],
+      "pdf_failure": null
+     }
+    ]
+   },
+   {
+    "turn": 6,
+    "status": "ok",
+    "tool": "verify_scholars",
+    "seconds": 11.42,
+    "tokens": 76707,
+    "requests": 5,
+    "readings": []
+   },
+   {
+    "turn": 7,
+    "status": "ok",
+    "tool": "inspect_candidates",
+    "seconds": 2.53,
+    "tokens": 8503,
+    "requests": 1,
+    "readings": []
+   },
+   {
+    "turn": 8,
+    "status": "ok",
+    "tool": "inspect_candidates",
+    "seconds": 2.95,
+    "tokens": 10990,
+    "requests": 1,
+    "readings": []
+   },
+   {
+    "turn": 9,
+    "status": "ok",
+    "tool": "inspect_candidates",
+    "seconds": 3.09,
+    "tokens": 9017,
+    "requests": 1,
+    "readings": []
+   },
+   {
+    "turn": 10,
+    "status": "ok",
+    "tool": "inspect_candidates",
+    "seconds": 3.45,
+    "tokens": 11027,
+    "requests": 1,
+    "readings": []
+   },
+   {
+    "turn": 11,
+    "status": "ok",
+    "tool": "update_queue",
+    "seconds": 5.88,
+    "tokens": 21818,
+    "requests": 2,
+    "readings": []
+   },
+   {
+    "turn": 12,
+    "status": "ok",
+    "tool": "investigate_papers",
+    "seconds": 138.08,
+    "tokens": 28724,
+    "requests": 30,
+    "readings": [
+     {
+      "relation": "openalex:W4412945617::openalex:W7148430036",
+      "title": "ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching",
+      "status": "completed",
+      "location": "located",
+      "summary": [
+       "将目标作品与其他生成建模方法并列，作为零样本TTS领域进展的背景引用，未涉及具体贡献。",
+       "将目标作品列为在TTS中广泛采用流匹配的文献之一，属领域背景介绍，未说明具体使用。"
+      ],
+      "pdf_failure": null
+     },
+     {
+      "relation": "openalex:W2515753980::openalex:W2519224033",
+      "title": "The microsoft 2016 conversational speech recognition system",
+      "status": "completed",
+      "location": "located",
+      "summary": [
+       "在介绍声学建模领域近期进展时，将目标作品与其他工作并列列为该领域模型之一，未涉及具体贡献或评价。",
+       "在相关工作对比中称本文网络与包括目标在内的近期研究思路相似，仅作并列提及，未说明采用或依赖目标的具体成果。"
+      ],
+      "pdf_failure": null
+     }
+    ]
+   },
+   {
+    "turn": 13,
+    "status": "ok",
+    "tool": "verify_scholars",
+    "seconds": 12.14,
+    "tokens": 30980,
+    "requests": 9,
+    "readings": []
+   },
+   {
+    "turn": 14,
+    "status": "ok",
+    "tool": "inspect_candidates",
+    "seconds": 3.16,
+    "tokens": 8621,
+    "requests": 1,
+    "readings": []
+   },
+   {
+    "turn": 15,
+    "status": "ok",
+    "tool": "update_queue",
+    "seconds": 5.62,
+    "tokens": 20603,
+    "requests": 2,
+    "readings": []
+   }
+  ],
+  "profiles": {
+   "W4412945617": "no_abstract",
+   "W2515753980": "no_abstract",
+   "W3010925296": "no_abstract"
+  },
+  "exported": 6,
+  "ecosystem": {
+   "status": "ok",
+   "curated_repositories": 3,
+   "measured_projects": 3,
+   "page_observations": 0,
+   "other_mentioned_repositories": 0,
+   "models": 3,
+   "languages": 3,
+   "license_conflicts": 1,
+   "github_requests": 0,
+   "search_papers": 5,
+   "selected_papers": 3,
+   "matched_pairs": 4,
+   "confirmed_pairs": 1,
+   "reviewed_code_examples": 2,
+   "activity_requests": 8,
+   "activity_status": "partial",
+   "derivative_models": 53,
+   "language_tags": 42,
+   "sample_downloads_30d": 314168,
+   "top3_share": 92.9
+  },
+  "coverage": {
+   "unique_pdfs": 4,
+   "reviewed_citation_paragraphs": 13,
+   "citation_relations": 6,
+   "unique_citing_papers": 6,
+   "attempted": 6,
+   "effective_reads": 4,
+   "rounds": 15
+  }
+ },
+ {
+  "batch": "yu_agent4",
+  "status": "complete",
+  "ranking": "TF-IDF",
+  "steps": [
+   {
+    "turn": 1,
+    "status": "ok",
+    "tool": "fetch_citations",
+    "seconds": 13.44,
+    "tokens": 6274,
+    "requests": 7,
+    "excluded_self": 7,
+    "readings": []
+   },
+   {
+    "turn": 2,
+    "status": "ok",
+    "tool": "inspect_candidates",
+    "seconds": 2.39,
+    "tokens": 7315,
+    "requests": 1,
+    "readings": []
+   },
+   {
+    "turn": 3,
+    "status": "ok",
+    "tool": "update_queue",
+    "seconds": 4.94,
+    "tokens": 13847,
+    "requests": 2,
+    "readings": []
+   },
+   {
+    "turn": 4,
+    "status": "partial",
+    "tool": "investigate_papers",
+    "seconds": 135.67,
+    "tokens": 16423,
+    "requests": 77,
+    "readings": [
+     {
+      "relation": "openalex:W4412945617::openalex:W4405433404",
+      "title": "CosyVoice 2: Scalable Streaming Speech Synthesis with Large Language Models",
+      "status": "not_run",
+      "location": "pdf_unavailable",
+      "summary": [],
+      "pdf_failure": "batch_timeout:reason=per_paper_deadline"
+     },
+     {
+      "relation": "openalex:W4412945617::openalex:W4415255153",
+      "title": "Qwen3-Omni Technical Report",
+      "status": "completed",
+      "location": "located",
+      "summary": [
+       "在Seed-TTS测试集零样本语音生成表格中列出F5-TTS的内容一致性分数，作为对比基线之一，未作评价。"
+      ],
+      "pdf_failure": null
+     },
+     {
+      "relation": "openalex:W3010925296::openalex:W3013020904",
+      "title": "In Defence of Metric Learning for Speaker Recognition",
+      "status": "insufficient_context",
+      "location": "located",
+      "summary": [
+       "施引论文在介绍 AM-Softmax/AAM-Softmax 等间隔损失时并列引用目标作品，称这类方法因易实现且性能好而流行，属对一组工作的共同正面评价，未说明实际使用目标成果。"
+      ],
+      "pdf_failure": null
+     },
+     {
+      "relation": "openalex:W3010925296::openalex:W3024869864",
+      "title": "ECAPA-TDNN: Emphasized Channel Attention, Propagation and Aggregation in TDNN Based Speaker Verification",
+      "status": "completed",
+      "location": "located",
+      "summary": [
+       "施引论文在训练所有系统时实际采用 AAM-softmax 损失（与 [6] 并列引用），并设定 margin 0.2、prescaling 30 等超参数，属于对目标所提间隔损失的实际使用。"
+      ],
+      "pdf_failure": null
+     }
+    ]
+   },
+   {
+    "turn": 5,
+    "status": "ok",
+    "tool": "verify_scholars",
+    "seconds": 15.03,
+    "tokens": 96756,
+    "requests": 8,
+    "readings": []
+   },
+   {
+    "turn": 6,
+    "status": "ok",
+    "tool": "inspect_candidates",
+    "seconds": 3.64,
+    "tokens": 8145,
+    "requests": 1,
+    "readings": []
+   },
+   {
+    "turn": 7,
+    "status": "ok",
+    "tool": "update_queue",
+    "seconds": 3.02,
+    "tokens": 8424,
+    "requests": 1,
+    "readings": []
+   },
+   {
+    "turn": 8,
+    "status": "ok",
+    "tool": "investigate_papers",
+    "seconds": 135.92,
+    "tokens": 22352,
+    "requests": 38,
+    "readings": [
+     {
+      "relation": "openalex:W4412945617::openalex:W4415035377",
+      "title": "CosyVoice 3: Towards In-the-wild Speech Generation via Scaling-up and Post-training",
+      "status": "completed",
+      "location": "located",
+      "summary": [
+       "将F5-TTS归入基于扩散模型的零样本TTS类别，仅作领域分类介绍，未评价其具体贡献。",
+       "作者称采用近期扩散Transformer（DiT）作为CFM骨干，与[44]并列引用[25]；未指明使用F5-TTS的哪项独有成果，仅能证明DiT技术背景。"
+      ],
+      "pdf_failure": null
+     },
+     {
+      "relation": "openalex:W3010925296::openalex:W3015826515",
+      "title": "Zero-Shot Multi-Speaker Text-To-Speech with State-Of-The-Art Neural Speaker Embeddings",
+      "status": "completed",
+      "location": "located",
+      "summary": [
+       "施引论文在介绍说话人识别中新型编码方法与端到端损失函数的研究热潮时，将目标作品与其他工作并列引用，未具体说明目标贡献。",
+       "施引论文介绍角间隔 softmax 损失及其变体已被提出并评估，将目标作品与[20,30]并列引用，随后说明自身将比较普通 softmax 与角间隔 softmax，未明确采用目标的具体成果。"
+      ],
+      "pdf_failure": null
+     }
+    ]
+   },
+   {
+    "turn": 9,
+    "status": "ok",
+    "tool": "verify_scholars",
+    "seconds": 15.8,
+    "tokens": 116097,
+    "requests": 8,
+    "readings": []
+   },
+   {
+    "turn": 10,
+    "status": "ok",
+    "tool": "inspect_candidates",
+    "seconds": 2.89,
+    "tokens": 8232,
+    "requests": 1,
+    "readings": []
+   },
+   {
+    "turn": 11,
+    "status": "ok",
+    "tool": "update_queue",
+    "seconds": 5.7,
+    "tokens": 16544,
+    "requests": 2,
+    "readings": []
+   },
+   {
+    "turn": 12,
+    "status": "ok",
+    "tool": "investigate_papers",
+    "seconds": 129.52,
+    "tokens": 11668,
+    "requests": 14,
+    "readings": [
+     {
+      "relation": "openalex:W4412945617::openalex:W4402954014",
+      "title": "MaskGCT: Zero-Shot Text-to-Speech with Masked Generative Codec Transformer",
+      "status": "completed",
+      "location": "located",
+      "summary": [
+       "施引论文在并发工作讨论中将 F5-TTS 与 SimpleSpeech、DiTTo-TTS、E2 TTS 并列为无需精确对齐、不预测音素级时长的非自回归模型，属背景介绍，未评价其优劣。"
+      ],
+      "pdf_failure": null
+     }
+    ]
+   },
+   {
+    "turn": 13,
+    "status": "ok",
+    "tool": "finish_investigation",
+    "seconds": 2.84,
+    "tokens": 5959,
+    "requests": 1,
+    "readings": []
+   }
+  ],
+  "profiles": {
+   "W4412945617": "ok",
+   "W2515753980": "ok",
+   "W3010925296": "ok"
+  },
+  "exported": 7,
+  "ecosystem": {
+   "status": "ok",
+   "curated_repositories": 3,
+   "measured_projects": 3,
+   "page_observations": 0,
+   "other_mentioned_repositories": 0,
+   "models": 3,
+   "languages": 3,
+   "license_conflicts": 1,
+   "github_requests": 0,
+   "search_papers": 5,
+   "selected_papers": 3,
+   "matched_pairs": 4,
+   "confirmed_pairs": 1,
+   "reviewed_code_examples": 2,
+   "activity_requests": 8,
+   "activity_status": "partial",
+   "derivative_models": 53,
+   "language_tags": 42,
+   "sample_downloads_30d": 314168,
+   "top3_share": 92.9
+  },
+  "coverage": {
+   "unique_pdfs": 6,
+   "reviewed_citation_paragraphs": 10,
+   "citation_relations": 7,
+   "unique_citing_papers": 7,
+   "attempted": 7,
+   "effective_reads": 4,
+   "rounds": 13
+  }
+ }
+]

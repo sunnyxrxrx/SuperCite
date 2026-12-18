@@ -1,0 +1,22 @@
+{
+  "status": "ok",
+  "curated_repositories": 3,
+  "measured_projects": 3,
+  "page_observations": 0,
+  "other_mentioned_repositories": 0,
+  "models": 3,
+  "languages": 3,
+  "license_conflicts": 1,
+  "github_requests": 4,
+  "search_papers": 5,
+  "selected_papers": 3,
+  "matched_pairs": 4,
+  "confirmed_pairs": 1,
+  "reviewed_code_examples": 2,
+  "activity_requests": 8,
+  "activity_status": "partial",
+  "derivative_models": 53,
+  "language_tags": 42,
+  "sample_downloads_30d": 314168,
+  "top3_share": 92.9
+}

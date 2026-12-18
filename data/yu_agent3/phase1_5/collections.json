@@ -1,0 +1,163 @@
+[
+  {
+    "output_file": "D:\\NLPP1\\CitationClaw-main (2)\\CitationClaw-main\\data\\yu_agent3\\phase1_5\\paper1_citing.jsonl",
+    "source": "openalex",
+    "target_metadata": {
+      "title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+      "openalex_id": "W4412945617",
+      "doi": "https://doi.org/10.18653/v1/2025.acl-long.313",
+      "year": 2025,
+      "cited_by_count": 774,
+      "citationCount": 774,
+      "authors": [
+        {
+          "name": "Yushen Chen",
+          "openalex_id": "A5079946802"
+        },
+        {
+          "name": "Zhikang Niu",
+          "openalex_id": "A5108896784"
+        },
+        {
+          "name": "Ziyang Ma",
+          "openalex_id": "A5100438492"
+        },
+        {
+          "name": "Keqi Deng",
+          "openalex_id": "A5068367173"
+        },
+        {
+          "name": "Chunhui Wang",
+          "openalex_id": "A5115695439"
+        },
+        {
+          "name": "JianZhao JianZhao",
+          "openalex_id": "A5119204549"
+        },
+        {
+          "name": "Kai Yu",
+          "openalex_id": "A5043098653"
+        },
+        {
+          "name": "Xie Chen",
+          "openalex_id": "A5100329117"
+        }
+      ],
+      "citation_index": "openalex",
+      "selection_reason": "4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。",
+      "primary_topic": "",
+      "abstract": "",
+      "contribution_summary": null,
+      "contributions": []
+    },
+    "target_id": "openalex:W4412945617",
+    "indexed_citation_count": 774,
+    "collected": 2,
+    "max_papers": 100,
+    "publication_year": null,
+    "complete": false,
+    "next_cursor": "IlsxNCwgMTAwLjAsIDE0LCAnaHR0cHM6Ly9vcGVuYWxleC5vcmcvVzQ0MTY0MDA5MDUnXSI=",
+    "collection_stop": "user_limit",
+    "cancelled": false,
+    "error": null,
+    "candidate_count": 100
+  },
+  {
+    "output_file": "D:\\NLPP1\\CitationClaw-main (2)\\CitationClaw-main\\data\\yu_agent3\\phase1_5\\paper2_citing.jsonl",
+    "source": "openalex",
+    "target_metadata": {
+      "title": "Very Deep Convolutional Neural Networks for Noise Robust Speech Recognition",
+      "openalex_id": "W2515753980",
+      "doi": "https://doi.org/10.1109/taslp.2016.2602884",
+      "year": 2016,
+      "cited_by_count": 378,
+      "citationCount": 378,
+      "authors": [
+        {
+          "name": "Yanmin Qian",
+          "openalex_id": "A5100341993"
+        },
+        {
+          "name": "Mengxiao Bi",
+          "openalex_id": "A5036369578"
+        },
+        {
+          "name": "Tian Tan",
+          "openalex_id": "A5101667381"
+        },
+        {
+          "name": "Kai Yu",
+          "openalex_id": "A5043098653"
+        }
+      ],
+      "citation_index": "openalex",
+      "selection_reason": "4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。",
+      "primary_topic": "",
+      "abstract": "",
+      "contribution_summary": null,
+      "contributions": []
+    },
+    "target_id": "openalex:W2515753980",
+    "indexed_citation_count": 378,
+    "collected": 2,
+    "max_papers": 100,
+    "publication_year": null,
+    "complete": false,
+    "next_cursor": "IlsyOSwgOTIuMCwgMjksICdodHRwczovL29wZW5hbGV4Lm9yZy9XMzEzNTI4MjQ0MyddIg==",
+    "collection_stop": "user_limit",
+    "cancelled": false,
+    "error": null,
+    "candidate_count": 100
+  },
+  {
+    "output_file": "D:\\NLPP1\\CitationClaw-main (2)\\CitationClaw-main\\data\\yu_agent3\\phase1_5\\paper3_citing.jsonl",
+    "source": "openalex",
+    "target_metadata": {
+      "title": "Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition",
+      "openalex_id": "W3010925296",
+      "doi": "https://doi.org/10.1109/apsipaasc47483.2019.9023039",
+      "year": 2019,
+      "cited_by_count": 198,
+      "citationCount": 198,
+      "authors": [
+        {
+          "name": "Xu Xiang",
+          "openalex_id": "A5055220405"
+        },
+        {
+          "name": "Shuai Wang",
+          "openalex_id": "A5100328272"
+        },
+        {
+          "name": "Houjun Huang",
+          "openalex_id": "A5074673170"
+        },
+        {
+          "name": "Yanmin Qian",
+          "openalex_id": "A5100341993"
+        },
+        {
+          "name": "Kai Yu",
+          "openalex_id": "A5043098653"
+        }
+      ],
+      "citation_index": "openalex",
+      "selection_reason": "4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。",
+      "primary_topic": "",
+      "abstract": "",
+      "contribution_summary": null,
+      "contributions": []
+    },
+    "target_id": "openalex:W3010925296",
+    "indexed_citation_count": 198,
+    "collected": 2,
+    "max_papers": 100,
+    "publication_year": null,
+    "complete": false,
+    "next_cursor": "Ils3LCA3Ni4wLCA3LCAnaHR0cHM6Ly9vcGVuYWxleC5vcmcvVzMxNjUwMzMxMTUnXSI=",
+    "collection_stop": "user_limit",
+    "cancelled": false,
+    "error": null,
+    "candidate_count": 100
+  }
+]

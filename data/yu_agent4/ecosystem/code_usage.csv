@@ -1,0 +1,4 @@
+﻿source,space,revision,file,status,lines,url
+reviewed,hvoss-techfak/F5-TTS-Deutsch,4529ee3e295fb3d3617da4b70c4031599b54a3f6,app.py,manual_evidence,,https://huggingface.co/spaces/hvoss-techfak/F5-TTS-Deutsch/blob/4529ee3e295fb3d3617da4b70c4031599b54a3f6/app.py
+reviewed,mrfakename/OpenF5-TTS,cff403bfddfde9712c31f6c6db73b3ac921238bd,app.py,manual_evidence,,https://huggingface.co/spaces/mrfakename/OpenF5-TTS/blob/cff403bfddfde9712c31f6c6db73b3ac921238bd/app.py
+separate_manual_review,mrfakename/E2-F5-TTS,52d26b28a022271d7656a7c9af4ec93475252c81,app.py,manual_evidence,"9,26,33",https://huggingface.co/spaces/mrfakename/E2-F5-TTS/blob/52d26b28a022271d7656a7c9af4ec93475252c81/app.py#L33

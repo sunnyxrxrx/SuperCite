@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Kai Yu · 引用调查</title><style>*{box-sizing:border-box}
+:root{--ink:#172f3d;--teal:#08685f;--line:#d9e4e4;--muted:#526970}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.wrap{width:min(1140px,92%);margin:auto}
+header{position:sticky;top:0;background:white;border-bottom:1px solid var(--line);z-index:5}
+header .wrap,nav,.pagination,.files{display:flex;align-items:center;gap:22px}
+header .wrap{justify-content:space-between}
+.brand{font:700 19px Georgia;color:var(--teal)}
+nav a{color:var(--muted);padding:17px 0;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--teal);border-color:currentColor;font-weight:bold}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+main{padding:28px 0 70px}
+.hero{background:linear-gradient(110deg,#112f42,#115751);color:white;padding:28px 36px;border-radius:17px}
+.hero small{letter-spacing:2px;color:#a7e6d4}
+h1{font:600 43px/1.2 Georgia,serif;margin:9px 0}
+#warnings{color:#ffdc99;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #ffffff45;padding-top:16px;margin-top:21px}
+.metrics a{color:#e0f3f4;font-size:14px}
+.metrics strong{display:block;font:600 34px/1.15 "Segoe UI",sans-serif;color:white}
+h2{font-size:24px;margin:22px 0 4px}
+h3{font-size:18px;line-height:1.45;margin:7px 0;color:var(--ink)}
+p{margin:8px 0}
+small,.note{font-size:13px;color:var(--muted)}
+.lead{font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0;align-items:start}
+.findings{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.box,form{border-radius:12px;background:white;border:1px solid var(--line);padding:18px 22px}
+.finding{display:flex;flex-direction:column}
+.finding:hover{border-color:var(--teal);text-decoration:none}
+.finding b,.finding strong{font-size:13px}
+.finding p{color:var(--ink);margin-top:0}
+.finding strong{margin-top:auto;padding-top:14px}
+.note{margin:15px 0}
+summary,button,select{cursor:pointer}
+summary{color:var(--muted)}
+summary::marker{color:var(--teal)}
+details[open]>summary{margin-bottom:12px}
+details.box[open]{border-color:#87bbb5}
+details a{margin-right:10px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button,input,select{font:inherit;color:var(--ink);background:white;max-width:100%}
+button,select,input[type=search]{padding:6px 10px;border-radius:7px;border:1px solid #bdcece}
+input[type=search],#work{flex:1 1 300px;min-width:0}
+form label{align-self:center}
+button:disabled{opacity:.45;cursor:default}
+.pagination{scroll-margin-top:110px;margin:13px 0;gap:8px}
+output{margin-right:auto}
+.relation{padding:16px 0;border-bottom:1px solid var(--line)}
+.relation summary>div{display:inline}
+.tag{background:#e6f3ef;color:#14655b;font-size:13px;border-radius:4px;padding:3px 8px;margin-right:6px}
+article{padding:14px 0;border-top:1px dashed var(--line)}
+blockquote{border-left:3px solid #409988;background:#f5f9f8;margin:8px 0;padding:10px 16px;font:17px/1.55 Georgia,serif}
+.bar{display:grid;align-items:center;gap:14px;border-top:1px solid var(--line);padding:9px 0}
+#graph{display:grid;grid-template-columns:40% 25% 35%;margin:20px 0}
+#graph div{display:flex;flex-direction:column;gap:12px;justify-content:space-around}
+#graph a{padding:6px;background:#eef6f5;border-radius:6px;text-align:center;margin:0;font-size:14px}
+#graph a:is(:hover,:focus){background:#08685f;color:white}
+#graph svg{width:100%;height:100%;min-height:0;fill:none;stroke:#9fbfbc;stroke-width:1.6}
+#graph .active{stroke:#006057;stroke-width:3}
+.bar{grid-template-columns:2fr 1fr 34px;font-size:14px}
+meter{width:100%;height:16px}
+meter::-webkit-meter-optimum-value{background:#218678}
+.files{margin:14px 0}
+@media(max-width:780px){
+.brand{display:none}
+nav{width:100%;gap:3px;justify-content:space-between;font-size:12px}
+nav a{padding:12px 0}
+.grid{grid-template-columns:1fr}
+.metrics{grid-template-columns:1fr 1fr;gap:14px}
+.hero,.box,form{padding:15px}
+h1{font-size:34px}
+main{padding-top:15px}
+.pagination{font-size:12px;flex-wrap:wrap}
+.pagination output{width:100%}
+}
+@media print{header,form,.pagination,#token-slot{display:none} .hero,.metrics a,.metrics strong{background:white;color:black}}</style></head>
+<body><nav style="padding:1em"><a href="ecosystem/index.html">俞凯 · 开源生态与核验记录 →</a></nav><header><div class="wrap"><b class="brand">◈　CitationClaw</b><nav>
+<a href="#overview">调查概览</a><a href="#works">代表作品</a><a href="#people">知名学者</a><a href="#evidence">引用证据</a><a href="#stats">统计与图谱</a>
+</nav></div></header>
+<main class="wrap">
+<section id="overview">
+<div class="hero"><small>学者引用调查　 /　样本分析</small><h1 id="identity">Kai Yu</h1>
+<div id="profile"></div><div id="warnings"></div><div class="metrics"><a href="#works"><strong>3</strong>代表作</a><a href="#evidence"><strong>6</strong>施引论文样本</a><a href="#people"><strong>0</strong>已核验知名学者</a><a href="#confirmed"><strong>0</strong>有知名学者署名的论文</a></div></div>
+<h2>主要发现</h2><p class="lead">在 6 条非自引关系中，0 条为强影响，2 条为中等影响，2 条为弱影响，2 条影响未知。</p>
+<div class="grid findings"><a class="box finding" href="#r-0"><b>研究依赖 · 方法采用</b>
+<h3>Text-independent speaker recognition based on … → Margin Matters</h3>
+<p>施引论文明确将 AAM-Softmax 作为损失函数用于说话人识别实验，并引用目标作品[32]作为该损失函数的来源。</p><small></small>
+<strong>查看原句 ↗</strong></a><a class="box finding" href="#r-1"><b>正文实例 · 实验比较</b>
+<h3>ZipVoice → F5-TTS</h3>
+<p>将目标作品作为DiT-based流匹配基线，报告ZipVoice参数量更小、推理更快且指标可比，属实验比较，未对目标作评价。</p><small></small>
+<strong>查看原句 ↗</strong></a></div>
+<p class="note">论文中的评价归属于论文整体，不能据此推断某位署名作者的个人观点。研究依赖程度与评价态度分别判读。</p>
+<details class="box" id="investigation-scope"><summary>调查范围与局限</summary><p>共 6 条引用关系，含 0 条自引。4 篇取得 PDF，4 篇有正文判读，共 13 处。</p>
+<p>调查仅覆盖所选样本。没有正文证据的关系保留为未知。学者经过候选筛选和来源核验，未入选者不能据此认定为不知名。</p><section id="scholar-sample-scope" style="padding:16px 24px;border-bottom:1px solid #ccc;overflow-wrap:anywhere"><h2>调查范围与代表作选择</h2><p>目标学者为Kai Yu。从 3 篇候选中选取 3 篇作品。每篇按OpenAlex 被引量降序采集至多 100 条候选，过滤可识别的自引后，实际调查 6 篇独立施引论文、6 条关系。</p><p>候选代表作和施引记录均来自 OpenAlex。作品归属的核验范围由本轮选作清单决定。</p><p>正文引用：13 个通过复核的段落。</p></section></details><section id="investigation-findings" style="padding: 1rem 4%; overflow-wrap:anywhere"><h2>调查结论</h2><details><summary>ZipVoice 将 F5-TTS 列为三个非自回归基线模型之一，并在大规模数据集上与自身模型进行基准比较。</summary><p>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching · Method · 5 · openalex:W4412945617::openalex:W7148430036@batch-002:E008</p><blockquote>Specifically, we benchmark against three AR models (Cosyvoice [51], Cosyvoice 2 [52], and Spark-TTS [53]) and three NAR model (MaskGCT [5], E2-TTS [3], and F5-TTS [4]).</blockquote><p>前后文（含引用句）</p><blockquote>As for objective evaluation metrics, we use Comparative Mean Opinion Scores (CMOS) and Similarity Mean Opinion Scores (SMOS) to evaluate comparative quality and speaker similarity of the synthesized speech. V. EXPERIMENTAL RESULTS A. Comparison with Baseline Models on Large-Scale Datasets In Table I, we compare ZipVoice with existing SOTA zeroshot TTS models trained on large-scale datasets. Specifically, we benchmark against three AR models (Cosyvoice [51], Cosyvoice 2 [52], and Spark-TTS [53]) and three NAR model (MaskGCT [5], E2-TTS [3], and F5-TTS [4]). For AR models, we report results from [53]. For NAR models, we use the unofficial implementation in [4] for E2-TTS and official implementations for other models.</blockquote></details><details><summary>ZipVoice 使用 F5-TTS 中的非官方实现来运行 E2-TTS 基线，并使用 F5-TTS 官方代码训练了一个较小版本的 F5-TTS。</summary><p>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching · Method · 5 · openalex:W4412945617::openalex:W7148430036@batch-002:E009</p><blockquote>For NAR models, we use the unofficial implementation in [4] for E2-TTS and official implementations for other models.</blockquote><p>前后文（含引用句）</p><blockquote>Specifically, we benchmark against three AR models (Cosyvoice [51], Cosyvoice 2 [52], and Spark-TTS [53]) and three NAR model (MaskGCT [5], E2-TTS [3], and F5-TTS [4]). For AR models, we report results from [53]. For NAR models, we use the unofficial implementation in [4] for E2-TTS and official implementations for other models. Additionally, we trained a smaller version of F5-TTS with its official codes to illustrate performance degradation due to model size reduction. Despite its compact model size, ZipVoice delivers performance comparable to other SOTA models that have substantially more parameters.</blockquote></details><details><summary>ZipVoice 在消融实验中测试了 F5-TTS 提出的基于 ConvNext 的文本条件精炼方法，并报告该方法能在一定程度上降低 WER，但自身平均上采样策略仍具明显优势。</summary><p>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching · Method · 6 · openalex:W4412945617::openalex:W7148430036@batch-002:E010</p><blockquote>We also tested the ConvNext-based text condition refinement method proposed in [4].</blockquote><p>前后文（含引用句）</p><blockquote>As shown in Table IV, both designs are important in ensuring high speech intelligibility (low WER). Notably, removing the average upsampling leads to a substantial performance degradation. We also tested the ConvNext-based text condition refinement method proposed in [4]. While the method also reduces WER to some extent, the average upsampling strategy still shows a clear performance advantage. D. Ablation Experiments on the Zipformer Backbone TABLE V: Ablation studies on the backbone structure.</blockquote></details><details><summary>ZipVoice 报告其模型规模比 DiT-based 流匹配基线小 3 倍、推理速度最高快 30 倍，同时可达到与现有 SOTA 零样本 TTS 系统相当的可懂度、说话人相似度和自然度。</summary><p>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching · Method · 1 · openalex:W4412945617::openalex:W7148430036@batch-002:E004</p><blockquote>Experimental results demonstrate that, despite having a model size 3 times smaller and an inference speed up to 30 times faster than a DiT-based flow-matching baseline [4], ZipVoice achieves intelligibility, speaker similarity, and naturalness comparable to existing SOTA zero-shot TTS systems.</blockquote><p>前后文（含引用句）</p><blockquote>sed TTS models typically require many sampling steps to generate high-quality speech, and the widely used classifier-free guidance (CFG) [17] strategy further introduces an additional inference pass without condition in each sampling step. To mitigate this, we design a flow distillation method to distill the pre-trained flow-matching model, thereby reducing the number of sampling steps and avoiding the extra computational overhead introduced by CFG. Experimental results demonstrate that, despite having a model size 3 times smaller and an inference speed up to 30 times faster than a DiT-based flow-matching baseline [4], ZipVoice achieves intelligibility, speaker similarity, and naturalness comparable to existing SOTA zero-shot TTS systems. II. ZIPVOICE In this section, we introduce the proposed zero-shot TTS model, ZipVoice.</blockquote></details><details><summary>施引论文在文本无关说话人识别实验中采用 AAM-Softmax 作为损失函数，并引用目标作品[32]作为该损失函数的来源。</summary><p>Text-independent speaker recognition based on adaptive course learning loss and deep residual network · Method · 13 · openalex:W3010925296::openalex:W3134831347@batch-001:E001</p><blockquote>We used AAM-Softmax as the loss function [32].</blockquote><p>前后文（含引用句）</p><blockquote>Secondly, the ACLL was used as the loss function to perform text-independent speaker recognition experiments. As shown in Fig. 8. We used AAM-Softmax as the loss function [32]. The experimental results showed that the proposed method was 0.56% on Vox1, 0.88% on Vox1-E, and 1.69% lower on Vox1-H than theirs. Therefore, the ACLL could distinguish different categories feature margins.</blockquote></details><details><summary>施引论文在表4中将目标作品[32]的 TDNN（x-vector）+AAM-Softmax 方法列为对比方法，并报告其 Vox1、Vox1-E、Vox1-H 分数。</summary><p>Text-independent speaker recognition based on adaptive course learning loss and deep residual network · Method · 13 · openalex:W3010925296::openalex:W3134831347@batch-001:E002</p><blockquote>- Xiang et al. 2019 [32] TDNN (x-vector)</blockquote><p>前后文（含引用句）</p><blockquote>Table 4 Comparison of text-independent speaker recognition with related methods in recent years odels Encoding Layer Loss Vox1 Vox1-E Vox1-H Xu et al. 2020 [34] ResNet-50 Average Dist. Triplet+N-pair+ Argular+softmax 3.48 - - Xie et al. 2019 [12] Thin-ResNet-34 GhostVLAD Softmax 3.22 3.13 5.06 Yu et al. 2019 [35] ResNet-50 TAP EAM-Softmax 2.94 - - Nagrani et al. 2020 [11] Thin-ResNet-34 GhostVLAD Softmax 2.87 2.95 4.93 Jung et al. 2019 [36] ResNet-34 SPE A-Softmax 2.61 - - Xiang et al. 2019 [32] TDNN (x-vector) - AAM-Softmax 2.24 2.76 4.73 Chung et al. 2020 [23] Fast ResNet-34 TAP AP 2.22 - - Kye et al. 2020 [33] ResNet-34 TAP NP + Softmax 2.08 - - Ours Res-CASP CASP ACLL 1.76 1.91 3.24 Zhong et al. EURASIP Journal on Advances in Signal Processing (2021) 2021:45 Page 14 of 16 Fig. 8 Comparison with traditional methods Thirdly, on the basic of the ResNet, we fused the CASP</blockquote></details><h3>F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching</h3><p>选取依据 · 4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。</p><details><summary>ZipVoice 将 F5-TTS 列为三个非自回归基线模型之一，并在大规模数据集上与自身模型进行基准比较。</summary><p>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching · Method · 5 · openalex:W4412945617::openalex:W7148430036@batch-002:E008</p><blockquote>Specifically, we benchmark against three AR models (Cosyvoice [51], Cosyvoice 2 [52], and Spark-TTS [53]) and three NAR model (MaskGCT [5], E2-TTS [3], and F5-TTS [4]).</blockquote><p>前后文（含引用句）</p><blockquote>As for objective evaluation metrics, we use Comparative Mean Opinion Scores (CMOS) and Similarity Mean Opinion Scores (SMOS) to evaluate comparative quality and speaker similarity of the synthesized speech. V. EXPERIMENTAL RESULTS A. Comparison with Baseline Models on Large-Scale Datasets In Table I, we compare ZipVoice with existing SOTA zeroshot TTS models trained on large-scale datasets. Specifically, we benchmark against three AR models (Cosyvoice [51], Cosyvoice 2 [52], and Spark-TTS [53]) and three NAR model (MaskGCT [5], E2-TTS [3], and F5-TTS [4]). For AR models, we report results from [53]. For NAR models, we use the unofficial implementation in [4] for E2-TTS and official implementations for other models.</blockquote></details><details><summary>ZipVoice 使用 F5-TTS 中的非官方实现来运行 E2-TTS 基线，并使用 F5-TTS 官方代码训练了一个较小版本的 F5-TTS。</summary><p>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching · Method · 5 · openalex:W4412945617::openalex:W7148430036@batch-002:E009</p><blockquote>For NAR models, we use the unofficial implementation in [4] for E2-TTS and official implementations for other models.</blockquote><p>前后文（含引用句）</p><blockquote>Specifically, we benchmark against three AR models (Cosyvoice [51], Cosyvoice 2 [52], and Spark-TTS [53]) and three NAR model (MaskGCT [5], E2-TTS [3], and F5-TTS [4]). For AR models, we report results from [53]. For NAR models, we use the unofficial implementation in [4] for E2-TTS and official implementations for other models. Additionally, we trained a smaller version of F5-TTS with its official codes to illustrate performance degradation due to model size reduction. Despite its compact model size, ZipVoice delivers performance comparable to other SOTA models that have substantially more parameters.</blockquote></details><details><summary>ZipVoice 在消融实验中测试了 F5-TTS 提出的基于 ConvNext 的文本条件精炼方法，并报告该方法能在一定程度上降低 WER，但自身平均上采样策略仍具明显优势。</summary><p>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching · Method · 6 · openalex:W4412945617::openalex:W7148430036@batch-002:E010</p><blockquote>We also tested the ConvNext-based text condition refinement method proposed in [4].</blockquote><p>前后文（含引用句）</p><blockquote>As shown in Table IV, both designs are important in ensuring high speech intelligibility (low WER). Notably, removing the average upsampling leads to a substantial performance degradation. We also tested the ConvNext-based text condition refinement method proposed in [4]. While the method also reduces WER to some extent, the average upsampling strategy still shows a clear performance advantage. D. Ablation Experiments on the Zipformer Backbone TABLE V: Ablation studies on the backbone structure.</blockquote></details><details><summary>ZipVoice 报告其模型规模比 DiT-based 流匹配基线小 3 倍、推理速度最高快 30 倍，同时可达到与现有 SOTA 零样本 TTS 系统相当的可懂度、说话人相似度和自然度。</summary><p>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching · Method · 1 · openalex:W4412945617::openalex:W7148430036@batch-002:E004</p><blockquote>Experimental results demonstrate that, despite having a model size 3 times smaller and an inference speed up to 30 times faster than a DiT-based flow-matching baseline [4], ZipVoice achieves intelligibility, speaker similarity, and naturalness comparable to existing SOTA zero-shot TTS systems.</blockquote><p>前后文（含引用句）</p><blockquote>sed TTS models typically require many sampling steps to generate high-quality speech, and the widely used classifier-free guidance (CFG) [17] strategy further introduces an additional inference pass without condition in each sampling step. To mitigate this, we design a flow distillation method to distill the pre-trained flow-matching model, thereby reducing the number of sampling steps and avoiding the extra computational overhead introduced by CFG. Experimental results demonstrate that, despite having a model size 3 times smaller and an inference speed up to 30 times faster than a DiT-based flow-matching baseline [4], ZipVoice achieves intelligibility, speaker similarity, and naturalness comparable to existing SOTA zero-shot TTS systems. II. ZIPVOICE In this section, we introduce the proposed zero-shot TTS model, ZipVoice.</blockquote></details><details><summary>有 1 篇施引论文出现背景或简要提及。这些位置不足以证明采用、扩展或明确肯定。</summary><p>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching · Method · 1 · openalex:W4412945617::openalex:W7148430036@batch-002:E001</p><blockquote>In recent years, zero-shot TTS systems have witnessed substantial progress, driven by the development of generative modeling methods [1]–[7] and the availability of large-scale datasets [8]–[10].</blockquote><p>前后文（含引用句）</p><blockquote>Codes, model checkpoints and demo samples are publicly available.1 Index Terms—Text-to-speech, zero-shot, flow-matching I. INTRODUCTION Text-to-speech (TTS) aims to synthesize natural speech that accurately reflects the provided text. Zero-shot TTS additionally requires the generated speech to mimic the speaker characteristics of a reference audio, enabling flexible adaptation to arbitrary voices. In recent years, zero-shot TTS systems have witnessed substantial progress, driven by the development of generative modeling methods [1]–[7] and the availability of large-scale datasets [8]–[10]. An ideal TTS system should not only be capable of producing high-quality speech but also maintain simplicity and efficiency. Although existing zeroshot TTS models trained on large-scale datasets have achieved impressive speech quality, they typically rely on a large number of parameters to maintain sufficient modeling capacity.</blockquote><p>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching · Method · 1 · openalex:W4412945617::openalex:W7148430036@batch-002:E002</p><blockquote>Recently, flow-matching [12], a variant of diffusion models, has been widely adopted in TTS [2]–[4], [13], [14] due to its reduced sampling steps compared to previous diffusionbased models.</blockquote><p>前后文（含引用句）</p><blockquote>Furthermore, most state-of-the-art (SOTA) zero-shot TTS models employ repeated sampling procedures, such as autoregressive (AR) sampling over time [1] or non-autoregressive (NAR) sampling used in diffusion models [11]. The large model size and numerous repeated sampling steps result in slow inference, leading to high deployment costs and limiting the practical applications of zero-shot TTS models. Recently, flow-matching [12], a variant of diffusion models, has been widely adopted in TTS [2]–[4], [13], [14] due to its reduced sampling steps compared to previous diffusionbased models. A representative flow-matching-based zero-shot TTS system is E2-TTS [3]. E2-TTS addresses text-speech alignment by padding text tokens with filler tokens to match 1https://github.com/k2-fsa/ZipVoice the speech length, and letting the Transformer [15]-based vector field estimator to learn the alignment implicitly.</blockquote><p>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching · Method · 1 · openalex:W4412945617::openalex:W7148430036@batch-002:E003</p><blockquote>Secondly, since the practice of padding text tokens with filler tokens in E2-TTS results in suboptimal speech-text alignment and compromised intelligibility [4], to ensure the intelligibility of ZipVoice, on the one hand, we propose an average upsampling approach that assumes uniform token durations within a sentence.</blockquote><p>前后文（含引用句）</p><blockquote>Built upon the flowmatching framework for its simplicity and superior performance, ZipVoice ensure efficient and high-quality speech generation with following designs. Firstly, Zipformer [16] is incorporated as the backbone of vector field estimator to ensure adequate model capacity within a limited parameter budget. We demonstrate that the Zipformer architecture, although originally designed for automatic speech recognition (ASR), is also wellsuited for TTS tasks. Secondly, since the practice of padding text tokens with filler tokens in E2-TTS results in suboptimal speech-text alignment and compromised intelligibility [4], to ensure the intelligibility of ZipVoice, on the one hand, we propose an average upsampling approach that assumes uniform token durations within a sentence. This straightforward strategy preserves system simplicity by eliminating the need for token-level duration prediction, while maintaining stable alignment between speech and text. On the other hand, a Zipformer-based text encoder is employed to extract better text token representations. Third, flow-matching-based TTS models typically require many sampling steps to generate high-quality speech, and the widely used classifier-free guidance (CFG) [17] strategy further introduces an additional inference pass without condition in each sampling step.</blockquote><p>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching · Method · 3 · openalex:W4412945617::openalex:W7148430036@batch-002:E005</p><blockquote>Although some recent flow-matching models [3], [4] omit dedicated text encoders by feeding text embeddings directly into the vector field estimator, we find that a well-designed text encoder can improve speech intelligibility.</blockquote><p>前后文（含引用句）</p><blockquote>This design not only reduces parameter count by sharing projection layers of query and key, but also enhances computational efficiency via attention weight sharing. Therefore, while originally engineered for ASR, these attributes endow Zipformer with ideal compatibility as the backbone of vector field estimators. Although some recent flow-matching models [3], [4] omit dedicated text encoders by feeding text embeddings directly into the vector field estimator, we find that a well-designed text encoder can improve speech intelligibility. Our Zipformerbased text encoder retains convolutional modules and attention weight reuse while omitting the U-Net structure, aligning with hybrid CNN-Transformer designs in prior works [22], [23]. D. Speech-Text Alignment with Average Upsampling A core challenge in NAR-TTS models is how to handle the length discrepancy between text and speech features, i.e., speech-text alignment.</blockquote></details><h3>Very Deep Convolutional Neural Networks for Noise Robust Speech Recognition</h3><p>选取依据 · 4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。</p><details><summary>有 1 篇施引论文出现背景或简要提及。这些位置不足以证明采用、扩展或明确肯定。</summary><p>The microsoft 2016 conversational speech recognition system · Method · 1 · openalex:W2515753980::openalex:W2519224033@batch-002:E001</p><blockquote>Surprisingly, this is the case for both acoustic modeling [8, 9, 10, 11, 12, 13] and language modeling [14, 15].</blockquote><p>前后文（含引用句）</p><blockquote>INTRODUCTION Recent years have seen a rapid reduction in speech recognition error rates as a result of careful engineering and optimization of convolutional and recurrent neural networks. While the basic structures have been well known for a long period [1, 2, 3, 4, 5, 6, 7], it is only recently that they have dominated the field as the best models for speech recognition. Surprisingly, this is the case for both acoustic modeling [8, 9, 10, 11, 12, 13] and language modeling [14, 15]. In comparison to standard feed-forward MLPs or DNNs, these acoustic models have the ability to model a large amount of acoustic context with temporal invariance, and in the case of convolutional models, with frequency invariance as well. In language modeling, recurrent models appear to improve over classical N-gram models through the generalization ability of continuous word representations [16].</blockquote><p>The microsoft 2016 conversational speech recognition system · Method · 4 · openalex:W2515753980::openalex:W2519224033@batch-002:E002</p><blockquote>They are similar in spirit to those studied more recently by [11, 10, 31, 12, 13].</blockquote><p>前后文（含引用句）</p><blockquote>ral LM CH SWB CH SWB Saon et al. [31] LSTM 15.1 9.0 - - Povey et al. [21] LSTM 15.3 8.5 - - Saon et al. [31] Combination 13.7 7.6 12.2 6.6 300h ResNet 19.2 10.0 17.7 8.2 ResNet GMM alignment 15.3 8.8 13.7 7.3 ResNet 14.8 8.6 13.2 6.9 VGG 15.7 9.1 14.1 7.6 LACE 14.8 8.3 13.5 7.1 BLSTM 16.7 9.0 15.3 7.8 27k Senone BLSTM 16.2 8.7 14.6 7.5 Combination 13.3 7.4 12.0 6.2 7. RELATION TO PRIOR WORK Compared to earlier applications of CNNs to speech recognition [41, 42], our networks are much deeper, and use linear bypass connections across convolutional layers. They are similar in spirit to those studied more recently by [11, 10, 31, 12, 13]. We improve on these architectures with the LACE model [19], which iteratively expands the effective window size, layer-by-layer, and adds an attention mask to differentially weight distant context. Our use of lattice-free MMI is distinctive, and extends previous work [20, 21] by proposing the use of a mixed triphone/phoneme history in the language model.</blockquote></details><h3>Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition</h3><p>选取依据 · 4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。</p><details><summary>施引论文在文本无关说话人识别实验中采用 AAM-Softmax 作为损失函数，并引用目标作品[32]作为该损失函数的来源。</summary><p>Text-independent speaker recognition based on adaptive course learning loss and deep residual network · Method · 13 · openalex:W3010925296::openalex:W3134831347@batch-001:E001</p><blockquote>We used AAM-Softmax as the loss function [32].</blockquote><p>前后文（含引用句）</p><blockquote>Secondly, the ACLL was used as the loss function to perform text-independent speaker recognition experiments. As shown in Fig. 8. We used AAM-Softmax as the loss function [32]. The experimental results showed that the proposed method was 0.56% on Vox1, 0.88% on Vox1-E, and 1.69% lower on Vox1-H than theirs. Therefore, the ACLL could distinguish different categories feature margins.</blockquote></details><details><summary>施引论文在表4中将目标作品[32]的 TDNN（x-vector）+AAM-Softmax 方法列为对比方法，并报告其 Vox1、Vox1-E、Vox1-H 分数。</summary><p>Text-independent speaker recognition based on adaptive course learning loss and deep residual network · Method · 13 · openalex:W3010925296::openalex:W3134831347@batch-001:E002</p><blockquote>- Xiang et al. 2019 [32] TDNN (x-vector)</blockquote><p>前后文（含引用句）</p><blockquote>Table 4 Comparison of text-independent speaker recognition with related methods in recent years odels Encoding Layer Loss Vox1 Vox1-E Vox1-H Xu et al. 2020 [34] ResNet-50 Average Dist. Triplet+N-pair+ Argular+softmax 3.48 - - Xie et al. 2019 [12] Thin-ResNet-34 GhostVLAD Softmax 3.22 3.13 5.06 Yu et al. 2019 [35] ResNet-50 TAP EAM-Softmax 2.94 - - Nagrani et al. 2020 [11] Thin-ResNet-34 GhostVLAD Softmax 2.87 2.95 4.93 Jung et al. 2019 [36] ResNet-34 SPE A-Softmax 2.61 - - Xiang et al. 2019 [32] TDNN (x-vector) - AAM-Softmax 2.24 2.76 4.73 Chung et al. 2020 [23] Fast ResNet-34 TAP AP 2.22 - - Kye et al. 2020 [33] ResNet-34 TAP NP + Softmax 2.08 - - Ours Res-CASP CASP ACLL 1.76 1.91 3.24 Zhong et al. EURASIP Journal on Advances in Signal Processing (2021) 2021:45 Page 14 of 16 Fig. 8 Comparison with traditional methods Thirdly, on the basic of the ResNet, we fused the CASP</blockquote></details><details><summary>有 1 篇施引论文出现背景或简要提及。这些位置不足以证明采用、扩展或明确肯定。</summary><p>Real Additive Margin Softmax for Speaker Verification · Introduction · 1 · openalex:W3010925296::openalex:W3206886023@batch-001:E001</p><blockquote>This idea was adopted to improve softmax training, leading to various max-margin softmax loss, including Additive Margin Softmax (AMSoftmax) [18, 19] and Additive Angular Margin Softmax (AAM-Softmax) [20].</blockquote><p>前后文（含引用句）</p><blockquote>Perhaps the most prominent approach is the various maxmargin softmax training methods. Max-margin training aims to maximize the discrepancy between target pair distance and non-target pair distance, and has been extensively used in metric learning, e.g., [4, 10]. This idea was adopted to improve softmax training, leading to various max-margin softmax loss, including Additive Margin Softmax (AMSoftmax) [18, 19] and Additive Angular Margin Softmax (AAM-Softmax) [20]. The intuition of these max-margin losses is to make intra-class attraction a more tough task than inter-class repulsion, so that the target class and non-target class are better separated. In the setting of softmax training, this means that the difference between target logits and non-target logits should be maximized.</blockquote></details><h3>覆盖与局限</h3><p>发现 3 篇候选，采集 3 篇的施引，尝试精读 6 篇独立论文。</p><p>已采集的施引中，251 篇尚未尝试精读，251 条引用关系尚未处理。</p><p>G1 · 选取代表作并核查采用、扩展及明确评价：本轮尚未获得足够的正文证据。</p><p>达到调查资源上限，未完成部分仍待核查。</p><a href="investigation.html">查看完整调查过程 · 模型决策与工具调用 →</a><details id="investigation-decisions"><summary>调查记录 · round_limit</summary><p>1. fetch_citations · ok · 三篇候选均无施引记录，需先采集施引文献才能核查G1的采用/扩展/评价证据；F5-TTS被引最高且新，VDCNN与Margin Matters为经典语音识别/说话人识别工作，均值得查施引。</p><p>2. inspect_candidates · ok · 需从257条施引关系中筛出含方法采用/扩展/明确评价线索的论文入队精读，先按目标方法名检索施引候选。</p><p>3. inspect_candidates · ok · 首轮按被引排序的施引候选多为通用高被引综述，缺少明确采用/扩展线索；改用目标方法名（F5-TTS、VDCNN、Margin Matters/AM-Softmax）检索施引候选摘要，定位真正采用或扩展这些方法的论文。</p><p>4. update_queue · ok · 4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。</p><p>5. investigate_papers · partial · 队列中4篇候选摘要均含明确方法线索（F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 改进 AM-Softmax；ACLL 采用 AM-Softmax/AAM-Softmax；VDCNN 论文为深度卷积端到端 ASR 扩展），需正文核查采用/扩展/评价证据。</p><p>6. verify_scholars · ok · eligible_authors 中 Guofu Zhou、Yongsheng Zhu 因 h-index≥40 命中，需核验其身份与荣誉（G2）。</p><p>7. inspect_candidates · ok · W4412945617（F5-TTS）与 W2515753980（VDCNN）尚无任何有效证据，需从候选池中找含明确方法线索的施引文献补位精读。</p><p>8. inspect_candidates · ok · W4412945617（F5-TTS）尚无任何有效证据，需从候选池中找明确提及 F5-TTS 方法采用/扩展/评价的施引文献补位精读。</p><p>9. inspect_candidates · ok · W4412945617（F5-TTS）尚无有效证据，需从候选池找明确提及 F5-TTS 方法采用/扩展/评价的施引文献补位精读。</p><p>10. inspect_candidates · ok · W4412945617（F5-TTS）尚无任何有效证据，需从候选池找摘要中明确提及 F5-TTS 方法采用/扩展/评价的施引文献补位精读。</p><p>11. update_queue · ok · W4412945617（F5-TTS）与 W2515753980（VDCNN）尚无有效证据，需从已有候选中选摘要含明确方法线索的施引文献入队精读。</p><p>12. investigate_papers · ok · 队列中两篇施引论文摘要含明确方法线索（F5-TTS 扩展、VDCNN 相关），需正文核查采用/扩展/评价证据。</p><p>13. verify_scholars · ok · G2 要求核验重要引用作者身份与荣誉；eligible_authors 中名录直接命中的作者需用对应 relation_ids 核验。</p><p>14. inspect_candidates · ok · W4412945617（F5-TTS）与 W2515753980（VDCNN）尚无方法采用/扩展/评价证据，需从已有候选池中按摘要线索筛选可入队的施引论文。</p><p>15. update_queue · ok · W4412945617（F5-TTS）尚无方法采用/扩展/评价证据。latest 中 MaskGCT（掩码生成式编解码 Transformer，零样本 TTS，与 F5-TTS 同属零样本 TTS 且摘要含并行 token 生成方法线索）与 MegaTTS 3（稀疏对齐潜扩散 Transformer，采用分段 rectified flow 加速生成，与 F5-TTS 的 flow matching 直接相关）摘要含明确方法线索，值得用最后 2 篇名额精读正文核查。</p></details></section>
+</section>
+<section hidden="" id="works"><h2>代表作品</h2><p>展开查看入选依据、用途分布与参与学者。影响分布仅统计非自引。</p>
+<div class="grid"><details class="box"><summary><small>2025 · 累计被引 774 次</small>
+<h3>F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching</h3><p>2 条非自引　中 1　未知 1</p></summary>
+<p>入选依据 · 4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。</p><p>引用用途 · 实验比较 1　未知 1</p>
+<p>已核验署名作者 · 暂无</p><a href="#work-0">查看全部 2 条关系 →</a></details><details class="box"><summary><small>2016 · 累计被引 378 次</small>
+<h3>Very Deep Convolutional Neural Networks for Noise Robust Speech Recognition</h3><p>2 条非自引　弱 1　未知 1</p></summary>
+<p>入选依据 · 4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。</p><p>引用用途 · 背景综述 1　未知 1</p>
+<p>已核验署名作者 · 暂无</p><a href="#work-1">查看全部 2 条关系 →</a></details><details class="box"><summary><small>2019 · 累计被引 198 次</small>
+<h3>Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition</h3><p>2 条非自引　中 1　弱 1</p></summary>
+<p>入选依据 · 4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。</p><p>引用用途 · 方法采用 1　背景综述 1</p>
+<p>已核验署名作者 · 暂无</p><a href="#work-2">查看全部 2 条关系 →</a></details></div></section>
+<section hidden="" id="people"><h2>知名学者</h2><p>仅计入非自引中身份与荣誉均通过核验的署名作者。荣誉可能取得于论文发表之后。展开查看核验依据及来源。</p>
+<div class="grid">暂无已核验学者。</div></section>
+<section hidden="" id="evidence"><h2>引用证据</h2><p>共 6 条引用关系，含 0 条自引。4 篇取得 PDF，4 篇有正文判读，共 13 处。</p>
+<p>每行代表一篇施引论文对一篇目标作品的引用。用途、影响、态度按关系汇总，展开可核对各处原句。</p>
+<form><input aria-label="搜索" placeholder="搜索论文、学者、原句…" type="search"/><select aria-label="代表作" id="work"><option value="">全部代表作</option><option value="0">F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching</option><option value="1">Very Deep Convolutional Neural Networks for Noise Robust Speech Recognition</option><option value="2">Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition</option></select><select aria-label="学者" id="person"><option value="">全部学者</option></select><select aria-label="荣誉" id="honor"><option value="">全部荣誉</option></select><select aria-label="用途" id="purpose"><option value="">全部用途</option><option value="实验比较">实验比较</option><option value="方法采用">方法采用</option><option value="未知">未知</option><option value="背景综述">背景综述</option></select><select aria-label="影响" id="impact"><option value="">全部影响</option><option value="中">中</option><option value="弱">弱</option><option value="未知">未知</option></select><select aria-label="态度" id="tone"><option value="">全部态度</option><option value="中性">中性</option><option value="未决">未决</option></select><select aria-label="自引" id="scope"><option value="">全部自引</option><option value="非自引">非自引</option></select>
+<label><input id="only" type="checkbox"/> 仅已核验学者参与</label><button type="reset">清空筛选</button></form>
+<div class="pagination"><output aria-live="polite"></output><button id="prev">上一页</button><button id="next">下一页</button></div>
+<div class="box" id="results">
+<details class="relation" data-paper="openalex:w3134831347" data-values='{"work": ["2"], "person": [], "honor": [], "scope": ["非自引"], "impact": ["中"], "tone": ["中性"], "purpose": ["方法采用"]}' id="r-0">
+<summary><div><span class="tag">方法采用</span><span class="tag">中</span><span class="tag">中性</span> <small>2 处正文</small></div>
+<h3>Text-independent speaker recognition based on adaptive course learning loss and deep residual network</h3>引用了 Margin Matters · 2021
+    </summary>
+<p>目标作品 · Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition</p><p>EURASIP Journal on Advances in Signal Processing　<a href="https://openalex.org/W3134831347" rel="noopener noreferrer" target="_blank">论文</a> <a href="https://asp-eurasipjournals.springeropen.com/track/pdf/10.1186/s13634-021-00762-2" rel="noopener noreferrer" target="_blank">PDF</a>　</p>
+<article><span class="tag">方法采用</span><span class="tag">中</span><span class="tag">中性</span> 第 13 页 · Method · [32]<p>施引论文明确将 AAM-Softmax 作为损失函数用于说话人识别实验，并引用目标作品[32]作为该损失函数的来源。</p><blockquote lang="en">We used AAM-Softmax as the loss function [32].</blockquote><details><summary>前后文</summary><p lang="en">Therefore, the CASP layer could aggregate more useful speaker features information. Secondly, the ACLL was used as the loss function to perform text-independent speaker recognition experiments. As shown in Fig. 8. We used AAM-Softmax as the loss function [32]. The experimental results showed that the proposed method was 0.56% on Vox1, 0.88% on Vox1-E, and 1.69% lower on Vox1-H than theirs. Therefore, the ACLL could distinguish different categories feature margins. Table 4 Comparison of text-independent speaker recognition with related methods in recent years EER (%) Studies Models Encoding Layer Loss Vox1 Vox1-E Vox1-H Xu et al. 2020 [34] ResNet-50 Average Dist.</p></details></article><article><span class="tag">实验比较</span><span class="tag">中</span><span class="tag">中性</span> 第 13 页 · Method · [32]<p>表4将目标作品[32]的 TDNN(x-vector)+AAM-Softmax 方法列为对比方法之一，报告其 Vox1/Vox1-E/Vox1-H 分数，属实验比较。</p><blockquote lang="en">- Xiang et al. 2019 [32] TDNN (x-vector)</blockquote><details><summary>前后文</summary><p lang="en">Table 4 Comparison of text-independent speaker recognition with related methods in recent years odels Encoding Layer Loss Vox1 Vox1-E Vox1-H Xu et al. 2020 [34] ResNet-50 Average Dist. Triplet+N-pair+ Argular+softmax 3.48 - - Xie et al. 2019 [12] Thin-ResNet-34 GhostVLAD Softmax 3.22 3.13 5.06 Yu et al. 2019 [35] ResNet-50 TAP EAM-Softmax 2.94 - - Nagrani et al. 2020 [11] Thin-ResNet-34 GhostVLAD Softmax 2.87 2.95 4.93 Jung et al. 2019 [36] ResNet-34 SPE A-Softmax 2.61 - - Xiang et al. 2019 [32] TDNN (x-vector) - AAM-Softmax 2.24 2.76 4.73 Chung et al. 2020 [23] Fast ResNet-34 TAP AP 2.22 - - Kye et al. 2020 [33] ResNet-34 TAP NP + Softmax 2.08 - - Ours Res-CASP CASP ACLL 1.76 1.91 3.24 Zhong et al. EURASIP Journal on Advances in Signal Processing (2021) 2021:45 Page 14 of 16 Fig. 8 Comparison with traditional methods Thirdly, on the basic of the ResNet, we fused the CASP</p></details></article><p>待核验（未计入知名学者） · Guofu Zhou、Yongsheng Zhu</p></details>
+<details class="relation" data-paper="openalex:w7148430036" data-values='{"work": ["0"], "person": [], "honor": [], "scope": ["非自引"], "impact": ["中"], "tone": ["中性"], "purpose": ["实验比较"]}' id="r-1">
+<summary><div><span class="tag">实验比较</span><span class="tag">中</span><span class="tag">中性</span> <small>8 处正文</small></div>
+<h3>ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching</h3>引用了 F5-TTS · 2025
+    </summary>
+<p>目标作品 · F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching</p><p>IEEE Workshop on Automatic Speech Recognition and Understanding (ASRU)　<a href="https://openalex.org/W7148430036" rel="noopener noreferrer" target="_blank">论文</a> <a href="https://arxiv.org/pdf/2506.13053" rel="noopener noreferrer" target="_blank">PDF</a>　</p>
+<article><span class="tag">实验比较</span><span class="tag">中</span><span class="tag">中性</span> 第 1 页 · Method · [4]<p>将目标作品作为DiT-based流匹配基线，报告ZipVoice参数量更小、推理更快且指标可比，属实验比较，未对目标作评价。</p><blockquote lang="en">Experimental results demonstrate that, despite having a model size 3 times smaller and an inference speed up to 30 times faster than a DiT-based flow-matching baseline [4], ZipVoice achieves intelligibility, speaker similarity, and naturalness comparable to existing SOTA zero-shot TTS systems.</blockquote><details><summary>前后文</summary><p lang="en">On the other hand, a Zipformer-based text encoder is employed to extract better text token representations. Third, flow-matching-based TTS models typically require many sampling steps to generate high-quality speech, and the widely used classifier-free guidance (CFG) [17] strategy further introduces an additional inference pass without condition in each sampling step. To mitigate this, we design a flow distillation method to distill the pre-trained flow-matching model, thereby reducing the number of sampling steps and avoiding the extra computational overhead introduced by CFG. Experimental results demonstrate that, despite having a model size 3 times smaller and an inference speed up to 30 times faster than a DiT-based flow-matching baseline [4], ZipVoice achieves intelligibility, speaker similarity, and naturalness comparable to existing SOTA zero-shot TTS systems. II. ZIPVOICE In this section, we introduce the proposed zero-shot TTS model, ZipVoice. We first outline the flow-matching method as arXiv:2506.13053v3 [eess.AS] 7 Aug 2025</p></details></article><article><span class="tag">背景综述</span><span class="tag">弱</span><span class="tag">中性</span> 第 1 页 · Method · [4]<p>将目标作品与其他生成建模方法并列，作为零样本TTS领域进展的背景引用，未涉及具体贡献。</p><blockquote lang="en">In recent years, zero-shot TTS systems have witnessed substantial progress, driven by the development of generative modeling methods [1]–[7] and the availability of large-scale datasets [8]–[10].</blockquote><details><summary>前后文</summary><p lang="en">Experiments on 100k hours multilingual datasets show that ZipVoice matches state-of-the-art models in speech quality, while being 3 times smaller and up to 30 times faster than a DiT-based flow-matching baseline. Codes, model checkpoints and demo samples are publicly available.1 Index Terms—Text-to-speech, zero-shot, flow-matching I. INTRODUCTION Text-to-speech (TTS) aims to synthesize natural speech that accurately reflects the provided text. Zero-shot TTS additionally requires the generated speech to mimic the speaker characteristics of a reference audio, enabling flexible adaptation to arbitrary voices. In recent years, zero-shot TTS systems have witnessed substantial progress, driven by the development of generative modeling methods [1]–[7] and the availability of large-scale datasets [8]–[10]. An ideal TTS system should not only be capable of producing high-quality speech but also maintain simplicity and efficiency. Although existing zeroshot TTS models trained on large-scale datasets have achieved impressive speech quality, they typically rely on a large number of parameters to maintain sufficient modeling capacity. Furthermore, most state-of-the-art (SOTA) zero-shot TTS models employ repeated sampling procedures, such as autoregressive (AR) sampling over time [1] or non-autoregressive (NAR) sampling used in diffusion models [11].</p></details></article><article><span class="tag">背景综述</span><span class="tag">弱</span><span class="tag">中性</span> 第 1 页 · Method · [4]<p>将目标作品列为在TTS中广泛采用流匹配的文献之一，属领域背景介绍，未说明具体使用。</p><blockquote lang="en">Recently, flow-matching [12], a variant of diffusion models, has been widely adopted in TTS [2]–[4], [13], [14] due to its reduced sampling steps compared to previous diffusionbased models.</blockquote><details><summary>前后文</summary><p lang="en">Although existing zeroshot TTS models trained on large-scale datasets have achieved impressive speech quality, they typically rely on a large number of parameters to maintain sufficient modeling capacity. Furthermore, most state-of-the-art (SOTA) zero-shot TTS models employ repeated sampling procedures, such as autoregressive (AR) sampling over time [1] or non-autoregressive (NAR) sampling used in diffusion models [11]. The large model size and numerous repeated sampling steps result in slow inference, leading to high deployment costs and limiting the practical applications of zero-shot TTS models. Recently, flow-matching [12], a variant of diffusion models, has been widely adopted in TTS [2]–[4], [13], [14] due to its reduced sampling steps compared to previous diffusionbased models. A representative flow-matching-based zero-shot TTS system is E2-TTS [3]. E2-TTS addresses text-speech alignment by padding text tokens with filler tokens to match 1https://github.com/k2-fsa/ZipVoice the speech length, and letting the Transformer [15]-based vector field estimator to learn the alignment implicitly. This approach significantly simplifies the system architecture and training process by obviating the need for token-level duration prediction.</p></details></article><article><span class="tag">背景综述</span><span class="tag">弱</span><span class="tag">中性</span> 第 1 页 · Method · [4]<p>引文以[4]作为E2-TTS用填充符补齐文本token做法的出处，并称该做法导致语音-文本对齐欠佳、可懂度受损；未说明F5-TTS本身采用该做法或对其作评价。</p><blockquote lang="en">Secondly, since the practice of padding text tokens with filler tokens in E2-TTS results in suboptimal speech-text alignment and compromised intelligibility [4], to ensure the intelligibility of ZipVoice, on the one hand, we propose an average upsampling approach that assumes uniform token durations within a sentence.</blockquote><details><summary>前后文</summary><p lang="en">Built upon the flowmatching framework for its simplicity and superior performance, ZipVoice ensure efficient and high-quality speech generation with following designs. Firstly, Zipformer [16] is incorporated as the backbone of vector field estimator to ensure adequate model capacity within a limited parameter budget. We demonstrate that the Zipformer architecture, although originally designed for automatic speech recognition (ASR), is also wellsuited for TTS tasks. Secondly, since the practice of padding text tokens with filler tokens in E2-TTS results in suboptimal speech-text alignment and compromised intelligibility [4], to ensure the intelligibility of ZipVoice, on the one hand, we propose an average upsampling approach that assumes uniform token durations within a sentence. This straightforward strategy preserves system simplicity by eliminating the need for token-level duration prediction, while maintaining stable alignment between speech and text. On the other hand, a Zipformer-based text encoder is employed to extract better text token representations. Third, flow-matching-based TTS models typically require many sampling steps to generate high-quality speech, and the widely used classifier-free guidance (CFG) [17] strategy further introduces an additional inference pass without condition in each sampling step.</p></details></article><article><span class="tag">背景综述</span><span class="tag">弱</span><span class="tag">中性</span> 第 3 页 · Method · [4]<p>将目标作品列为省略专用文本编码器、直接输入文本嵌入的流匹配模型之一，属背景介绍，未表明采用其成果。</p><blockquote lang="en">Although some recent flow-matching models [3], [4] omit dedicated text encoders by feeding text embeddings directly into the vector field estimator, we find that a well-designed text encoder can improve speech intelligibility.</blockquote><details><summary>前后文</summary><p lang="en">Finally, Zipformer improves parameter efficiency by reusing attention weights across three modules within a single layer: two self-attention modules and a non-linear attention (NLA) module. This design not only reduces parameter count by sharing projection layers of query and key, but also enhances computational efficiency via attention weight sharing. Therefore, while originally engineered for ASR, these attributes endow Zipformer with ideal compatibility as the backbone of vector field estimators. Although some recent flow-matching models [3], [4] omit dedicated text encoders by feeding text embeddings directly into the vector field estimator, we find that a well-designed text encoder can improve speech intelligibility. Our Zipformerbased text encoder retains convolutional modules and attention weight reuse while omitting the U-Net structure, aligning with hybrid CNN-Transformer designs in prior works [22], [23]. D. Speech-Text Alignment with Average Upsampling A core challenge in NAR-TTS models is how to handle the length discrepancy between text and speech features, i.e., speech-text alignment. NAR-TTS models traditionally require explicit speech-text alignment during training (e.g., ASR-based forced alignment [2] or monotonic alignment search [22]), along with a duration prediction model for inference.</p></details></article><article><span class="tag">实验比较</span><span class="tag">中</span><span class="tag">中性</span> 第 5 页 · Method · [4]<p>施引论文将 F5-TTS 列为三个非自回归基线模型之一，在大规模数据集上与自身模型进行基准比较，属客观比较无评价。</p><blockquote lang="en">Specifically, we benchmark against three AR models (Cosyvoice [51], Cosyvoice 2 [52], and Spark-TTS [53]) and three NAR model (MaskGCT [5], E2-TTS [3], and F5-TTS [4]).</blockquote><details><summary>前后文</summary><p lang="en">For naturalness, we use a neural network-based mean opinion score (MOS) prediction model UTMOS [50]. As for objective evaluation metrics, we use Comparative Mean Opinion Scores (CMOS) and Similarity Mean Opinion Scores (SMOS) to evaluate comparative quality and speaker similarity of the synthesized speech. V. EXPERIMENTAL RESULTS A. Comparison with Baseline Models on Large-Scale Datasets In Table I, we compare ZipVoice with existing SOTA zeroshot TTS models trained on large-scale datasets. Specifically, we benchmark against three AR models (Cosyvoice [51], Cosyvoice 2 [52], and Spark-TTS [53]) and three NAR model (MaskGCT [5], E2-TTS [3], and F5-TTS [4]). For AR models, we report results from [53]. For NAR models, we use the unofficial implementation in [4] for E2-TTS and official implementations for other models. Additionally, we trained a smaller version of F5-TTS with its official codes to illustrate performance degradation due to model size reduction.</p></details></article><article><span class="tag">实验比较</span><span class="tag">中</span><span class="tag">中性</span> 第 5 页 · Method · [4]<p>施引论文使用 [4] 中的非官方实现来运行 E2-TTS 基线，属于借用第三方实现进行基线测试，未表明采用 F5-TTS 自身方法。</p><blockquote lang="en">For NAR models, we use the unofficial implementation in [4] for E2-TTS and official implementations for other models.</blockquote><details><summary>前后文</summary><p lang="en">V. EXPERIMENTAL RESULTS A. Comparison with Baseline Models on Large-Scale Datasets In Table I, we compare ZipVoice with existing SOTA zeroshot TTS models trained on large-scale datasets. Specifically, we benchmark against three AR models (Cosyvoice [51], Cosyvoice 2 [52], and Spark-TTS [53]) and three NAR model (MaskGCT [5], E2-TTS [3], and F5-TTS [4]). For AR models, we report results from [53]. For NAR models, we use the unofficial implementation in [4] for E2-TTS and official implementations for other models. Additionally, we trained a smaller version of F5-TTS with its official codes to illustrate performance degradation due to model size reduction. Despite its compact model size, ZipVoice delivers performance comparable to other SOTA models that have substantially more parameters. ZipVoice demonstrates clear advantages in WER and UTMOS, while remaining comparable in SIM-o. Although not achieving the best result on all metrics, its overall performance is highly competitive.</p></details></article><article><span class="tag">实验比较</span><span class="tag">中</span><span class="tag">中性</span> 第 6 页 · Method · [4]<p>施引论文在消融实验中测试了 [4] 提出的基于 ConvNext 的文本条件精炼方法，并称其能在一定程度上降低 WER，但自身平均上采样策略仍具明显优势；属对目标方法的测试比较，非扩展。</p><blockquote lang="en">We also tested the ConvNext-based text condition refinement method proposed in [4].</blockquote><details><summary>前后文</summary><p lang="en">Model architecture LibriSpeech-PC test-clean SIM-o↑ WER↓ UTMOS↑ ZipVoice 0.610 1.69 4.16 w/o text encoder 0.597 2.04 4.15 w/o average upsample 0.513 20.19 3.89 + w/ ConvNext 0.524 15.49 3.80 In this section, we show the impact of two architecture designs in ZipVoice: the text encoder and the average upsampling strategy. As shown in Table IV, both designs are important in ensuring high speech intelligibility (low WER). Notably, removing the average upsampling leads to a substantial performance degradation. We also tested the ConvNext-based text condition refinement method proposed in [4]. While the method also reduces WER to some extent, the average upsampling strategy still shows a clear performance advantage. D. Ablation Experiments on the Zipformer Backbone TABLE V: Ablation studies on the backbone structure. Backbone Structure LibriSpeech-PC test-clean SIM-o↑ WER↓ UTMOS↑ Zipformer 0.610 1.69 4.16 w/o convolution 0.586 9.79 4.01 w/o downsampling 0.557 3.70 4.02 w/o downsample &amp; bypass 0.562 6.35 4.08 w/o bypass 0.179 98.89 1.25 w/o NLA 0.548 1.83 3.99 w/o share attention weight 0.595 1.75 4.18 We conduct detailed ablation experiments to validate the effectiveness of using Zipformer as the backbone of the vector field estimator.</p></details></article><p>待核验（未计入知名学者） · Daniel Povey</p></details>
+<details class="relation" data-paper="openalex:w3206886023" data-values='{"work": ["2"], "person": [], "honor": [], "scope": ["非自引"], "impact": ["弱"], "tone": ["中性"], "purpose": ["背景综述"]}' id="r-2">
+<summary><div><span class="tag">背景综述</span><span class="tag">弱</span><span class="tag">中性</span> <small>1 处正文</small></div>
+<h3>Real Additive Margin Softmax for Speaker Verification</h3>引用了 Margin Matters · 2022
+    </summary>
+<p>目标作品 · Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition</p><p>IEEE International Conference on Acoustics Speech and Signal Processing　<a href="https://openalex.org/W3206886023" rel="noopener noreferrer" target="_blank">论文</a> 　</p>
+<article><span class="tag">背景综述</span><span class="tag">弱</span><span class="tag">中性</span> 第 1 页 · Introduction · [20]<p>施引论文在介绍最大间隔softmax损失谱系时，将目标作品列为AAM-Softmax的代表性工作之一，属背景性列举，未说明实际使用或依赖其具体成果。</p><blockquote lang="en">This idea was adopted to improve softmax training, leading to various max-margin softmax loss, including Additive Margin Softmax (AMSoftmax) [18, 19] and Additive Angular Margin Softmax (AAM-Softmax) [20].</blockquote><details><summary>前后文</summary><p lang="en">The former is represented by the famous length normalization [16] and the latter is represented by the deep normalization model based on normalization flows [17]. Perhaps the most prominent approach is the various maxmargin softmax training methods. Max-margin training aims to maximize the discrepancy between target pair distance and non-target pair distance, and has been extensively used in metric learning, e.g., [4, 10]. This idea was adopted to improve softmax training, leading to various max-margin softmax loss, including Additive Margin Softmax (AMSoftmax) [18, 19] and Additive Angular Margin Softmax (AAM-Softmax) [20]. The intuition of these max-margin losses is to make intra-class attraction a more tough task than inter-class repulsion, so that the target class and non-target class are better separated. In the setting of softmax training, this means that the difference between target logits and non-target logits should be maximized. Although the effectiveness has been widely demonstrated, we will show in this paper that these max-margin softmax losses do not implement a true margin on target and non-target logits.</p></details></article></details>
+<details class="relation" data-paper="openalex:w2519224033" data-values='{"work": ["1"], "person": [], "honor": [], "scope": ["非自引"], "impact": ["弱"], "tone": ["中性"], "purpose": ["背景综述"]}' id="r-3">
+<summary><div><span class="tag">背景综述</span><span class="tag">弱</span><span class="tag">中性</span> <small>2 处正文</small></div>
+<h3>The microsoft 2016 conversational speech recognition system</h3>引用了 Very Deep Convolutional Neural Networks for No… · 2017
+    </summary>
+<p>目标作品 · Very Deep Convolutional Neural Networks for Noise Robust Speech Recognition</p><p>IEEE International Conference on Acoustics Speech and Signal Processing　<a href="https://openalex.org/W2519224033" rel="noopener noreferrer" target="_blank">论文</a> <a href="https://arxiv.org/pdf/1609.03528" rel="noopener noreferrer" target="_blank">PDF</a>　</p>
+<article><span class="tag">背景综述</span><span class="tag">弱</span><span class="tag">中性</span> 第 1 页 · Method · [13]<p>在介绍声学建模领域近期进展时，将目标作品与其他工作并列列为该领域模型之一，未涉及具体贡献或评价。</p><blockquote lang="en">Surprisingly, this is the case for both acoustic modeling [8, 9, 10, 11, 12, 13] and language modeling [14, 15].</blockquote><details><summary>前后文</summary><p lang="en">1. INTRODUCTION Recent years have seen a rapid reduction in speech recognition error rates as a result of careful engineering and optimization of convolutional and recurrent neural networks. While the basic structures have been well known for a long period [1, 2, 3, 4, 5, 6, 7], it is only recently that they have dominated the field as the best models for speech recognition. Surprisingly, this is the case for both acoustic modeling [8, 9, 10, 11, 12, 13] and language modeling [14, 15]. In comparison to standard feed-forward MLPs or DNNs, these acoustic models have the ability to model a large amount of acoustic context with temporal invariance, and in the case of convolutional models, with frequency invariance as well. In language modeling, recurrent models appear to improve over classical N-gram models through the generalization ability of continuous word representations [16]. In the meantime, ensemble learning has become commonly used in several neural models [17, 18, 15], to improve robustness by reducing bias and variance.</p></details></article><article><span class="tag">背景综述</span><span class="tag">弱</span><span class="tag">中性</span> 第 4 页 · Method · [13]<p>在相关工作对比中称本文网络与包括目标在内的近期研究思路相似，仅作并列提及，未说明采用或依赖目标的具体成果。</p><blockquote lang="en">They are similar in spirit to those studied more recently by [11, 10, 31, 12, 13].</blockquote><details><summary>前后文</summary><p lang="en">000 CTS set Configuration WER (%) ReLU-DNN BLSTM LACE CH SWB CH SWB CH SWB Baseline 21.9 13.4 17.3 10.3 16.9 10.4 i-vector 20.1 11.5 17.6 9.9 16.4 9.3 i-vector+LFMMI 17.9 10.2 16.3 8.9 15.2 8.5 Table 5. Word error rates (%) on the NIST 2000 CTS test set with different acoustic models (unless otherwise noted, models are trained on the full 2000 hours of data and have 9k senones) Model N-gram LM Neural LM CH SWB CH SWB Saon et al. [31] LSTM 15.1 9.0 - - Povey et al. [21] LSTM 15.3 8.5 - - Saon et al. [31] Combination 13.7 7.6 12.2 6.6 300h ResNet 19.2 10.0 17.7 8.2 ResNet GMM alignment 15.3 8.8 13.7 7.3 ResNet 14.8 8.6 13.2 6.9 VGG 15.7 9.1 14.1 7.6 LACE 14.8 8.3 13.5 7.1 BLSTM 16.7 9.0 15.3 7.8 27k Senone BLSTM 16.2 8.7 14.6 7.5 Combination 13.3 7.4 12.0 6.2 7. RELATION TO PRIOR WORK Compared to earlier applications of CNNs to speech recognition [41, 42], our networks are much deeper, and use linear bypass connections across convolutional layers. They are similar in spirit to those studied more recently by [11, 10, 31, 12, 13]. We improve on these architectures with the LACE model [19], which iteratively expands the effective window size, layer-by-layer, and adds an attention mask to differentially weight distant context. Our use of lattice-free MMI is distinctive, and extends previous work [20, 21] by proposing the use of a mixed triphone/phoneme history in the language model. On the language modeling side, we achieve a performance boost by combining multiple RNNLMs in both forward and backward directions, and by using a two-phase training regimen to get best results from out-of-domain data.</p></details></article><p>待核验（未计入知名学者） · Dong Yu、Xuedong Huang</p></details>
+<details class="relation" data-paper="openalex:w4416526676" data-values='{"work": ["0"], "person": [], "honor": [], "scope": ["非自引"], "impact": ["未知"], "tone": ["未决"], "purpose": ["未知"]}' id="r-4">
+<summary><div><span class="tag">未知</span><span class="tag">未知</span><span class="tag">未决</span> <small>0 处正文</small></div>
+<h3>F5R-TTS: Improving Flow-Matching based Text-to-Speech with Group Relative Policy Optimization</h3>引用了 F5-TTS · 2025
+    </summary>
+<p>目标作品 · F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching</p><p>arXiv　<a href="https://openalex.org/W4416526676" rel="noopener noreferrer" target="_blank">论文</a> <a href="https://arxiv.org/pdf/2504.02407" rel="noopener noreferrer" target="_blank">PDF</a>　</p>
+<p>未取得全文，无法确定引用用途与态度。</p></details>
+<details class="relation" data-paper="openalex:w2530876040" data-values='{"work": ["1"], "person": [], "honor": [], "scope": ["非自引"], "impact": ["未知"], "tone": ["未决"], "purpose": ["未知"]}' id="r-5">
+<summary><div><span class="tag">未知</span><span class="tag">未知</span><span class="tag">未决</span> <small>0 处正文</small></div>
+<h3>Very deep convolutional networks for end-to-end speech recognition</h3>引用了 Very Deep Convolutional Neural Networks for No… · 2017
+    </summary>
+<p>目标作品 · Very Deep Convolutional Neural Networks for Noise Robust Speech Recognition</p><p>IEEE International Conference on Acoustics Speech and Signal Processing　<a href="https://openalex.org/W2530876040" rel="noopener noreferrer" target="_blank">论文</a> <a href="https://arxiv.org/pdf/1610.03022" rel="noopener noreferrer" target="_blank">PDF</a>　</p>
+<p>未取得全文，无法确定引用用途与态度。</p></details></div></section>
+<section hidden="" id="stats"><h2>统计与图谱</h2><p>论文按施引论文去重，包含自引。机构及地域按第一作者统计。</p>
+<details class="box" open=""><summary>代表作与已核验学者的关联</summary><p>选择代表作查看引用证据，选择学者查看身份与荣誉来源。</p>暂无可展示的学者关联。</details>
+<div class="grid"><section class="box"><h3>发表年份 · 篇</h3><div class="bar"><span>2017</span><meter max="2" value="2"></meter><b>2</b></div><div class="bar"><span>2021</span><meter max="2" value="1"></meter><b>1</b></div><div class="bar"><span>2022</span><meter max="2" value="1"></meter><b>1</b></div><div class="bar"><span>2025</span><meter max="2" value="2"></meter><b>2</b></div></section><section class="box"><h3>第一作者所在国家或地区 · 篇</h3><div class="bar"><span>中国</span><meter max="4" value="4"></meter><b>4</b></div><div class="bar"><span>美国</span><meter max="4" value="2"></meter><b>2</b></div></section><section class="box"><h3>学者荣誉 · 人（可重复计入不同荣誉）</h3>暂无记录</section><section class="box"><h3>第一作者机构 · 篇</h3><div class="bar"><span>School of Physics and Telecommunication Engineering, South China Normal University, Guangzhou 510006, China; South China Academy of Advanced Optoelectronics, South China Normal University</span><meter max="1" value="1"></meter><b>1</b></div><div class="bar"><span>Xiaomi Corp., Beijing, China</span><meter max="1" value="1"></meter><b>1</b></div><div class="bar"><span>Center for Speech and Language Technologies, BNRist, Tsinghua University, China</span><meter max="1" value="1"></meter><b>1</b></div><div class="bar"><span>Microsoft Research</span><meter max="1" value="1"></meter><b>1</b></div><div class="bar"><span>Shanghai University</span><meter max="1" value="1"></meter><b>1</b></div><div class="bar"><span>Massachusetts Institute of Technology</span><meter max="1" value="1"></meter><b>1</b></div></section></div>
+<details class="box" id="token-slot"><summary>模型调用与 Token 用量</summary><section id="token-usage-panel">
+<style>
+#token-usage-panel { max-width: 1480px; margin: 0 auto; padding: 8px 48px 56px; }
+#token-usage-panel .tk-sub { color: var(--text-muted, #718096); font-size: 12.5px; margin: -8px 0 18px; }
+#token-usage-panel .tk-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 20px; }
+#token-usage-panel .tk-kpi { background: var(--surface, #fff); border: 1px solid var(--border, #dde2f0);
+  border-radius: 10px; padding: 18px 18px 16px; box-shadow: var(--shadow-sm, 0 1px 4px rgba(0,0,0,.06));
+  position: relative; overflow: hidden; }
+#token-usage-panel .tk-kpi::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--tk-accent, var(--teal, #3b82c4)); opacity: .85; }
+#token-usage-panel .tk-kpi-label { font-size: 11px; letter-spacing: .6px; color: var(--text-muted, #718096);
+  text-transform: uppercase; margin-bottom: 8px; }
+#token-usage-panel .tk-kpi-value { font-size: 25px; font-weight: 700; color: var(--text-bright, #1a202c);
+  line-height: 1.15; font-variant-numeric: tabular-nums; }
+#token-usage-panel .tk-kpi-note { font-size: 11.5px; color: var(--text-light, #a0aec0); margin-top: 6px; }
+#token-usage-panel .tk-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; margin-bottom: 20px; }
+#token-usage-panel .card { background: var(--surface, #fff); border: 1px solid var(--border, #dde2f0);
+  border-radius: 10px; padding: 22px 24px; box-shadow: var(--shadow-sm, 0 1px 4px rgba(0,0,0,.06)); }
+#token-usage-panel .card-title { display: flex; align-items: center; gap: 7px; font-size: 12px;
+  font-weight: 600; letter-spacing: .8px; color: var(--text-muted, #718096); text-transform: uppercase;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border, #dde2f0); margin-bottom: 16px; }
+#token-usage-panel .tk-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal, #3b82c4); }
+#token-usage-panel .tk-tools { margin-left: auto; display: flex; gap: 6px; }
+#token-usage-panel .tk-tab { border: 1px solid var(--border, #dde2f0); background: var(--surface, #fff);
+  color: var(--text-muted, #718096); font-size: 11.5px; padding: 3px 10px; border-radius: 20px;
+  cursor: pointer; transition: .15s; font-weight: 500; letter-spacing: 0; text-transform: none; }
+#token-usage-panel .tk-tab:hover { border-color: var(--teal, #3b82c4); color: var(--teal, #3b82c4); }
+#token-usage-panel .tk-tab.is-on { background: var(--teal, #3b82c4); border-color: var(--teal, #3b82c4); color: #fff; }
+#token-usage-panel .tk-bars { display: flex; flex-direction: column; gap: 10px; }
+#token-usage-panel .tk-row { display: grid; grid-template-columns: var(--tk-name-w, 132px) 1fr 108px;
+  align-items: center; gap: 12px; padding: 3px 4px; border-radius: 6px; cursor: pointer; transition: background .15s; }
+#token-usage-panel .tk-row:hover, #token-usage-panel .tk-row.is-active { background: var(--surface2, #f0f2fa); }
+#token-usage-panel .tk-name { font-size: 12.5px; color: var(--text, #2d3748); overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+#token-usage-panel .tk-track { height: 16px; background: var(--surface2, #f0f2fa); border-radius: 4px;
+  display: flex; overflow: hidden; min-width: 40px; }
+#token-usage-panel .tk-seg { height: 100%; transition: width .5s cubic-bezier(.4,0,.2,1), opacity .15s; }
+#token-usage-panel .tk-seg-prompt { background: var(--teal, #3b82c4); }
+#token-usage-panel .tk-seg-completion { background: var(--sage, #4caf8a); }
+#token-usage-panel .tk-val { font-size: 12px; color: var(--text, #2d3748); text-align: right;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+#token-usage-panel .tk-legend { display: flex; gap: 16px; align-items: center; margin-top: 14px;
+  font-size: 11.5px; color: var(--text-muted, #718096); }
+#token-usage-panel .tk-swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+#token-usage-panel .tk-donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+#token-usage-panel .tk-donut { position: relative; width: 100%; max-width: 250px; }
+#token-usage-panel .tk-donut svg { width: 100%; height: auto; display: block; }
+#token-usage-panel .tk-donut-center { position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+#token-usage-panel .tk-donut-num { font-size: 22px; font-weight: 700; color: var(--text-bright, #1a202c);
+  font-variant-numeric: tabular-nums; }
+#token-usage-panel .tk-donut-cap { font-size: 11px; color: var(--text-muted, #718096); margin-top: 2px; }
+#token-usage-panel .tk-donut path { cursor: pointer; transition: opacity .15s, transform .15s;
+  transform-origin: center; }
+#token-usage-panel .tk-donut path:hover { opacity: .85; }
+#token-usage-panel .tk-breakdown { width: 100%; display: flex; flex-direction: column; gap: 5px;
+  max-height: 168px; overflow-y: auto; }
+#token-usage-panel .tk-bd-row { display: flex; align-items: center; gap: 7px; font-size: 11.5px;
+  color: var(--text, #2d3748); padding: 2px 4px; border-radius: 4px; cursor: pointer; }
+#token-usage-panel .tk-bd-row:hover { background: var(--surface2, #f0f2fa); }
+#token-usage-panel .tk-bd-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#token-usage-panel .tk-bd-val { color: var(--text-muted, #718096); font-variant-numeric: tabular-nums; }
+#token-usage-panel .tk-table-tools { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+#token-usage-panel .tk-input { flex: 1; min-width: 180px; max-width: 320px; border: 1px solid var(--border, #dde2f0);
+  border-radius: 6px; padding: 6px 10px; font-size: 12.5px; color: var(--text, #2d3748);
+  background: var(--surface, #fff); outline: none; }
+#token-usage-panel .tk-input:focus { border-color: var(--teal, #3b82c4); }
+#token-usage-panel .tk-count { font-size: 11.5px; color: var(--text-light, #a0aec0); }
+#token-usage-panel .tk-scroll { max-height: 460px; overflow-y: auto; border-bottom: 1px solid var(--surface2, #f0f2fa); }
+#token-usage-panel .tk-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+#token-usage-panel .tk-table th { text-align: left; font-weight: 600; color: var(--text-muted, #718096);
+  font-size: 11px; letter-spacing: .5px; text-transform: uppercase; padding: 8px 10px;
+  border-bottom: 1px solid var(--border, #dde2f0); white-space: nowrap; cursor: pointer; user-select: none;
+  position: sticky; top: 0; background: var(--surface, #fff); z-index: 2; }
+#token-usage-panel .tk-table th:hover { color: var(--teal, #3b82c4); }
+#token-usage-panel .tk-table th .tk-arrow { font-size: 9px; margin-left: 3px; opacity: .45; }
+#token-usage-panel .tk-table td { padding: 6px 10px; border-bottom: 1px solid var(--surface2, #f0f2fa);
+  color: var(--text, #2d3748); vertical-align: top; }
+#token-usage-panel .tk-table th.num, #token-usage-panel .tk-table td.num { text-align: right; }
+#token-usage-panel .tk-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+#token-usage-panel .tk-table tr:hover td { background: var(--surface2, #f0f2fa); }
+#token-usage-panel .tk-model { color: var(--text-light, #a0aec0); font-size: 11.5px; }
+#token-usage-panel .tk-note { font-size: 11.5px; color: var(--text-light, #a0aec0); margin-top: 12px; line-height: 1.7; }
+#token-usage-panel .tk-tip { position: fixed; z-index: 9999; pointer-events: none; background: #1a202c;
+  color: #fff; font-size: 11.5px; line-height: 1.6; padding: 7px 10px; border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.18); opacity: 0; transition: opacity .12s; max-width: 280px; }
+#token-usage-panel .tk-empty { font-size: 12.5px; color: var(--text-light, #a0aec0); padding: 12px 0; }
+@media (max-width: 1100px) {
+  #token-usage-panel { padding: 8px 20px 40px; }
+  #token-usage-panel .tk-kpis { grid-template-columns: repeat(2, 1fr); }
+  #token-usage-panel .tk-grid { grid-template-columns: 1fr; }
+  #token-usage-panel .tk-row { grid-template-columns: 96px 1fr 92px; }
+}
+</style>
+<div class="section-header">
+<span class="section-num">TOKEN</span>
+<span class="section-title">Token 用量 · 模型与阶段分布</span>
+<div class="section-divider"></div>
+</div>
+<p class="tk-sub">本轮共 46 次大模型调用，合计 281,950 token，耗时 539 秒。数据取自每次响应的 usage 字段。</p>
+<div class="tk-kpis"></div>
+<div class="tk-grid">
+<div class="card">
+<div class="card-title"><div class="tk-dot"></div>用量分布
+<div class="tk-tools">
+<button class="tk-tab is-on" data-dim="stage" type="button">按阶段</button>
+<button class="tk-tab" data-dim="model" type="button">按模型</button>
+</div>
+</div>
+<div class="tk-bars"></div>
+<div class="tk-legend">
+<span><span class="tk-swatch" style="background:var(--teal, #3b82c4)"></span>prompt</span>
+<span><span class="tk-swatch" style="background:var(--sage, #4caf8a)"></span>completion</span>
+<span style="margin-left:auto">点击条形可按该维度筛选下表</span>
+</div>
+</div>
+<div class="card">
+<div class="card-title"><div class="tk-dot" style="background:var(--violet, #7c5cbf)"></div>模型占比</div>
+<div class="tk-donut-wrap">
+<div class="tk-donut">
+<div class="tk-donut-center">
+<div class="tk-donut-num">281,950</div>
+<div class="tk-donut-cap">token 合计</div>
+</div>
+</div>
+<div class="tk-breakdown"></div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-title"><div class="tk-dot" style="background:var(--amber, #d4892a)"></div>逐次调用明细</div>
+<div class="tk-table-tools">
+<input class="tk-input" placeholder="筛选阶段 / 模型 / 模块" type="search"/>
+<span class="tk-count"></span>
+</div>
+<div class="tk-scroll">
+<table class="tk-table">
+<thead class="tk-thead"></thead>
+<tbody class="tk-tbody"></tbody>
+</table>
+</div><p class="tk-note">口径：token 数来自供应商返回的 usage；流式或未返回 usage 的调用只计次数、不推算 token；本页不折算金额。明细按调用时刻排序，可点击表头切换排序。</p>
+</div>
+<script id="token-usage-data" type="application/json">{"schema_version": 1, "generated_at": "2026-12-18T19:34:30", "duration_seconds": 538.7, "totals": {"calls": 46, "metered_calls": 46, "unmetered_calls": 0, "prompt_tokens": 264310, "completion_tokens": 17640, "total_tokens": 281950, "average_tokens": 6129.3}, "by_stage": [{"stage": "任务理解、调查决策与整合", "calls": 21, "prompt_tokens": 158057, "completion_tokens": 10397, "total_tokens": 168454, "elapsed": 53.35}, {"stage": "知名学者评估", "calls": 8, "prompt_tokens": 82185, "completion_tokens": 3736, "total_tokens": 85921, "elapsed": 32.743}, {"stage": "core.citation_verification", "calls": 7, "prompt_tokens": 12917, "completion_tokens": 1175, "total_tokens": 14092, "elapsed": 10.03}, {"stage": "施引抽取", "calls": 6, "prompt_tokens": 9223, "completion_tokens": 1502, "total_tokens": 10725, "elapsed": 10.547}, {"stage": "PDF 作者抽取", "calls": 4, "prompt_tokens": 1928, "completion_tokens": 830, "total_tokens": 2758, "elapsed": 5.526}], "by_model": [{"model": "deepseek-flash", "calls": 46, "prompt_tokens": 264310, "completion_tokens": 17640, "total_tokens": 281950, "elapsed": 112.196}], "unmetered": [], "records": [{"t": 3.4, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 4003, "completion_tokens": 412, "total_tokens": 4415, "elapsed": 2.839}, {"t": 19.17, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 6255, "completion_tokens": 409, "total_tokens": 6664, "elapsed": 1.928}, {"t": 22.43, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 6813, "completion_tokens": 514, "total_tokens": 7327, "elapsed": 2.971}, {"t": 25.08, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 5921, "completion_tokens": 518, "total_tokens": 6439, "elapsed": 2.362}, {"t": 28.29, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 6389, "completion_tokens": 413, "total_tokens": 6802, "elapsed": 2.827}, {"t": 332.31, "model": "deepseek-flash", "stage": "PDF 作者抽取", "module": "citationclaw.core.pdf_author_extractor", "prompt_tokens": 485, "completion_tokens": 117, "total_tokens": 602, "elapsed": 1.166}, {"t": 332.69, "model": "deepseek-flash", "stage": "PDF 作者抽取", "module": "citationclaw.core.pdf_author_extractor", "prompt_tokens": 409, "completion_tokens": 247, "total_tokens": 656, "elapsed": 1.501}, {"t": 334.26, "model": "deepseek-flash", "stage": "施引抽取", "module": "citationclaw.skills.phase3_citation_extract", "prompt_tokens": 1094, "completion_tokens": 89, "total_tokens": 1183, "elapsed": 1.114}, {"t": 334.64, "model": "deepseek-flash", "stage": "施引抽取", "module": "citationclaw.skills.phase3_citation_extract", "prompt_tokens": 1381, "completion_tokens": 174, "total_tokens": 1555, "elapsed": 1.633}, {"t": 336.37, "model": "deepseek-flash", "stage": "core.citation_verification", "module": "citationclaw.core.citation_verification", "prompt_tokens": 1255, "completion_tokens": 78, "total_tokens": 1333, "elapsed": 2.055}, {"t": 336.47, "model": "deepseek-flash", "stage": "core.citation_verification", "module": "citationclaw.core.citation_verification", "prompt_tokens": 1776, "completion_tokens": 142, "total_tokens": 1918, "elapsed": 1.826}, {"t": 339.19, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 10121, "completion_tokens": 479, "total_tokens": 10600, "elapsed": 2.24}, {"t": 343.28, "model": "deepseek-flash", "stage": "知名学者评估", "module": "citationclaw.core.scholar_verification", "prompt_tokens": 6320, "completion_tokens": 432, "total_tokens": 6752, "elapsed": 3.474}, {"t": 344.28, "model": "deepseek-flash", "stage": "知名学者评估", "module": "citationclaw.core.scholar_verification", "prompt_tokens": 16379, "completion_tokens": 249, "total_tokens": 16628, "elapsed": 4.442}, {"t": 347.96, "model": "deepseek-flash", "stage": "知名学者评估", "module": "citationclaw.core.scholar_verification", "prompt_tokens": 20231, "completion_tokens": 552, "total_tokens": 20783, "elapsed": 4.647}, {"t": 348.03, "model": "deepseek-flash", "stage": "知名学者评估", "module": "citationclaw.core.scholar_verification", "prompt_tokens": 21634, "completion_tokens": 310, "total_tokens": 21944, "elapsed": 3.751}, {"t": 350.7, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 7982, "completion_tokens": 521, "total_tokens": 8503, "elapsed": 2.208}, {"t": 353.79, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 10453, "completion_tokens": 537, "total_tokens": 10990, "elapsed": 2.62}, {"t": 357.08, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 8478, "completion_tokens": 539, "total_tokens": 9017, "elapsed": 2.607}, {"t": 360.7, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 10475, "completion_tokens": 552, "total_tokens": 11027, "elapsed": 3.123}, {"t": 363.51, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 10565, "completion_tokens": 516, "total_tokens": 11081, "elapsed": 2.163}, {"t": 366.78, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 10262, "completion_tokens": 475, "total_tokens": 10737, "elapsed": 3.186}, {"t": 370.15, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 7991, "completion_tokens": 405, "total_tokens": 8396, "elapsed": 2.91}, {"t": 494.21, "model": "deepseek-flash", "stage": "PDF 作者抽取", "module": "citationclaw.core.pdf_author_extractor", "prompt_tokens": 527, "completion_tokens": 189, "total_tokens": 716, "elapsed": 1.26}, {"t": 494.6, "model": "deepseek-flash", "stage": "PDF 作者抽取", "module": "citationclaw.core.pdf_author_extractor", "prompt_tokens": 507, "completion_tokens": 277, "total_tokens": 784, "elapsed": 1.599}, {"t": 497.28, "model": "deepseek-flash", "stage": "施引抽取", "module": "citationclaw.skills.phase3_citation_extract", "prompt_tokens": 1525, "completion_tokens": 146, "total_tokens": 1671, "elapsed": 2.362}, {"t": 497.38, "model": "deepseek-flash", "stage": "施引抽取", "module": "citationclaw.skills.phase3_citation_extract", "prompt_tokens": 2154, "completion_tokens": 533, "total_tokens": 2687, "elapsed": 2.583}, {"t": 498.68, "model": "deepseek-flash", "stage": "core.citation_verification", "module": "citationclaw.core.citation_verification", "prompt_tokens": 2013, "completion_tokens": 147, "total_tokens": 2160, "elapsed": 1.36}, {"t": 499.18, "model": "deepseek-flash", "stage": "施引抽取", "module": "citationclaw.skills.phase3_citation_extract", "prompt_tokens": 1679, "completion_tokens": 455, "total_tokens": 2134, "elapsed": 1.8}, {"t": 500.24, "model": "deepseek-flash", "stage": "施引抽取", "module": "citationclaw.skills.phase3_citation_extract", "prompt_tokens": 1390, "completion_tokens": 105, "total_tokens": 1495, "elapsed": 1.055}, {"t": 501.27, "model": "deepseek-flash", "stage": "core.citation_verification", "module": "citationclaw.core.citation_verification", "prompt_tokens": 1816, "completion_tokens": 152, "total_tokens": 1968, "elapsed": 1.03}, {"t": 502.65, "model": "deepseek-flash", "stage": "core.citation_verification", "module": "citationclaw.core.citation_verification", "prompt_tokens": 1817, "completion_tokens": 258, "total_tokens": 2075, "elapsed": 1.379}, {"t": 503.92, "model": "deepseek-flash", "stage": "core.citation_verification", "module": "citationclaw.core.citation_verification", "prompt_tokens": 2363, "completion_tokens": 237, "total_tokens": 2600, "elapsed": 1.272}, {"t": 505.03, "model": "deepseek-flash", "stage": "core.citation_verification", "module": "citationclaw.core.citation_verification", "prompt_tokens": 1877, "completion_tokens": 161, "total_tokens": 2038, "elapsed": 1.108}, {"t": 509.08, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 10676, "completion_tokens": 962, "total_tokens": 11638, "elapsed": 3.347}, {"t": 512.86, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 10676, "completion_tokens": 490, "total_tokens": 11166, "elapsed": 2.853}, {"t": 517.76, "model": "deepseek-flash", "stage": "知名学者评估", "module": "citationclaw.core.scholar_verification", "prompt_tokens": 6626, "completion_tokens": 615, "total_tokens": 7241, "elapsed": 4.003}, {"t": 517.88, "model": "deepseek-flash", "stage": "知名学者评估", "module": "citationclaw.core.scholar_verification", "prompt_tokens": 5761, "completion_tokens": 747, "total_tokens": 6508, "elapsed": 4.133}, {"t": 518.29, "model": "deepseek-flash", "stage": "知名学者评估", "module": "citationclaw.core.scholar_verification", "prompt_tokens": 4084, "completion_tokens": 561, "total_tokens": 4645, "elapsed": 4.764}, {"t": 521.8299999999999, "model": "deepseek-flash", "stage": "知名学者评估", "module": "citationclaw.core.scholar_verification", "prompt_tokens": 1150, "completion_tokens": 270, "total_tokens": 1420, "elapsed": 3.529}, {"t": 525.24, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 8063, "completion_tokens": 558, "total_tokens": 8621, "elapsed": 2.685}, {"t": 528.52, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 9840, "completion_tokens": 594, "total_tokens": 10434, "elapsed": 2.61}, {"t": 531.18, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 9595, "completion_tokens": 574, "total_tokens": 10169, "elapsed": 2.57}, {"t": 533.5699999999999, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 1679, "completion_tokens": 310, "total_tokens": 1989, "elapsed": 1.699}, {"t": 535.28, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 1060, "completion_tokens": 157, "total_tokens": 1217, "elapsed": 1.647}, {"t": 537.28, "model": "deepseek-flash", "stage": "任务理解、调查决策与整合", "module": "citationclaw.agent.decision", "prompt_tokens": 760, "completion_tokens": 462, "total_tokens": 1222, "elapsed": 1.955}], "notes": ["token 数来自每次响应的 usage 字段；流式调用或供应商未返回 usage 时只计调用次数，不推算 token；本页不折算金额。"]}</script>
+<script>
+(function () {
+  var root = document.getElementById('token-usage-panel');
+  if (!root) return;
+  var node = document.getElementById('token-usage-data');
+  if (!node) return;
+  var DATA;
+  try { DATA = JSON.parse(node.textContent); } catch (e) { return; }
+
+  var stageColor = { prompt: 'var(--teal, #3b82c4)', completion: 'var(--sage, #4caf8a)' };
+  var palette = ['#3b82c4', '#4caf8a', '#d4892a', '#7c5cbf', '#c45a5a', '#2d8ca8', '#8a9a5b', '#a0522d'];
+
+  function fmt(n) {
+    n = Number(n) || 0;
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function pct(a, b) { return b ? (a / b * 100) : 0; }
+
+  var tip = document.createElement('div');
+  tip.className = 'tk-tip';
+  document.body.appendChild(tip);
+  function showTip(html, ev) {
+    tip.innerHTML = html;
+    tip.style.opacity = '1';
+    moveTip(ev);
+  }
+  function moveTip(ev) {
+    if (!ev) return;
+    var x = ev.clientX + 14, y = ev.clientY + 14;
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    if (x + w > window.innerWidth - 12) x = ev.clientX - w - 14;
+    if (y + h > window.innerHeight - 12) y = ev.clientY - h - 14;
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }
+  function hideTip() { tip.style.opacity = '0'; }
+
+  var totals = DATA.totals || {};
+  var grand = totals.total_tokens || 0;
+
+  // ── KPI ──
+  var kpis = [
+    { label: '总 token', value: fmt(grand), note: 'prompt + completion，仅计量成功的调用', accent: '#3b82c4' },
+    { label: 'prompt', value: fmt(totals.prompt_tokens), note: '输入 · 占 ' + pct(totals.prompt_tokens, grand).toFixed(1) + '%', accent: '#2d8ca8' },
+    { label: 'completion', value: fmt(totals.completion_tokens), note: '输出 · 占 ' + pct(totals.completion_tokens, grand).toFixed(1) + '%', accent: '#4caf8a' },
+    { label: '调用次数', value: fmt(totals.calls), note: '计量 ' + fmt(totals.metered_calls) + ' · 未计量 ' + fmt(totals.unmetered_calls), accent: '#d4892a' },
+    { label: '均次 token', value: fmt(Math.round(totals.average_tokens || 0)), note: '耗时 ' + Math.round(DATA.duration_seconds || 0) + ' 秒', accent: '#7c5cbf' }
+  ];
+  var kpiBox = root.querySelector('.tk-kpis');
+  kpis.forEach(function (k) {
+    var el = document.createElement('div');
+    el.className = 'tk-kpi';
+    el.style.setProperty('--tk-accent', k.accent);
+    var a = document.createElement('div'); a.className = 'tk-kpi-label'; a.textContent = k.label;
+    var b = document.createElement('div'); b.className = 'tk-kpi-value'; b.textContent = k.value;
+    var c = document.createElement('div'); c.className = 'tk-kpi-note'; c.textContent = k.note;
+    el.appendChild(a); el.appendChild(b); el.appendChild(c);
+    kpiBox.appendChild(el);
+  });
+
+  // ── 条形图 ──
+  var bars = root.querySelector('.tk-bars');
+  var barState = { dim: 'stage' }, activeName = null;
+  function rowsFor() { return barState.dim === 'stage' ? (DATA.by_stage || []) : (DATA.by_model || []); }
+  function drawBars() {
+    bars.innerHTML = '';
+    bars.style.setProperty('--tk-name-w', barState.dim === 'model' ? '196px' : '132px');
+    var rows = rowsFor();
+    if (!rows.length) {
+      var empty = document.createElement('div'); empty.className = 'tk-empty';
+      empty.textContent = '本轮没有计量到 token。'; bars.appendChild(empty); return;
+    }
+    var peak = 0;
+    rows.forEach(function (r) { peak = Math.max(peak, r.total_tokens || 0); });
+    rows.forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'tk-row' + (activeName === r[barState.dim] ? ' is-active' : '');
+      var name = document.createElement('div');
+      name.className = 'tk-name'; name.textContent = r[barState.dim]; name.title = r[barState.dim];
+      var track = document.createElement('div'); track.className = 'tk-track';
+      var width = peak ? (r.total_tokens / peak * 100) : 0;
+      track.style.width = Math.max(width, 1.5) + '%';
+      var sp = document.createElement('div');
+      sp.className = 'tk-seg tk-seg-prompt';
+      sp.style.width = (r.total_tokens ? r.prompt_tokens / r.total_tokens * 100 : 0) + '%';
+      var sc = document.createElement('div');
+      sc.className = 'tk-seg tk-seg-completion';
+      sc.style.width = (r.total_tokens ? r.completion_tokens / r.total_tokens * 100 : 0) + '%';
+      track.appendChild(sp); track.appendChild(sc);
+      var val = document.createElement('div');
+      val.className = 'tk-val';
+      val.textContent = fmt(r.total_tokens) + ' · ' + pct(r.total_tokens, grand).toFixed(1) + '%';
+      row.appendChild(name); row.appendChild(track); row.appendChild(val);
+      row.addEventListener('mousemove', function (ev) {
+        showTip('<b>' + r[barState.dim] + '</b><br>prompt ' + fmt(r.prompt_tokens) +
+                ' · completion ' + fmt(r.completion_tokens) + '<br>合计 ' + fmt(r.total_tokens) +
+                '（' + pct(r.total_tokens, grand).toFixed(1) + '%）<br>调用 ' + fmt(r.calls) + ' 次', ev);
+      });
+      row.addEventListener('mouseleave', hideTip);
+      row.addEventListener('click', function () {
+        activeName = (activeName === r[barState.dim]) ? null : r[barState.dim];
+        drawBars(); drawTable();
+      });
+      bars.appendChild(row);
+    });
+  }
+
+  // ── 环形图 ──
+  function drawDonut() {
+    var host = root.querySelector('.tk-donut');
+    var legendBox = root.querySelector('.tk-breakdown');
+    host.innerHTML = ''; legendBox.innerHTML = '';
+    var rows = (DATA.by_model || []).slice(0, 8);
+    if (!rows.length) { host.innerHTML = '<div class="tk-empty">无模型数据</div>'; return; }
+    var total = rows.reduce(function (s, r) { return s + r.total_tokens; }, 0) || 1;
+    var R = 60, C = 2 * Math.PI * R, acc = 0;
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 160 160');
+    var bg = document.createElementNS(svgNS, 'circle');
+    bg.setAttribute('cx', '80'); bg.setAttribute('cy', '80'); bg.setAttribute('r', String(R));
+    bg.setAttribute('fill', 'none'); bg.setAttribute('stroke', 'var(--surface2, #f0f2fa)');
+    bg.setAttribute('stroke-width', '18'); svg.appendChild(bg);
+
+    var center = document.createElement('div');
+    center.className = 'tk-donut-center';
+    var centerNum = document.createElement('div'); centerNum.className = 'tk-donut-num';
+    var centerCap = document.createElement('div'); centerCap.className = 'tk-donut-cap';
+    center.appendChild(centerNum); center.appendChild(centerCap);
+    function setCenter(num, cap) { centerNum.textContent = num; centerCap.textContent = cap; }
+    setCenter(fmt(grand), 'token 合计');
+
+    rows.forEach(function (r, i) {
+      var len = r.total_tokens / total * C;
+      var arc = document.createElementNS(svgNS, 'circle');
+      arc.setAttribute('cx', '80'); arc.setAttribute('cy', '80'); arc.setAttribute('r', String(R));
+      arc.setAttribute('fill', 'none');
+      arc.setAttribute('stroke', palette[i % palette.length]);
+      arc.setAttribute('stroke-width', '18');
+      arc.setAttribute('stroke-dasharray', len + ' ' + (C - len));
+      arc.setAttribute('stroke-dashoffset', String(-acc));
+      arc.setAttribute('transform', 'rotate(-90 80 80)');
+      acc += len;
+      arc.addEventListener('mousemove', function (ev) {
+        showTip('<b>' + r.model + '</b><br>' + fmt(r.total_tokens) + ' token（' +
+                pct(r.total_tokens, grand).toFixed(1) + '%）<br>调用 ' + fmt(r.calls) + ' 次', ev);
+        setCenter(fmt(r.total_tokens), r.model.length > 22 ? r.model.slice(0, 20) + '…' : r.model);
+      });
+      arc.addEventListener('mouseleave', function () {
+        hideTip(); setCenter(fmt(grand), 'token 合计');
+      });
+      svg.appendChild(arc);
+
+      var bd = document.createElement('div'); bd.className = 'tk-bd-row';
+      var sw = document.createElement('span'); sw.className = 'tk-swatch';
+      sw.style.background = palette[i % palette.length];
+      var nm = document.createElement('span'); nm.className = 'tk-bd-name';
+      nm.textContent = r.model; nm.title = r.model;
+      var vv = document.createElement('span'); vv.className = 'tk-bd-val';
+      vv.textContent = pct(r.total_tokens, grand).toFixed(1) + '% · ' + fmt(r.calls) + ' 次';
+      bd.appendChild(sw); bd.appendChild(nm); bd.appendChild(vv);
+      bd.addEventListener('mouseenter', function () {
+        setCenter(fmt(r.total_tokens), pct(r.total_tokens, grand).toFixed(1) + '%');
+      });
+      bd.addEventListener('mouseleave', function () { setCenter(fmt(grand), 'token 合计'); });
+      legendBox.appendChild(bd);
+    });
+    host.appendChild(svg);
+    host.appendChild(center);
+  }
+
+  // ── 明细表 ──
+  var tableState = { key: 't', desc: false }, filter = '';
+  var COLS = [
+    { key: 't', label: '时刻(s)', cls: 'num' },
+    { key: 'stage', label: '阶段' },
+    { key: 'model', label: '模型' },
+    { key: 'prompt_tokens', label: 'prompt', cls: 'num' },
+    { key: 'completion_tokens', label: 'completion', cls: 'num' },
+    { key: 'total_tokens', label: '合计', cls: 'num' }
+  ];
+  function drawTable() {
+    var head = root.querySelector('.tk-thead'), body = root.querySelector('.tk-tbody');
+    head.innerHTML = ''; body.innerHTML = '';
+    var tr = document.createElement('tr');
+    COLS.forEach(function (c) {
+      var th = document.createElement('th');
+      if (c.cls === 'num') th.className = 'num';
+      th.textContent = c.label;
+      if (tableState.key === c.key) {
+        var arrow = document.createElement('span'); arrow.className = 'tk-arrow';
+        arrow.textContent = tableState.desc ? '▼' : '▲'; th.appendChild(arrow);
+      }
+      th.addEventListener('click', function () {
+        if (tableState.key === c.key) { tableState.desc = !tableState.desc; }
+        else { tableState.key = c.key; tableState.desc = (c.cls === 'num'); }
+        drawTable();
+      });
+      tr.appendChild(th);
+    });
+    head.appendChild(tr);
+
+    var rows = (DATA.records || []).slice();
+    if (activeName) {
+      rows = rows.filter(function (r) {
+        return (barState.dim === 'stage' ? r.stage : r.model) === activeName;
+      });
+    }
+    if (filter) {
+      var needle = filter.toLowerCase();
+      rows = rows.filter(function (r) {
+        return (r.stage + ' ' + r.model + ' ' + (r.module || '')).toLowerCase().indexOf(needle) !== -1;
+      });
+    }
+    rows.sort(function (a, b) {
+      var x = a[tableState.key], y = b[tableState.key];
+      if (typeof x === 'string' || typeof y === 'string') {
+        x = String(x || ''); y = String(y || '');
+        return tableState.desc ? y.localeCompare(x) : x.localeCompare(y);
+      }
+      return tableState.desc ? (y - x) : (x - y);
+    });
+    var shown = rows.slice(0, 200);
+    shown.forEach(function (r) {
+      var row = document.createElement('tr');
+      COLS.forEach(function (c) {
+        var td = document.createElement('td');
+        if (c.cls === 'num') { td.className = 'num'; td.textContent = fmt(r[c.key]); }
+        else if (c.key === 'model') {
+          td.innerHTML = ''; var sp = document.createElement('span'); sp.className = 'tk-model';
+          sp.textContent = r.model; td.appendChild(sp);
+        } else { td.textContent = r[c.key] || ''; }
+        row.appendChild(td);
+      });
+      body.appendChild(row);
+    });
+    var count = root.querySelector('.tk-count');
+    count.textContent = '显示 ' + shown.length + ' / ' + rows.length + ' 条' +
+      (rows.length > shown.length ? '（最多 200 条）' : '');
+  }
+
+  root.querySelectorAll('.tk-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      root.querySelectorAll('.tk-tab').forEach(function (b) { b.classList.remove('is-on'); });
+      btn.classList.add('is-on');
+      barState.dim = btn.getAttribute('data-dim');
+      activeName = null;
+      drawBars(); drawTable();
+    });
+  });
+  var input = root.querySelector('.tk-input');
+  if (input) {
+    input.addEventListener('input', function () { filter = input.value.trim(); drawTable(); });
+  }
+
+  drawBars(); drawDonut(); drawTable();
+})();
+</script>
+</section></details>
+<div class="files"><a download="" href="./scholar_results_with_citing_desc.xlsx">全部结果</a><a download="" href="./scholar_results_all_renowned_scholar.xlsx">学者清单</a><a download="" href="./scholar_results_top-tier_scholar.xlsx">顶尖学者</a></div></section>
+</main><script>(() => {
+  const get = id => document.getElementById(id);
+  const sections = [...document.querySelectorAll("main > section")];
+  const form = document.querySelector("#evidence form");
+  const selects = [...form.querySelectorAll("select")];
+  const query = form.querySelector("input[type=search]");
+  const rows = [...document.querySelectorAll(".relation")].map(node => ({
+    node, values: JSON.parse(node.dataset.values), search: node.textContent.toLowerCase()
+  }));
+  const size = 10;
+  let page = 0;
+  function apply(focus) {
+    const needle = query.value.trim().toLowerCase();
+    const matches = rows.filter(({values, search}) =>
+      (!get("only").checked || values.person.length) &&
+      selects.every(s => !s.value || values[s.id].includes(s.value)) &&
+      search.includes(needle));
+    if (focus) page = Math.max(0, Math.floor(matches.findIndex(r => r.node === focus) / size));
+    const pages = Math.ceil(matches.length / size);
+    rows.forEach(r => r.node.hidden = true);
+    matches.slice(page*size, (page+1)*size).forEach(r => r.node.hidden = false);
+    document.querySelector("output").textContent = matches.length ?
+      new Set(matches.map(r => r.node.dataset.paper)).size + " 篇论文 · " + matches.length + " 条关系　" + (page+1) + " / " + pages + " 页" : "未匹配到引用关系";
+    get("prev").disabled = page === 0;
+    get("next").disabled = page+1 >= pages;
+  }
+  function reset() {
+    page = 0;
+    query.value = "";
+    selects.forEach(s => s.value = "");
+    get("only").checked = false;
+    rows.forEach(r => { r.node.open = false; get('results').append(r.node); });
+  }
+  function navigate() {
+    const id = location.hash.slice(1);
+    const [kind, index] = id.split("-");
+    let section = sections.find(s => s.id === id) || get("overview");
+    let focus;
+    if (kind === "person" && /^person-\d+$/.test(id) && get(id)) {
+      section = get("people");
+      focus = get(id);
+    } else if (/^(r|author|work)-\d+$/.test(id) || ["confirmed","evidence"].includes(id)) {
+      section = get("evidence");
+      reset();
+      if (kind === "r") focus = get(id);
+      if (kind === "work") get("work").value = index;
+      if (kind === "author") get("person").value = index;
+      get("only").checked = kind === "confirmed";
+      apply(focus);
+      if (focus) focus.parentNode.prepend(focus);
+    }
+    sections.forEach(s => s.hidden = s !== section);
+    document.querySelectorAll("nav a").forEach(a => {
+      if (a.hash === "#" + section.id) a.setAttribute("aria-current","page");
+      else a.removeAttribute("aria-current");
+    });
+    if (focus) focus.open = true;
+    window.scrollTo(0,0);
+    if (kind === "person" && focus) focus.scrollIntoView({block:"center"});
+  }
+  function changePage(delta) {
+    page += delta;
+    apply();
+    document.querySelector(".pagination").scrollIntoView({block:"start"});
+  }
+  get("prev").onclick = () => changePage(-1);
+  get("next").onclick = () => changePage(1);
+  form.onsubmit = e => e.preventDefault();
+  form.oninput = () => { page = 0; apply(); };
+  form.onreset = e => { e.preventDefault(); reset(); apply(); };
+  window.addEventListener("hashchange", navigate);
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a && a.hash === location.hash) navigate();
+  });
+  const graph = get("graph");
+  if (graph) {
+    const svg = graph.querySelector("svg");
+    const left = graph.querySelectorAll("[data-neighbors]");
+    const right = graph.lastElementChild.children;
+    const draw = () => {
+      if (!graph.offsetWidth) return;
+      svg.replaceChildren();
+      const width = svg.clientWidth;
+      const center = a => a.getBoundingClientRect().top + a.offsetHeight / 2 - svg.getBoundingClientRect().top;
+      for (const work of left) {
+        for (const id of work.dataset.neighbors.split(" ")) {
+          const y1 = center(work), y2 = center(right[id]);
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", "M0," + y1 + " C" + width*.5 + "," + y1 + " " + width*.5 + "," + y2 + " " + width + "," + y2);
+          path.classList.toggle("active", [work,right[id]].some(a => a.matches(":hover,:focus")));
+          svg.append(path);
+        }
+      }
+    };
+    new ResizeObserver(draw).observe(graph);
+    for (const type of ["mouseover","mouseout","focusin","focusout"]) graph.addEventListener(type,draw);
+  }
+  navigate();
+})();</script></body></html>

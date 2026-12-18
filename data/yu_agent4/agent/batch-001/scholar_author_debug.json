@@ -1,0 +1,454 @@
+[
+  {
+    "idx": 1,
+    "title": "CosyVoice 2: Scalable Streaming Speech Synthesis with Large Language Models",
+    "canonical": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Zhihao Du",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yuxuan Wang",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Qian Chen",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xian Shi",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xiang Lv",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Tianyu Zhao",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Zhifu Gao",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yexin Yang",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Changfeng Gao",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Hui Wang",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Fan Yu",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Huadai Liu",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Zhengyan Sheng",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yue Gu",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Chong Deng",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Wen Wang",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Shiliang Steven Zhang",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Zhijie Yan",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Jingren Zhou",
+        "affiliation": "Alibaba Group (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  },
+  {
+    "idx": 2,
+    "title": "Qwen3-Omni Technical Report",
+    "canonical": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Xu Jin",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Zhifang Guo",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Hangrui Hu",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yunfei Chu",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xiong Wang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Jinzheng He",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yuxuan Wang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xian Shi",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Ting He",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xinfa Zhu",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yuanjun Lv",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yongqi Wang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Dake Guo",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "He Wang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Linhan Ma",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Pei Zhang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xinyu Zhang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Hongkun Hao",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Zishan Guo",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Baosong Yang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Bin Zhang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Ziyang Ma",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xipin Wei",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Shuai Bai",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Keqin Chen",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xuejing Liu",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Peng Wang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Ming-Kun Yang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Dayiheng Liu",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xingzhang Ren",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Bo Zheng",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Rui Men",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Fan Zhou",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Bowen Yu",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Jianxin Yang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Le Yu",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Jingren Zhou",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Junyang Lin",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  },
+  {
+    "idx": 3,
+    "title": "In Defence of Metric Learning for Speaker Recognition",
+    "canonical": "Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Joon Son Chung",
+        "affiliation": "Naver (South Korea)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Jaesung Huh",
+        "affiliation": "Naver (South Korea)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Seongkyu Mun",
+        "affiliation": "Naver (South Korea)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Minjae Lee",
+        "affiliation": "Naver (South Korea)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Hee-Soo Heo",
+        "affiliation": "Naver (South Korea)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Soyeon Choe",
+        "affiliation": "Naver (South Korea)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Chiheon Ham",
+        "affiliation": "Naver (South Korea)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Sunghwan Jung",
+        "affiliation": "Naver (South Korea)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Bong‐Jin Lee",
+        "affiliation": "Naver (South Korea)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Icksang Han",
+        "affiliation": "Naver (South Korea)",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  },
+  {
+    "idx": 4,
+    "title": "ECAPA-TDNN: Emphasized Channel Attention, Propagation and Aggregation in TDNN Based Speaker Verification",
+    "canonical": "Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Brecht Desplanques",
+        "affiliation": "Ghent University",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Jenthe Thienpondt",
+        "affiliation": "Ghent University",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Kris Demuynck",
+        "affiliation": "Ghent University",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  }
+]

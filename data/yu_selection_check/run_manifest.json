@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "status": "selection_complete",
+  "result_dir": "D:\\NLPP1\\CitationClaw-main (2)\\CitationClaw-main\\data\\yu_selection_check",
+  "scope": "High-citation selected works and bounded citation samples",
+  "per_paper_max": 100,
+  "model": "gemini-3-flash-preview-search",
+  "light_model": "gemini-3-flash-preview-nothinking",
+  "pdf_parser_backend": "pymupdf",
+  "select_only": true,
+  "fresh_cache": false,
+  "scraper_requests": 0,
+  "selection_source": "D:\\NLPP1\\CitationClaw-main (2)\\CitationClaw-main\\data\\yu_study\\selection.json",
+  "author": {
+    "name": "Kai Yu",
+    "authorId": "A5043098653",
+    "source": "openalex"
+  },
+  "selection_filters": null,
+  "publications_count": 3,
+  "selected_count": 3,
+  "citation_source": "openalex",
+  "current_run_token_usage": {
+    "calls": 0,
+    "metered_calls": 0,
+    "unmetered_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "average_tokens": 0.0
+  },
+  "token_usage": {
+    "calls": 0,
+    "metered_calls": 0,
+    "unmetered_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "average_tokens": 0.0
+  }
+}

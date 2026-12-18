@@ -1,0 +1,5210 @@
+[
+ {
+  "id": "W2767547957",
+  "title": "A survey on deep learning for big data",
+  "doi": "https://doi.org/10.1016/j.inffus.2017.10.006",
+  "publication_year": 2017,
+  "cited_by_count": 1421,
+  "is_retracted": false,
+  "authors": {
+   "A5112508228": "Qingchen Zhang",
+   "A5049154222": "Laurence Tianruo Yang",
+   "A5053156190": "Zhikui Chen",
+   "A5102726984": "Peng Li"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4295122555",
+  "title": "Deep Residual Learning for Image Recognition: A Survey",
+  "doi": "https://doi.org/10.3390/app12188972",
+  "publication_year": 2022,
+  "cited_by_count": 1398,
+  "is_retracted": false,
+  "authors": {
+   "A5100771200": "Muhammad Shafiq",
+   "A5070856186": "Zhaoquan Gu"
+  },
+  "pdf": "https://www.mdpi.com/2076-3417/12/18/8972/pdf?version=1662547655"
+ },
+ {
+  "id": "W2806806521",
+  "title": "Automated diagnosis of arrhythmia using combination of CNN and LSTM techniques with variable length heart beats",
+  "doi": "https://doi.org/10.1016/j.compbiomed.2018.06.002",
+  "publication_year": 2018,
+  "cited_by_count": 832,
+  "is_retracted": false,
+  "authors": {
+   "A5072339586": "Shu Lih Oh",
+   "A5154254175": "Eddie Y. K. Ng",
+   "A5027649343": "Ru‐San Tan",
+   "A5074179735": "U. Rajendra Acharya"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2759071281",
+  "title": "Toward Human Parity in Conversational Speech Recognition",
+  "doi": "https://doi.org/10.1109/taslp.2017.2756440",
+  "publication_year": 2017,
+  "cited_by_count": 797,
+  "is_retracted": false,
+  "authors": {
+   "A5102020361": "Wayne Xiong",
+   "A5012153296": "Jasha Droppo",
+   "A5103158343": "Xuedong Huang",
+   "A5072932051": "Frank Torsten Bernd Seide",
+   "A5041313589": "Michael L. Seltzer",
+   "A5060979948": "Andreas Stolcke",
+   "A5034476404": "Dong Yu",
+   "A5069954850": "Geoffrey Zweig"
+  },
+  "pdf": "https://arxiv.org/pdf/1610.05256"
+ },
+ {
+  "id": "W2916979304",
+  "title": "The Microsoft 2017 Conversational Speech Recognition System",
+  "doi": "https://doi.org/10.1109/icassp.2018.8461870",
+  "publication_year": 2018,
+  "cited_by_count": 572,
+  "is_retracted": false,
+  "authors": {
+   "A5102020361": "Wayne Xiong",
+   "A5110231261": "Fileno A. Alleva",
+   "A5012153296": "Jasha Droppo",
+   "A5103158343": "Xuedong Huang",
+   "A5060979948": "Andreas Stolcke"
+  },
+  "pdf": "https://arxiv.org/pdf/1708.06073"
+ },
+ {
+  "id": "W2530876040",
+  "title": "Very deep convolutional networks for end-to-end speech recognition",
+  "doi": "https://doi.org/10.1109/icassp.2017.7953077",
+  "publication_year": 2017,
+  "cited_by_count": 493,
+  "is_retracted": false,
+  "authors": {
+   "A5100433648": "Yu Zhang",
+   "A5102811560": "William Chan",
+   "A5112445699": "Navdeep Jaitly"
+  },
+  "pdf": "https://arxiv.org/pdf/1610.03022"
+ },
+ {
+  "id": "W2964336507",
+  "title": "Multi-head CNN–RNN for multi-time series anomaly detection: An industrial case study",
+  "doi": "https://doi.org/10.1016/j.neucom.2019.07.034",
+  "publication_year": 2019,
+  "cited_by_count": 477,
+  "is_retracted": false,
+  "authors": {
+   "A5009747610": "Mikel Cañizo",
+   "A5075541426": "Isaac Triguero",
+   "A5055393052": "Ángel Conde",
+   "A5039534258": "Enrique Onieva"
+  },
+  "pdf": "https://nottingham-repository.worktribe.com/file/2315191/1/Multi-Head%20CNN-RNN"
+ },
+ {
+  "id": "W2618099328",
+  "title": "Deep Learning for Environmentally Robust Speech Recognition: An Overview of Recent Developments",
+  "doi": "https://doi.org/10.1145/3178115",
+  "publication_year": 2018,
+  "cited_by_count": 429,
+  "is_retracted": false,
+  "authors": {
+   "A5036056631": "Zixing Zhang",
+   "A5030512300": "Jürgen T. Geiger",
+   "A5008322847": "Jouni Pohjalainen",
+   "A5039630062": "Amr El-Desoky Mousa",
+   "A5000570675": "Wenyu Jin",
+   "A5043060302": "Björn Wolfgang Schuller"
+  },
+  "pdf": "https://arxiv.org/pdf/1705.10874"
+ },
+ {
+  "id": "W2519224033",
+  "title": "The microsoft 2016 conversational speech recognition system",
+  "doi": "https://doi.org/10.1109/icassp.2017.7953159",
+  "publication_year": 2017,
+  "cited_by_count": 355,
+  "is_retracted": false,
+  "authors": {
+   "A5102020361": "Wayne Xiong",
+   "A5012153296": "Jasha Droppo",
+   "A5103158343": "Xuedong Huang",
+   "A5072932051": "Frank Torsten Bernd Seide",
+   "A5041313589": "Michael L. Seltzer",
+   "A5060979948": "Andreas Stolcke",
+   "A5034476404": "Dong Yu",
+   "A5069954850": "Geoffrey Zweig"
+  },
+  "pdf": "https://arxiv.org/pdf/1609.03528"
+ },
+ {
+  "id": "W2994720754",
+  "title": "Automated arrhythmia classification based on a combination network of CNN and LSTM",
+  "doi": "https://doi.org/10.1016/j.bspc.2019.101819",
+  "publication_year": 2019,
+  "cited_by_count": 303,
+  "is_retracted": false,
+  "authors": {
+   "A5100418443": "Chen Chen",
+   "A5082898830": "Zhengchun Hua",
+   "A5100786635": "Ruiqi Zhang",
+   "A5031291553": "Guangyuan Liu",
+   "A5035864557": "Wanhui Wen"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2994099454",
+  "title": "Deep learning based software defect prediction",
+  "doi": "https://doi.org/10.1016/j.neucom.2019.11.067",
+  "publication_year": 2019,
+  "cited_by_count": 264,
+  "is_retracted": false,
+  "authors": {
+   "A5083043706": "Lei Qiao",
+   "A5100449095": "Xuesong Li",
+   "A5076497507": "Qasim Umer",
+   "A5020083340": "Ping Guo"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3080532425",
+  "title": "Handling of uncertainty in medical data using machine learning and probability theory techniques: a review of 30 years (1991–2020)",
+  "doi": "https://doi.org/10.1007/s10479-021-04006-2",
+  "publication_year": 2021,
+  "cited_by_count": 191,
+  "is_retracted": false,
+  "authors": {
+   "A5076824950": "Mohamad Roshanzamir",
+   "A5062872897": "Sadiq Hussain",
+   "A5059557438": "Abbas Khosravi",
+   "A5008811472": "Afsaneh Koohestani",
+   "A5057869229": "Mohammad Hossein Zangooei",
+   "A5014000715": "Moloud Abdar",
+   "A5072373139": "Adham Beykikhoshk",
+   "A5029791697": "Afshin Shoeibi",
+   "A5006690103": "Assef Zare",
+   "A5041727019": "Maryam Panahiazar",
+   "A5015293969": "Saeid Nahavandi",
+   "A5016960268": "Dipti Srinivasan",
+   "A5013978386": "Amir F. Atiya",
+   "A5074179735": "U. Rajendra Acharya"
+  },
+  "pdf": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7982279/pdf/10479_2021_Article_4006.pdf"
+ },
+ {
+  "id": "W2906113915",
+  "title": "Automated beat-wise arrhythmia diagnosis using modified U-net on extended electrocardiographic recordings with heterogeneous arrhythmia types",
+  "doi": "https://doi.org/10.1016/j.compbiomed.2018.12.012",
+  "publication_year": 2018,
+  "cited_by_count": 188,
+  "is_retracted": false,
+  "authors": {
+   "A5072339586": "Shu Lih Oh",
+   "A5154254175": "Eddie Y. K. Ng",
+   "A5027649343": "Ru‐San Tan",
+   "A5074179735": "U. Rajendra Acharya"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2941542910",
+  "title": "Welding defects detection based on deep learning with multiple optical sensors during disk laser welding of thick plates",
+  "doi": "https://doi.org/10.1016/j.jmsy.2019.02.004",
+  "publication_year": 2019,
+  "cited_by_count": 185,
+  "is_retracted": false,
+  "authors": {
+   "A5088866282": "Yanxi Zhang",
+   "A5048900159": "Deyong You",
+   "A5033024404": "Xiangdong Gao",
+   "A5059650128": "Nanfeng Zhang",
+   "A5024006097": "Perry P. Gao"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2996028987",
+  "title": "Feature extraction and classification of heart sound using 1D convolutional neural networks",
+  "doi": "https://doi.org/10.1186/s13634-019-0651-3",
+  "publication_year": 2019,
+  "cited_by_count": 166,
+  "is_retracted": false,
+  "authors": {
+   "A5100726654": "Fen Li",
+   "A5100773522": "Ming Liu",
+   "A5076517059": "Yuejin Zhao",
+   "A5076259590": "Lingqin Kong",
+   "A5102855776": "Liquan Dong",
+   "A5115590196": "Xiaohua Liu",
+   "A5101630091": "Mei Hui"
+  },
+  "pdf": "https://link.springer.com/content/pdf/10.1186/s13634-019-0651-3.pdf"
+ },
+ {
+  "id": "W3118914438",
+  "title": "A Hybrid Deep Learning Model for Predicting Molecular Subtypes of Human Breast Cancer Using Multimodal Data",
+  "doi": "https://doi.org/10.1016/j.irbm.2020.12.002",
+  "publication_year": 2021,
+  "cited_by_count": 162,
+  "is_retracted": false,
+  "authors": {
+   "A5101519691": "Tao Liu",
+   "A5029653560": "Junhao Huang",
+   "A5102832216": "Tianchi Liao",
+   "A5109484949": "ShengZheng Liu",
+   "A5103070576": "Yue Peng"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3120390034",
+  "title": "A survey on deep reinforcement learning for audio-based applications",
+  "doi": "https://doi.org/10.1007/s10462-022-10224-2",
+  "publication_year": 2022,
+  "cited_by_count": 151,
+  "is_retracted": false,
+  "authors": {
+   "A5047197696": "Siddique Latif",
+   "A5036357777": "Heriberto Cuayáhuitl",
+   "A5060458014": "Farrukh Pervez",
+   "A5033921097": "Fahad Shamshad",
+   "A5066120242": "Hafiz Shehbaz Ali",
+   "A5100752356": "Erik Cambria"
+  },
+  "pdf": "https://link.springer.com/content/pdf/10.1007/s10462-022-10224-2.pdf"
+ },
+ {
+  "id": "W2605138598",
+  "title": "Single channel audio source separation using convolutional denoising autoencoders",
+  "doi": "https://doi.org/10.1109/globalsip.2017.8309164",
+  "publication_year": 2017,
+  "cited_by_count": 144,
+  "is_retracted": false,
+  "authors": {
+   "A5013467271": "Emad M. Grais",
+   "A5066967599": "Mark D. Plumbley"
+  },
+  "pdf": "https://arxiv.org/pdf/1703.08019"
+ },
+ {
+  "id": "W3206585035",
+  "title": "SigNet: A Novel Deep Learning Framework for Radio Signal Classification",
+  "doi": "https://doi.org/10.1109/tccn.2021.3120997",
+  "publication_year": 2021,
+  "cited_by_count": 143,
+  "is_retracted": false,
+  "authors": {
+   "A5069671538": "Zhuangzhi Chen",
+   "A5004971220": "Hui Cui",
+   "A5075361470": "Jingyang Xiang",
+   "A5112669036": "Kunfeng Qiu",
+   "A5075538786": "Liang Pei Huang",
+   "A5067210108": "Shilian Zheng",
+   "A5033462755": "Shichuan Chen",
+   "A5016704080": "Qi Xuan",
+   "A5047444184": "Xiaoniu Yang"
+  },
+  "pdf": "https://arxiv.org/pdf/2011.03525"
+ },
+ {
+  "id": "W3035805339",
+  "title": "Deeply synergistic optical and SAR time series for crop dynamic monitoring",
+  "doi": "https://doi.org/10.1016/j.rse.2020.111952",
+  "publication_year": 2020,
+  "cited_by_count": 141,
+  "is_retracted": false,
+  "authors": {
+   "A5091906696": "Wenzhi Zhao",
+   "A5100773498": "Yang Qu",
+   "A5046611354": "Jiage Chen",
+   "A5078759956": "Zhanliang Yuan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2800448574",
+  "title": "An Open-Source Speaker Gender Detection Framework for Monitoring Gender Equality",
+  "doi": "https://doi.org/10.1109/icassp.2018.8461471",
+  "publication_year": 2018,
+  "cited_by_count": 127,
+  "is_retracted": false,
+  "authors": {
+   "A5026951519": "David Doukhan",
+   "A5087582941": "Jean Carrive",
+   "A5036989164": "Félicien Vallet",
+   "A5002979461": "Anthony Larcher",
+   "A5075235121": "Sylvain Meignier"
+  },
+  "pdf": "https://hal.science/hal-01927560v1/file/ddoukhan_icassp_2018.pdf"
+ },
+ {
+  "id": "W4283121045",
+  "title": "Developing a Speech Recognition System for Recognizing Tonal Speech Signals Using a Convolutional Neural Network",
+  "doi": "https://doi.org/10.3390/app12126223",
+  "publication_year": 2022,
+  "cited_by_count": 125,
+  "is_retracted": false,
+  "authors": {
+   "A5110884052": "Sakshi Dua",
+   "A5101815396": "Sethuraman Sambath Kumar",
+   "A5046482897": "Yasser Attia Albagory",
+   "A5062510949": "Rajakumar Ramalingam",
+   "A5026456703": "Ankur Dumka",
+   "A5010705375": "Rajesh Singh",
+   "A5084032371": "Mamoon Ur Rashid",
+   "A5101470120": "Anita Gehlot",
+   "A5056285183": "Sultan S. Alshamrani",
+   "A5090377506": "Ahmed Saeed AlGhamdi"
+  },
+  "pdf": "https://www.mdpi.com/2076-3417/12/12/6223/pdf?version=1655719673"
+ },
+ {
+  "id": "W3002656377",
+  "title": "Data-Driven Feature Extraction for Analog Circuit Fault Diagnosis Using 1-D Convolutional Neural Network",
+  "doi": "https://doi.org/10.1109/access.2020.2968744",
+  "publication_year": 2020,
+  "cited_by_count": 123,
+  "is_retracted": false,
+  "authors": {
+   "A5100663283": "Huahui Yang",
+   "A5100633084": "Chen Meng",
+   "A5100629892": "Cheng Wang"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6287639/8948470/08966245.pdf"
+ },
+ {
+  "id": "W2963773971",
+  "title": "Recognizing Multi-Talker Speech with Permutation Invariant Training",
+  "doi": "https://doi.org/10.21437/interspeech.2017-305",
+  "publication_year": 2017,
+  "cited_by_count": 123,
+  "is_retracted": false,
+  "authors": {
+   "A5034476404": "Dong Yu",
+   "A5050058892": "Xuankai Chang",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": "https://arxiv.org/pdf/1704.01985"
+ },
+ {
+  "id": "W2917085252",
+  "title": "Arabic Sentiment Classification Using Convolutional Neural Network and Differential Evolution Algorithm",
+  "doi": "https://doi.org/10.1155/2019/2537689",
+  "publication_year": 2019,
+  "cited_by_count": 113,
+  "is_retracted": false,
+  "authors": {
+   "A5011155311": "Abdelghani Dahou",
+   "A5057217204": "Mohamed Abd Elaziz",
+   "A5056068917": "Junwei Zhou",
+   "A5011707621": "Shengwu Xiong"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/cin/2019/2537689.pdf"
+ },
+ {
+  "id": "W2981991061",
+  "title": "Improving Transformer-based Speech Recognition Using Unsupervised Pre-training",
+  "doi": "https://doi.org/10.48550/arxiv.1910.09932",
+  "publication_year": 2019,
+  "cited_by_count": 108,
+  "is_retracted": false,
+  "authors": {
+   "A5110582135": "Dongwei Jiang",
+   "A5059708315": "Xiaoning Lei",
+   "A5050050390": "Wubo Li",
+   "A5049649860": "Ne Luo",
+   "A5101942107": "Yuxuan Hu",
+   "A5165941309": "Wei Zou",
+   "A5081173423": "Xiangang Li"
+  },
+  "pdf": "https://arxiv.org/pdf/1910.09932"
+ },
+ {
+  "id": "W2963843276",
+  "title": "Single-channel multi-talker speech recognition with permutation invariant training",
+  "doi": "https://doi.org/10.1016/j.specom.2018.09.003",
+  "publication_year": 2018,
+  "cited_by_count": 108,
+  "is_retracted": false,
+  "authors": {
+   "A5100341993": "Yanmin Qian",
+   "A5050058892": "Xuankai Chang",
+   "A5034476404": "Dong Yu"
+  },
+  "pdf": "https://arxiv.org/pdf/1707.06527"
+ },
+ {
+  "id": "W2794289187",
+  "title": "Past review, current progress, and challenges ahead on the cocktail party problem",
+  "doi": "https://doi.org/10.1631/fitee.1700814",
+  "publication_year": 2018,
+  "cited_by_count": 108,
+  "is_retracted": false,
+  "authors": {
+   "A5100341993": "Yanmin Qian",
+   "A5106404246": "Chao Weng",
+   "A5050058892": "Xuankai Chang",
+   "A5100328340": "Shuai Wang",
+   "A5034476404": "Dong Yu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3090641532",
+  "title": "Bone Age Assessment Empowered with Deep Learning: A Survey, Open Research Challenges and Future Directions",
+  "doi": "https://doi.org/10.3390/diagnostics10100781",
+  "publication_year": 2020,
+  "cited_by_count": 106,
+  "is_retracted": false,
+  "authors": {
+   "A5004863525": "Muhammad Waqas Nadeem",
+   "A5086673383": "Hock Guan Goh",
+   "A5012083138": "Muzammil M Hussain",
+   "A5009282836": "Muhammad Adnan Khan",
+   "A5041935786": "Vasaki Ponnusamy"
+  },
+  "pdf": "https://www.mdpi.com/2075-4418/10/10/781/pdf?version=1601713507"
+ },
+ {
+  "id": "W2726225402",
+  "title": "Comparing Human and Machine Errors in Conversational Speech Transcription",
+  "doi": "https://doi.org/10.21437/interspeech.2017-1544",
+  "publication_year": 2017,
+  "cited_by_count": 98,
+  "is_retracted": false,
+  "authors": {
+   "A5060979948": "Andreas Stolcke",
+   "A5012153296": "Jasha Droppo"
+  },
+  "pdf": "https://arxiv.org/pdf/1708.08615"
+ },
+ {
+  "id": "W4282923918",
+  "title": "Classification of cardiac arrhythmia using a convolutional neural network and bi-directional long short-term memory",
+  "doi": "https://doi.org/10.1177/20552076221102766",
+  "publication_year": 2022,
+  "cited_by_count": 96,
+  "is_retracted": false,
+  "authors": {
+   "A5057404746": "Shahab Ul Hassan",
+   "A5024546347": "Mohd Soperi Mohd Zahid",
+   "A5016331191": "Talal A. A. Abdullah",
+   "A5061288373": "Khaleel Husain"
+  },
+  "pdf": "https://journals.sagepub.com/doi/pdf/10.1177/20552076221102766"
+ },
+ {
+  "id": "W4384936706",
+  "title": "Trends and developments in automatic speech recognition research",
+  "doi": "https://doi.org/10.1016/j.csl.2023.101538",
+  "publication_year": 2023,
+  "cited_by_count": 89,
+  "is_retracted": false,
+  "authors": {
+   "A5011489869": "Douglas D. O’Shaughnessy"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4392909068",
+  "title": "Exploring Speech Recognition, Translation, and Understanding with Discrete Speech Units: A Comparative Study",
+  "doi": "https://doi.org/10.1109/icassp48485.2024.10447929",
+  "publication_year": 2024,
+  "cited_by_count": 88,
+  "is_retracted": false,
+  "authors": {
+   "A5050058892": "Xuankai Chang",
+   "A5021201726": "Brian Yan",
+   "A5023799668": "Kwanghee Choi",
+   "A5091834525": "Jee-weon Jung",
+   "A5102942362": "Yichen Lu",
+   "A5010858961": "Soumi Maiti",
+   "A5058649002": "Roshan Sharma",
+   "A5008336983": "Jiatong Shi",
+   "A5068192693": "Jinchuan Tian",
+   "A5001291873": "Shinji Watanabe",
+   "A5040732498": "Yuya Fujita",
+   "A5059612504": "Takashi Maekaku",
+   "A5101783173": "Pengcheng Guo",
+   "A5002404521": "Yao-Fei Cheng",
+   "A5081451455": "Pavel Denisov",
+   "A5013385059": "Kohei Saijo",
+   "A5035483337": "Hsiu-Hsuan Wang"
+  },
+  "pdf": "https://arxiv.org/pdf/2309.15800"
+ },
+ {
+  "id": "W3033798382",
+  "title": "Acoustic Anomaly Detection for Machine Sounds based on Image Transfer Learning",
+  "doi": "https://doi.org/10.5220/0010185800490056",
+  "publication_year": 2021,
+  "cited_by_count": 84,
+  "is_retracted": false,
+  "authors": {
+   "A5052914309": "Robert Müller",
+   "A5020217059": "Fabian Ritz",
+   "A5069846773": "Steffen Illium",
+   "A5064469861": "Claudia Linnhoff–Popien"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3111823819",
+  "title": "Room Acoustical Parameter Estimation From Room Impulse Responses Using Deep Neural Networks",
+  "doi": "https://doi.org/10.1109/taslp.2020.3043115",
+  "publication_year": 2020,
+  "cited_by_count": 81,
+  "is_retracted": false,
+  "authors": {
+   "A5053735169": "Wangyang Yu",
+   "A5087492771": "Willem Bastiaan Kleijn"
+  },
+  "pdf": "https://repository.tudelft.nl/file/File_8ccc4e7c-25f9-4e92-808e-2109a3c07783"
+ },
+ {
+  "id": "W4392437641",
+  "title": "Natural language instructions for intuitive human interaction with robotic assistants in field construction work",
+  "doi": "https://doi.org/10.1016/j.autcon.2024.105345",
+  "publication_year": 2024,
+  "cited_by_count": 80,
+  "is_retracted": false,
+  "authors": {
+   "A5101950079": "Somin Park",
+   "A5100442248": "Xi Wang",
+   "A5079898538": "Carol C. Menassa",
+   "A5025475578": "Vineet R. Kamat",
+   "A5026638047": "Joyce Yue Chai"
+  },
+  "pdf": "https://www.sciencedirect.com/science/article/am/pii/S0926580524000815"
+ },
+ {
+  "id": "W3212071041",
+  "title": "Wearable IMU-Based Human Activity Recognition Algorithm for Clinical Balance Assessment Using 1D-CNN and GRU Ensemble Model",
+  "doi": "https://doi.org/10.3390/s21227628",
+  "publication_year": 2021,
+  "cited_by_count": 77,
+  "is_retracted": false,
+  "authors": {
+   "A5110753577": "Yeon Wook Kim",
+   "A5100319624": "Sangmin Lee"
+  },
+  "pdf": "https://www.mdpi.com/1424-8220/21/22/7628/pdf?version=1637135888"
+ },
+ {
+  "id": "W2969430620",
+  "title": "Data augmentation using generative adversarial networks for robust speech recognition",
+  "doi": "https://doi.org/10.1016/j.specom.2019.08.006",
+  "publication_year": 2019,
+  "cited_by_count": 77,
+  "is_retracted": false,
+  "authors": {
+   "A5100341993": "Yanmin Qian",
+   "A5079582557": "Hu Hu",
+   "A5101667381": "Tian Tan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4210611093",
+  "title": "Multi-Channel Weight-Sharing Autoencoder Based on Cascade Multi-Head Attention for Multimodal Emotion Recognition",
+  "doi": "https://doi.org/10.1109/tmm.2022.3144885",
+  "publication_year": 2022,
+  "cited_by_count": 76,
+  "is_retracted": false,
+  "authors": {
+   "A5103108979": "Jiahao Zheng",
+   "A5100378896": "Sen Zhang",
+   "A5101837108": "Zilu Wang",
+   "A5100459915": "Xiaoping Wang",
+   "A5081245089": "Zhigang Zeng"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3017022801",
+  "title": "Incorporating Noise Robustness in Speech Command Recognition by Noise Augmentation of Training Data",
+  "doi": "https://doi.org/10.3390/s20082326",
+  "publication_year": 2020,
+  "cited_by_count": 74,
+  "is_retracted": false,
+  "authors": {
+   "A5014265935": "Fawad Hussain",
+   "A5077064253": "Huma Israr",
+   "A5101397048": "Muhammad Ali Tahir",
+   "A5019222614": "Fawad Riasat Raja",
+   "A5086383877": "Naveed Khan Baloch",
+   "A5070703792": "Farruh Ishmanov",
+   "A5045249230": "Yousaf Bin Zikria"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2866575265",
+  "title": "Urban noise recognition with convolutional neural network",
+  "doi": "https://doi.org/10.1007/s11042-018-6295-8",
+  "publication_year": 2018,
+  "cited_by_count": 72,
+  "is_retracted": false,
+  "authors": {
+   "A5074063024": "Jiuwen Cao",
+   "A5103057121": "Min Cao",
+   "A5036807368": "Jianzhong Wang",
+   "A5000057250": "Chun Yin",
+   "A5101610446": "Danping Wang",
+   "A5074636521": "Pierre‐Paul Vidal"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4381855479",
+  "title": "The effect of activation functions on accuracy, convergence speed, and misclassification confidence in CNN text classification: a comprehensive exploration",
+  "doi": "https://doi.org/10.1007/s11227-023-05441-7",
+  "publication_year": 2023,
+  "cited_by_count": 70,
+  "is_retracted": false,
+  "authors": {
+   "A5038198329": "Rebecca H K Emanuel",
+   "A5079276640": "Paul David Docherty",
+   "A5057738735": "Helen Lunt",
+   "A5109092472": "Knut Möller"
+  },
+  "pdf": "https://link.springer.com/content/pdf/10.1007/s11227-023-05441-7.pdf"
+ },
+ {
+  "id": "W2963917611",
+  "title": "Training Augmentation with Adversarial Examples for Robust Speech Recognition",
+  "doi": "https://doi.org/10.21437/interspeech.2018-1247",
+  "publication_year": 2018,
+  "cited_by_count": 69,
+  "is_retracted": false,
+  "authors": {
+   "A5102880200": "Sining Sun",
+   "A5087421101": "Ching-Feng Yeh",
+   "A5087215613": "Mari Ostendorf",
+   "A5112467501": "Mei-Yuh Hwang",
+   "A5100668966": "Lei Xie"
+  },
+  "pdf": "https://arxiv.org/pdf/1806.02782"
+ },
+ {
+  "id": "W2883900035",
+  "title": "Incorporating Statistical Machine Translation Word Knowledge Into Neural Machine Translation",
+  "doi": "https://doi.org/10.1109/taslp.2018.2860287",
+  "publication_year": 2018,
+  "cited_by_count": 69,
+  "is_retracted": false,
+  "authors": {
+   "A5101443252": "Xing Wang",
+   "A5110579339": "Zhaopeng Tu",
+   "A5100402911": "Min Zhang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4285741054",
+  "title": "MsmcNet: A Modular Few-Shot Learning Framework for Signal Modulation Classification",
+  "doi": "https://doi.org/10.1109/tsp.2022.3191783",
+  "publication_year": 2022,
+  "cited_by_count": 66,
+  "is_retracted": false,
+  "authors": {
+   "A5100367890": "Yiran Wang",
+   "A5100746164": "Jing Bai",
+   "A5001435169": "Zhu Qiang Xiao",
+   "A5078159594": "Huaji Zhou",
+   "A5050630882": "Licheng Jiao"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3095223709",
+  "title": "Intelligent English translation system based on evolutionary multi-objective optimization algorithm",
+  "doi": "https://doi.org/10.3233/jifs-189469",
+  "publication_year": 2020,
+  "cited_by_count": 66,
+  "is_retracted": false,
+  "authors": {
+   "A5041546544": "Xin Ya Song"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2793357660",
+  "title": "Exploiting CNNs for Improving Acoustic Source Localization in Noisy and Reverberant Conditions",
+  "doi": "https://doi.org/10.1109/tetci.2017.2775237",
+  "publication_year": 2018,
+  "cited_by_count": 66,
+  "is_retracted": false,
+  "authors": {
+   "A5008270926": "Daniele Salvati",
+   "A5019634521": "Carlo Drioli",
+   "A5078277002": "Gian Luca Foresti"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2797187289",
+  "title": "Adaptive Very Deep Convolutional Residual Network for Noise Robust Speech Recognition",
+  "doi": "https://doi.org/10.1109/taslp.2018.2825432",
+  "publication_year": 2018,
+  "cited_by_count": 65,
+  "is_retracted": false,
+  "authors": {
+   "A5101667381": "Tian Tan",
+   "A5100341993": "Yanmin Qian",
+   "A5079582557": "Hu Hu",
+   "A5101722576": "Ying Zhou",
+   "A5043098653": "Kai Yu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2787299084",
+  "title": "Parallel Deep Convolutional Neural Network Training by Exploiting the Overlapping of Computation and Communication",
+  "doi": "https://doi.org/10.1109/hipc.2017.00030",
+  "publication_year": 2017,
+  "cited_by_count": 65,
+  "is_retracted": false,
+  "authors": {
+   "A5100698554": "Sunwoo Lee",
+   "A5084730059": "Dipendra Jha",
+   "A5004659592": "Ankit Agrawal",
+   "A5074976770": "Alok Choudhary",
+   "A5047602285": "Wei‐keng Liao"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4229455366",
+  "title": "Multiscale Temporal Self-Attention and Dynamical Graph Convolution Hybrid Network for EEG-Based Stereogram Recognition",
+  "doi": "https://doi.org/10.1109/tnsre.2022.3173724",
+  "publication_year": 2022,
+  "cited_by_count": 63,
+  "is_retracted": false,
+  "authors": {
+   "A5101685321": "Lili Shen",
+   "A5100776432": "Mingyang Sun",
+   "A5073661782": "Qunxia Li",
+   "A5031123060": "Beichen Li",
+   "A5058087031": "Zhaoqing Pan",
+   "A5081490093": "Jianjun Lei"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/7333/4359219/09771231.pdf"
+ },
+ {
+  "id": "W2891138528",
+  "title": "Generative Adversarial Networks Based Data Augmentation for Noise Robust Speech Recognition",
+  "doi": "https://doi.org/10.1109/icassp.2018.8462624",
+  "publication_year": 2018,
+  "cited_by_count": 63,
+  "is_retracted": false,
+  "authors": {
+   "A5079582557": "Hu Hu",
+   "A5101667381": "Tian Tan",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3036032025",
+  "title": "Learning-Based Real-Time Event Identification Using Rich Real PMU Data",
+  "doi": "https://doi.org/10.1109/tpwrs.2021.3081608",
+  "publication_year": 2021,
+  "cited_by_count": 61,
+  "is_retracted": false,
+  "authors": {
+   "A5028000580": "Yuxuan Yuan",
+   "A5101948465": "Yifei Guo",
+   "A5004312705": "Kaveh Dehghanpour",
+   "A5100777082": "Yanchao Wang"
+  },
+  "pdf": "https://arxiv.org/pdf/2006.10121"
+ },
+ {
+  "id": "W3033761581",
+  "title": "Audio Replay Spoof Attack Detection by Joint Segment-Based Linear Filter Bank Feature Extraction and Attention-Enhanced DenseNet-BiLSTM Network",
+  "doi": "https://doi.org/10.1109/taslp.2020.2998870",
+  "publication_year": 2020,
+  "cited_by_count": 61,
+  "is_retracted": false,
+  "authors": {
+   "A5101989433": "Lian Fen Huang",
+   "A5005772506": "Chi‐Man Pun"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2933224119",
+  "title": "Mic2Mic: using cycle-consistent generative adversarial networks to overcome microphone variability in speech systems",
+  "doi": "https://doi.org/10.1145/3302506.3310398",
+  "publication_year": 2019,
+  "cited_by_count": 61,
+  "is_retracted": false,
+  "authors": {
+   "A5020784139": "Akhil Mathur",
+   "A5085330955": "Anton Isopoussu",
+   "A5053438231": "Fahim Kawsar",
+   "A5072897829": "Nadia Bianchi‐Berthouze",
+   "A5045638679": "Nicholas D. Lane"
+  },
+  "pdf": "https://arxiv.org/pdf/2003.12425"
+ },
+ {
+  "id": "W2792511626",
+  "title": "DNN-HMM based Automatic Speech Recognition for HRI Scenarios",
+  "doi": "https://doi.org/10.1145/3171221.3171280",
+  "publication_year": 2018,
+  "cited_by_count": 59,
+  "is_retracted": false,
+  "authors": {
+   "A5103827948": "José Nóvoa",
+   "A5055118748": "Jorge Wuth",
+   "A5103769815": "Juan Pablo Escudero",
+   "A5013929728": "Josué Fredes",
+   "A5007921391": "Rodrigo Mahú",
+   "A5029824436": "Néstor Becerra Yoma"
+  },
+  "pdf": "https://dl.acm.org/ft_gateway.cfm?id=3171280&type=pdf"
+ },
+ {
+  "id": "W2887616981",
+  "title": "A Survey on Machine Learning‐Based Mobile Big Data Analysis: Challenges and Applications",
+  "doi": "https://doi.org/10.1155/2018/8738613",
+  "publication_year": 2018,
+  "cited_by_count": 59,
+  "is_retracted": false,
+  "authors": {
+   "A5048826896": "Jiyang Xie",
+   "A5101941615": "Zeyu Song",
+   "A5100334822": "Yupeng Li",
+   "A5100611270": "Yanting Zhang",
+   "A5100639638": "Hong Tao Yu",
+   "A5077879743": "Jinnan Zhan",
+   "A5039812471": "Zhanyu Ma",
+   "A5090482974": "Yuanyuan Qiao",
+   "A5100434769": "Jianhua Zhang",
+   "A5100445470": "Jun Hai Guo"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/wcmc/2018/8738613.pdf"
+ },
+ {
+  "id": "W2809494002",
+  "title": "A New Combined CNN-RNN Model for Sector Stock Price Analysis",
+  "doi": "https://doi.org/10.1109/compsac.2018.10292",
+  "publication_year": 2018,
+  "cited_by_count": 53,
+  "is_retracted": false,
+  "authors": {
+   "A5045614813": "Ruixun Zhang",
+   "A5007454035": "Zhaozheng Yuan",
+   "A5101125772": "Xiuli Shao"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3035772797",
+  "title": "Protein secondary structure prediction based on integration of CNN and LSTM model",
+  "doi": "https://doi.org/10.1016/j.jvcir.2020.102844",
+  "publication_year": 2020,
+  "cited_by_count": 51,
+  "is_retracted": false,
+  "authors": {
+   "A5033606456": "Jinyong Cheng",
+   "A5100773842": "Yihui Liu",
+   "A5040417215": "Yuming Ma"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2902482006",
+  "title": "A deep learning model for predicting chemical composition of gallstones with big data in medical Internet of Things",
+  "doi": "https://doi.org/10.1016/j.future.2018.11.011",
+  "publication_year": 2018,
+  "cited_by_count": 49,
+  "is_retracted": false,
+  "authors": {
+   "A5006467401": "Chenhui Yao",
+   "A5101727185": "Shuodong Wu",
+   "A5100355525": "Zhuo Liu",
+   "A5100432725": "Peng Li"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3177880870",
+  "title": "Short-Term Load Forecasting Using Convolutional Neural Networks in COVID-19 Context: The Romanian Case Study",
+  "doi": "https://doi.org/10.3390/en14134046",
+  "publication_year": 2021,
+  "cited_by_count": 48,
+  "is_retracted": false,
+  "authors": {
+   "A5003334068": "Andrei M. Tudose",
+   "A5064742479": "Irina Ioana Picioroaga",
+   "A5033989399": "Dorian Octavian Sidea",
+   "A5051619446": "Constantin Bulac",
+   "A5040932804": "Valentin A. Boicea"
+  },
+  "pdf": "https://www.mdpi.com/1996-1073/14/13/4046/pdf?version=1625537139"
+ },
+ {
+  "id": "W4387213033",
+  "title": "Robust multi-step wind speed forecasting based on a graph-based data reconstruction deep learning method",
+  "doi": "https://doi.org/10.1016/j.eswa.2023.121886",
+  "publication_year": 2023,
+  "cited_by_count": 47,
+  "is_retracted": false,
+  "authors": {
+   "A5100360108": "Ke Wang",
+   "A5103156388": "Xiaoyu Tang",
+   "A5048667487": "Shumian Zhao"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3208837559",
+  "title": "Spike‐Enabled Audio Learning in Multilevel Synaptic Memristor Array‐Based Spiking Neural Network",
+  "doi": "https://doi.org/10.1002/aisy.202100151",
+  "publication_year": 2021,
+  "cited_by_count": 47,
+  "is_retracted": false,
+  "authors": {
+   "A5072871055": "Xulei Wu",
+   "A5010291266": "Bingjie Dang",
+   "A5100370891": "Hong Wang",
+   "A5037391840": "Xiulong Wu",
+   "A5057584787": "Yuchao Yang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2974481323",
+  "title": "Speech enhancement based on simple recurrent unit network",
+  "doi": "https://doi.org/10.1016/j.apacoust.2019.107019",
+  "publication_year": 2019,
+  "cited_by_count": 47,
+  "is_retracted": false,
+  "authors": {
+   "A5021901034": "Xingyue Cui",
+   "A5100783392": "Zhe Chen",
+   "A5080791396": "Fuliang Yin"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2770597112",
+  "title": "Speech Quality Assessment Over Lossy Transmission Channels Using Deep Belief Networks",
+  "doi": "https://doi.org/10.1109/lsp.2017.2773536",
+  "publication_year": 2017,
+  "cited_by_count": 47,
+  "is_retracted": false,
+  "authors": {
+   "A5020174698": "Emmanuel T. Affonso",
+   "A5063050171": "Demóstenes Zegarra Rodríguez"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3128225840",
+  "title": "Dual-modal and multi-scale deep neural networks for sleep staging using EEG and ECG signals",
+  "doi": "https://doi.org/10.1016/j.bspc.2021.102455",
+  "publication_year": 2021,
+  "cited_by_count": 46,
+  "is_retracted": false,
+  "authors": {
+   "A5033226775": "Ranqi Zhao",
+   "A5076794753": "Yi Xia",
+   "A5071102747": "Qiuyang Wang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2740489634",
+  "title": "Deep Feature Engineering for Noise Robust Spoofing Detection",
+  "doi": "https://doi.org/10.1109/taslp.2017.2732162",
+  "publication_year": 2017,
+  "cited_by_count": 46,
+  "is_retracted": false,
+  "authors": {
+   "A5100341993": "Yanmin Qian",
+   "A5071702566": "Nanxin Chen",
+   "A5080154283": "Heinrich Dinkel",
+   "A5102765381": "Zhizheng Wu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4390517533",
+  "title": "Speech and speaker recognition using raw waveform modeling for adult and children’s speech: A comprehensive review",
+  "doi": "https://doi.org/10.1016/j.engappai.2023.107661",
+  "publication_year": 2024,
+  "cited_by_count": 45,
+  "is_retracted": false,
+  "authors": {
+   "A5047015649": "Kodali Radha",
+   "A5004083560": "Mohan Bansal",
+   "A5030314469": "Ram Bilas Pachori"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3025700788",
+  "title": "Deep Architecture Enhancing Robustness to Noise, Adversarial Attacks, and Cross-Corpus Setting for Speech Emotion Recognition",
+  "doi": "https://doi.org/10.21437/interspeech.2020-3190",
+  "publication_year": 2020,
+  "cited_by_count": 45,
+  "is_retracted": false,
+  "authors": {
+   "A5047197696": "Siddique Latif",
+   "A5080929578": "Rajib Kumar Rana",
+   "A5064983246": "Sara Khalifa",
+   "A5088135082": "Raja Jurdak",
+   "A5043060302": "Björn Wolfgang Schuller"
+  },
+  "pdf": "https://arxiv.org/pdf/2005.08453"
+ },
+ {
+  "id": "W2937023704",
+  "title": "Audio Replay Spoof Attack Detection Using Segment-based Hybrid Feature and DenseNet-LSTM Network",
+  "doi": "https://doi.org/10.1109/icassp.2019.8682573",
+  "publication_year": 2019,
+  "cited_by_count": 44,
+  "is_retracted": false,
+  "authors": {
+   "A5101989433": "Lian Fen Huang",
+   "A5005772506": "Chi‐Man Pun"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4323664393",
+  "title": "A late fusion deep neural network for robust speaker identification using raw waveforms and gammatone cepstral coefficients",
+  "doi": "https://doi.org/10.1016/j.eswa.2023.119750",
+  "publication_year": 2023,
+  "cited_by_count": 43,
+  "is_retracted": false,
+  "authors": {
+   "A5008270926": "Daniele Salvati",
+   "A5019634521": "Carlo Drioli",
+   "A5078277002": "Gian Luca Foresti"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3005143445",
+  "title": "Recognizing the HRRP by Combining CNN and BiRNN With Attention Mechanism",
+  "doi": "https://doi.org/10.1109/access.2020.2969450",
+  "publication_year": 2020,
+  "cited_by_count": 43,
+  "is_retracted": false,
+  "authors": {
+   "A5101406327": "Jinwei Wan",
+   "A5100427253": "Bo Chen",
+   "A5080886129": "Yingqi Liu",
+   "A5102858563": "Yijun Yuan",
+   "A5100411968": "Hongwei Liu",
+   "A5101534213": "Lin Jin"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6287639/8948470/08970247.pdf"
+ },
+ {
+  "id": "W2949937978",
+  "title": "The Microsoft 2016 Conversational Speech Recognition System",
+  "doi": "https://doi.org/10.48550/arxiv.1609.03528",
+  "publication_year": 2016,
+  "cited_by_count": 43,
+  "is_retracted": false,
+  "authors": {
+   "A5102020361": "Wayne Xiong",
+   "A5060229544": "Droppo Jasha",
+   "A5074455169": "XJ Huang",
+   "A5072932051": "Frank Torsten Bernd Seide",
+   "A5113773386": "Mike Seltzer",
+   "A5060979948": "Andreas Stolcke",
+   "A5034476404": "Dong Yu",
+   "A5069954850": "Geoffrey Zweig"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2803000543",
+  "title": "Heterogeneity Analysis and Diagnosis of Complex Diseases Based on Deep Learning Method",
+  "doi": "https://doi.org/10.1038/s41598-018-24588-5",
+  "publication_year": 2018,
+  "cited_by_count": 42,
+  "is_retracted": false,
+  "authors": {
+   "A5100335132": "Xiong Li",
+   "A5079474804": "Liyue Liu",
+   "A5101421759": "Juan Zhou",
+   "A5101714128": "Che Wang"
+  },
+  "pdf": "https://www.nature.com/articles/s41598-018-24588-5.pdf"
+ },
+ {
+  "id": "W4388145631",
+  "title": "Channel Pruning Method for Signal Modulation Recognition Deep Learning Models",
+  "doi": "https://doi.org/10.1109/tccn.2023.3329000",
+  "publication_year": 2023,
+  "cited_by_count": 41,
+  "is_retracted": false,
+  "authors": {
+   "A5069671538": "Zhuangzhi Chen",
+   "A5101719720": "Zhangwei Wang",
+   "A5013485386": "Xuzhang Gao",
+   "A5007267154": "Jinchao Zhou",
+   "A5019708066": "Dongwei Xu",
+   "A5067210108": "Shilian Zheng",
+   "A5016704080": "Qi Xuan",
+   "A5047444184": "Xiaoniu Yang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2776346076",
+  "title": "LSTM-based multi-label video event detection",
+  "doi": "https://doi.org/10.1007/s11042-017-5532-x",
+  "publication_year": 2017,
+  "cited_by_count": 41,
+  "is_retracted": false,
+  "authors": {
+   "A5081485810": "An-An Liu",
+   "A5020006712": "Yongkang Wong",
+   "A5100608759": "Junnan Li",
+   "A5033713097": "Yuting Su",
+   "A5016415049": "Mohan Kankanhalli"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4403934104",
+  "title": "Seafloor topography inversion from multi-source marine gravity data using multi-channel convolutional neural network",
+  "doi": "https://doi.org/10.1016/j.engappai.2024.109567",
+  "publication_year": 2024,
+  "cited_by_count": 40,
+  "is_retracted": false,
+  "authors": {
+   "A5077138592": "Bin Ge",
+   "A5070369685": "Jinyun Guo",
+   "A5102852521": "Qiaoli Kong",
+   "A5019278850": "Chengcheng Zhu",
+   "A5101547620": "Lingyong Huang",
+   "A5112088980": "Heping Sun",
+   "A5100775437": "Xin Liu"
+  },
+  "pdf": "https://www.sciencedirect.com/science/article/am/pii/S0952197624017251"
+ },
+ {
+  "id": "W4402111789",
+  "title": "The Interspeech 2024 Challenge on Speech Processing Using Discrete Units",
+  "doi": "https://doi.org/10.21437/interspeech.2024-1878",
+  "publication_year": 2024,
+  "cited_by_count": 40,
+  "is_retracted": false,
+  "authors": {
+   "A5050058892": "Xuankai Chang",
+   "A5008336983": "Jiatong Shi",
+   "A5068192693": "Jinchuan Tian",
+   "A5101671924": "Yuning Wu",
+   "A5113110576": "Yuxun Tang",
+   "A5054879184": "Yihan Wu",
+   "A5001291873": "Shinji Watanabe",
+   "A5005191803": "Yossi Adi",
+   "A5100329117": "Xie Chen",
+   "A5101665677": "Qin Jin"
+  },
+  "pdf": "https://arxiv.org/pdf/2406.07725"
+ },
+ {
+  "id": "W4392476275",
+  "title": "Attention-assisted hybrid CNN-BILSTM-BiGRU model with SMOTE–Tomek method to detect cardiac arrhythmia based on 12 - lead electrocardiogram signals",
+  "doi": "https://doi.org/10.1177/20552076241234624",
+  "publication_year": 2024,
+  "cited_by_count": 40,
+  "is_retracted": false,
+  "authors": {
+   "A5031363024": "Sara Chopannejad",
+   "A5076367547": "Arash Roshanpoor",
+   "A5067408836": "Farahnaz Sadoughi"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2910211803",
+  "title": "Identification of DNA–protein binding sites by bootstrap multiple convolutional neural networks on sequence information",
+  "doi": "https://doi.org/10.1016/j.engappai.2019.01.003",
+  "publication_year": 2019,
+  "cited_by_count": 40,
+  "is_retracted": false,
+  "authors": {
+   "A5100741917": "Yongqing Zhang",
+   "A5074090518": "Shaojie Qiao",
+   "A5012022244": "Shengjie Ji",
+   "A5106976432": "Nan Han",
+   "A5110286429": "Jiliu Zhou"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2765198092",
+  "title": "Deep Convolutional Neural Networks for Classifying Body Constitution Based on Face Image",
+  "doi": "https://doi.org/10.1155/2017/9846707",
+  "publication_year": 2017,
+  "cited_by_count": 40,
+  "is_retracted": false,
+  "authors": {
+   "A5038174274": "Er-Yang Huan",
+   "A5101802990": "Guihua Wen",
+   "A5101676942": "Shijun Zhang",
+   "A5100453913": "Danyang Li",
+   "A5025084930": "Yang Hu",
+   "A5085230338": "Tianyuan Chang",
+   "A5100434862": "Qing Wang",
+   "A5086630450": "Bing-Lin Huang"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/cmmm/2017/9846707.pdf"
+ },
+ {
+  "id": "W3128363180",
+  "title": "Vessel Recognition in Induction Heating Appliances—A Deep-Learning Approach",
+  "doi": "https://doi.org/10.1109/access.2021.3052864",
+  "publication_year": 2021,
+  "cited_by_count": 38,
+  "is_retracted": false,
+  "authors": {
+   "A5043042457": "Jorge Villa",
+   "A5111804980": "Denis Navarro",
+   "A5047454023": "Alberto Dominguez",
+   "A5055830295": "Jose Ignacio Artigas",
+   "A5033479456": "Luis Angel Barragan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3127964059",
+  "title": "Deep learning assisted sound source localization using two orthogonal first-order differential microphone arrays",
+  "doi": "https://doi.org/10.1121/10.0003445",
+  "publication_year": 2021,
+  "cited_by_count": 37,
+  "is_retracted": false,
+  "authors": {
+   "A5100377352": "Nian Liu",
+   "A5100704485": "Huawei Chen",
+   "A5015242515": "Kunkun SongGong",
+   "A5101524130": "Yanwen Li"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4322732039",
+  "title": "End-to-End Speech Recognition For Arabic Dialects",
+  "doi": "https://doi.org/10.1007/s13369-023-07670-7",
+  "publication_year": 2023,
+  "cited_by_count": 36,
+  "is_retracted": false,
+  "authors": {
+   "A5054230592": "Seham Nasr",
+   "A5032355103": "Rehab Duwairi",
+   "A5034247985": "Muhannad Quwaider"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2903372879",
+  "title": "Bangla Short Speech Commands Recognition Using Convolutional Neural Networks",
+  "doi": "https://doi.org/10.1109/icbslp.2018.8554395",
+  "publication_year": 2018,
+  "cited_by_count": 36,
+  "is_retracted": false,
+  "authors": {
+   "A5002753957": "Shakil Ahmed Sumon",
+   "A5014855879": "Joydip Chowdhury",
+   "A5072025867": "Sujit Debnath",
+   "A5062072064": "Nabeel Mohammed",
+   "A5027844735": "Sifat Momen"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3092492199",
+  "title": "Field-Applicable Pig Anomaly Detection System Using Vocalization for Embedded Board Implementations",
+  "doi": "https://doi.org/10.3390/app10196991",
+  "publication_year": 2020,
+  "cited_by_count": 35,
+  "is_retracted": false,
+  "authors": {
+   "A5059006358": "Hanse Ahn",
+   "A5012979715": "Othmane Atif",
+   "A5030066142": "Jonguk Lee",
+   "A5100644684": "Daihee Park",
+   "A5027594674": "Yongwha Chung"
+  },
+  "pdf": "https://www.mdpi.com/2076-3417/10/19/6991/pdf?version=1602232096"
+ },
+ {
+  "id": "W2772102631",
+  "title": "Drug-drug interaction relation extraction with deep convolutional neural networks",
+  "doi": "https://doi.org/10.1109/bibm.2017.8217933",
+  "publication_year": 2017,
+  "cited_by_count": 35,
+  "is_retracted": false,
+  "authors": {
+   "A5060273972": "Ika Novita Dewi",
+   "A5052760299": "Shoubin Dong",
+   "A5042282783": "Jinlong Hu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3208011655",
+  "title": "Study of Climate Change Detection in North-East Africa Using Machine Learning and Satellite Data",
+  "doi": "https://doi.org/10.1109/jstars.2021.3120987",
+  "publication_year": 2021,
+  "cited_by_count": 34,
+  "is_retracted": false,
+  "authors": {
+   "A5013927116": "Sara K. Ibrahim",
+   "A5112544984": "Ibrahim Ziedan",
+   "A5031182627": "Ayman Mahmoud Ahmed"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2952265507",
+  "title": "Binary neural networks for speech recognition",
+  "doi": "https://doi.org/10.1631/fitee.1800469",
+  "publication_year": 2019,
+  "cited_by_count": 34,
+  "is_retracted": false,
+  "authors": {
+   "A5100341993": "Yanmin Qian",
+   "A5055220405": "Xu Xiang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2965016789",
+  "title": "Adaptive windows multiple deep residual networks for speech recognition",
+  "doi": "https://doi.org/10.1016/j.eswa.2019.112840",
+  "publication_year": 2019,
+  "cited_by_count": 33,
+  "is_retracted": false,
+  "authors": {
+   "A5069384181": "Toktam Zoughi",
+   "A5048230415": "Mohammad Mehdi Homayounpour",
+   "A5016214637": "Mahmood Deypir"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2583851971",
+  "title": "Locally Normalized Filter Banks Applied to Deep Neural-Network-Based Robust Speech Recognition",
+  "doi": "https://doi.org/10.1109/lsp.2017.2661699",
+  "publication_year": 2017,
+  "cited_by_count": 33,
+  "is_retracted": false,
+  "authors": {
+   "A5013929728": "Josué Fredes",
+   "A5103827948": "José Nóvoa",
+   "A5062516688": "Simon A. King",
+   "A5069424860": "Richard M. Stern",
+   "A5029824436": "Néstor Becerra Yoma"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4402982465",
+  "title": "Leveraging High-Performance Computing for Boiling Heat Transfer Simulations",
+  "doi": "https://doi.org/10.1109/otcon60325.2024.10688203",
+  "publication_year": 2024,
+  "cited_by_count": 31,
+  "is_retracted": false,
+  "authors": {
+   "A5113409667": "Premsagar D. Patil",
+   "A5064130897": "Ramgopal Kashyap"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3211362735",
+  "title": "Hybrid feature fusion for classification optimization of short ECG segment in IoT based intelligent healthcare system",
+  "doi": "https://doi.org/10.1007/s00521-021-06693-1",
+  "publication_year": 2021,
+  "cited_by_count": 31,
+  "is_retracted": false,
+  "authors": {
+   "A5101991500": "Xianbin Zhang",
+   "A5054562805": "Mingzhe Jiang",
+   "A5002339773": "Wanqing Wu",
+   "A5045093520": "Victor Hugo C. de Albuquerque"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3210299983",
+  "title": "A sleep apnea-hypopnea syndrome automatic detection and subtype classification method based on LSTM-CNN",
+  "doi": "https://doi.org/10.1016/j.bspc.2021.103240",
+  "publication_year": 2021,
+  "cited_by_count": 31,
+  "is_retracted": false,
+  "authors": {
+   "A5029714740": "Hui Yu",
+   "A5101503254": "Dongyi Liu",
+   "A5090292649": "Jing Zhao",
+   "A5100457690": "Zhen Chen",
+   "A5052225419": "Chengxiang Gou",
+   "A5056727613": "Xueying Huang",
+   "A5032865037": "Jinglai Sun",
+   "A5083433627": "Xiaoyun Zhao"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2972787773",
+  "title": "Large-Scale Semi-Supervised Training in Deep Learning Acoustic Model for ASR",
+  "doi": "https://doi.org/10.1109/access.2019.2940961",
+  "publication_year": 2019,
+  "cited_by_count": 31,
+  "is_retracted": false,
+  "authors": {
+   "A5056415893": "Yanhua Long",
+   "A5039983089": "Yijie Li",
+   "A5101917656": "Shuang Wei",
+   "A5018064730": "Qiaozheng Zhang",
+   "A5101774373": "Chunxia Yang"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6287639/8600701/08835895.pdf"
+ },
+ {
+  "id": "W2962961016",
+  "title": "On Modular Training of Neural Acoustics-to-Word Model for LVCSR",
+  "doi": "https://doi.org/10.1109/icassp.2018.8461361",
+  "publication_year": 2018,
+  "cited_by_count": 31,
+  "is_retracted": false,
+  "authors": {
+   "A5002433660": "Zhehuai Chen",
+   "A5100734777": "Qi Liu",
+   "A5100348721": "Hao Li",
+   "A5043098653": "Kai Yu"
+  },
+  "pdf": "https://arxiv.org/pdf/1803.01090"
+ },
+ {
+  "id": "W2803431233",
+  "title": "Binarized LSTM Language Model",
+  "doi": "https://doi.org/10.18653/v1/n18-1192",
+  "publication_year": 2018,
+  "cited_by_count": 31,
+  "is_retracted": false,
+  "authors": {
+   "A5100362330": "Xuan Liu",
+   "A5043098653": "Kai Yu"
+  },
+  "pdf": "https://www.aclweb.org/anthology/N18-1192.pdf"
+ },
+ {
+  "id": "W4213366736",
+  "title": "A financial risk identification model based on artificial intelligence",
+  "doi": "https://doi.org/10.1007/s11276-021-02856-z",
+  "publication_year": 2022,
+  "cited_by_count": 30,
+  "is_retracted": false,
+  "authors": {
+   "A5113631327": "Bai Wang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3168779539",
+  "title": "Speech enhancement from fused features based on deep neural network and gated recurrent unit network",
+  "doi": "https://doi.org/10.1186/s13634-021-00813-8",
+  "publication_year": 2021,
+  "cited_by_count": 30,
+  "is_retracted": false,
+  "authors": {
+   "A5066027287": "Youming Wang",
+   "A5101610722": "Jiali Han",
+   "A5100425391": "Tianqi Zhang",
+   "A5090294796": "Didi Qing"
+  },
+  "pdf": "https://asp-eurasipjournals.springeropen.com/counter/pdf/10.1186/s13634-021-00813-8"
+ },
+ {
+  "id": "W2951871139",
+  "title": "A Primer on Deep Learning Architectures and Applications in Speech Processing",
+  "doi": "https://doi.org/10.1007/s00034-019-01157-3",
+  "publication_year": 2019,
+  "cited_by_count": 30,
+  "is_retracted": false,
+  "authors": {
+   "A5025538938": "Tokunbo Ogunfunmi",
+   "A5036207748": "Ravi P. Ramachandran",
+   "A5017213156": "Roberto B. Togneri",
+   "A5101727776": "Yuanjun Zhao",
+   "A5091584895": "Xianjun Xia"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3157853314",
+  "title": "Active jamming recognition based on bilinear EfficientNet and attention mechanism",
+  "doi": "https://doi.org/10.1049/rsn2.12089",
+  "publication_year": 2021,
+  "cited_by_count": 29,
+  "is_retracted": false,
+  "authors": {
+   "A5100765374": "Yihan Xiao",
+   "A5102951145": "Jingyi Zhou",
+   "A5100705084": "Yongzhi Yu",
+   "A5101686448": "Limin Guo"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3135282443",
+  "title": "Automatic Speech Recognition for Indoor HRI Scenarios",
+  "doi": "https://doi.org/10.1145/3442629",
+  "publication_year": 2021,
+  "cited_by_count": 29,
+  "is_retracted": false,
+  "authors": {
+   "A5103827948": "José Nóvoa",
+   "A5007921391": "Rodrigo Mahú",
+   "A5055118748": "Jorge Wuth",
+   "A5103769815": "Juan Pablo Escudero",
+   "A5013929728": "Josué Fredes",
+   "A5029824436": "Néstor Becerra Yoma"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2990628560",
+  "title": "Proposing feature engineering method based on deep learning and K-NNs for ECG beat classification and arrhythmia detection",
+  "doi": "https://doi.org/10.1007/s13246-019-00814-w",
+  "publication_year": 2019,
+  "cited_by_count": 29,
+  "is_retracted": false,
+  "authors": {
+   "A5030427979": "Toktam Khatibi",
+   "A5066242793": "Nooshin Rabinezhadsadatmahaleh"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2962696180",
+  "title": "Overlapped Speech Detection and Competing Speaker Counting–‐Humans Versus Deep Learning",
+  "doi": "https://doi.org/10.1109/jstsp.2019.2910759",
+  "publication_year": 2019,
+  "cited_by_count": 29,
+  "is_retracted": false,
+  "authors": {
+   "A5066711395": "Valentin Andrei",
+   "A5032257745": "Horia Cucu",
+   "A5005992975": "Corneliu Burileanu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2808687072",
+  "title": "Multiresolution CNN for reverberant speech recognition",
+  "doi": "https://doi.org/10.1109/icsda.2017.8384470",
+  "publication_year": 2017,
+  "cited_by_count": 29,
+  "is_retracted": false,
+  "authors": {
+   "A5077698897": "Sunchan Park",
+   "A5111642033": "Yongwon Jeong",
+   "A5073733529": "Hyung Soon Kim"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3111840880",
+  "title": "Quality evaluation of English pronunciation based on artificial emotion recognition and gaussian mixture model",
+  "doi": "https://doi.org/10.3233/jifs-189538",
+  "publication_year": 2020,
+  "cited_by_count": 28,
+  "is_retracted": false,
+  "authors": {
+   "A5100669220": "Gang Zhang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2966011372",
+  "title": "Object manipulation with a variable-stiffness robotic mechanism using deep neural networks for visual semantics and load estimation",
+  "doi": "https://doi.org/10.1007/s00521-019-04412-5",
+  "publication_year": 2019,
+  "cited_by_count": 28,
+  "is_retracted": false,
+  "authors": {
+   "A5023799974": "Ertuğrul Bayraktar",
+   "A5076154960": "Cihat Bora Yiğit",
+   "A5056835975": "Pınar Boyraz"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2984865357",
+  "title": "End-to-End-Based Tibetan Multitask Speech Recognition",
+  "doi": "https://doi.org/10.1109/access.2019.2952406",
+  "publication_year": 2019,
+  "cited_by_count": 28,
+  "is_retracted": false,
+  "authors": {
+   "A5062078743": "Yue Zhao",
+   "A5005356840": "Jianjian Yue",
+   "A5045844800": "Xiaona Xu",
+   "A5073134755": "Licheng Wu",
+   "A5000867822": "Xiali Li"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6287639/8600701/08894432.pdf"
+ },
+ {
+  "id": "W4388782451",
+  "title": "Multi-feature deep supervised voiceprint adversarial network for depression recognition from speech",
+  "doi": "https://doi.org/10.1016/j.bspc.2023.105704",
+  "publication_year": 2023,
+  "cited_by_count": 27,
+  "is_retracted": false,
+  "authors": {
+   "A5090765616": "Yuchen Pan",
+   "A5101924786": "Yuanyuan Shang",
+   "A5115695506": "Wei Wang",
+   "A5026412163": "Zhuhong Shao",
+   "A5109604925": "Zhuojin Han",
+   "A5101406961": "Tie Liu",
+   "A5085022758": "Guodong Guo",
+   "A5027989885": "Hui Ding"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2972349218",
+  "title": "Fibre-optic based particle sensing via deep learning",
+  "doi": "https://doi.org/10.1088/2515-7647/ab437b",
+  "publication_year": 2019,
+  "cited_by_count": 27,
+  "is_retracted": false,
+  "authors": {
+   "A5072408376": "James A. Grant‐Jacob",
+   "A5008089778": "Saurabh Jain",
+   "A5000953647": "Yunhui Xie",
+   "A5016209195": "Benita MacKay",
+   "A5089120111": "Michael McDonnell",
+   "A5055964296": "Matthew F. Praeger",
+   "A5071168623": "Matthew Loxham",
+   "A5073142416": "David John Richardson",
+   "A5080337562": "Robert W. Eason",
+   "A5081631274": "Ben Mills"
+  },
+  "pdf": "https://iopscience.iop.org/article/10.1088/2515-7647/ab437b/pdf"
+ },
+ {
+  "id": "W3114152580",
+  "title": "Evaluation of English intercultural communication ability based on machine learning and fuzzy mathematics",
+  "doi": "https://doi.org/10.3233/jifs-189552",
+  "publication_year": 2020,
+  "cited_by_count": 26,
+  "is_retracted": false,
+  "authors": {
+   "A5043797029": "Xiaolei Qin"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4372260044",
+  "title": "Simulating Realistic Speech Overlaps Improves Multi-Talker ASR",
+  "doi": "https://doi.org/10.1109/icassp49357.2023.10094928",
+  "publication_year": 2023,
+  "cited_by_count": 25,
+  "is_retracted": false,
+  "authors": {
+   "A5012381843": "Muqiao Yang",
+   "A5016279564": "Naoyuki Kanda",
+   "A5100363489": "Xiaofei Wang",
+   "A5101674460": "Jian Wu",
+   "A5113968312": "Sunit Sivasankaran",
+   "A5100345092": "Zhuo Chen",
+   "A5100365053": "Jinyu Li",
+   "A5101618071": "Takuya Yoshioka"
+  },
+  "pdf": "https://arxiv.org/pdf/2210.15715"
+ },
+ {
+  "id": "W4221074645",
+  "title": "End-to-End Spoken Language Understanding: Performance analyses of a voice command task in a low resource setting",
+  "doi": "https://doi.org/10.1016/j.csl.2022.101369",
+  "publication_year": 2022,
+  "cited_by_count": 25,
+  "is_retracted": false,
+  "authors": {
+   "A5020537654": "Thierry Desot",
+   "A5079066445": "François Portet",
+   "A5067237858": "Michel Vacher"
+  },
+  "pdf": "https://www.sciencedirect.com/science/article/am/pii/S0885230822000134?via%3Dihub"
+ },
+ {
+  "id": "W3117006307",
+  "title": "An Accurate CNN Architecture For Atrial Fibrillation Detection Using Neural Architecture Search",
+  "doi": "https://doi.org/10.23919/eusipco47968.2020.9287496",
+  "publication_year": 2020,
+  "cited_by_count": 25,
+  "is_retracted": false,
+  "authors": {
+   "A5061305538": "Najmeh Fayyazifar"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3008739861",
+  "title": "GANs for Children: A Generative Data Augmentation Strategy for Children Speech Recognition",
+  "doi": "https://doi.org/10.1109/asru46091.2019.9003933",
+  "publication_year": 2019,
+  "cited_by_count": 25,
+  "is_retracted": false,
+  "authors": {
+   "A5034260681": "Peiyao Sheng",
+   "A5044586758": "Zhuolin Yang",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4224262250",
+  "title": "Deep learning based classification of time series of Chen and Rössler chaotic systems over their graphic images",
+  "doi": "https://doi.org/10.1016/j.physd.2022.133306",
+  "publication_year": 2022,
+  "cited_by_count": 24,
+  "is_retracted": false,
+  "authors": {
+   "A5000267590": "Burak Arıcıoğlu",
+   "A5012541366": "Süleyman Uzun",
+   "A5055764994": "Sezgin Kaçar"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2886949521",
+  "title": "Sequence discriminative training for deep learning based acoustic keyword spotting",
+  "doi": "https://doi.org/10.1016/j.specom.2018.08.001",
+  "publication_year": 2018,
+  "cited_by_count": 24,
+  "is_retracted": false,
+  "authors": {
+   "A5002433660": "Zhehuai Chen",
+   "A5100341993": "Yanmin Qian",
+   "A5043098653": "Kai Yu"
+  },
+  "pdf": "https://arxiv.org/pdf/1808.00639"
+ },
+ {
+  "id": "W2892025684",
+  "title": "Knowledge Transfer in Permutation Invariant Training for Single-Channel Multi-Talker Speech Recognition",
+  "doi": "https://doi.org/10.1109/icassp.2018.8461883",
+  "publication_year": 2018,
+  "cited_by_count": 24,
+  "is_retracted": false,
+  "authors": {
+   "A5101667381": "Tian Tan",
+   "A5100341993": "Yanmin Qian",
+   "A5034476404": "Dong Yu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3043085081",
+  "title": "Lensless imaging of pollen grains at three-wavelengths using deep learning",
+  "doi": "https://doi.org/10.1088/2515-7620/aba6d1",
+  "publication_year": 2020,
+  "cited_by_count": 23,
+  "is_retracted": false,
+  "authors": {
+   "A5072408376": "James A. Grant‐Jacob",
+   "A5055964296": "Matthew F. Praeger",
+   "A5071168623": "Matthew Loxham",
+   "A5080337562": "Robert W. Eason",
+   "A5081631274": "Ben Mills"
+  },
+  "pdf": "https://iopscience.iop.org/article/10.1088/2515-7620/aba6d1/pdf"
+ },
+ {
+  "id": "W2964624819",
+  "title": "Research on Acoustic Feature Extraction of Crying for Early Screening of Children with Autism",
+  "doi": "https://doi.org/10.1109/yac.2019.8787725",
+  "publication_year": 2019,
+  "cited_by_count": 23,
+  "is_retracted": false,
+  "authors": {
+   "A5116592777": "Kun Wu",
+   "A5100460223": "Chao Zhang",
+   "A5110424958": "Xiaopei Wu",
+   "A5065547033": "De Wu",
+   "A5109945152": "Xia Niu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2889144942",
+  "title": "Monaural Multi-Talker Speech Recognition with Attention Mechanism and Gated Convolutional Networks",
+  "doi": "https://doi.org/10.21437/interspeech.2018-1547",
+  "publication_year": 2018,
+  "cited_by_count": 23,
+  "is_retracted": false,
+  "authors": {
+   "A5050058892": "Xuankai Chang",
+   "A5100341993": "Yanmin Qian",
+   "A5034476404": "Dong Yu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4281961682",
+  "title": "Biomechanical Analysis of Martial Arts Movements Based on Improved PSO Optimized Neural Network",
+  "doi": "https://doi.org/10.1155/2022/8189426",
+  "publication_year": 2022,
+  "cited_by_count": 22,
+  "is_retracted": false,
+  "authors": {
+   "A5035853342": "Shifang Yan",
+   "A5076006482": "Jun Chen",
+   "A5053321042": "Hai Huang"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/misy/2022/8189426.pdf"
+ },
+ {
+  "id": "W2592921646",
+  "title": "Deep Recurrent Convolutional Neural Network: Improving Performance For Speech Recognition",
+  "doi": "https://doi.org/10.48550/arxiv.1611.07174",
+  "publication_year": 2016,
+  "cited_by_count": 22,
+  "is_retracted": false,
+  "authors": {
+   "A5048848376": "Zewang Zhang",
+   "A5021781633": "Zheng Sun",
+   "A5100390352": "Jiaqi Liu",
+   "A5165967595": "Jingwen Chen",
+   "A5008842795": "Zhao Huo",
+   "A5100696227": "Xiao Zhang"
+  },
+  "pdf": "https://arxiv.org/pdf/1611.07174"
+ },
+ {
+  "id": "W2883939359",
+  "title": "Real-Time monophonic and polyphonic audio classification from power spectra",
+  "doi": "https://doi.org/10.1016/j.patcog.2019.03.017",
+  "publication_year": 2019,
+  "cited_by_count": 21,
+  "is_retracted": false,
+  "authors": {
+   "A5015443564": "Maxime Baelde",
+   "A5025879237": "Christophe Biernacki",
+   "A5030823527": "Raphaël Greff"
+  },
+  "pdf": "https://www.sciencedirect.com/science/article/am/pii/S0031320319301244?via%3Dihub"
+ },
+ {
+  "id": "W2899502686",
+  "title": "Determination of Input Parameters of the Neural Network Model, Intended for Phoneme Recognition of a Voice Signal in the Systems of Distance Learning",
+  "doi": "https://doi.org/10.24425/123541",
+  "publication_year": 2018,
+  "cited_by_count": 21,
+  "is_retracted": false,
+  "authors": {
+   "A5112396254": "Igor Tereykovsky",
+   "A5049504688": "Aliya Doszhanova",
+   "A5110641924": "Lyudmila Tereykovskaya"
+  },
+  "pdf": "https://journals.pan.pl/Content/107756/PDF/57_1390.pdf"
+ },
+ {
+  "id": "W3182484466",
+  "title": "Modulation of the Primary Auditory Thalamus When Recognizing Speech with Background Noise",
+  "doi": "https://doi.org/10.1523/jneurosci.2902-20.2021",
+  "publication_year": 2021,
+  "cited_by_count": 20,
+  "is_retracted": false,
+  "authors": {
+   "A5036497776": "Paul Glad Mihai",
+   "A5040384906": "Nadja Tschentscher",
+   "A5055728698": "Katharina von Kriegstein"
+  },
+  "pdf": "https://www.jneurosci.org/content/jneuro/41/33/7136.full.pdf"
+ },
+ {
+  "id": "W2972951785",
+  "title": "Sub-Band Convolutional Neural Networks for Small-Footprint Spoken Term Classification",
+  "doi": "https://doi.org/10.21437/interspeech.2019-1766",
+  "publication_year": 2019,
+  "cited_by_count": 20,
+  "is_retracted": false,
+  "authors": {
+   "A5020775828": "Chieh-Chi Kao",
+   "A5100755311": "Ming Sun",
+   "A5101781558": "Yixin Gao",
+   "A5069416097": "Shiv Naga Prasad Vitaladevuni",
+   "A5100406950": "Chao Wang"
+  },
+  "pdf": "https://arxiv.org/pdf/1907.01448"
+ },
+ {
+  "id": "W2962788341",
+  "title": "DoCA: A Content-Based Automatic Classification System Over Digital Documents",
+  "doi": "https://doi.org/10.1109/access.2019.2930339",
+  "publication_year": 2019,
+  "cited_by_count": 20,
+  "is_retracted": false,
+  "authors": {
+   "A5060464099": "Süleyman Eken",
+   "A5080628722": "Houssem Menhour",
+   "A5079627874": "Kübra Köksal"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6287639/8600701/08768370.pdf"
+ },
+ {
+  "id": "W3118152290",
+  "title": "Word order detection in English classroom teaching based on improved genetic algorithm of block coding",
+  "doi": "https://doi.org/10.3233/jifs-189521",
+  "publication_year": 2020,
+  "cited_by_count": 19,
+  "is_retracted": false,
+  "authors": {
+   "A5019923149": "Bowen Deng"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3042416212",
+  "title": "Modular End-to-End Automatic Speech Recognition Framework for Acoustic-to-Word Model",
+  "doi": "https://doi.org/10.1109/taslp.2020.3009477",
+  "publication_year": 2020,
+  "cited_by_count": 19,
+  "is_retracted": false,
+  "authors": {
+   "A5100734777": "Qi Liu",
+   "A5002433660": "Zhehuai Chen",
+   "A5100348721": "Hao Li",
+   "A5067488078": "Mingkun Huang",
+   "A5103070663": "Yizhou Lu",
+   "A5043098653": "Kai Yu"
+  },
+  "pdf": "https://arxiv.org/pdf/2008.00953"
+ },
+ {
+  "id": "W2890654588",
+  "title": "Joint I-Vector with End-to-End System for Short Duration Text-Independent Speaker Verification",
+  "doi": "https://doi.org/10.1109/icassp.2018.8462508",
+  "publication_year": 2018,
+  "cited_by_count": 19,
+  "is_retracted": false,
+  "authors": {
+   "A5101619225": "Zili Huang",
+   "A5100328272": "Shuai Wang",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4381384521",
+  "title": "Application of virtual human sign language translation based on speech recognition",
+  "doi": "https://doi.org/10.1016/j.specom.2023.06.001",
+  "publication_year": 2023,
+  "cited_by_count": 18,
+  "is_retracted": false,
+  "authors": {
+   "A5100353885": "Xin Li",
+   "A5089632308": "Shuying Yang",
+   "A5102525752": "Guo Haiming"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4388183214",
+  "title": "A Smart Heart Disease Diagnostic System Using Deep Vanilla LSTM",
+  "doi": "https://doi.org/10.32604/cmc.2023.040329",
+  "publication_year": 2023,
+  "cited_by_count": 18,
+  "is_retracted": false,
+  "authors": {
+   "A5063103833": "Maryam Bukhari",
+   "A5035271886": "Sadaf Yasmin",
+   "A5111817312": "Sheneela Naz",
+   "A5000517443": "Mehr Yahya Durrani",
+   "A5034668520": "Mubashir Javaid",
+   "A5082236718": "Jihoon Moon",
+   "A5073263477": "Seungmin Rho"
+  },
+  "pdf": "https://file.techscience.com/files/cmc/2023/TSP_CMC-77-1/TSP_CMC_40329/TSP_CMC_40329.pdf"
+ },
+ {
+  "id": "W4296500016",
+  "title": "Deep Convolutional Neural Network for Arabic Speech Recognition",
+  "doi": "https://doi.org/10.1007/978-3-031-16014-1_11",
+  "publication_year": 2022,
+  "cited_by_count": 18,
+  "is_retracted": false,
+  "authors": {
+   "A5033681509": "Rafik Amari",
+   "A5034295990": "Zouhaira Noubigh",
+   "A5022030754": "Salah Zrigui",
+   "A5038451602": "Dhaou Berchech",
+   "A5001643044": "Henri Nicolas",
+   "A5022321580": "Mounir Zrigui"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2742563775",
+  "title": "Optimized Deep Neural Networks for Real-Time Object Classification on Embedded GPUs",
+  "doi": "https://doi.org/10.3390/app7080826",
+  "publication_year": 2017,
+  "cited_by_count": 18,
+  "is_retracted": false,
+  "authors": {
+   "A5012724360": "Syed Tahir Hussain Rizvi",
+   "A5075485175": "Gianpiero Cabodi",
+   "A5021068020": "Gianluca Francini"
+  },
+  "pdf": "https://www.mdpi.com/2076-3417/7/8/826/pdf?version=1502458032"
+ },
+ {
+  "id": "W4406137501",
+  "title": "Radar HRRP Target Recognition Based on Hybrid Quantum Neural Networks",
+  "doi": "https://doi.org/10.1109/taes.2025.3526112",
+  "publication_year": 2025,
+  "cited_by_count": 17,
+  "is_retracted": false,
+  "authors": {
+   "A5032820518": "X. Liu",
+   "A5001334637": "Daiying Zhou",
+   "A5121482833": "Qiuyan Huang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4380873692",
+  "title": "Deep learning based classification of time series of chaotic systems over graphic images",
+  "doi": "https://doi.org/10.1007/s11042-023-15944-3",
+  "publication_year": 2023,
+  "cited_by_count": 17,
+  "is_retracted": false,
+  "authors": {
+   "A5012541366": "Süleyman Uzun",
+   "A5055764994": "Sezgin Kaçar",
+   "A5000267590": "Burak Arıcıoğlu"
+  },
+  "pdf": "https://www.researchsquare.com/article/rs-1138927/latest.pdf"
+ },
+ {
+  "id": "W3202370930",
+  "title": "Experimental Validation of Speech Improvement-Based Stratified Adaptive Finite-Time Saturation Control of Omnidirectional Service Robot",
+  "doi": "https://doi.org/10.1109/tsmc.2020.3018789",
+  "publication_year": 2020,
+  "cited_by_count": 17,
+  "is_retracted": false,
+  "authors": {
+   "A5040229352": "Chih‐Lyang Hwang",
+   "A5019468962": "Fan-Chen Weng",
+   "A5103016471": "Ding-Sheng Wang",
+   "A5101803324": "Fan Wu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3025268118",
+  "title": "Effects of Skip Connections in CNN-Based Architectures for Speech Enhancement",
+  "doi": "https://doi.org/10.1007/s11265-020-01518-1",
+  "publication_year": 2020,
+  "cited_by_count": 17,
+  "is_retracted": false,
+  "authors": {
+   "A5078485183": "Nengheng Zheng",
+   "A5020510777": "Yupeng Shi",
+   "A5066935694": "Weicong Rong",
+   "A5026722702": "Yuyong Kang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3012976190",
+  "title": "A Light-Weight Deep Convolutional Neural Network for Speech Emotion Recognition using Mel-Spectrograms",
+  "doi": "https://doi.org/10.1109/isai-nlp48611.2019.9045511",
+  "publication_year": 2019,
+  "cited_by_count": 17,
+  "is_retracted": false,
+  "authors": {
+   "A5002483720": "Kamin Atsavasirilert",
+   "A5083358892": "Thanaruk Theeramunkong",
+   "A5001848612": "Sasiporn Usanavasin",
+   "A5058160965": "Anocha Rugchatjaroen",
+   "A5031542922": "Surasak Boonkla",
+   "A5084460378": "Jessada Karnjana",
+   "A5025367524": "Suthum Keerativittayanun",
+   "A5035876897": "Manabu Okumura"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2944046714",
+  "title": "Speech Enhancement using Convolutional Neural Network with Skip Connections",
+  "doi": "https://doi.org/10.1109/iscslp.2018.8706591",
+  "publication_year": 2018,
+  "cited_by_count": 17,
+  "is_retracted": false,
+  "authors": {
+   "A5020510777": "Yupeng Shi",
+   "A5066935694": "Weicong Rong",
+   "A5078485183": "Nengheng Zheng"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2534495290",
+  "title": "Small-Footprint Highway Deep Neural Networks for Speech Recognition",
+  "doi": "https://doi.org/10.1109/taslp.2017.2698723",
+  "publication_year": 2017,
+  "cited_by_count": 17,
+  "is_retracted": false,
+  "authors": {
+   "A5027442277": "Steve J. Renals"
+  },
+  "pdf": "https://www.research.ed.ac.uk/files/35158281/liang_highway_taslp17.pdf"
+ },
+ {
+  "id": "W4392869422",
+  "title": "Domain-incremental learning without forgetting based on random vector functional link networks",
+  "doi": "https://doi.org/10.1016/j.patcog.2024.110430",
+  "publication_year": 2024,
+  "cited_by_count": 16,
+  "is_retracted": false,
+  "authors": {
+   "A5071560660": "ChengRan Liu",
+   "A5102752530": "Yi Wang",
+   "A5147649674": "Dong Li",
+   "A5073006299": "Xizhao Wang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4324290872",
+  "title": "A New Method Based on Encoding Data Probability Density and Convolutional Neural Network for Rotating Machinery Fault Diagnosis",
+  "doi": "https://doi.org/10.1109/access.2023.3257041",
+  "publication_year": 2023,
+  "cited_by_count": 16,
+  "is_retracted": false,
+  "authors": {
+   "A5013763945": "Zhang Bo-wen",
+   "A5053133908": "Xinyu Pang",
+   "A5101645108": "Peng Zhao",
+   "A5103242049": "Kaibo Lu"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6287639/6514899/10068501.pdf"
+ },
+ {
+  "id": "W4285728360",
+  "title": "Human-computer interactive physical education teaching method based on speech recognition engine technology",
+  "doi": "https://doi.org/10.3389/fpubh.2022.941083",
+  "publication_year": 2022,
+  "cited_by_count": 16,
+  "is_retracted": false,
+  "authors": {
+   "A5067428047": "Yunpeng Sang",
+   "A5044447426": "Xingquan Chen"
+  },
+  "pdf": "https://www.frontiersin.org/articles/10.3389/fpubh.2022.941083/pdf"
+ },
+ {
+  "id": "W3140223115",
+  "title": "Improving Model Robustness by Adaptively Correcting Perturbation Levels with Active Queries",
+  "doi": "https://doi.org/10.1609/aaai.v35i10.17106",
+  "publication_year": 2021,
+  "cited_by_count": 16,
+  "is_retracted": false,
+  "authors": {
+   "A5056432762": "Kun-Peng Ning",
+   "A5049073944": "Lue Tao",
+   "A5101596072": "Songcan Chen",
+   "A5103204774": "Sheng-Jun Huang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3143357670",
+  "title": "Fault diagnosis of power capacitors using a convolutional neural network combined with the chaotic synchronisation method and the empirical mode decomposition method",
+  "doi": "https://doi.org/10.1049/smt2.12056",
+  "publication_year": 2021,
+  "cited_by_count": 16,
+  "is_retracted": false,
+  "authors": {
+   "A5011991791": "Shiue‐Der Lu",
+   "A5034368766": "Hong‐Wei Sian",
+   "A5059087818": "Menghui Wang",
+   "A5048873508": "Cheng‐Chien Kuo"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2921899150",
+  "title": "Recognition and Processing of Speech Signals Using Neural Networks",
+  "doi": "https://doi.org/10.1007/s00034-019-01081-6",
+  "publication_year": 2019,
+  "cited_by_count": 16,
+  "is_retracted": false,
+  "authors": {
+   "A5011489869": "Douglas D. O’Shaughnessy"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4399351406",
+  "title": "Development of noise robust real time automatic speech recognition system for Kannada language/dialects",
+  "doi": "https://doi.org/10.1016/j.engappai.2024.108693",
+  "publication_year": 2024,
+  "cited_by_count": 15,
+  "is_retracted": false,
+  "authors": {
+   "A5076342661": "Thimmaraja Yadava G",
+   "A5074090452": "B. G. Nagaraja",
+   "A5056283835": "H. S. Jayanna"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4388944546",
+  "title": "Beyond Quantity: Research with Subsymbolic AI",
+  "doi": "https://doi.org/10.14361/9783839467664",
+  "publication_year": 2023,
+  "cited_by_count": 15,
+  "is_retracted": false,
+  "authors": {},
+  "pdf": null
+ },
+ {
+  "id": "W3160056314",
+  "title": "Dynamic Curriculum Learning via Data Parameters for Noise Robust Keyword Spotting",
+  "doi": "https://doi.org/10.1109/icassp39728.2021.9414501",
+  "publication_year": 2021,
+  "cited_by_count": 15,
+  "is_retracted": false,
+  "authors": {
+   "A5101768343": "Takuya Higuchi",
+   "A5025685148": "Shreyas Saxena",
+   "A5041575981": "Mehrez Souden",
+   "A5102398357": "Tien Dung Tran",
+   "A5012541772": "Masood Delfarah",
+   "A5110720542": "Chandra Shekhar Dhir"
+  },
+  "pdf": "https://arxiv.org/pdf/2102.09666"
+ },
+ {
+  "id": "W2978939972",
+  "title": "Convolutional Neural Networks for Speech Controlled Prosthetic Hands",
+  "doi": "https://doi.org/10.1109/transai46475.2019.00014",
+  "publication_year": 2019,
+  "cited_by_count": 15,
+  "is_retracted": false,
+  "authors": {
+   "A5101940581": "Mohsen Jafarzadeh",
+   "A5067149414": "Yonas T. Tadesse"
+  },
+  "pdf": "https://arxiv.org/pdf/1910.01918"
+ },
+ {
+  "id": "W2898181186",
+  "title": "A novel pyramidal-FSMN architecture with lattice-free MMI for speech recognition",
+  "doi": "https://doi.org/10.48550/arxiv.1810.11352",
+  "publication_year": 2018,
+  "cited_by_count": 15,
+  "is_retracted": false,
+  "authors": {
+   "A5045682980": "Xuerui Yang",
+   "A5100602872": "Xi Zhou"
+  },
+  "pdf": "https://arxiv.org/pdf/1810.11352"
+ },
+ {
+  "id": "W4400234937",
+  "title": "Beyond Deep Learning: Charting the Next Frontiers of Affective Computing",
+  "doi": "https://doi.org/10.34133/icomputing.0089",
+  "publication_year": 2024,
+  "cited_by_count": 14,
+  "is_retracted": false,
+  "authors": {
+   "A5012240826": "Andreas Triantafyllopoulos",
+   "A5034102826": "Lukas Christ",
+   "A5023952045": "Alexander Gebhard",
+   "A5047189393": "Xin Jing",
+   "A5056141709": "Alexander Kathan",
+   "A5037647437": "Manuel Milling",
+   "A5092639661": "Iosif Tsangko",
+   "A5010754413": "Shahin Amiriparian",
+   "A5043060302": "Björn Wolfgang Schuller"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3171389343",
+  "title": "Corpus translation system based on Web Services and its application",
+  "doi": "https://doi.org/10.3233/jifs-219147",
+  "publication_year": 2021,
+  "cited_by_count": 14,
+  "is_retracted": false,
+  "authors": {
+   "A5048421125": "Di Qi",
+   "A5054120418": "Nur’ain Balqis Haladin"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3008552394",
+  "title": "Interactions Between Specific Human and Omnidirectional Mobile Robot Using Deep Learning Approach: SSD-FN-KCF",
+  "doi": "https://doi.org/10.1109/access.2020.2976712",
+  "publication_year": 2020,
+  "cited_by_count": 14,
+  "is_retracted": false,
+  "authors": {
+   "A5040229352": "Chih‐Lyang Hwang",
+   "A5103016471": "Ding-Sheng Wang",
+   "A5019468962": "Fan-Chen Weng",
+   "A5044317648": "Sheng-Lin Lai"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6287639/8948470/09016263.pdf"
+ },
+ {
+  "id": "W3113145195",
+  "title": "Extracting atmospheric turbulence phase using deep convolutional neural network",
+  "doi": "https://doi.org/10.7498/aps.69.20190982",
+  "publication_year": 2020,
+  "cited_by_count": 14,
+  "is_retracted": false,
+  "authors": {
+   "A5059388246": "Qiwei Xu",
+   "A5022086231": "Peipei Wang",
+   "A5086952292": "Zhenjia Zeng",
+   "A5066353774": "Zebin Huang",
+   "A5007193116": "Xinxing Zhou",
+   "A5101495478": "Junmin Liu",
+   "A5100414217": "Ying Li",
+   "A5101619886": "Shuqing Chen",
+   "A5110002663": "Dianyuan Fan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2944394478",
+  "title": "Data Augmentation using Conditional Generative Adversarial Networks for Robust Speech Recognition",
+  "doi": "https://doi.org/10.1109/iscslp.2018.8706651",
+  "publication_year": 2018,
+  "cited_by_count": 14,
+  "is_retracted": false,
+  "authors": {
+   "A5034260681": "Peiyao Sheng",
+   "A5044586758": "Zhuolin Yang",
+   "A5079582557": "Hu Hu",
+   "A5101667381": "Tian Tan",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2811185723",
+  "title": "Deep and Wide Neural Networks on Multiple sets of Temporal data with Correlation",
+  "doi": "https://doi.org/10.1145/3219788.3219793",
+  "publication_year": 2018,
+  "cited_by_count": 14,
+  "is_retracted": false,
+  "authors": {
+   "A5007454035": "Zhaozheng Yuan",
+   "A5045614813": "Ruixun Zhang",
+   "A5101125772": "Xiuli Shao"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2803504285",
+  "title": "Deep Learning of EEG Time–Frequency Representations for Identifying Eye States",
+  "doi": "https://doi.org/10.1142/s2424922x18400065",
+  "publication_year": 2018,
+  "cited_by_count": 14,
+  "is_retracted": false,
+  "authors": {
+   "A5086059789": "Dharmendra Gurve",
+   "A5086845888": "Sridhar Krishnan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2890354241",
+  "title": "Focal Kl-Divergence Based Dilated Convolutional Neural Networks for Co-Channel Speaker Identification",
+  "doi": "https://doi.org/10.1109/icassp.2018.8462620",
+  "publication_year": 2018,
+  "cited_by_count": 14,
+  "is_retracted": false,
+  "authors": {
+   "A5100328272": "Shuai Wang",
+   "A5100341993": "Yanmin Qian",
+   "A5043098653": "Kai Yu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2890505457",
+  "title": "Adaptive Permutation Invariant Training with Auxiliary Information for Monaural Multi-Talker Speech Recognition",
+  "doi": "https://doi.org/10.1109/icassp.2018.8461570",
+  "publication_year": 2018,
+  "cited_by_count": 14,
+  "is_retracted": false,
+  "authors": {
+   "A5050058892": "Xuankai Chang",
+   "A5100341993": "Yanmin Qian",
+   "A5034476404": "Dong Yu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2963302875",
+  "title": "Deep Feed-Forward Sequential Memory Networks for Speech Synthesis",
+  "doi": "https://doi.org/10.1109/icassp.2018.8461623",
+  "publication_year": 2018,
+  "cited_by_count": 14,
+  "is_retracted": false,
+  "authors": {
+   "A5036369578": "Mengxiao Bi",
+   "A5100618443": "Heng Lu",
+   "A5101777591": "Shiliang Zhang",
+   "A5058896884": "Ming Lei",
+   "A5061850214": "Zhijie Yan"
+  },
+  "pdf": "https://arxiv.org/pdf/1802.09194"
+ },
+ {
+  "id": "W4407695092",
+  "title": "Optimizing the Human-Computer Interaction Interface of Warehouse Management Systems Using Automatic Speech Recognition Technology",
+  "doi": "https://doi.org/10.1109/cei63587.2024.10871845",
+  "publication_year": 2024,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5112119322": "Xue Song"
+  },
+  "pdf": "https://www.preprints.org/frontend/manuscript/72331d94aff451822146e82e7d92d313/download_pub"
+ },
+ {
+  "id": "W4391291331",
+  "title": "Multi-scale feature learning via residual dynamic graph convolutional network for hyperspectral image classification",
+  "doi": "https://doi.org/10.1080/01431161.2024.2305179",
+  "publication_year": 2024,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5048207713": "Rong Chen",
+   "A5043777501": "Gemine Vivone",
+   "A5028229932": "Guanghui Li",
+   "A5038432832": "Chenglong Dai",
+   "A5106124934": "Jocelyn Chanussot"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4318542906",
+  "title": "Management for stroke intelligent early warning empowered by big data",
+  "doi": "https://doi.org/10.1016/j.compeleceng.2023.108602",
+  "publication_year": 2023,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5100645543": "Xiaoyong Chen",
+   "A5014484224": "Boxiong Yang",
+   "A5074824508": "Shuai Zhao",
+   "A5100323659": "Wei Wei",
+   "A5101448943": "Jialu Chen",
+   "A5100625885": "Jie Ding",
+   "A5100370894": "Hong Wang",
+   "A5073680249": "Lin Gan"
+  },
+  "pdf": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9871473/pdf/main.pdf"
+ },
+ {
+  "id": "W4312356069",
+  "title": "Using Convolution Networks to Remove Stripes Noise from Infrared Cloud Images",
+  "doi": "https://doi.org/10.1007/978-3-031-21385-4_43",
+  "publication_year": 2022,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5001440490": "K. Chandana Sri",
+   "A5077325215": "Y. Deepika",
+   "A5011593171": "N Radha",
+   "A5101573216": "Mahesh K. Singh"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4319586289",
+  "title": "Audio Splicing Localization: Can We Accurately Locate the Splicing Tampering?",
+  "doi": "https://doi.org/10.1109/iscslp57327.2022.10037855",
+  "publication_year": 2022,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5102765381": "Zhizheng Wu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4312943420",
+  "title": "Deep Learning in Audio Classification",
+  "doi": "https://doi.org/10.1007/978-3-031-16302-9_5",
+  "publication_year": 2022,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5009022319": "Yaqin Wang",
+   "A5100758372": "Jin Wei‐Kocsis",
+   "A5109953425": "John A. Springer",
+   "A5033151632": "Eric T. Matson"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4200319114",
+  "title": "Research on Correction Method of Spoken Pronunciation Accuracy of AI Virtual English Reading",
+  "doi": "https://doi.org/10.1155/2021/6783205",
+  "publication_year": 2021,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5101574813": "Shuli Wang",
+   "A5088872392": "Xiuchuan Shi"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/am/2021/6783205.pdf"
+ },
+ {
+  "id": "W3015556091",
+  "title": "Speech Quality Classifier Model based on DBN that Considers Atmospheric Phenomena",
+  "doi": "https://doi.org/10.24138/jcomss.v16i1.1033",
+  "publication_year": 2020,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5012690707": "Marielle Jordane da Silva",
+   "A5054066072": "Renata Lopes Rosa",
+   "A5063050171": "Demóstenes Zegarra Rodríguez"
+  },
+  "pdf": "https://jcoms.fesb.unist.hr/pdfs/v16n1_1033_rosa.pdf"
+ },
+ {
+  "id": "W2973134256",
+  "title": "A Saliency-Based Attention LSTM Model for Cognitive Load Classification from Speech",
+  "doi": "https://doi.org/10.21437/interspeech.2019-1603",
+  "publication_year": 2019,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5065719579": "Ascensión Gallardo-Antolín",
+   "A5051480712": "Juan Manuel Montero"
+  },
+  "pdf": "https://oa.upm.es/65335/1/INVE_MEM_2019_326688.pdf"
+ },
+ {
+  "id": "W2904555104",
+  "title": "Deep Neural Network Based on Feature Fusion for Indoor Wireless Localization",
+  "doi": "https://doi.org/10.1109/icmmt.2018.8563629",
+  "publication_year": 2018,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5103065189": "Shaojian Chen",
+   "A5110655674": "Qiongqiong Zhu",
+   "A5100342795": "Zihao Li",
+   "A5057879547": "Yunliang Long"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2891756742",
+  "title": "Noise Robust Speech Recognition on Aurora4 by Humans and Machines",
+  "doi": "https://doi.org/10.1109/icassp.2018.8462629",
+  "publication_year": 2018,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5100341993": "Yanmin Qian",
+   "A5101667381": "Tian Tan",
+   "A5079582557": "Hu Hu",
+   "A5100734777": "Qi Liu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2786152338",
+  "title": "Simplifying very deep convolutional neural network architectures for robust speech recognition",
+  "doi": "https://doi.org/10.1109/asru.2017.8268941",
+  "publication_year": 2017,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5026578899": "Joanna Rownicka",
+   "A5027442277": "Steve J. Renals",
+   "A5102911387": "Peter Bell"
+  },
+  "pdf": "https://www.pure.ed.ac.uk/ws/files/44898955/rownicka_asru17.pdf"
+ },
+ {
+  "id": "W2743367112",
+  "title": "Hierarchical Bayesian combination of plug-in maximum a posteriori decoders in deep neural networks-based speech recognition and speaker adaptation",
+  "doi": "https://doi.org/10.1016/j.patrec.2017.08.001",
+  "publication_year": 2017,
+  "cited_by_count": 13,
+  "is_retracted": false,
+  "authors": {
+   "A5101472289": "Zhen Huang",
+   "A5079659476": "Sabato Marco Siniscalchi",
+   "A5066868860": "Chin‐Hui Lee"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4390813112",
+  "title": "An in-process machined surface roughness classification using an ensemble learning algorithm based on extracted automated features from real-time surface images in milling process",
+  "doi": "https://doi.org/10.1007/s12008-023-01714-w",
+  "publication_year": 2024,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5008240441": "Mulpur Sarat Babu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3191151211",
+  "title": "Learning Waveform-Based Acoustic Models Using Deep Variational Convolutional Neural Networks",
+  "doi": "https://doi.org/10.1109/taslp.2021.3104193",
+  "publication_year": 2021,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5061934775": "Dino Oglić",
+   "A5129115604": "Z Cvetkovic",
+   "A5069770227": "Peter Sollich"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3120049641",
+  "title": "Deep Learning for Real-time ECG R-peak Prediction",
+  "doi": "https://doi.org/10.1109/icspcs50536.2020.9310052",
+  "publication_year": 2020,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5101100211": "Peishan Zhou",
+   "A5039591248": "Belinda Schwerin",
+   "A5025407412": "Brent Lauder",
+   "A5090493697": "Stephen So"
+  },
+  "pdf": "https://research-repository.griffith.edu.au/server/api/core/bitstreams/66e5fbf9-fcb1-41a8-a78e-f881298276df/content"
+ },
+ {
+  "id": "W3097661060",
+  "title": "A hybrid CNN-LiGRU acoustic modeling using raw waveform sincnet for Hindi ASR",
+  "doi": "https://doi.org/10.7494/csci.2020.21.4.3748",
+  "publication_year": 2020,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5100613416": "Ankit Kumar",
+   "A5008241621": "Rajesh Kumar Aggarwal"
+  },
+  "pdf": "https://journals.agh.edu.pl/csci/article/download/3748/2534"
+ },
+ {
+  "id": "W3094855746",
+  "title": "A Deep 2D Convolutional Network for Waveform-Based Speech Recognition",
+  "doi": "https://doi.org/10.21437/interspeech.2020-1870",
+  "publication_year": 2020,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5061934775": "Dino Oglić",
+   "A5056805951": "Zoran Cvetković",
+   "A5102911387": "Peter Bell",
+   "A5027442277": "Steve J. Renals"
+  },
+  "pdf": "https://www.research.ed.ac.uk/files/198513662/A_Deep_2D_OGLIC_DOA26072020_VOR_All_Rights.pdf"
+ },
+ {
+  "id": "W3095947083",
+  "title": "Deep Scattering Power Spectrum Features for Robust Speech Recognition",
+  "doi": "https://doi.org/10.21437/interspeech.2020-2656",
+  "publication_year": 2020,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5074777875": "Neethu Mariam Joy",
+   "A5061934775": "Dino Oglić",
+   "A5056805951": "Zoran Cvetković",
+   "A5102911387": "Peter Bell",
+   "A5027442277": "Steve J. Renals"
+  },
+  "pdf": "https://www.pure.ed.ac.uk/ws/files/198514081/Deep_Scattering_JOY_DOA26072020_VOR_All_Rights.pdf"
+ },
+ {
+  "id": "W3097539738",
+  "title": "Effects of Noise on RASTA-PLP and MFCC based Bangla ASR Using CNN",
+  "doi": "https://doi.org/10.1109/tensymp50017.2020.9231034",
+  "publication_year": 2020,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5112659975": "Md. Raffael Maruf",
+   "A5026983099": "Nazmun Nahar Nelima",
+   "A5035217586": "Md. Golam Muhtasim",
+   "A5010130756": "Md. Jahedul Alam Pervez"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2796274217",
+  "title": "Linear prediction-based dereverberation with very deep convolutional neural networks for reverberant speech recognition",
+  "doi": "https://doi.org/10.23919/elinfocom.2018.8330593",
+  "publication_year": 2018,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5077698897": "Sunchan Park",
+   "A5111642033": "Yongwon Jeong",
+   "A5064143823": "Min‐Sik Kim",
+   "A5073733529": "Hyung Soon Kim"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2781602865",
+  "title": "CNN-based bottleneck feature for noise robust query-by-example spoken term detection",
+  "doi": "https://doi.org/10.1109/apsipa.2017.8282220",
+  "publication_year": 2017,
+  "cited_by_count": 12,
+  "is_retracted": false,
+  "authors": {
+   "A5043111329": "Hyungjun Lim",
+   "A5046397537": "Younggwan Kim",
+   "A5062182420": "Yoonhoe Kim",
+   "A5066573438": "Hoirin Kim"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4416798205",
+  "title": "Can Information Representations Inspired by the Human Auditory Perception Benefit Computer Audition-Based Disease Detection? An Interpretable Comparative Study",
+  "doi": "https://doi.org/10.1109/jbhi.2025.3638846",
+  "publication_year": 2025,
+  "cited_by_count": 11,
+  "is_retracted": false,
+  "authors": {
+   "A5100356864": "Zhihua Wang",
+   "A5118983852": "Haojie Zhang",
+   "A5040254312": "Yang Tan",
+   "A5115695180": "Rui Wang",
+   "A5032971738": "Kun Qian",
+   "A5100380066": "Bin Hu",
+   "A5087660235": "Yoshiharu Yamamoto",
+   "A5043060302": "Björn Wolfgang Schuller"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4416581044",
+  "title": "A robust framework for noisy speech recognition using Frequency-Guided-Swin Transformer",
+  "doi": "https://doi.org/10.1016/j.csl.2025.101907",
+  "publication_year": 2025,
+  "cited_by_count": 11,
+  "is_retracted": false,
+  "authors": {
+   "A5093918173": "Noussaiba Djeffal",
+   "A5070627857": "Djamel Addou",
+   "A5087761119": "Hamza Kheddar",
+   "A5055849526": "Sid‐Ahmed Selouani"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4318618939",
+  "title": "The hybrid approach—convolutional neural networks and expectation maximisation algorithm—for tomographic reconstruction of hyperspectral images",
+  "doi": "https://doi.org/10.1255/jsi.2023.a1",
+  "publication_year": 2023,
+  "cited_by_count": 11,
+  "is_retracted": false,
+  "authors": {
+   "A5009615483": "Mads Juul Ahlebæk",
+   "A5049529080": "Mads Svanborg Peters",
+   "A5047049232": "Wei-Chih Huang",
+   "A5004242485": "Mads Toudal Frandsen",
+   "A5034108114": "René Lynge Eriksen",
+   "A5021001565": "Bjarke Jørgensen"
+  },
+  "pdf": "https://www.impopen.com/subs/jsi/v12/I12_a1.pdf"
+ },
+ {
+  "id": "W3204497239",
+  "title": "Exploring sequence transformation in magnetic resonance imaging via deep learning using data from a single asymptomatic patient",
+  "doi": "https://doi.org/10.1088/2399-6528/ac24d8",
+  "publication_year": 2021,
+  "cited_by_count": 11,
+  "is_retracted": false,
+  "authors": {
+   "A5072408376": "James A. Grant‐Jacob",
+   "A5065729804": "Chris Everitt",
+   "A5080337562": "Robert W. Eason",
+   "A5017791306": "Leonard J King",
+   "A5081631274": "Ben Mills"
+  },
+  "pdf": "https://iopscience.iop.org/article/10.1088/2399-6528/ac24d8/pdf"
+ },
+ {
+  "id": "W3133917918",
+  "title": "Simulation of English intelligent system based on CA-IAFSA algorithm and artificial intelligence",
+  "doi": "https://doi.org/10.3233/jifs-189796",
+  "publication_year": 2021,
+  "cited_by_count": 11,
+  "is_retracted": false,
+  "authors": {
+   "A5064546565": "Xinyu Wei"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2979628039",
+  "title": "Convolutional denoising autoencoder based SSVEP signal enhancement to SSVEP-based BCIs",
+  "doi": "https://doi.org/10.1007/s00542-019-04654-2",
+  "publication_year": 2019,
+  "cited_by_count": 11,
+  "is_retracted": false,
+  "authors": {
+   "A5071770368": "Chia-Chun Chuang",
+   "A5062411749": "Chien-Ching Lee",
+   "A5047913675": "Chia-Hong Yeng",
+   "A5008931428": "Edmund Cheung So",
+   "A5069841396": "Bor‐Shyh Lin",
+   "A5025438308": "Yeou‐Jiunn Chen"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2769927752",
+  "title": "A simple and effective method for image classification",
+  "doi": "https://doi.org/10.1109/icmlc.2017.8107769",
+  "publication_year": 2017,
+  "cited_by_count": 11,
+  "is_retracted": false,
+  "authors": {
+   "A5017499347": "Junhai Zhai",
+   "A5100779912": "Sufang Zhang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4402301857",
+  "title": "Noise robust automatic speaker verification systems: review and analysis",
+  "doi": "https://doi.org/10.1007/s11235-024-01212-8",
+  "publication_year": 2024,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5014186404": "Sanil Joshi",
+   "A5012812696": "Mohit Dua"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4393302911",
+  "title": "Automatic Speech Recognition Based on Improved Deep Learning",
+  "doi": "https://doi.org/10.1002/9781394214624.ch18",
+  "publication_year": 2024,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5077342679": "Kingston Pal Thamburaj",
+   "A5055096708": "Kartheges Ponniah"
+  },
+  "pdf": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/9781394214624.ch18"
+ },
+ {
+  "id": "W4378364837",
+  "title": "Load Recognition in Hardware-Based Low Voltage Distribution Grids Using Convolutional Neural Networks",
+  "doi": "https://doi.org/10.1109/tsg.2023.3280326",
+  "publication_year": 2023,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5011279834": "Henning Schlachter",
+   "A5004579981": "Stefan Geißendörfer",
+   "A5064033605": "Karsten von Maydell",
+   "A5050474092": "Carsten Agert"
+  },
+  "pdf": "https://elib.dlr.de/196536/1/Paper_accepted.pdf"
+ },
+ {
+  "id": "W3083675884",
+  "title": "High-efficiency face detection and tracking method for numerous pedestrians through face candidate generation",
+  "doi": "https://doi.org/10.1007/s11042-020-09780-y",
+  "publication_year": 2020,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5113684631": "Deng-Yuan Huang",
+   "A5042654657": "Chao-Ho Chen",
+   "A5047358329": "Tsong-Yi Chen",
+   "A5000304443": "Wu-Chih Hu",
+   "A5108572080": "Zhibin Guo",
+   "A5100801952": "Cheng-Kang Wen"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3004000167",
+  "title": "Representation learning in a deep network for license plate recognition",
+  "doi": "https://doi.org/10.1007/s11042-019-08416-0",
+  "publication_year": 2020,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5074206331": "Sajed Rakhshani",
+   "A5036981664": "Esmat Rashedi",
+   "A5077535430": "Hossein Nezamabadi–pour"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3016047511",
+  "title": "Voice Authentication Model for One-time Password Using Deep Learning Models",
+  "doi": "https://doi.org/10.1145/3378904.3378908",
+  "publication_year": 2020,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5011877845": "Bella",
+   "A5045002262": "Janson Hendryli",
+   "A5081648721": "Dyah Erny Herwindiati"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2981004160",
+  "title": "Audio-replay Attacks Spoofing Detection for Automatic Speaker Verification System",
+  "doi": "https://doi.org/10.1109/icaica.2019.8873465",
+  "publication_year": 2019,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5101989433": "Lian Fen Huang",
+   "A5049347899": "Yanfen Gan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2904614339",
+  "title": "Classification of Unintended Radiated Emissions in a Multi-Device Environment",
+  "doi": "https://doi.org/10.1109/tsg.2018.2883795",
+  "publication_year": 2018,
+  "cited_by_count": 10,
+  "is_retracted": false,
+  "authors": {
+   "A5017605755": "Jason M. Vann",
+   "A5004617550": "Thomas P. Karnowski"
+  },
+  "pdf": "https://www.osti.gov/servlets/purl/1486964"
+ },
+ {
+  "id": "W4362678514",
+  "title": "Improved Speech Emotion Recognition Using Channel-wise Global Head Pooling (CwGHP)",
+  "doi": "https://doi.org/10.1007/s00034-023-02367-6",
+  "publication_year": 2023,
+  "cited_by_count": 9,
+  "is_retracted": false,
+  "authors": {
+   "A5081858877": "Krishna Chauhan",
+   "A5087395756": "Kamalesh Kumar Sharma",
+   "A5001270801": "Tarun Varma"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3090563986",
+  "title": "Two-Microphone End-to-End Speaker Joint Identification and Localization Via Convolutional Neural Networks",
+  "doi": "https://doi.org/10.1109/ijcnn48605.2020.9206674",
+  "publication_year": 2020,
+  "cited_by_count": 9,
+  "is_retracted": false,
+  "authors": {
+   "A5008270926": "Daniele Salvati",
+   "A5019634521": "Carlo Drioli",
+   "A5078277002": "Gian Luca Foresti"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2979891043",
+  "title": "XNORCONV: CNNs accelerator implemented on FPGA using a hybrid CNNs structure and an inter‐layer pipeline method",
+  "doi": "https://doi.org/10.1049/iet-ipr.2019.0385",
+  "publication_year": 2020,
+  "cited_by_count": 9,
+  "is_retracted": false,
+  "authors": {
+   "A5051812348": "Lin Zhang",
+   "A5069170786": "Xiaokang Bu",
+   "A5109346446": "Bing Li"
+  },
+  "pdf": "https://ietresearch.onlinelibrary.wiley.com/doi/pdfdirect/10.1049/iet-ipr.2019.0385"
+ },
+ {
+  "id": "W2941723294",
+  "title": "Efficient Incremental Training for Deep Convolutional Neural Networks",
+  "doi": "https://doi.org/10.1109/mipr.2019.00058",
+  "publication_year": 2019,
+  "cited_by_count": 9,
+  "is_retracted": false,
+  "authors": {
+   "A5027427111": "Yudong Tao",
+   "A5066156224": "Yuexuan Tu",
+   "A5036221136": "Mei‐Ling Shyu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2802346994",
+  "title": "Multi-resolution DenseNet based acoustic models for reverberant speech recognition",
+  "doi": "https://doi.org/10.13064/ksss.2018.10.1.033",
+  "publication_year": 2018,
+  "cited_by_count": 9,
+  "is_retracted": false,
+  "authors": {
+   "A5077698897": "Sunchan Park",
+   "A5111642033": "Yongwon Jeong",
+   "A5073733529": "Hyung Soon Kim"
+  },
+  "pdf": "https://www.eksss.org/download/download_pdf?pid=pss-10-1-33"
+ },
+ {
+  "id": "W4318700361",
+  "title": "An Overview of Advancements in Lie Detection Technology in Speech",
+  "doi": "https://doi.org/10.4018/ijitsa.316935",
+  "publication_year": 2023,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5100680326": "Yan Zhou",
+   "A5051442708": "Feng Bu"
+  },
+  "pdf": "https://www.igi-global.com/ViewTitle.aspx?TitleId=316935&isxn=9781668488676"
+ },
+ {
+  "id": "W4319990236",
+  "title": "Deep learning-based classification of chaotic systems over phase portraits",
+  "doi": "https://doi.org/10.55730/1300-0632.3969",
+  "publication_year": 2023,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5055764994": "Sezgin Kaçar",
+   "A5012541366": "Süleyman Uzun",
+   "A5000267590": "Burak Arıcıoğlu"
+  },
+  "pdf": "https://journals.tubitak.gov.tr/cgi/viewcontent.cgi?article=3969&context=elektrik"
+ },
+ {
+  "id": "W4311649148",
+  "title": "Recognition method for stone carved calligraphy characters based on a convolutional neural network",
+  "doi": "https://doi.org/10.1007/s00521-022-08049-9",
+  "publication_year": 2022,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5056991765": "Jidan Huang",
+   "A5019672830": "Jinghan Zhang",
+   "A5100607638": "Wei Miao"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4322577819",
+  "title": "Deep Learning for Robust Speech Command Recognition Using Convolutional Neural Networks (CNN)",
+  "doi": "https://doi.org/10.1145/3575882.3575902",
+  "publication_year": 2022,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5029657954": "Zahra Cantiabela",
+   "A5018559332": "Hilman F. Pardede",
+   "A5010533917": "Vicky Zilvan",
+   "A5066188499": "Winita Sulandari",
+   "A5027991856": "Raden Sandra Yuwana",
+   "A5020764575": "Ahmad Afif Supianto",
+   "A5009423697": "Dikdik Krisnandi"
+  },
+  "pdf": "https://dl.acm.org/doi/pdf/10.1145/3575882.3575902"
+ },
+ {
+  "id": "W4283730649",
+  "title": "An Acoustic Feature-Based Deep Learning Model for Automatic Thai Vowel Pronunciation Recognition",
+  "doi": "https://doi.org/10.3390/app12136595",
+  "publication_year": 2022,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5006892569": "Niyada Rukwong",
+   "A5072956822": "Sunee Pongpinigpinyo"
+  },
+  "pdf": "https://www.mdpi.com/2076-3417/12/13/6595/pdf?version=1656553282"
+ },
+ {
+  "id": "W4284883478",
+  "title": "Extended Graph Temporal Classification for Multi-Speaker End-to-End ASR",
+  "doi": "https://doi.org/10.1109/icassp43922.2022.9747375",
+  "publication_year": 2022,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5050058892": "Xuankai Chang",
+   "A5071286568": "Niko Moritz",
+   "A5087554069": "Takaaki Hori",
+   "A5001291873": "Shinji Watanabe",
+   "A5076453358": "Jonathan Le Roux"
+  },
+  "pdf": "https://osf.io/fkp4j/download"
+ },
+ {
+  "id": "W4221131501",
+  "title": "Class-Incremental Learning on Video-Based Action Recognition by Distillation of Various Knowledge",
+  "doi": "https://doi.org/10.1155/2022/4879942",
+  "publication_year": 2022,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5081541970": "Vali Ollah Maraghi",
+   "A5087876394": "Karim Faez"
+  },
+  "pdf": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1155/2022/4879942"
+ },
+ {
+  "id": "W4200620909",
+  "title": "Voltage-Based Load Recognition in Low Voltage Distribution Grids with Deep Learning",
+  "doi": "https://doi.org/10.3390/en15010104",
+  "publication_year": 2021,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5011279834": "Henning Schlachter",
+   "A5004579981": "Stefan Geißendörfer",
+   "A5064033605": "Karsten von Maydell",
+   "A5050474092": "Carsten Agert"
+  },
+  "pdf": "https://www.mdpi.com/1996-1073/15/1/104/pdf?version=1640321150"
+ },
+ {
+  "id": "W3043669395",
+  "title": "Emotion Dependent Domain Adaptation for Speech Driven Affective Facial Feature Synthesis",
+  "doi": "https://doi.org/10.1109/taffc.2020.3008456",
+  "publication_year": 2020,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5015529766": "Rizwan Sadiq",
+   "A5064993025": "Engin Erzin"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3015944914",
+  "title": "Noise-Robust Key-Phrase Detectors for Automated Classroom Feedback",
+  "doi": "https://doi.org/10.1109/icassp40776.2020.9053173",
+  "publication_year": 2020,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5026409040": "Brian Zylich",
+   "A5027788582": "Jacob Whitehill"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3026694194",
+  "title": "Outlier Detection for Water Supply Data Based on Joint Auto-Encoder",
+  "doi": "https://doi.org/10.32604/cmc.2020.010066",
+  "publication_year": 2020,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5047243899": "Lei Huang",
+   "A5101965133": "Yi Wan",
+   "A5056061849": "Weize Sun",
+   "A5067947725": "Jingxin Xu"
+  },
+  "pdf": "https://www.techscience.com/uploads/attached/file/20200520/20200520033142_12433.pdf"
+ },
+ {
+  "id": "W2975938118",
+  "title": "External Attention LSTM Models for Cognitive Load Classification from Speech",
+  "doi": "https://doi.org/10.1007/978-3-030-31372-2_12",
+  "publication_year": 2019,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5065719579": "Ascensión Gallardo-Antolín",
+   "A5051480712": "Juan Manuel Montero"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2972963519",
+  "title": "Generative Noise Modeling and Channel Simulation for Robust Speech Recognition in Unseen Conditions",
+  "doi": "https://doi.org/10.21437/interspeech.2019-2090",
+  "publication_year": 2019,
+  "cited_by_count": 8,
+  "is_retracted": false,
+  "authors": {
+   "A5003062385": "Meet H. Soni",
+   "A5052564654": "Sonal Joshi",
+   "A5103959037": "Ashish Panda"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4399714615",
+  "title": "Modeling Source and System Features Through Multi-channel Convolutional Neural Network for Improving Intelligibility Assessment of Dysarthric Speech",
+  "doi": "https://doi.org/10.1007/s00034-024-02739-6",
+  "publication_year": 2024,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5101242604": "Md. Talib Ahmad",
+   "A5038771729": "Gayadhar Pradhan",
+   "A5035277232": "Jyoti Prakash Singh"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4220816294",
+  "title": "The Improving Effect of Intelligent Speech Recognition System on English Learning",
+  "doi": "https://doi.org/10.1155/2022/2910859",
+  "publication_year": 2022,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5017357610": "Qi Luo"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/am/2022/2910859.pdf"
+ },
+ {
+  "id": "W3206645560",
+  "title": "Towards Robust Waveform-Based Acoustic Models",
+  "doi": "https://doi.org/10.1109/taslp.2022.3172632",
+  "publication_year": 2022,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5061934775": "Dino Oglić",
+   "A5056805951": "Zoran Cvetković",
+   "A5069770227": "Peter Sollich",
+   "A5027442277": "Steve J. Renals",
+   "A5015318204": "Bin Yu"
+  },
+  "pdf": "https://arxiv.org/pdf/2110.08634"
+ },
+ {
+  "id": "W4287028302",
+  "title": "A State-Of-The-Art Survey on Deep Learning Methods and Applications",
+  "doi": "https://doi.org/10.5281/zenodo.5164288",
+  "publication_year": 2021,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5011401677": "Muhamet Kastrati",
+   "A5013855295": "Marenglen Biba"
+  },
+  "pdf": "https://zenodo.org/records/5164289/files/05%20Paper%2001072111%20IJCSIS%20Camera%20Ready%20pp53-63.pdf"
+ },
+ {
+  "id": "W3159728719",
+  "title": "An Empirical Comparison of Resampling Ensemble Methods of Deep Learning Neural Networks for Cross-Project Software Defect Prediction",
+  "doi": "https://doi.org/10.22266/ijies2021.0630.18",
+  "publication_year": 2021,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5001298960": "Mahmoud O. Elish",
+   "A5050045135": "Karim O. Elish"
+  },
+  "pdf": "https://doi.org/10.22266/ijies2021.0630.18"
+ },
+ {
+  "id": "W3134776999",
+  "title": "Captcha Recognition Based on Deep Learning",
+  "doi": "https://doi.org/10.1145/3445945.3445961",
+  "publication_year": 2020,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5100742877": "Li Juan Zhou",
+   "A5100430896": "Jialin Wang",
+   "A5042115840": "Weigang Lu",
+   "A5015021852": "Fei Yang",
+   "A5100422092": "Rui Zhang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3162047160",
+  "title": "FEATURE EXTRACTION ALGORITHM USING NEW CEPSTRAL TECHNIQUES FOR ROBUST SPEECH RECOGNITION",
+  "doi": "https://doi.org/10.22452/mjcs.vol33no2.1",
+  "publication_year": 2020,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5036297003": "Mohamed Cherif Amara Korba",
+   "A5079500115": "Houcine Bourouba",
+   "A5005385766": "Rafik Djemili"
+  },
+  "pdf": "https://ejournal.um.edu.my/index.php/MJCS/article/download/23525/11570"
+ },
+ {
+  "id": "W3015797583",
+  "title": "2D-to-2D Mask Estimation for Speech Enhancement Based on Fully Convolutional Neural Network",
+  "doi": "https://doi.org/10.1109/icassp40776.2020.9054615",
+  "publication_year": 2020,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5049067709": "Yan-Hui Tu",
+   "A5066595711": "Jun Du",
+   "A5066868860": "Chin‐Hui Lee"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2998830286",
+  "title": "Development of Indonesian Speech Recognition with Deep Neural Network for Robotic Command",
+  "doi": "https://doi.org/10.1109/isitia.2019.8937275",
+  "publication_year": 2019,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5057239722": "Citta Anindya",
+   "A5057747903": "Djoko Purwanto",
+   "A5014890826": "Desy Iba Ricoida"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2952112541",
+  "title": "Emotion Recognition from Varying Length Patterns of Speech using CNN-based Segment-Level Pyramid Match Kernel based SVMs",
+  "doi": "https://doi.org/10.1109/ncc.2019.8732191",
+  "publication_year": 2019,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5101688552": "Shikha Gupta",
+   "A5047259957": "Kishalaya De",
+   "A5108829280": "Dileep Aroor Dinesh",
+   "A5080105717": "Veena Thenkanidiyoor"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2784225896",
+  "title": "Improving speech recognition using dynamic multi-pipeline API",
+  "doi": "https://doi.org/10.1109/ictke.2017.8259624",
+  "publication_year": 2017,
+  "cited_by_count": 7,
+  "is_retracted": false,
+  "authors": {
+   "A5082237352": "Puwadol Sirikongtham",
+   "A5076232126": "Worapat Paireekreng"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7128235580",
+  "title": "An In-Depth Review of Speech Enhancement Algorithms: Classifications, Underlying Principles, Challenges, and Emerging Trends",
+  "doi": "https://doi.org/10.3390/a19020134",
+  "publication_year": 2026,
+  "cited_by_count": 6,
+  "is_retracted": false,
+  "authors": {
+   "A5125291883": "Nisreen Talib Abdulhusein",
+   "A5020675008": "Basheera M. Mahmmod"
+  },
+  "pdf": "https://www.mdpi.com/1999-4893/19/2/134/pdf?version=1770453964"
+ },
+ {
+  "id": "W4400323105",
+  "title": "Evaluating Noise-Robustness of Convolutional and Recurrent Neural Networks for Baby Cry Recognition",
+  "doi": "https://doi.org/10.14569/ijacsa.2024.0150660",
+  "publication_year": 2024,
+  "cited_by_count": 6,
+  "is_retracted": false,
+  "authors": {
+   "A5018591574": "Medhanita Dewi Renanti",
+   "A5112816698": "Agus Buono",
+   "A5054722232": "Karlisa Priandana",
+   "A5000872203": "Sony Hartono Wijaya"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4379383206",
+  "title": "Using various pre-trained models for audio feature extraction in automated audio captioning",
+  "doi": "https://doi.org/10.1016/j.eswa.2023.120664",
+  "publication_year": 2023,
+  "cited_by_count": 6,
+  "is_retracted": false,
+  "authors": {
+   "A5073054062": "Hye‐Jin Won",
+   "A5104124881": "Baekseung Kim",
+   "A5014457836": "Il‐Youp Kwak",
+   "A5047491479": "Changwon Lim"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4221040783",
+  "title": "Research on the Current Situation and Countermeasures of English Listening Teaching Based on Multimedia Intelligent-Embedded Processor",
+  "doi": "https://doi.org/10.1155/2022/9722209",
+  "publication_year": 2022,
+  "cited_by_count": 6,
+  "is_retracted": false,
+  "authors": {
+   "A5028104466": "Huanping Guo"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/js/2022/9722209.pdf"
+ },
+ {
+  "id": "W3172368626",
+  "title": "Research and Application of Dairy Cows Body Condition Score Based on Attention Mechanism",
+  "doi": "https://doi.org/10.1109/icccbda51879.2021.9442608",
+  "publication_year": 2021,
+  "cited_by_count": 6,
+  "is_retracted": false,
+  "authors": {
+   "A5090716336": "Ying Liu",
+   "A5047454802": "Junping Qin"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3007904524",
+  "title": "Unsupervised Adaptation of Acoustic Models for ASR Using Utterance-Level Embeddings from Squeeze and Excitation Networks",
+  "doi": "https://doi.org/10.1109/asru46091.2019.9003755",
+  "publication_year": 2019,
+  "cited_by_count": 6,
+  "is_retracted": false,
+  "authors": {
+   "A5030912143": "Hardik Bhupendra Sailor",
+   "A5036100026": "Salil Deena",
+   "A5113981675": "Md Asif Jalal",
+   "A5044770590": "Rasa Lileikyté",
+   "A5030528300": "Thomas Hain"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2971198148",
+  "title": "Label-Driven Time-Frequency Masking for Robust Speech Command Recognition",
+  "doi": "https://doi.org/10.1007/978-3-030-27947-9_29",
+  "publication_year": 2019,
+  "cited_by_count": 6,
+  "is_retracted": false,
+  "authors": {
+   "A5003062385": "Meet H. Soni",
+   "A5023803850": "Imran Sheikh",
+   "A5047383705": "Sunil Kumar Kopparapu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2980874206",
+  "title": "A Convenient and Extensible Offline Chinese Speech Recognition System Based on Convolutional CTC Networks",
+  "doi": "https://doi.org/10.23919/chicc.2019.8865580",
+  "publication_year": 2019,
+  "cited_by_count": 6,
+  "is_retracted": false,
+  "authors": {
+   "A5029777404": "Chang Renkai",
+   "A5014895490": "Hao Tuo"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2930102117",
+  "title": "Room Geometry Estimation from Room Impulse Responses using Convolutional Neural Networks",
+  "doi": "https://doi.org/10.48550/arxiv.1904.00869",
+  "publication_year": 2019,
+  "cited_by_count": 6,
+  "is_retracted": false,
+  "authors": {
+   "A5053735169": "Wangyang Yu",
+   "A5087492771": "Willem Bastiaan Kleijn"
+  },
+  "pdf": "https://arxiv.org/pdf/1904.00869"
+ },
+ {
+  "id": "W2888957520",
+  "title": "Improving CTC-based Acoustic Model with Very Deep Residual Time-delay Neural Networks",
+  "doi": "https://doi.org/10.21437/interspeech.2018-1475",
+  "publication_year": 2018,
+  "cited_by_count": 6,
+  "is_retracted": false,
+  "authors": {
+   "A5053726259": "Sheng Li",
+   "A5034792613": "Xugang Lu",
+   "A5057295313": "Ryoichi Takashima",
+   "A5101486855": "Peng Shen",
+   "A5038044080": "Tatsuya Kawahara",
+   "A5114514387": "Hisashi Kawai"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4386998298",
+  "title": "Virtual environment for assistant mobile robot",
+  "doi": "https://doi.org/10.11591/ijece.v13i6.pp6174-6184",
+  "publication_year": 2023,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5102957056": "Jorge Herrera",
+   "A5000569842": "Róbinson Jiménez Moreno",
+   "A5011984601": "Javier Eduardo Martínez Baquero"
+  },
+  "pdf": "https://ijece.iaescore.com/index.php/IJECE/article/download/32622/17016"
+ },
+ {
+  "id": "W4385332502",
+  "title": "Pilot study of contactless sleep apnea detection based on snore signals with hardware implementation",
+  "doi": "https://doi.org/10.1088/1361-6579/acebb5",
+  "publication_year": 2023,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5084369581": "Heng Li",
+   "A5042283645": "Xu Lin",
+   "A5023564732": "Yun He Lu",
+   "A5009651653": "Mingjiang Wang",
+   "A5109930713": "Hanrong Cheng"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4324135156",
+  "title": "Orbital angular momentum mode demodulation with neural network-assisted coherent nanophotonic circuits",
+  "doi": "https://doi.org/10.1016/j.optcom.2023.129433",
+  "publication_year": 2023,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5003966673": "Jiafu Chen",
+   "A5110191041": "Qingji Zeng",
+   "A5091127273": "Canming Li",
+   "A5066353774": "Zebin Huang",
+   "A5100393470": "Peipei Wang",
+   "A5006538409": "Wenjie Xiong",
+   "A5005350700": "Yanliang He",
+   "A5056368714": "Huapeng Ye",
+   "A5110002663": "Dianyuan Fan",
+   "A5101619886": "Shuqing Chen"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4283771248",
+  "title": "Simulation of English Speech Recognition Based on Improved Extreme Random Forest Classification",
+  "doi": "https://doi.org/10.1155/2022/1948159",
+  "publication_year": 2022,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5013170718": "Chunhui Hao",
+   "A5007601670": "Yuan Li"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/cin/2022/1948159.pdf"
+ },
+ {
+  "id": "W3121089857",
+  "title": "Spreading mechanism of Weibo public opinion phonetic representation based on the epidemic model",
+  "doi": "https://doi.org/10.1007/s10772-020-09790-z",
+  "publication_year": 2021,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5100423130": "Yuanyuan Wang",
+   "A5084133860": "Xinliang Huang",
+   "A5163805937": "Bingqing Li",
+   "A5091478956": "Xiaoqing Liu",
+   "A5037803130": "Yingying Ma",
+   "A5089239640": "Xinjing Huang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3095799548",
+  "title": "Implicit Transfer of Privileged Acoustic Information in a Generalized Knowledge Distillation Framework",
+  "doi": "https://doi.org/10.21437/interspeech.2020-1575",
+  "publication_year": 2020,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {},
+  "pdf": null
+ },
+ {
+  "id": "W2973130159",
+  "title": "Multi-Task Multi-Network Joint-Learning of Deep Residual Networks and Cycle-Consistency Generative Adversarial Networks for Robust Speech Recognition",
+  "doi": "https://doi.org/10.21437/interspeech.2019-2078",
+  "publication_year": 2019,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5103758307": "Shengkui Zhao",
+   "A5102306089": "Chongjia Ni",
+   "A5055221016": "Rong Tong",
+   "A5100749735": "Bin Ma"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2913215503",
+  "title": "Densenet Blstm for Acoustic Modeling in Robust ASR",
+  "doi": "https://doi.org/10.1109/slt.2018.8639529",
+  "publication_year": 2018,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5074981761": "Maximilian Strake",
+   "A5039030019": "Timo Lohrenz",
+   "A5002593702": "Tim Fingscheidt"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2883281347",
+  "title": "Learning Self-Informed Feature Contribution for Deep Learning-Based Acoustic Modeling",
+  "doi": "https://doi.org/10.1109/taslp.2018.2858923",
+  "publication_year": 2018,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5046397537": "Younggwan Kim",
+   "A5087820105": "Myungjong Kim",
+   "A5066573438": "Hoirin Kim"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2793043762",
+  "title": "Combining Fully Convolutional and Recurrent NeuralNetworks for Single Channel Audio Source Separation",
+  "doi": null,
+  "publication_year": 2018,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5013467271": "Emad M. Grais",
+   "A5066967599": "Mark D. Plumbley"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2776604384",
+  "title": "Developing a Conversation Assistant for the Hearing Impaired Using Automatic Speech Recognition",
+  "doi": null,
+  "publication_year": 2017,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5019316162": "Juri Lukkarila"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2786767133",
+  "title": "Incremental training and constructing the very deep convolutional residual network acoustic models",
+  "doi": "https://doi.org/10.1109/asru.2017.8268939",
+  "publication_year": 2017,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5053726259": "Sheng Li",
+   "A5034792613": "Xugang Lu",
+   "A5060329279": "Peng Sken",
+   "A5057295313": "Ryoichi Takashima",
+   "A5038044080": "Tatsuya Kawahara",
+   "A5114514387": "Hisashi Kawai"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2747593274",
+  "title": "Forward-Backward Convolutional LSTM for Acoustic Modeling",
+  "doi": "https://doi.org/10.21437/interspeech.2017-554",
+  "publication_year": 2017,
+  "cited_by_count": 5,
+  "is_retracted": false,
+  "authors": {
+   "A5036532214": "Shigeki Karita",
+   "A5101949937": "Atsunori Ogawa",
+   "A5023868166": "Marc Delcroix",
+   "A5021240106": "Tomohiro Nakatani"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4394615185",
+  "title": "Evolution of laughter from play",
+  "doi": "https://doi.org/10.1080/19420889.2024.2338073",
+  "publication_year": 2024,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5072408376": "James A. Grant‐Jacob"
+  },
+  "pdf": "https://www.tandfonline.com/doi/pdf/10.1080/19420889.2024.2338073?download=true"
+ },
+ {
+  "id": "W4381890873",
+  "title": "Robust speech recognition in sports competition review based on natural language processing",
+  "doi": "https://doi.org/10.1007/s13198-023-01990-5",
+  "publication_year": 2023,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5009442462": "Penglong Wang",
+   "A5090234648": "Yuhong Feng",
+   "A5084204581": "Yongping Xi",
+   "A5018400545": "Shengdong Yang"
+  },
+  "pdf": "https://www.researchsquare.com/article/rs-2716844/latest.pdf"
+ },
+ {
+  "id": "W4295358056",
+  "title": "Convolutional Neural Network Based Automatic Speech Recognition for Tamil Language",
+  "doi": "https://doi.org/10.1007/978-981-19-4831-2_8",
+  "publication_year": 2022,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5072436456": "S. Girirajan",
+   "A5082311496": "A. Pandian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4229448819",
+  "title": "The Application of Intelligent Speech Analysis Technology in the Spoken English Language Learning Model",
+  "doi": "https://doi.org/10.1155/2022/3192892",
+  "publication_year": 2022,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5019855509": "Min Zhu"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/misy/2022/3192892.pdf"
+ },
+ {
+  "id": "W4213263105",
+  "title": "Front-end Based Robust Speech Recognition Methods: A Review",
+  "doi": "https://doi.org/10.1145/3489088.3489121",
+  "publication_year": 2021,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5010533917": "Vicky Zilvan",
+   "A5082845858": "Ana Heryana",
+   "A5042012435": "Asri Rizki Yuliani",
+   "A5009423697": "Dikdik Krisnandi",
+   "A5027991856": "Raden Sandra Yuwana",
+   "A5018559332": "Hilman F. Pardede"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3193967372",
+  "title": "Design of Voice Recognition Acoustic Compression System Based on Neural Network",
+  "doi": "https://doi.org/10.1007/s11277-021-08773-w",
+  "publication_year": 2021,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5063593460": "Yuan Xiwen"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2971078567",
+  "title": "Comparing Front-End Enhancement Techniques and Multiconditioned Training for Robust Automatic Speech Recognition",
+  "doi": "https://doi.org/10.1007/978-3-030-27947-9_28",
+  "publication_year": 2019,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5003062385": "Meet H. Soni",
+   "A5052564654": "Sonal Joshi",
+   "A5103959037": "Ashish Panda"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2967083271",
+  "title": "Pavement Crack Image Detection based on Deep Learning",
+  "doi": "https://doi.org/10.1145/3342999.3343003",
+  "publication_year": 2019,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5102739775": "Peng‐hui Lyu",
+   "A5052564688": "Wei Rui-yuan"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3011573170",
+  "title": "Robust Recognition of Tone Specified Mizo Digits Using CNN-LSTM and Nonlinear Spectral Resolution",
+  "doi": "https://doi.org/10.1109/indicon45594.2018.8986974",
+  "publication_year": 2018,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5081332799": "Vignesh Kothapalli",
+   "A5022002245": "Biswajit Dev Sarma",
+   "A5068608126": "Abhishek Dey",
+   "A5039751618": "Parismita Gogoi",
+   "A5057058248": "Wendy Lalhminghlui",
+   "A5006141263": "Priyankoo Sarmah",
+   "A5052129812": "S. R. Mahadeva Prasanna",
+   "A5063345512": "S. R. Nirmala",
+   "A5036693781": "Rohit Sinha"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2894869510",
+  "title": "Speech Recognition Method Based on Spectrogram",
+  "doi": "https://doi.org/10.1007/978-3-030-00214-5_110",
+  "publication_year": 2018,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5004105312": "Siyuan Pi",
+   "A5102943111": "Nanfeng Xiao"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2890506449",
+  "title": "Joint Gender-, Tone-, Vowel- Classification Via Novel Hierarchical Classification for Annotation of Monosyllabic Mandarin Word Tokens",
+  "doi": "https://doi.org/10.1109/icassp.2018.8462587",
+  "publication_year": 2018,
+  "cited_by_count": 4,
+  "is_retracted": false,
+  "authors": {
+   "A5072684302": "Ghassan Hamarneh",
+   "A5068290371": "Allard Jongman",
+   "A5080409793": "Joan A. Sereno",
+   "A5100372089": "Yue Wang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4413913011",
+  "title": "Optimization and Adaptation of Neural Networks Based on Existing Architectures",
+  "doi": "https://doi.org/10.1109/sist61657.2025.11139347",
+  "publication_year": 2025,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5067948675": "Юлія Володимирівна Рябчун",
+   "A5117313528": "Oleg Kurinsky",
+   "A5024680118": "Dmytro Palamarchuk",
+   "A5119512982": "Yaroslav Bardin",
+   "A5111313841": "Oleksii F. Yashchenko",
+   "A5070186915": "Olena Dolya"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4409805305",
+  "title": "Optimization and adaptation of neural networks based on existing architectures: methods, challenges and prospects",
+  "doi": "https://doi.org/10.32347/2412-9933.2025.61.210-218",
+  "publication_year": 2025,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5067948675": "Юлія Володимирівна Рябчун",
+   "A5117313528": "Oleg Kurinsky",
+   "A5070186915": "Olena Dolya",
+   "A5116432270": "Anatolii Fesan"
+  },
+  "pdf": "https://mdcs.knuba.edu.ua/article/download/326630/316435"
+ },
+ {
+  "id": "W4388936740",
+  "title": "A Multimode 157 μW 4-Channel 80 dBA-SNDR Speech Recognition Frontend With Direction-of-Arrival Correction Adaptive Beamformer",
+  "doi": "https://doi.org/10.1109/jssc.2023.3327967",
+  "publication_year": 2023,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5055366815": "Taewook Kang",
+   "A5022283517": "Seungjong Lee",
+   "A5024336831": "Seungheun Song",
+   "A5004203156": "Mohammad R. Haghighat",
+   "A5005810864": "Michael P. Flynn"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4388944277",
+  "title": "Media and the transformative potential of AI in the scientific field: Theses on the media conditions of knowledge production in the era of learning algorithms",
+  "doi": "https://doi.org/10.14361/9783839467664-013",
+  "publication_year": 2023,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5056706266": "Andreas Sudmann",
+   "A5103154276": "Jens Schröter"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4364376887",
+  "title": "Intelligent English Language Translation And Grammar Learning Based On Internet Of Things Technology",
+  "doi": "https://doi.org/10.1145/3588769",
+  "publication_year": 2023,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5065618417": "Yuanyuan Chen"
+  },
+  "pdf": "https://dl.acm.org/doi/pdf/10.1145/3588769"
+ },
+ {
+  "id": "W4310175003",
+  "title": "Voltage-Based Heat Pump Recognition in Low Voltage Distribution Grids with Convolutional Neural Networks",
+  "doi": "https://doi.org/10.1109/isgt-europe54678.2022.9960641",
+  "publication_year": 2022,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5011279834": "Henning Schlachter",
+   "A5004579981": "Stefan Geißendörfer",
+   "A5064033605": "Karsten von Maydell",
+   "A5050474092": "Carsten Agert"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3176317158",
+  "title": "Smart Meter Data Compression and Reconstruction Using Deep Convolutional Autoencoders",
+  "doi": "https://doi.org/10.1109/naps50074.2021.9449764",
+  "publication_year": 2021,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5028000580": "Yuxuan Yuan",
+   "A5041660451": "Qianzhi Zhang",
+   "A5004312705": "Kaveh Dehghanpour",
+   "A5048156704": "Fankun Bu",
+   "A5100659515": "Zhaoyu Wang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3013517687",
+  "title": "Thai Vowels Speech Recognition using Convolutional Neural Networks",
+  "doi": "https://doi.org/10.1109/isai-nlp48611.2019.9045520",
+  "publication_year": 2019,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5006892569": "Niyada Rukwong",
+   "A5072956822": "Sunee Pongpinigpinyo"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2972572074",
+  "title": "Acoustic Model Ensembling Using Effective Data Augmentation for CHiME-5 Challenge",
+  "doi": "https://doi.org/10.21437/interspeech.2019-2601",
+  "publication_year": 2019,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5100704805": "Li Chai",
+   "A5066595711": "Jun Du",
+   "A5060287819": "Diyuan Liu",
+   "A5065761465": "Zhongfu Ye",
+   "A5066868860": "Chin‐Hui Lee"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2981855713",
+  "title": "Automated Text Mining and Ranked List Algorithms for Drug Discovery in Acute Myeloid Leukemia",
+  "doi": "https://doi.org/10.71548/22432",
+  "publication_year": 2019,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5042789083": "Damian Tran"
+  },
+  "pdf": "https://macsphere.mcmaster.ca/bitstream/11375/24866/2/tran_damian_v_201909_MSc.pdf"
+ },
+ {
+  "id": "W2913196735",
+  "title": "Improving Very Deep Time-Delay Neural Network With Vertical-Attention For Effectively Training CTC-Based ASR Systems",
+  "doi": "https://doi.org/10.1109/slt.2018.8639675",
+  "publication_year": 2018,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5053726259": "Sheng Li",
+   "A5034792613": "Xugang Lu",
+   "A5057295313": "Ryoichi Takashima",
+   "A5101486855": "Peng Shen",
+   "A5038044080": "Tatsuya Kawahara",
+   "A5114514387": "Hisashi Kawai"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2902061565",
+  "title": "Integrating Denoising Autoencoder and Vector Taylor Series with Auditory Masking for Speech Recognition in Noisy Conditions",
+  "doi": "https://doi.org/10.23919/eusipco.2018.8553339",
+  "publication_year": 2018,
+  "cited_by_count": 3,
+  "is_retracted": false,
+  "authors": {
+   "A5103959037": "Ashish Panda"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4415244784",
+  "title": "ReLI: Cross-Lingual Language-to-Action Grounding for Human-Robot Interaction",
+  "doi": "https://doi.org/10.48550/arxiv.2505.01862",
+  "publication_year": 2025,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5103182443": "Linus Ebere Nwankwo",
+   "A5114633667": "Bjoern Ellensohn",
+   "A5043725462": "Ozan Özdenizci",
+   "A5037230603": "Elmar Rueckert"
+  },
+  "pdf": "https://arxiv.org/pdf/2505.01862"
+ },
+ {
+  "id": "W4410886991",
+  "title": "Speech Abusive Language Detection System Using MFCC Speech Feature Extraction and Convolutional Neural Network",
+  "doi": "https://doi.org/10.1109/icct-pacific63901.2025.11012788",
+  "publication_year": 2025,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5026331228": "Yi-Chang Zhu",
+   "A5001688166": "Ying-Hsiu Hung",
+   "A5008771594": "Yen-Ching Chang",
+   "A5009193337": "Wen‐Kai Tsai",
+   "A5074441714": "Shin-Chi Lai"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4395448694",
+  "title": "A Novel Encoding Deep Learning Algorithm of Radio Signal Understanding",
+  "doi": "https://doi.org/10.1109/iaeac59436.2024.10503892",
+  "publication_year": 2024,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5109536940": "Zhengang Zhai",
+   "A5100643984": "Huijie Zhu",
+   "A5101469408": "Lan Zhang",
+   "A5078156627": "DingDing Chen",
+   "A5100349334": "Wei Zhang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4391155240",
+  "title": "An automatic online optics classification method used in the final optics recycling loop strategy",
+  "doi": "https://doi.org/10.1016/j.fusengdes.2024.114182",
+  "publication_year": 2024,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5042735077": "Xueyan Hu",
+   "A5083967628": "Wei Jia Zhou",
+   "A5008911892": "Huaiwen Guo",
+   "A5052521156": "Xiaoxia Huang",
+   "A5032297423": "Bowang Zhao",
+   "A5101789031": "Wei Zhou Zhong",
+   "A5100584706": "Qihua Zhu",
+   "A5085682594": "Zhifei Chen"
+  },
+  "pdf": "https://www.sciencedirect.com/science/article/pii/S092037962400036X/pdf"
+ },
+ {
+  "id": "W4401163197",
+  "title": "Classification Model of Clock Drawing Test Based on Contrastive Learning Using Multi-Channel Features With Channel-Spatial Attention",
+  "doi": "https://doi.org/10.1109/access.2024.3436102",
+  "publication_year": 2024,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5100311994": "ChangSu Kang",
+   "A5053186784": "Bohyun Wang",
+   "A5102803771": "Joon Shik Lim"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx8/6287639/10380310/10616122.pdf?arnumber=10616122"
+ },
+ {
+  "id": "W4392412802",
+  "title": "An Improved LA-Transformer Machine Translation Model",
+  "doi": "https://doi.org/10.1109/swc57546.2023.10448708",
+  "publication_year": 2023,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5101861808": "Zumin Wang",
+   "A5113133184": "Chengye Zhang",
+   "A5070003170": "Fengbo Bai",
+   "A5100350008": "Yingjie Wang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4376605795",
+  "title": "Chaotic Whale Optimization Algorithm in Hyperparameter Selection in Convolutional Neural Network Algorithm",
+  "doi": "https://doi.org/10.15294/jaist.v4i2.60595",
+  "publication_year": 2023,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5091946664": "Akhmad Ridho",
+   "A5100710758": "Alamsyah Alamsyah"
+  },
+  "pdf": "https://journal.unnes.ac.id/sju/index.php/jaist/article/download/60595/23882"
+ },
+ {
+  "id": "W4292850565",
+  "title": "Machine Learning for Predictive Analytics in the Improvement of English Speech Feature Recognition",
+  "doi": "https://doi.org/10.1155/2022/3541667",
+  "publication_year": 2022,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5100378065": "Yan Chen",
+   "A5026640524": "Bukhari Martinuzzi"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/misy/2022/3541667.pdf"
+ },
+ {
+  "id": "W7150882944",
+  "title": "Des données aux systèmes : étude des liens entre données d’apprentissage et biais de performance genrés dans les systèmes de reconnaissance automatique de la parole",
+  "doi": "https://doi.org/10.70675/4812bc40z28a4z44f5z8fb9z7f3c8386d7d4",
+  "publication_year": 2022,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5014411201": "Mahault Garnerin"
+  },
+  "pdf": "https://theses.hal.science/tel-03770207v1/file/GARNERIN_2022_archivage.pdf"
+ },
+ {
+  "id": "W4244512030",
+  "title": "English Speech Feature Recognition Based On Digital Means",
+  "doi": "https://doi.org/10.21203/rs.3.rs-941510/v1",
+  "publication_year": 2021,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5022574896": "Yuji Miao",
+   "A5081971259": "Yanan Huang",
+   "A5067899354": "Zhenjing Da"
+  },
+  "pdf": "https://www.researchsquare.com/article/rs-941510/latest.pdf"
+ },
+ {
+  "id": "W3172967648",
+  "title": "Pronunciation correction of students in music classroom based on computer voice simulation",
+  "doi": "https://doi.org/10.3233/jifs-219144",
+  "publication_year": 2021,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5039486022": "Weiyi Hao"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3137695610",
+  "title": "A novel weight initialization with adaptive hyper-parameters for deep semantic segmentation",
+  "doi": "https://doi.org/10.1007/s11042-021-10510-1",
+  "publication_year": 2021,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5026554549": "Nuhman Ul Haq",
+   "A5036364349": "Zia ur Rehman",
+   "A5040272828": "Ahmad Din",
+   "A5082634513": "Ling Shao",
+   "A5060373269": "Sajid Shah"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3128937126",
+  "title": "Deep Learning-based Syllable Recognition Framework for Korean Children",
+  "doi": "https://doi.org/10.1109/icoin50884.2021.9333866",
+  "publication_year": 2021,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5091884482": "Suyeong Yang",
+   "A5100784275": "Min-Hee Lee",
+   "A5037409253": "Hyosu Kim"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3108562527",
+  "title": "Multi-channel Speech Enhancement with Multiple-target GANs",
+  "doi": "https://doi.org/10.1109/icspcc50002.2020.9259454",
+  "publication_year": 2020,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5101538526": "Jing Yuan",
+   "A5070475244": "Changchun Bao"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3013134387",
+  "title": "Ses Tanıma için Derin Öğrenme Mimarileri Üzerine Derleme",
+  "doi": "https://doi.org/10.31590/ejosat.araconf22",
+  "publication_year": 2020,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5068756320": "Yeşim DOKUZ",
+   "A5087689483": "Zekeriya TÜFEKCİ"
+  },
+  "pdf": "https://dergipark.org.tr/en/download/article-file/1026526"
+ },
+ {
+  "id": "W7148740947",
+  "title": "Modèles génératifs pour la classification et la séparation de sources sonores en temps-réel",
+  "doi": "https://doi.org/10.70675/57a0a0d8ze25cz4b79z9bf4z04dde72f8de1",
+  "publication_year": 2019,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5015443564": "Maxime Baelde"
+  },
+  "pdf": "http://www.theses.fr/2019LILUI058/document"
+ },
+ {
+  "id": "W2991616251",
+  "title": "Mixing Position Estimation of AIS Mixed Signal Based on Double-Sliding Window Method",
+  "doi": "https://doi.org/10.1109/access.2019.2956155",
+  "publication_year": 2019,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5086266000": "Qichao Zhang",
+   "A5101536419": "Xin Meng",
+   "A5101545100": "Shexiang Ma",
+   "A5100417143": "Shanshan Liu"
+  },
+  "pdf": "https://ieeexplore.ieee.org/ielx7/6287639/8600701/08915823.pdf"
+ },
+ {
+  "id": "W2944130999",
+  "title": "Enhanced Denoising Auto-Encoder for Robust Speech Recognition in Unseen Noise Conditions",
+  "doi": "https://doi.org/10.1109/iscslp.2018.8706697",
+  "publication_year": 2018,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5052564654": "Sonal Joshi",
+   "A5103959037": "Ashish Panda",
+   "A5077025751": "Biswajit Kumar Das"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2884195958",
+  "title": "Ambience Inhaling: Speech Noise Inhaler in Mobile Robots using Deep Learning",
+  "doi": "https://doi.org/10.1016/j.procs.2018.07.108",
+  "publication_year": 2018,
+  "cited_by_count": 2,
+  "is_retracted": false,
+  "authors": {
+   "A5039176606": "Himanshu Chaurasiya",
+   "A5000488532": "Girish Chandra"
+  },
+  "pdf": "https://www.sciencedirect.com/science/article/pii/S1877050918310615/pdf"
+ },
+ {
+  "id": "W4411082085",
+  "title": "Acoustic Modeling and Evaluation of Speech Recognition by Neural Networks",
+  "doi": "https://doi.org/10.1002/9781394335718.ch13",
+  "publication_year": 2025,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5086534727": "Y. Ramadevi",
+   "A5109977608": "K. Suresh Kumar",
+   "A5117850484": "Venkata Pavankumar",
+   "A5005814922": "G.N.R. Prasad"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4408335387",
+  "title": "Enhancing LLM’s Expressive Abilities Through Defining Roles and Evaluation Indicators",
+  "doi": "https://doi.org/10.3233/faia250111",
+  "publication_year": 2025,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5116588453": "Changxu Ma",
+   "A5044338789": "Bo Lu"
+  },
+  "pdf": "https://ebooks.iospress.nl/pdf/doi/10.3233/FAIA250111"
+ },
+ {
+  "id": "W4406463761",
+  "title": "The application of intelligent speech analysis in college English oral learning system",
+  "doi": "https://doi.org/10.1117/12.3045783",
+  "publication_year": 2025,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {},
+  "pdf": null
+ },
+ {
+  "id": "W4411735329",
+  "title": "An Efficient and Time-Effective Experimental and Numerical Methodology for Mapping Atmospheric Corrosivity and Assessing Corrosion-Related Failures in Power Transmission Lines and Substations",
+  "doi": "https://doi.org/10.1590/1980-5373-mr-2025-0097",
+  "publication_year": 2025,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5086633549": "Camila Marçal Gobi",
+   "A5004174275": "Julia Stefany Chagas Albrecht",
+   "A5069678564": "Mariana D’Orey Gaivão Portella Bragança",
+   "A5118667729": "Bruno Cougo Kowalczuk",
+   "A5045024374": "L Lamy",
+   "A5007451472": "Juliano de Andrade",
+   "A5084920367": "Kleber Franke Portella",
+   "A5118667730": "Alexandre Latorre"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4408146410",
+  "title": "A New Passive Islanding Detection Method Based on Deep Learning",
+  "doi": "https://doi.org/10.1109/aeeca62331.2024.00070",
+  "publication_year": 2024,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5100518912": "Dong Xie",
+   "A5037529343": "Si Wei",
+   "A5100391054": "Qian Wang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4387429042",
+  "title": "Self-organizing speech recognition that processes acoustic and articulatory features",
+  "doi": "https://doi.org/10.1007/s11042-023-17080-4",
+  "publication_year": 2023,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5004273945": "Hesdras Oliveira Viana",
+   "A5090740684": "A.F.R. Araujo",
+   "A5028061307": "Danilo S. Barbosa"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4385823366",
+  "title": "Multi-channel multi-speaker transformer for speech recognition",
+  "doi": "https://doi.org/10.21437/interspeech.2023-257",
+  "publication_year": 2023,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5102874008": "Yifan Guo",
+   "A5122044103": "Tian Yao",
+   "A5122225719": "Suo Hongbin",
+   "A5092639653": "Wan Yulong"
+  },
+  "pdf": "https://arxiv.org/pdf/2601.02688"
+ },
+ {
+  "id": "W4393306723",
+  "title": "Data analytics for real-time event identification using real phasor measurement unit data",
+  "doi": "https://doi.org/10.31274/td-20240329-194",
+  "publication_year": 2023,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5100777082": "Yanchao Wang"
+  },
+  "pdf": "https://dr.lib.iastate.edu/bitstreams/40b8a2fd-8fc9-4855-a080-6edd4dda646c/download"
+ },
+ {
+  "id": "W4324119511",
+  "title": "Rotating Stall Detection of Axial Compressors Based on Multi-source Heterogeneous Data Fusion",
+  "doi": "https://doi.org/10.1109/cac57257.2022.10054901",
+  "publication_year": 2022,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5100688621": "Yuhui Li",
+   "A5018398324": "Fuxiang Quan",
+   "A5008939878": "Xi‐Ming Sun"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4322751215",
+  "title": "Research analysis on the application of big data and artificial intelligence in Chinese medicine diagnosis",
+  "doi": "https://doi.org/10.1109/3cbit57391.2022.00049",
+  "publication_year": 2022,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5069049010": "Yanping Zhuang",
+   "A5100342933": "Xuan Zhang",
+   "A5101762600": "Simin Luo",
+   "A5017733002": "Guiling Lin",
+   "A5100419278": "Yi Chen",
+   "A5025837949": "Mingyin Lai",
+   "A5067184719": "Aimin Gong"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3204351434",
+  "title": "Introducing the DOME Activation Functions",
+  "doi": "https://doi.org/10.48550/arxiv.2109.14798",
+  "publication_year": 2021,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5078745193": "Mohamed E. Hussein",
+   "A5028776484": "Wael AbdAlmageed"
+  },
+  "pdf": "https://arxiv.org/pdf/2109.14798"
+ },
+ {
+  "id": "W3140840209",
+  "title": "An Improved CNNLSTM Algorithm for Automatic Detection of Arrhythmia Based on Electrocardiogram Signal",
+  "doi": "https://doi.org/10.1007/978-3-030-73216-5_13",
+  "publication_year": 2021,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5102009112": "Jingyao Zhang",
+   "A5073459998": "Fengying Ma",
+   "A5100344481": "Wei Chen"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3097370710",
+  "title": "Learning Contextual Language Embeddings for Monaural Multi-Talker Speech Recognition",
+  "doi": "https://doi.org/10.21437/interspeech.2020-2015",
+  "publication_year": 2020,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5071937621": "Wangyou Zhang",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3110663778",
+  "title": "A Light-weight Convolutional Neural Network based Speech Recognition for Spoken Content Retrieval Task",
+  "doi": "https://doi.org/10.1109/smc42975.2020.9282956",
+  "publication_year": 2020,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5108209496": "Nirayo Hailu",
+   "A5075663234": "Andreas Nürnberger"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3038616036",
+  "title": "A Survey on Algorithms in Deep Learning",
+  "doi": "https://doi.org/10.4018/978-1-7998-2803-7.ch017",
+  "publication_year": 2020,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5025100923": "Sindhu P. Menon"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4248335395",
+  "title": "APPLICATION OF SUPPORT VECTOR MACHINE BASED SPEECH RECOGNITION TECHNOLOGY IN HUMAN-COMPUTER INTERACTION TECHNOLOGY",
+  "doi": "https://doi.org/10.17683/ijomam.issue5.11",
+  "publication_year": 2019,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {},
+  "pdf": "https://doi.org/10.17683/ijomam.issue5.11"
+ },
+ {
+  "id": "W3121474641",
+  "title": "Training Noise-Robust Spoken Phrase Detectors with Scarce and Private Data: An Application to Classroom Observation Videos",
+  "doi": null,
+  "publication_year": 2019,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5026409040": "Brian Zylich"
+  },
+  "pdf": "https://digital.wpi.edu/downloads/6t053j49t"
+ },
+ {
+  "id": "W2921237890",
+  "title": "Application of deep learning algorithms for automated detection of arrhythmias with ECG beats",
+  "doi": "https://doi.org/10.32657/10220/47829",
+  "publication_year": 2019,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5072339586": "Shu Lih Oh"
+  },
+  "pdf": "https://dr.ntu.edu.sg//bitstream/10356/105248/1/FinalThesis_OHSHULIH.pdf"
+ },
+ {
+  "id": "W2754476190",
+  "title": "Speech Recognition of Punjabi Numerals Using Convolutional Neural Networks",
+  "doi": "https://doi.org/10.1007/978-981-13-0341-8_6",
+  "publication_year": 2018,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5021290906": "Thakur Aditi"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2887908873",
+  "title": "Linguistic Search Optimization for Deep Learning Based LVCSR",
+  "doi": "https://doi.org/10.48550/arxiv.1808.00687",
+  "publication_year": 2018,
+  "cited_by_count": 1,
+  "is_retracted": false,
+  "authors": {
+   "A5002433660": "Zhehuai Chen"
+  },
+  "pdf": "https://arxiv.org/pdf/1808.00687"
+ },
+ {
+  "id": "W7211965075",
+  "title": "End-to-End Trained Punjabi ASR System with Tonal Features",
+  "doi": "https://doi.org/10.1007/978-981-95-4813-2_17",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5018313812": "Jaspreet Kaur Sandhu",
+   "A5055589318": "Munish Kumar",
+   "A5150866680": "Amitoj Singh"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7168095321",
+  "title": "Performance evaluation of SFP models using ML/DL and feature selection via cost evaluation framework",
+  "doi": "https://doi.org/10.1038/s41598-026-58865-5",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5158569037": "Sonika Rathi",
+   "A5064136287": "Sanjay Misra",
+   "A5040291435": "Lalita Bhanu Murthy Neti",
+   "A5009512977": "Lov Kumar"
+  },
+  "pdf": "https://www.nature.com/articles/s41598-026-58865-5_reference.pdf"
+ },
+ {
+  "id": "W7212262885",
+  "title": "Reconstructing rice NDVI with a combined CNN–Transformer model using SAR and optical time series",
+  "doi": "https://doi.org/10.1109/isset70600.2026.11682065",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5151322315": "Yi Luo",
+   "A5039164484": "Shidong Zhu",
+   "A5151396966": "Jinsheng Xu",
+   "A5015868975": "Fa Zhao",
+   "A5151371775": "Yating Zhou",
+   "A5148107671": "陶正晖"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7171559388",
+  "title": "Multimodal Fusion and Adaptive Learning for Cardiopulmonary Classification",
+  "doi": "https://doi.org/10.1145/3807503.3819467",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5052566458": "Mahjabeen Tamanna Abed",
+   "A5007023851": "Xinghui Zhao"
+  },
+  "pdf": "https://dl.acm.org/doi/pdf/10.1145/3807503.3819467"
+ },
+ {
+  "id": "W7164991142",
+  "title": "Deep residual networks for short-term load forecasting: an empirical study on the impact of network depth",
+  "doi": "https://doi.org/10.1038/s41598-026-58516-9",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5104233884": "Junchen Liu",
+   "A5045441065": "Faisul Arif Ahmad",
+   "A5087113469": "Khairulmizam B. Samsudin",
+   "A5011013398": "Fazirulhisyam Hashim",
+   "A5016554219": "Mohd Zainal Abidin Ab Kadir"
+  },
+  "pdf": "https://www.nature.com/articles/s41598-026-58516-9_reference.pdf"
+ },
+ {
+  "id": "W7128686390",
+  "title": "Understanding generalization and consistency of DCNN from weak dependence perspective",
+  "doi": "https://doi.org/10.1016/j.knosys.2026.115473",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5123533608": "Peipei Dong",
+   "A5125708450": "Jie Xu",
+   "A5133504699": "Bin Zou",
+   "A5125745405": "Yuhan Wang",
+   "A5125726427": "Chen Xu",
+   "A5070697660": "Wei Emma Zhang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7118816710",
+  "title": "Quantifying Quanvolutional Neural Networks Robustness for Speech in Healthcare Applications",
+  "doi": "https://doi.org/10.48550/arxiv.2601.02432",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5066428743": "Ha Tran",
+   "A5022412837": "Bipasha Kashyap",
+   "A5037113249": "Pubudu Nishantha Pathirana"
+  },
+  "pdf": "https://arxiv.org/pdf/2601.02432"
+ },
+ {
+  "id": "W7132817166",
+  "title": "An English vocabulary pronunciation evaluation model based on multidimensional audio features and machine learning",
+  "doi": "https://doi.org/10.1504/ijict.2026.152224",
+  "publication_year": 2026,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5127680497": "Can Du"
+  },
+  "pdf": "https://doi.org/10.1504/ijict.2026.152224"
+ },
+ {
+  "id": "W7152567113",
+  "title": "Robustness of neural models for automatic speech processing",
+  "doi": "https://doi.org/10.70675/cd07449cz121az45b9zaa1bz82f77086939d",
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5026288815": "Lucas Maison"
+  },
+  "pdf": "https://theses.hal.science/tel-05528699/document"
+ },
+ {
+  "id": "W4413858693",
+  "title": "Speech Recognition Technology Methods based on Deep Learning",
+  "doi": "https://doi.org/10.2991/978-94-6463-823-3_11",
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {},
+  "pdf": "https://www.atlantis-press.com/article/126015253.pdf"
+ },
+ {
+  "id": "W4413917729",
+  "title": "Noise-Robust Speech Enhancement via Deep Learning Models",
+  "doi": "https://doi.org/10.1109/itc-cscc66376.2025.11137680",
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5006238545": "Pasin Israsena"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4416250036",
+  "title": "SKAAL: Intelligent Voice Assistants Security Skill Scheme Based on Voiceprint Authentication and Authorization",
+  "doi": "https://doi.org/10.1109/ijcnn64981.2025.11229174",
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5100732087": "Yan Zhang",
+   "A5045768114": "Pengxin Guan",
+   "A5090270029": "Peiran Xu",
+   "A5039819349": "Ruoding Zhang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7236876810",
+  "title": "Deep Learning for Automatic Detection of Parkinson's Disease Using Speech Spectral Features and Articulatory Parameters",
+  "doi": null,
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5162928698": "Stina Steinsvåg Bogsti"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4413086662",
+  "title": "Federated learning with committee mechanism for class imbalance",
+  "doi": "https://doi.org/10.2298/csis241119056w",
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5007341204": "Lang Wu",
+   "A5113654646": "Yi Dong"
+  },
+  "pdf": "http://www.doiserbia.nb.rs/ft.aspx?id=1820-02142500056W"
+ },
+ {
+  "id": "W7225446741",
+  "title": "Medikal nesnelerin interneti güvenliğinin sızma algılama sistemlerinin makine öğrenmesi ile sağlanması için yeni bir yaklaşım",
+  "doi": null,
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5115798666": "Gökhan Akar"
+  },
+  "pdf": "https://avesis.marmara.edu.tr/file?id=a101f3a1-4579-4129-9d6f-8b2e9b858996"
+ },
+ {
+  "id": "W7252465791",
+  "title": "HAM-NET: HIERARCHICAL ACOUSTIC MODELING WITH DILATED CONVOLUTIONS AND MULTI-SCALE LSTMS FOR ENHANCED SPEECH COMMAND RECOGNITION",
+  "doi": "https://doi.org/10.56082/annalsarsciinfo.2025.2.17",
+  "publication_year": 2025,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5117274337": "Vinay Ravuri",
+   "A5006632104": "Kolla Bhanu Prakash",
+   "A5000355426": "Valentina Emilia Bălaş"
+  },
+  "pdf": "https://aos.ro/wp-content/anale/IFVol18Nr2Art.2.pdf"
+ },
+ {
+  "id": "W7240787856",
+  "title": "Modelos Neurais Auto-organizados em Interação Humano-Robô por Fala",
+  "doi": null,
+  "publication_year": 2024,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5164717413": "Danilo de Sousa BARBOSA"
+  },
+  "pdf": "https://repositorio.ufpe.br/bitstream/123456789/71607/1/TESE%20Danilo%20de%20Sousa%20Barbosa.pdf"
+ },
+ {
+  "id": "W4401878432",
+  "title": "MC-Whisper: Extending Speech Foundation Models to Multichannel Distant Speech Recognition",
+  "doi": "https://doi.org/10.1109/lsp.2024.3449218",
+  "publication_year": 2024,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5050058892": "Xuankai Chang",
+   "A5101783173": "Pengcheng Guo",
+   "A5059612504": "Takashi Maekaku",
+   "A5001291873": "Shinji Watanabe"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4396766552",
+  "title": "Enhanced Short-Term Voltage Stability Assessment with the Incorporation of Impedance Information Learning",
+  "doi": "https://doi.org/10.1109/ei259745.2023.10513285",
+  "publication_year": 2023,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5102946203": "Wei-Zhi Huang",
+   "A5065810347": "Lipeng Zhu",
+   "A5060034904": "Jie Hou",
+   "A5100458616": "Jingyi Zhang",
+   "A5101199314": "Yan Zhang",
+   "A5068151677": "Weiyong Jiang",
+   "A5113192482": "Pan Gu",
+   "A5034739083": "Yunhe Hou"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4389409195",
+  "title": "AUTOMATIC SPEECH RECOGNITION USING DEEP NEURAL NETWORKS",
+  "doi": "https://doi.org/10.55041/ijsrem27292",
+  "publication_year": 2023,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5093435221": "Piyush Deep",
+   "A5113064765": "Mohd Muaz",
+   "A5093435222": "Er. Shafalii Sharma"
+  },
+  "pdf": "https://ijsrem.com/download/automatic-speech-recognition-using-deep-neural-networks/?wpdmdl=25706&refresh=6571644736cf31701930055"
+ },
+ {
+  "id": "W4389510357",
+  "title": "AUTOMATIC SPEECH RECOGNITION USING DEEP NEURAL NETWORKS",
+  "doi": "https://doi.org/10.55041/ijsrem27313",
+  "publication_year": 2023,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5027621754": "Shiwani Singhal",
+   "A5093454796": "Muskan Deswal",
+   "A5093435222": "Er. Shafalii Sharma"
+  },
+  "pdf": "https://ijsrem.com/download/automatic-speech-recognition-using-deep-neural-networks-2/?wpdmdl=25768&refresh=657517f3f09171702172659"
+ },
+ {
+  "id": "W4386921238",
+  "title": "Smart Modular Few-Shot Learning Framework Changes Classification of Signal Modulation",
+  "doi": "https://doi.org/10.1109/icdsns58469.2023.10244987",
+  "publication_year": 2023,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5048166780": "T Spoorthi",
+   "A5087732597": "Husna Tabassum",
+   "A5109692851": "S.V. Devika",
+   "A5073161361": "K. B. V. Brahma Rao",
+   "A5000318042": "A C Ramachandra"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4378875803",
+  "title": "Multi-modal Natural Man–Machine Interaction Technology and Its Application for Lunar Robot",
+  "doi": "https://doi.org/10.1007/978-981-19-9398-5_101",
+  "publication_year": 2023,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5100357843": "Meng Chen",
+   "A5045957889": "Chongfeng Zhang",
+   "A5014264919": "Xiaofei Qin",
+   "A5112877326": "Jia Ma",
+   "A5100457807": "Wenqi Zhang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4377116026",
+  "title": "Establishment and Test Effect of Artificial Intelligence Optimization Model Based on Convolutional Neural Network",
+  "doi": "https://doi.org/10.1155/2023/4216012",
+  "publication_year": 2023,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5082520252": "Chunrong Zhou",
+   "A5032290218": "Zhenghong Jiang"
+  },
+  "pdf": "https://downloads.hindawi.com/journals/jmath/2023/4216012.pdf"
+ },
+ {
+  "id": "W4385352507",
+  "title": "Broadcast Attention Learning for Real Telephone Speech Keyword Spotting",
+  "doi": "https://doi.org/10.1088/1742-6596/2506/1/012003",
+  "publication_year": 2023,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5102845007": "Dengfeng Ke",
+   "A5112969322": "Baole Du",
+   "A5102539571": "Yunjia Tong",
+   "A5100704964": "Yanyan Xu"
+  },
+  "pdf": "https://iopscience.iop.org/article/10.1088/1742-6596/2506/1/012003/pdf"
+ },
+ {
+  "id": "W4381387797",
+  "title": "Integration of Different Optimization Approaches for the Classification of Different Arabic and English Voice Commands",
+  "doi": "https://doi.org/10.1109/ic_aset58101.2023.10151158",
+  "publication_year": 2023,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5088961055": "Karim Dabbabi",
+   "A5063621539": "Abdelkarim Mars"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W4312095933",
+  "title": "Arrhythmia Classification on Different Time Windows Using CSR-BiGRU Network",
+  "doi": "https://doi.org/10.1109/cisp-bmei56279.2022.9979856",
+  "publication_year": 2022,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5085441676": "Yesong Liang",
+   "A5100749305": "Liting Zhang",
+   "A5023728534": "Xinge Jiang",
+   "A5100346973": "Ying Wang",
+   "A5063348545": "Rui Huo",
+   "A5078380812": "Shoushui Wei"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W3188870901",
+  "title": "Deep representation learning for speech recognition",
+  "doi": "https://doi.org/10.7488/era/1174",
+  "publication_year": 2021,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5026578899": "Joanna Rownicka"
+  },
+  "pdf": "https://era.ed.ac.uk/bitstreams/06f1e533-4ea5-41d4-8668-1dbaab5a3ed2/download"
+ },
+ {
+  "id": "W3188065047",
+  "title": "A Review on Deep Learning Techniques,Applications and Growth",
+  "doi": "https://doi.org/10.13140/rg.2.2.19762.73920/1",
+  "publication_year": 2021,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5046989269": "Vivek Kothuru"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7149567292",
+  "title": "Apport des modèles neuronaux de bout-en-bout pour la compréhension automatique de la parole dans l'habitat intelligent",
+  "doi": "https://doi.org/10.70675/8027b1c3ze6bdz4d10z97e1zb7ebd635f7aa",
+  "publication_year": 2020,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5020537654": "Thierry Desot"
+  },
+  "pdf": "https://theses.hal.science/tel-03192050v1/file/DESOT_2020_archivage.pdf"
+ },
+ {
+  "id": "W7241809762",
+  "title": "Derin öğrenme tabanlı ses tanıma için mini-yığın örnek seçim stratejilerinin araştırılması",
+  "doi": null,
+  "publication_year": 2020,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5068756320": "Yeşim DOKUZ"
+  },
+  "pdf": "https://avesis.cu.edu.tr/file?id=b1d4b08f-70f6-41a2-9d10-1d3e334b45bb"
+ },
+ {
+  "id": "W3036237190",
+  "title": "A Deep Variational Convolutional Neural Network for Robust Speech Recognition in the Waveform Domain",
+  "doi": null,
+  "publication_year": 2019,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5061934775": "Dino Oglić",
+   "A5056805951": "Zoran Cvetković",
+   "A5069770227": "Peter Sollich"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2939129451",
+  "title": "A Vision for Adaptive and Generalizable Audio-Sensing Systems",
+  "doi": "https://doi.org/10.1145/3313294.3313936",
+  "publication_year": 2019,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5020784139": "Akhil Mathur",
+   "A5053438231": "Fahim Kawsar",
+   "A5072897829": "Nadia Bianchi‐Berthouze",
+   "A5045638679": "Nicholas D. Lane"
+  },
+  "pdf": "https://discovery.ucl.ac.uk/10075036/1/mathur_socialsense19.pdf"
+ },
+ {
+  "id": "W2964998472",
+  "title": "An automated classification system to determine malignant grades of brain tumour (glioma) in magnetic resonance images based on meta-trainable multiple classifier schemes",
+  "doi": null,
+  "publication_year": 2019,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5113876915": "Ahmed Naser Al-Zurfi"
+  },
+  "pdf": "https://salford-repository.worktribe.com/file/1369061/1/THESIS_AHMED_ALZURFI.pdf"
+ },
+ {
+  "id": "W2913554070",
+  "title": "Information Distance Based Self-Attention-BGRU Layer for End-to-End Speech Recognition",
+  "doi": "https://doi.org/10.1109/icdsp.2018.8631855",
+  "publication_year": 2018,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5100303520": "Yunhao Yan",
+   "A5101049939": "Qinmengying Yan",
+   "A5068604294": "Guang Hua",
+   "A5003692319": "Haijian Zhang"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2948063792",
+  "title": "Visual Analysis Algorithms for Embedded Systems",
+  "doi": "https://doi.org/10.6092/polito/porto/2707423",
+  "publication_year": 2018,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5012724360": "Syed Tahir Hussain Rizvi"
+  },
+  "pdf": "https://iris.polito.it/bitstream/11583/2707423/1/PhD_thesis_Tahir.pdf"
+ },
+ {
+  "id": "W2804380176",
+  "title": "An image processing decisional system for the Achilles tendon using ultrasound images",
+  "doi": null,
+  "publication_year": 2018,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5028177982": "JS Ben Rabha"
+  },
+  "pdf": "https://salford-repository.worktribe.com/file/1382997/1/Jamal%20Ben%20Rabha-%20Thesis.pdf"
+ },
+ {
+  "id": "W2890072931",
+  "title": "Fast Adaptation on Deepmixture Generative Network Based Acoustic Modeling",
+  "doi": "https://doi.org/10.1109/icassp.2018.8462411",
+  "publication_year": 2018,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5100723777": "Wen Ding",
+   "A5101667381": "Tian Tan",
+   "A5100341993": "Yanmin Qian"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W7122345699",
+  "title": "Keskusteluavustimen kehittäminen kuulovammaisia varten automaattista puheentunnistusta käyttäen",
+  "doi": null,
+  "publication_year": 2017,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5019316162": "Juri Lukkarila"
+  },
+  "pdf": "https://aaltodoc.aalto.fi/bitstreams/55731e30-08a5-4c10-adbc-e056a7450be1/download"
+ },
+ {
+  "id": "W2762973721",
+  "title": "Sound monitoring method based on wavelets and sparse representation classifier",
+  "doi": "https://doi.org/10.1109/ecs.2017.8067867",
+  "publication_year": 2017,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5109605874": "Ke Lv",
+   "A5115594099": "Siqi Liu",
+   "A5101606647": "Jinfang Wang",
+   "A5051892741": "Xinli Nie",
+   "A5043557814": "Shuxin Luan",
+   "A5024868681": "Chang Liu"
+  },
+  "pdf": null
+ },
+ {
+  "id": "W2781515151",
+  "title": "Cooperative Visual Object Learning",
+  "doi": null,
+  "publication_year": 2017,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5043401356": "Jovana Radojević"
+  },
+  "pdf": "https://repository.tudelft.nl/file/File_f31b6736-9af5-442a-8be7-d18b6d7ed2f0"
+ },
+ {
+  "id": "W7233636664",
+  "title": "Combining Fully Convolutional and Recurrent Neural Networks for Single Channel Audio Source Separation",
+  "doi": null,
+  "publication_year": null,
+  "cited_by_count": 0,
+  "is_retracted": false,
+  "authors": {
+   "A5013467271": "Emad M. Grais",
+   "A5142746106": "Mark Plumbley"
+  },
+  "pdf": "https://openresearch.surrey.ac.uk/view/delivery/44SUR_INST/12139463940002346/13140372870002346"
+ }
+]

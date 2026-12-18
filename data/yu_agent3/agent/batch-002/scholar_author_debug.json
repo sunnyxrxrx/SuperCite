@@ -1,0 +1,120 @@
+[
+  {
+    "idx": 1,
+    "title": "ZipVoice: Fast and High-Quality Zero-Shot Text-to-Speech with Flow Matching",
+    "canonical": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Han Zhu",
+        "affiliation": "Xiaomi (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Wei Kang",
+        "affiliation": "Xiaomi (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Zengwei Yao",
+        "affiliation": "Xiaomi (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Liyong Guo",
+        "affiliation": "Xiaomi (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Fangjun Kuang",
+        "affiliation": "Xiaomi (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Zhaoqing Li",
+        "affiliation": "Xiaomi (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Weiji Zhuang",
+        "affiliation": "Xiaomi (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Long Lin",
+        "affiliation": "Xiaomi (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Daniel Povey",
+        "affiliation": "Xiaomi (China)",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  },
+  {
+    "idx": 2,
+    "title": "The microsoft 2016 conversational speech recognition system",
+    "canonical": "Very Deep Convolutional Neural Networks for Noise Robust Speech Recognition",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Wayne Xiong",
+        "affiliation": "Microsoft (United States)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Jasha Droppo",
+        "affiliation": "Microsoft (United States)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Xuedong Huang",
+        "affiliation": "Microsoft (United States)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Frank Torsten Bernd Seide",
+        "affiliation": "Microsoft (United States)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Michael L. Seltzer",
+        "affiliation": "Microsoft (United States)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Andreas Stolcke",
+        "affiliation": "Microsoft (United States)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Dong Yu",
+        "affiliation": "Microsoft (United States)",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Geoffrey Zweig",
+        "affiliation": "Microsoft (United States)",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  }
+]

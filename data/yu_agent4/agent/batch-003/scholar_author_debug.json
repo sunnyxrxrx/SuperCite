@@ -1,0 +1,70 @@
+[
+  {
+    "idx": 1,
+    "title": "MaskGCT: Zero-Shot Text-to-Speech with Masked Generative Codec Transformer",
+    "canonical": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Yuancheng Wang",
+        "affiliation": "Chinese University of Hong Kong, Shenzhen",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Haoyue Zhan",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Liwei Liu",
+        "affiliation": "Chinese University of Hong Kong, Shenzhen",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Ruihong Zeng",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Haotian Guo",
+        "affiliation": "Chinese University of Hong Kong, Shenzhen",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Jiachen Zheng",
+        "affiliation": "Chinese University of Hong Kong, Shenzhen",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Qiang Matthew Zhang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Zhang, Xueyao",
+        "affiliation": "Chinese University of Hong Kong, Shenzhen",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Shunsi Zhang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Zhizheng Wu",
+        "affiliation": "Chinese University of Hong Kong, Shenzhen",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  }
+]

@@ -1,0 +1,1 @@
+{"profile": {"summary": "F5-TTS 是一种无需时长模型和音素对齐的非自回归语音合成系统，用 ConvNeXt 优化文本表示并引入推理时 Sway Sampling，实现快速训练与高效生成。", "contributions": [{"type": "model", "name": "F5-TTS"}, {"type": "method", "name": "Sway Sampling"}]}}

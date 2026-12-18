@@ -1,0 +1,34 @@
+{
+  "targets": [
+    {
+      "id": "W4412945617",
+      "title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+      "year": 2025,
+      "cited_by_count": 774,
+      "annual": 387.0,
+      "position": null,
+      "corresponding": null,
+      "venue": null,
+      "ccf_rank": null,
+      "topic": "",
+      "topic_match": null,
+      "identity": null,
+      "required": null,
+      "fetched": 15,
+      "reserve": false,
+      "eligible": 14,
+      "scholar_hits": 0,
+      "summary": "F5-TTS 是一种无需时长模型和音素对齐的非自回归语音合成系统，用 ConvNeXt 优化文本表示并引入推理时 Sway Sampling，实现快速训练与高效生成。",
+      "selection_reason": "从已展示施引中选4篇与目标方法直接相关的论文入队：CosyVoice 2（流式语音合成，可能采用/扩展F5-TTS的flow matching）、ECAPA-TDNN（TDNN说话人验证，与Margin Matters同域）、In Defence of Metric Learning（VoxCeleb损失函数评估，直接评价Margin Matters类方法）、Qwen3-Omni（多模态语音，可能引用F5-TTS）。"
+    }
+  ],
+  "citing_papers": [
+    "W4402954014"
+  ],
+  "relations": [
+    {
+      "target_id": "W4412945617",
+      "citing_id": "W4402954014"
+    }
+  ]
+}

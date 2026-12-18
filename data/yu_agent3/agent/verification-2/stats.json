@@ -1,0 +1,16 @@
+{
+  "candidates": 4,
+  "selection_reasons": {
+    "名录直接匹配": 4,
+    "h-index ≥ 40": 1
+  },
+  "cached": 0,
+  "requests": 8,
+  "statuses": {
+    "pending": 3,
+    "search_failed": 1
+  },
+  "elapsed_seconds": 8.5,
+  "verified_fraction": 0.0,
+  "tokens": 19814
+}

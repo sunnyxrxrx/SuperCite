@@ -1,0 +1,32 @@
+{
+  "W4412945617": {
+    "status": "ok",
+    "profile": {
+      "summary": "F5-TTS 是一种无需时长模型和音素对齐的非自回归语音合成系统，用 ConvNeXt 优化文本表示并引入推理时 Sway Sampling，实现快速训练与高效生成。",
+      "contributions": [
+        {
+          "type": "model",
+          "name": "F5-TTS"
+        },
+        {
+          "type": "method",
+          "name": "Sway Sampling"
+        }
+      ]
+    }
+  },
+  "W2515753980": {
+    "status": "ok",
+    "profile": {
+      "summary": "提出一种改进的极深卷积神经网络声学模型，通过缩小卷积核与池化尺寸、扩展输入特征维度并优化池化与填充策略，提升噪声环境下的语音识别准确率。",
+      "contributions": []
+    }
+  },
+  "W3010925296": {
+    "status": "ok",
+    "profile": {
+      "summary": "该论文将三种基于间隔的损失函数引入深度说话人嵌入学习，以增强类间可分性和类内紧凑性，在 VoxCeleb1 和 SITW 上显著降低等错误率。",
+      "contributions": []
+    }
+  }
+}

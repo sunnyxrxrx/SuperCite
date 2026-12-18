@@ -1,0 +1,43 @@
+{
+  "82b7b1fa2378590e": {
+    "title": "ECAPA-TDNN: Emphasized Channel Attention, Propagation and Aggregation in TDNN Based Speaker Verification",
+    "source": "pymupdf",
+    "has_content_list": false,
+    "stored_at": "2026-12-18T11:31:48.752183+00:00",
+    "has_authors": true
+  },
+  "c64e2bbef5ad9221": {
+    "title": "In Defence of Metric Learning for Speaker Recognition",
+    "source": "pymupdf",
+    "has_content_list": false,
+    "stored_at": "2026-12-18T11:31:48.800353+00:00",
+    "has_authors": true
+  },
+  "e515e158eeb42883": {
+    "title": "Qwen3-Omni Technical Report",
+    "source": "pymupdf",
+    "has_content_list": false,
+    "stored_at": "2026-12-18T11:31:48.844468+00:00"
+  },
+  "a22d336818efd53f": {
+    "title": "Zero-Shot Multi-Speaker Text-To-Speech with State-Of-The-Art Neural Speaker Embeddings",
+    "source": "pymupdf",
+    "has_content_list": false,
+    "stored_at": "2026-12-18T11:34:24.308979+00:00",
+    "has_authors": true
+  },
+  "3cc0d8878546039e": {
+    "title": "CosyVoice 3: Towards In-the-wild Speech Generation via Scaling-up and Post-training",
+    "source": "pymupdf",
+    "has_content_list": false,
+    "stored_at": "2026-12-18T11:34:24.371463+00:00",
+    "has_authors": true
+  },
+  "7a57c5bc9d496cdb": {
+    "title": "MaskGCT: Zero-Shot Text-to-Speech with Masked Generative Codec Transformer",
+    "source": "pymupdf",
+    "has_content_list": false,
+    "stored_at": "2026-12-18T11:37:03.202397+00:00",
+    "has_authors": true
+  }
+}

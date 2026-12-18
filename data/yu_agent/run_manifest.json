@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "status": "started",
+  "result_dir": "D:\\NLPP1\\CitationClaw-main (2)\\CitationClaw-main\\data\\yu_agent",
+  "scope": "High-citation selected works and bounded citation samples",
+  "per_paper_max": 100,
+  "model": "deepseek-flash",
+  "light_model": "deepseek-flash",
+  "pdf_parser_backend": "pymupdf",
+  "select_only": false,
+  "fresh_cache": false,
+  "scraper_requests": 0
+}

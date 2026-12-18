@@ -1,0 +1,14 @@
+{
+  "candidates": 2,
+  "selection_reasons": {
+    "h-index ≥ 40": 2
+  },
+  "cached": 0,
+  "requests": 4,
+  "statuses": {
+    "pending": 2
+  },
+  "elapsed_seconds": 8.33,
+  "verified_fraction": 0.0,
+  "tokens": 66107
+}

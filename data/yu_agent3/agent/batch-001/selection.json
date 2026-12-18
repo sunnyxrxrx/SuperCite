@@ -1,0 +1,91 @@
+{
+  "targets": [
+    {
+      "id": "W4412945617",
+      "title": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+      "year": 2025,
+      "cited_by_count": 774,
+      "annual": 387.0,
+      "position": null,
+      "corresponding": null,
+      "venue": null,
+      "ccf_rank": null,
+      "topic": "",
+      "topic_match": null,
+      "identity": null,
+      "required": null,
+      "fetched": 100,
+      "reserve": false,
+      "eligible": 93,
+      "scholar_hits": 2,
+      "summary": null,
+      "selection_reason": "4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。"
+    },
+    {
+      "id": "W3010925296",
+      "title": "Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition",
+      "year": 2019,
+      "cited_by_count": 198,
+      "annual": 24.75,
+      "position": null,
+      "corresponding": null,
+      "venue": null,
+      "ccf_rank": null,
+      "topic": "",
+      "topic_match": null,
+      "identity": null,
+      "required": null,
+      "fetched": 100,
+      "reserve": false,
+      "eligible": 74,
+      "scholar_hits": 0,
+      "summary": null,
+      "selection_reason": "4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。"
+    },
+    {
+      "id": "W2515753980",
+      "title": "Very Deep Convolutional Neural Networks for Noise Robust Speech Recognition",
+      "year": 2016,
+      "cited_by_count": 378,
+      "annual": 34.36,
+      "position": null,
+      "corresponding": null,
+      "venue": null,
+      "ccf_rank": null,
+      "topic": "",
+      "topic_match": null,
+      "identity": null,
+      "required": null,
+      "fetched": 100,
+      "reserve": false,
+      "eligible": 90,
+      "scholar_hits": 0,
+      "summary": null,
+      "selection_reason": "4篇候选摘要均含明确方法线索：F5R-TTS 基于 F5-TTS 做 GRPO 扩展；Real AM-Softmax 直接分析并改进 AM-Softmax；ACLL 论文采用 AM-Softmax/AAM-Softmax 损失；VDCNN 论文为深度卷积端到端 ASR 的扩展。均需正文核查采用/扩展/评价证据。"
+    }
+  ],
+  "citing_papers": [
+    "W2530876040",
+    "W3134831347",
+    "W3206886023",
+    "W4416526676"
+  ],
+  "relations": [
+    {
+      "target_id": "W2515753980",
+      "citing_id": "W2530876040"
+    },
+    {
+      "target_id": "W3010925296",
+      "citing_id": "W3134831347"
+    },
+    {
+      "target_id": "W3010925296",
+      "citing_id": "W3206886023"
+    },
+    {
+      "target_id": "W4412945617",
+      "citing_id": "W4416526676"
+    }
+  ]
+}

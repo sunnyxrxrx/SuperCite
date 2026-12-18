@@ -1,0 +1,136 @@
+[
+  {
+    "idx": 1,
+    "title": "F5R-TTS: Improving Flow-Matching based Text-to-Speech with Group Relative Policy Optimization",
+    "canonical": "F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Xiaohui Sun",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Ruitong Xiao",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Jianye Mo",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Bowen Wu",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Qun Yu",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Baoxun Wang",
+        "affiliation": "",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  },
+  {
+    "idx": 2,
+    "title": "Very deep convolutional networks for end-to-end speech recognition",
+    "canonical": "Very Deep Convolutional Neural Networks for Noise Robust Speech Recognition",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Yu Zhang",
+        "affiliation": "Massachusetts Institute of Technology",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "William Chan",
+        "affiliation": "Carnegie Mellon University",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Navdeep Jaitly",
+        "affiliation": "Google (United States)",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  },
+  {
+    "idx": 3,
+    "title": "Text-independent speaker recognition based on adaptive course learning loss and deep residual network",
+    "canonical": "Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Qinghua Zhong",
+        "affiliation": "South China Normal University",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Ruining Dai",
+        "affiliation": "South China Normal University",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Han Zhang",
+        "affiliation": "South China Normal University",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Yongsheng Zhu",
+        "affiliation": "South China Normal University",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Guofu Zhou",
+        "affiliation": "South China Normal University",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  },
+  {
+    "idx": 4,
+    "title": "Real Additive Margin Softmax for Speaker Verification",
+    "canonical": "Margin Matters: Towards More Discriminative Deep Neural Network Embeddings for Speaker Recognition",
+    "source": "openalex",
+    "authors": [
+      {
+        "name": "Lantian Li",
+        "affiliation": "Beijing National Research Center for Information Science and Technology",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Ruiqian Nai",
+        "affiliation": "Beijing National Research Center for Information Science and Technology",
+        "affiliation_source": "",
+        "s2_id": ""
+      },
+      {
+        "name": "Dong Wang",
+        "affiliation": "Beijing National Research Center for Information Science and Technology",
+        "affiliation_source": "",
+        "s2_id": ""
+      }
+    ]
+  }
+]

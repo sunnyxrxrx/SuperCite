@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-18T19:23:04",
+  "duration_seconds": 0.0,
+  "totals": {
+    "calls": 0,
+    "metered_calls": 0,
+    "unmetered_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "average_tokens": 0.0
+  },
+  "by_stage": [],
+  "by_model": [],
+  "unmetered": [],
+  "records": [],
+  "notes": [
+    "token 数来自每次响应的 usage 字段；流式调用或供应商未返回 usage 时只计调用次数，不推算 token；本页不折算金额。"
+  ],
+  "current_run_totals": {
+    "calls": 0,
+    "metered_calls": 0,
+    "unmetered_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "average_tokens": 0.0
+  }
+}
