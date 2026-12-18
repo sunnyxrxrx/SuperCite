@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ task.name }} · 学术影响力调查</title>
+<style>{% include 'investigation_reader.css' %}</style>
+<body>
+{% macro link(url,title) -%}
+{% if url|external %}<a href="{{ url|external }}" target="_blank" rel="noreferrer">{{ title }} ↗</a>{% else %}{{ title }}{% endif %}
+{%- endmacro %}
+{% macro cite(ref) -%}
+{% set e=evidence[ref] %}<a class="cite" href="#{{ e.short }}" title="{{ e.title }}">{{ e.short }}</a>
+{%- endmacro %}
+{% macro claims(lines,profiles=false) %}
+{% if lines %}<p>{% for c in lines %}{{ c.text }}{% for r in c.refs %}{% if profiles %}<a class="cite" href="#w{{ numbers[r] }}">作{{ numbers[r] }}</a>{% else %}{{ cite(r) }}{% endif %}{% endfor %} {% endfor %}</p>{% endif %}
+{% endmacro %}
+{% macro sources(records) %}{% for x in records %}
+<p>{{ link(x.url,x.title or x.site_name or '核验来源') }}<br><small>{{ x.snippet or '' }}</small></p>
+{% endfor %}{% endmacro %}
+{% macro honors(person) %}{% for h in person.honors %}{{ h.title }}{% if h.year %}（{{ h.year }}）{% endif %}{{ '、' if not loop.last }}{% endfor %}{% endmacro %}
+{% macro chapter(n,title) %}<h2><i>{{ n }}</i>{{ title }}</h2>{% endmacro %}
+<header><div><label>CITATIONCLAW　 /　 学术影响力调查</label>
+<h1>{{ task.name }}</h1>
+<div>{{ task.institution or task.published_name or '' }}　 ·　 {{ task.source|upper }}{% if task.target_years %}　 /　 {{ task.target_years|join(' — ') }}{% endif %}</div>
+<div class="metrics">{% for key,title in [('selected','代表作'),('effective','有效精读'),('passages','正文引文'),('scholars','已核验知名学者')] %}<div><b>{{ stats[key] }}</b>{{ title }}</div>{% endfor %}</div></div></header>
+<nav><div>{% for text in ['调查摘要','代表作选择','逐篇分析','局限','附录'] %}<a href="#s{{ loop.index }}">0{{ loop.index }}　{{ text }}</a>{% endfor %}</div></nav>
+<main>
+<section id="s1">{{ chapter('01','调查摘要') }}
+<p>本次从 {{ stats.candidates }} 篇候选作品中选取 {{ stats.selected }} 篇代表作{% if stats.collected!=none %}，共采集 {{ stats.collected }} 条施引关系{% endif %}。实际处理 {{ stats.relations }} 条关系，涉及 {{ stats.documents }} 篇不同论文。其中 {{ stats.effective }} 篇有可判读的非自引正文，共保留 {{ stats.passages }} 处引文。</p>
+{% if incomplete %}<aside>部分模型综合未完成，以下保留已有结论与可核查材料。缺项见局限。</aside>{% endif %}
+<h3>研究贡献</h3>{{ claims(contributions,true) }}
+{% if not contributions %}未生成跨作品贡献概括，详见逐篇画像。{% endif %}
+<h3>后续研究如何使用、评价这些成果</h3>
+<p>在有效精读样本中，{{ unique_by_tag.get('方法采用',0) }} 篇采用了方法，{{ unique_by_tag.get('方法扩展',0) }} 篇作了扩展，<strong>{{ unique_by_tag.get('明确正评',0) }} 篇有明确正面评价</strong>。同一篇论文可涉及多种用途。</p>
+{{ claims(overview) }}
+{% if praise %}<aside><b>正面评价举例</b>
+{% for wid,r in praise.items() %}{% if loop.index<=3 %}<p>{{ evidence[r].summary }} {{ cite(r) }}</p>{% endif %}{% endfor %}
+</aside>{% endif %}
+<h3>知名学者参与的引用</h3>
+{% for key,rows in bylines.items() %}{% set person=scholars[key] %}
+<p>{{ person.name }}（{{ honors(person) }}）参与署名的论文引用了{% for n,p in rows %} <a href="#paper-{{ evidence[p.refs[0]].short }}">作品 {{ n }}</a>（{% for r in p.scholar_refs[key] %}{{ '明确正评 · ' if evidence[r].sentiment=='正面' }}{{ evidence[r].purpose }} {{ cite(r) }}{{ '、' if not loop.last }}{% endfor %}）{{ '，' if not loop.last else '。' }}{% endfor %}</p>
+{% else %}<p>本轮没有同时具备身份、荣誉和对应引用证据的知名学者记录。这一结果仅限于已核验的样本。</p>{% endfor %}
+{% if bylines %}<small>引用行为归于施引论文。署名关系不能证明某位作者本人作出了评价。</small>{% endif %}
+</section>
+<section id="s2">{{ chapter('02','代表作选择') }}
+<p>{{ task.name }}{% if task.published_name and task.published_name not in task.name %}（{{ task.published_name }}）{% endif %} · {{ task.institution or '机构未记录' }}{% if task.author_id %} · {{ task.author_id }}{% endif %}　{{ link(task.homepage,'个人主页' if task.homepage else '') }}</p>
+{% if identity=='byline_candidates' %}<p>按作者署名和机构检索候选作品{% if institution_id %}（{{ institution_id }}）{% endif %}，再根据调查范围筛选。署名匹配仍可能混入同名作者的论文。</p>{% endif %}
+{% if fields %}身份方向 · {{ fields|join('、') }}{% endif %}
+<details><summary>调查目标与筛选范围</summary>
+{% for goal in task.goals %}<p>{{ loop.index }}. {{ goal }}</p>{% endfor %}
+{% for key,title in [('required_topics','限定主题'),('coverage_topics','覆盖方向'),('preferred_works','优先作品'),('citing_years','施引年份')] %}{% if task[key] %}<p>{{ title }}　{{ task[key]|join('、') }}</p>{% endif %}{% endfor %}
+{% if filters %}<small>筛选记录　{% for k,v in filters.items() %}{{ {'year':'年份','topic':'主题','type':'类型'}.get(k,k) }} {{ v }}　{% endfor %}</small>{% endif %}</details>
+<p>下表按调查顺序列出作品。点击题名可查看选作依据、贡献和后续论文的具体引用。</p>
+<div class="grid head"><span>代表作</span><span>被引</span><span>精读</span><span>正评</span></div>
+{% for wid,w in works.items() %}<a class="grid" href="#w{{ numbers[wid] }}"><span><i>{{ numbers[wid] }}</i>{{ w.title }}</span><span>{{ w.cited if w.cited!=none else '—' }}</span><span>{{ w.effective }}</span><span>{{ w.counts.get('明确正评',0) }}</span></a>{% endfor %}
+</section>
+<section id="s3">{{ chapter('03','逐篇分析') }}
+{% for wid,w in works.items() %}<article id="w{{ numbers[wid] }}">
+<label>作品 {{ numbers[wid] }}　 /　 {{ w.topics|join(' · ') }}</label>
+<h2>{{ link(w.url,w.title) }}</h2>
+<small>{{ w.year or '年份未记录' }}　·　{{ w.venue or '发表来源未记录' }}　·　被引 {{ w.cited if w.cited!=none else '未记录' }}　·　{% if w.ordinal %}第 {{ w.ordinal }} 作者{% if w.total_authors %} / 共 {{ w.total_authors }} 人{% endif %}{% else %}作者位次未记录{% endif %}{{ ' · 通讯作者' if w.corresponding }}</small>
+{% if w.byline %}<br><small>论文署名　{{ w.byline }}{% if w.collected!=none %}　 ·　 采集 {{ w.collected }} 条施引关系{% endif %}</small>{% endif %}
+<p>{{ w.summary or '未记录论文概要。' }}</p>
+<aside><b>选作理由　</b>{{ w.reason or '未记录' }}</aside>
+<h3>学术影响</h3>
+<div class="tags">有效精读 {{ w.effective }}　·　用途未知 {{ w.unknown }}{% for tag,count in w.counts|dictsort %}<span>{{ tag }} {{ count }}</span>{% endfor %}</div>
+{{ claims(w.claims) }}
+{% if not w.claims %}<p>{% if not w.effective %}缺少可提交的非自引正文证据，无法判断引用用途。{% elif not w.counts.get('明确正评') and not w.papers|selectattr('group','equalto','重点')|list %}已核查的样本中未见明确正评或中性的实质使用与比较，具体用途见下文。{% else %}请直接查阅下方引文和逐条判读。{% endif %}</p>{% endif %}
+{% for group in ['重点','其他已核查','用途未知','自引'] %}
+{% set papers=w.papers|selectattr('group','equalto',group)|list %}
+{% if papers %}
+<details class="group" {% if group=='重点' %}open{% endif %}><summary>{{ '重点引用' if group=='重点' else group }}　{{ papers|length }} 篇</summary>
+{% for p in papers %}
+<div class="paper" {% if p.refs %}id="paper-{{ evidence[p.refs[0]].short }}"{% endif %}>
+<b>{{ link(p.url,p.title) }}</b> <small>{{ p.year or '' }}</small>
+{% for key in p.scholars %}{% set person=scholars[key] %}
+<details class="person"><summary>已核验署名　{{ person.name }} · {{ honors(person) }}</summary>
+<b>身份与机构</b>{{ sources(person.identity_evidence) }}
+{% for h in person.honors %}<b>{{ h.title }} · {{ h.year or '年份未确认' }}</b>{{ sources(h.evidence) }}{% endfor %}</details>{% endfor %}
+{% for r in p.refs %}{% set e=evidence[r] %}
+<div class="entry"><span class="{{ 'positive' if e.sentiment=='正面' else 'neutral' }}">{{ '明确正评' if e.sentiment=='正面' else e.sentiment }} · {{ e.purpose }} · {{ e.impact }}影响</span> {{ e.summary or '' }}
+<details id="{{ e.short }}"><summary>{{ e.short }}　原句与上下文</summary>
+<small>{{ e.source or '来源未记录' }} · 版本 {{ e.version or '未记录' }}{% if e.page %} · 第 {{ e.page }} 页{% endif %} · {{ e.section or '章节未记录' }} · {{ e.citation_key or '' }} {{ link(e.source_url,'阅读来源' if e.source_url|external else '') }}</small>
+{% if e.source_locator.anchor %}<small> · 段落 {{ e.source_locator.anchor }}</small>{% endif %}
+<blockquote>{% if e.context and e.quote in e.context %}{% set parts=e.context.split(e.quote,1) %}{{ parts[0] }}<mark>{{ e.quote }}</mark>{{ parts[1] }}{% else %}<mark>{{ e.quote }}</mark>{% if e.context %}<p>{{ e.context }}</p>{% endif %}{% endif %}</blockquote>
+<small>{{ {'verified':'独立核验通过','revised':'独立核验后修正'}.get(e.verification,'历史判读 · 未记录独立核验') }} · {{ e.id }}</small>
+</details></div>
+{% else %}<p>{{ p.issues|join('、') or '自引，不纳入外部影响统计' }}</p>{% endfor %}
+</div>{% endfor %}</details>{% endif %}{% endfor %}
+<a class="back" href="#s2">↑ 返回作品目录</a></article>
+{% endfor %}</section>
+<section id="s4">{{ chapter('04','调查局限') }}
+<p>{{ stop }}。{% if unprocessed!=none %}队列中还有 {{ unprocessed }} 条关系未处理。{% endif %}本轮优先调查选定的作品与施引线索，样本中的用途比例不能外推至全部引用。</p>
+<p>{{ stats.unknown }} 篇非自引论文未能形成有效正文证据。全文缺失、定位失败与核验未通过均不能据此判断学术影响。已读到的背景性提及不计为正评，实验比较和资源复用也不单独证明方法采用。</p>
+{% if warning %}<p>{{ warning }}</p>{% endif %}
+{% if uncovered %}<p>未覆盖的调查范围　{{ uncovered|join('、') }}</p>{% endif %}
+{% for key,reason in skipped.items() %}<p>未纳入计划　{{ key }} · {{ reason }}</p>{% endfor %}
+{% for goal in gaps %}<p>证据尚不充分　{{ goal }}</p>{% endfor %}
+{% if incomplete %}<p>综合缺项或部分结论未通过校验　{{ incomplete|join('、') }}</p>{% endif %}
+</section>
+<section id="s5">{{ chapter('05','附录与核查') }}
+<h3>引用用途分布</h3>
+<small>按施引论文 ID 跨代表作去重，各行可能重叠。被引量为索引快照，与本轮采集量分开统计。</small>
+{% for tag,n in unique_by_tag|dictsort(by='value',reverse=true) %}<div class="bar">{{ tag }}<div><div style="width:{{ n*100/[stats.effective,1]|max }}%"></div></div>{{ n }}</div>{% endfor %}
+{% if decision %}<h3>一次调查决策 · 第 {{ decision.turn }} 轮</h3><aside>{{ decision.observation }} {{ decision.reason }}<br><b>{{ decision.tool }} → {{ decision.result }}</b></aside>{% endif %}
+<h3>数据与记录</h3>
+<p>{% for path,title in files.items() %}<a class="file" href="{{ path }}">{{ title }} ↗</a>{% endfor %}</p>
+<details id="token-slot" hidden><summary>{{ '本次报告重新综合用量' if rebuilt else '模型与 Token 用量' }}</summary></details>
+</section></main>
+<script>
+function reveal(){
+ const node=document.getElementById(location.hash.slice(1));
+ if(!node)return;
+ for(let p=node;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+ node.scrollIntoView();
+}
+window.addEventListener('hashchange',reveal);
+document.querySelectorAll('.cite').forEach(a=>a.onclick=()=>{if(location.hash===a.hash)reveal()});
+if(location.hash)reveal();
+let closed=[];
+window.addEventListener('beforeprint',()=>{closed=Array.from(document.querySelectorAll('main details:not([open])'));closed.forEach(d=>d.open=true)});
+window.addEventListener('afterprint',()=>closed.forEach(d=>d.open=false));
+</script></body></html>

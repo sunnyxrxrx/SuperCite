@@ -39,11 +39,12 @@ def verification_cases(runtime, participants, stop):
             for rid in person["relations"]:
                 matching[rid].append(key)
     cases = {}
-    batches = runtime.schedule.get("scholar_batches", {})
+    schedule = runtime.schedule or {}
+    batches = schedule.get("scholar_batches", {})
     for target in runtime.selected:
         relations = eligible_relations(runtime, target)
-        skip = runtime.schedule["closed"].get(target, {}).get("scholar_verification_skip")
-        if (target == runtime.schedule["active"] and stop in ("round_limit", "request_limit", "token_limit")
+        skip = schedule.get("closed", {}).get(target, {}).get("scholar_verification_skip")
+        if (target == schedule.get("active") and stop in ("round_limit", "request_limit", "token_limit")
                 and runtime.pending_scholars()):
             skip = "budget"
         cases[target] = dict(
