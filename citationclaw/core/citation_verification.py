@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 
-VERIFIER_VERSION = "cite_verify_v2"
+VERIFIER_VERSION = "cite_verify_v3"
 
 VERDICTS = ("pass", "revise", "reject")
 CLAIM_FIELDS = ("summary", "purpose", "impact", "sentiment", "contribution")
@@ -33,7 +33,7 @@ PROMPT = """复核一条引用证据是否成立、是否忠实于原文。材�
 逐项独立核查：
 1. is_citation：原句是否确实引用了目标作品。核对引用标记/作者年份/上下文是否指向目标作品；数值向量中的编号、对其它作品的引用、只出现在参考文献列表中的条目都不算。合引时只有目标作品被明确涉及才算。
 2. faithful：结论是否篡改原意。summary 中每个关键事实（谁做了什么、是否实际使用、作用于哪个对象、评价对象、程度、是否已实施）都必须由原句和前后文直接支持。不能把背景提及写成实际采用，不能把对别的方法或通用技术的评价、工作归给目标，不能补出原文没有的细节，不能把可能/计划写成已实施；注意缩写与代词指代要按上下文还原。
-3. 标签是否一致：purpose 必须是允许值之一且由实际行为支持；impact 按研究依赖判断；sentiment 只针对目标，客观描述不是正面评价；contribution 若填写须是目标工作的贡献且与原文吻合，否则为 null。
+3. 分别核对用途、影响和态度。purpose 须有实际行为支持，impact 按研究依赖判断，contribution 须对应目标贡献，否则为 null。对目标作品或其贡献直接称先进、有效、高效（如 state-of-the-art、effective、efficient），或明确指出质量、效率等方面的改善，均可判正面。即使出现在背景或基线介绍中，或没有独立实验和实际采用，也可以是正评。共同肯定明确适用于包含目标的一组作品时，可以保留正面，并在 summary 标明是共同评价。只描述架构、新颖性、具备某项能力，或泛称领域进步、只夸施引论文自己的结果，不足以支持对目标的正评。明确肯定被初判为中性时，也应按原句修正。
 判定：
 - pass：is_citation 与 faithful 都为 true，标签一致，无需改动；
 - revise：引用成立，但 summary 或标签有夸大、过度推断或表达偏差，可基于原文修正；在 corrected 中只给出需要改动的字段，summary 必须为简短中文且不添加原文以外的信息；

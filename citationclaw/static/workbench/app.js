@@ -30,7 +30,7 @@ for(const [name,title,value] of [['paper_limit','有效精读',50],['attempt_lim
  const input=node(node($('.grid'),'label',title),'input')
  Object.assign(input,{name,type:'number',min:1,placeholder:value})
 }
-$('#example').onclick=()=>form.request.value='调查上海交通大学俞凯 Kai Yu 教授 2020—2025 年的学术影响力，重点关注语音合成、语音识别与口语对话系统，优先调查 VoiceFlow 和 UniCATS，寻找方法采用、扩展和明确正面评价的证据。'
+$('#example').onclick=()=>form.request.value='调查上海交通大学俞凯 Kai Yu 教授 2020—2026 年的学术影响力，重点关注语音合成方向，寻找方法采用、扩展和明确正面评价证据。'
 form.onsubmit=async e=>{
  e.preventDefault()
  const body={request:form.request.value.trim()}
@@ -59,7 +59,11 @@ async function historyList(){
   label.append(r.name||'学者调查')
   node(b,'small',new Date(r.created*1000).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+labels[r.status])
   b.onclick=()=>{location.hash=r.id;$('#sidebar').classList.remove('show')}
-  if(r.id===id&&r.status==='running'&&run.status!=='running'&&!stream)openRun(id)
+  if(r.id===id&&run.status&&r.status==='running'&&run.status!=='running'&&!stream){
+   run.status='running'
+   header()
+   connectEvents(id,opened)
+  }
  }
  nav.scrollTop=old
  return rows
@@ -137,7 +141,7 @@ function stats(){
  metric('决策轮次',state.rounds??0,task.rounds||o.rounds||30)
  metric('Token',state.tokens,task.token_limit||o.token_limit)
  metric('请求次数',state.requests,task.request_limit||o.request_limit)
- p=section('代表作调查进度')
+ p=section('代表作调查进度（点击筛选对应记录，再次点击回到全局视图）')
  const entries=Object.entries(state.scope||{})
  if(!entries.length)node(p,'small','等待制定调查计划')
  const leads=[]
@@ -598,13 +602,25 @@ function legacy(old){
  finished=['complete','partial'].includes(run.status)
  phase([...passed].at(-1))
 }
-let raf
+let raf,lastScrollTop=0
 function bottom(){
  cancelAnimationFrame(raf)
  raf=requestAnimationFrame(()=>{if(follow)scroller.scrollTop=scroller.scrollHeight})
 }
+function pauseFollowing(){
+ follow=false
+ cancelAnimationFrame(raf)
+ show($('#latest'),true)
+}
+scroller.addEventListener('wheel',e=>{
+ if(e.deltaY<0&&scroller.scrollTop>0)pauseFollowing()
+},{passive:true})
 scroller.onscroll=()=>{
- follow=scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop<48
+ const top=scroller.scrollTop
+ const distance=scroller.scrollHeight-scroller.clientHeight-top
+ if(top<lastScrollTop&&distance>1)pauseFollowing()
+ else if(top>lastScrollTop&&distance<=1)follow=true
+ lastScrollTop=top
  show($('#latest'),!follow)
 }
 $('#latest').onclick=()=>{follow=true;bottom();show($('#latest'),false)}
@@ -621,7 +637,8 @@ async function openRun(key){
  $('time').textContent='';$('#badge').textContent=''
  $('#title').textContent=key?'正在载入…':'新建调查'
  state={};run={};seen=start=elapsed=0;filter='';stage=null;finished=false
- follow=false;scroller.scrollTop=0
+ cancelAnimationFrame(raf)
+ follow=false;scroller.scrollTop=0;lastScrollTop=0
  historyList().catch(fail)
  if(!key)return
  const info=await api('/'+key)
@@ -634,7 +651,10 @@ async function openRun(key){
  header();stats();clock()
  follow=run.status==='running'
  if(run.legacy&&run.status!=='running'&&!run.legacy.turns.length&&!run.legacy.calls.length)node($('#rounds'),'p','没有已保存的执行记录')
- const s=stream=new EventSource('/api/runs/'+key+'/events')
+ connectEvents(key,handle)
+}
+function connectEvents(key,handle){
+ const s=stream=new EventSource('/api/runs/'+key+'/events?after='+seen)
  s.onmessage=event=>{if(handle===opened)receive(JSON.parse(event.data))}
  s.onopen=()=>$('#connection').textContent='本地服务已连接'
  s.onerror=()=>$('#connection').textContent='正在重连事件流…'
@@ -643,9 +663,13 @@ async function openRun(key){
   if(handle!==opened)return
   stream=null
   const fresh=await api('/'+key)
-  if(handle!==opened)return
+  if(handle!==opened||stream)return
   run={...fresh,message:fresh.message||run.message}
-  if(run.status==='running'){openRun(key);return}
+  if(run.status==='running'){
+   header()
+   if(!stream)connectEvents(key,handle)
+   return
+  }
   if(run.status==='paused'&&start){elapsed+=Date.now()-start;start=0}
   header()
   if(follow)bottom()

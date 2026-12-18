@@ -25,7 +25,7 @@ from citationclaw.core.pdf_mineru_parser import MinerUParser
 from citationclaw.core.pdf_parse_cache import PDFParseCache
 from citationclaw.config.prompt_loader import PromptLoader
 
-_EXTRACTION_SOURCE = "pdf_impact_v7"
+_EXTRACTION_SOURCE = "pdf_impact_v8"
 _PURPOSES = ("背景综述", "方法采用", "方法扩展", "资源复用", "评测协议", "实验比较",
              "论据支撑", "局限讨论", "简要提及", "其他")
 _SENTIMENTS = ("正面", "中性", "负面")

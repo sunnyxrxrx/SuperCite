@@ -220,3 +220,20 @@ async def test_rejected_alternate_keeps_existing_evidence_and_surfaces_attempt(t
     assert t.rows["r"] is old and t.positions() == original_positions
     assert result["items"][0]["verification"] == {"rejected": 1}
     assert result["batch"] == "batch-002"
+
+
+@pytest.mark.asyncio
+async def test_verifier_can_restore_explicit_praise_in_baseline_description():
+    quote = "F5-TTS [1]: A state-of-the-art speech-only TTS model."
+    contexts = [dict(position("1"), sentence=quote, text=quote)]
+    initial = dict(judgment("1"), sentence=quote, purpose="背景综述", impact="弱",
+                   sentiment="中性", contribution=None, summary="将 F5-TTS 列为语音合成基线。")
+    ask = AsyncMock(return_value={"items": [
+        verdict("1", "revise", sentiment="正面", summary="称 F5-TTS 为领先的语音合成模型。"),
+    ]})
+    items = await verify_citations([initial], contexts, ask, target="F5-TTS", citing="Later",
+                                   profile={"contributions": []})
+    assert items[0]["sentiment"] == "正面"
+    assert items[0]["purpose"] == "背景综述"
+    assert items[0]["impact"] == "弱"
+    assert "state-of-the-art" in ask.call_args.args[0]
