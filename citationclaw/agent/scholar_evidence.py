@@ -43,9 +43,9 @@ def verification_cases(runtime, participants, stop):
     batches = schedule.get("scholar_batches", {})
     for target in runtime.selected:
         relations = eligible_relations(runtime, target)
+        recorded = {p["key"]: p["status"] for p in batches.get(target, {}).get("candidates", [])}
         skip = schedule.get("closed", {}).get(target, {}).get("scholar_verification_skip")
-        if (target == schedule.get("active") and stop in ("round_limit", "request_limit", "token_limit")
-                and runtime.pending_scholars()):
+        if (stop in ("round_limit", "request_limit", "token_limit") and runtime.pending_scholars(target)):
             skip = "budget"
         cases[target] = dict(
             papers=[
@@ -54,5 +54,10 @@ def verification_cases(runtime, participants, stop):
             ],
             verification=batches.get(target),
             verification_skip=skip,
+            scholar_candidates=[
+                dict(person, status=runtime.profiles.get(person["key"], {}).get(
+                    "verification_status", recorded.get(person["key"], "not_searched")))
+                for person in runtime.scholar_candidates(target)
+            ],
         )
     return cases

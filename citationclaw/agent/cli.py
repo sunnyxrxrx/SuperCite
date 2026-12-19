@@ -176,7 +176,7 @@ async def _run(request, resume, seed, output, options, manager, trace):
                     del mapping[rid]
         t.refresh()
         findings = load(folder / "synthesis.json") if (folder / "synthesis.json").exists() else {}
-        if findings.get("schema") != 2:
+        if findings.get("schema") != 3:
             findings = await synthesize(t, model, state, limited=bool(budget.exhausted()))
         live.fields.set(dict(turn="report"))
         live.stage("report")

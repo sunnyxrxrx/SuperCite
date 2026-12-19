@@ -18,11 +18,20 @@ def participants(t):
     return {
         k: dict(name=p["name"], relations=known[k], identity_evidence=p["identity_evidence"],
                 category=scholar_category(p), standing=p.get("standing", {}),
+                title=participant_title(p), field_reason=p.get("field_reason", ""), h_index=p.get("h_index"),
+                citation_count=p.get("citation_count"),
+                **({"field_verified":p["field_verified"]} if "field_verified" in p else {}),
                 honors=[h for h in p["honors"] if h["status"] == "verified" and h.get("evidence")])
         for k, p in t.profiles.items()
         if k in known and p.get("verification_status") == "verified"
         and p.get("identity_verified") and p.get("identity_evidence")
     }
+
+
+def participant_title(profile):
+    return profile.get("title") or "、".join(
+        h["title"] for h in profile.get("honors", []) if h["status"] == "verified" and h.get("evidence")
+    )
 
 
 def scholar_links(previous):
@@ -164,7 +173,7 @@ def inventory(facts, state, task, selected, publications, previous, folder):
                 for key, allowed in links[wid, rid]:
                     if ref in allowed:
                         person = previous["verified_participants"][key]
-                        people[key] = dict(person, category=scholar_category(person))
+                        people[key] = dict(person, category=scholar_category(person), title=participant_title(person))
                         paper["scholar_refs"].setdefault(key, []).append(ref)
                         if key not in paper["scholars"]:
                             paper["scholars"].append(key)
@@ -193,6 +202,7 @@ def inventory(facts, state, task, selected, publications, previous, folder):
             byline=w.get("raw_author_name"), match=w.get("topic_match"),
             reason=plan.get("reason") or w.get("selection_reason") or facts["reasons"].get(wid),
             collected=src.get("collected"), collection_stop=src.get("collection_stop"),
+            scholar_candidates=previous.get("renowned_citation_cases", {}).get(wid, {}).get("scholar_candidates", []),
             papers=sorted(papers.values(), key=lambda p: (p["group"] != "重点", not p["scholars"], "明确正评" not in p["tags"])),
             counts=dict(counts), effective=sum(bool(p["refs"]) for p in papers.values()),
             unknown=sum(p["group"] == "用途未知" for p in papers.values()))

@@ -96,41 +96,29 @@ def deduplicate_order(order, edges, records):
 
 
 class WorkSchedule:
-    def pending_scholars(self, target=None):
-        target = target or self.schedule["active"]
-        if not target or target in self.schedule.get("scholar_batches", {}):
-            return []
+    def scholar_candidates(self, target, candidates=None):
         eligible = eligible_relations(self, target)
         if not eligible:
             return []
-        people = {}
-        for person in self.candidates():
-            key = person["key"]
-            relations = [rid for rid in person["relations"] if rid in eligible]
-            if not relations or key in self.profiles:
-                continue
-            if key not in people and len(people) == SCHOLAR_BATCH_SIZE:
-                continue
-            entry = people.setdefault(key, dict(key=key, name=person["name"], relations=[]))
-            entry["relations"] = list(dict.fromkeys([*entry["relations"], *relations]))
-        return list(people.values())
+        return [dict(key=p["key"], name=p["name"], relations=relations)
+                for p in (self.candidates() if candidates is None else candidates)
+                if (relations := [rid for rid in p["relations"] if rid in eligible])]
+
+    def pending_scholars(self, target=None, candidates=None):
+        target = target or self.schedule["active"]
+        if not target:
+            return []
+        previous = self.schedule.get("scholar_batches", {}).get(target, {}).get("candidates", [])
+        failed = {person["key"] for person in previous if person["status"] == "failed"}
+        if candidates is None:
+            candidates = self.scholar_candidates(target)
+        return [person for person in candidates
+                if self.profiles.get(person["key"], {}).get("verification_status", "not_searched") == "not_searched"
+                and person["key"] not in failed][:SCHOLAR_BATCH_SIZE]
 
     def scholar_verification_room(self, rounds):
         budget = active_budget.get()
         return rounds >= 2 and not (budget and budget.exhausted())
-
-    def narrow_answered(self):
-        checks = evidence_by_goal(self)
-        return (
-            bool(checks)
-            and len(checks) == len(self.task.goals)
-            and not self.task.overall_impact
-            and not self.uncovered()
-            and all(
-                g["status"] == "supported" and self.task.citation_checks[gid].work_names
-                for gid, g in checks.items()
-            )
-        )
 
     def initialize_plan(self):
         """Restore per-work slots, including older single-queue checkpoints."""
@@ -278,12 +266,10 @@ class WorkSchedule:
             return ["finish_investigation"]
         scope = self.comparison(rounds)
         verify = any(x["verify"] for x in scope.values())
-        if verify and (not self.slots() or rounds <= 2):
-            return ["verify_scholars"]
         names = ["finish_investigation"]
         if verify:
             names.append("verify_scholars")
-        if not self.slots() or self.narrow_answered():
+        if not self.slots():
             return names
         if any(x["readable"] or x["alternate"] for x in scope.values()):
             names.append("investigate_papers")
@@ -417,6 +403,7 @@ class WorkSchedule:
         self.store_active()
         s = self.schedule
         checks = evidence_by_goal(self)
+        all_scholar_candidates = self.candidates()
         result = {}
         for tid, p in s["plans"].items():
             status = (
@@ -430,6 +417,7 @@ class WorkSchedule:
             )
             rows = {r: v for r, v in self.rows.items() if pair(v)[0] == tid}
             ready = status in ("active", "paused")
+            scholar_candidates = self.scholar_candidates(tid, all_scholar_candidates)
             queue = p["queue"] if ready else []
             room = self.work_room(queue, rounds, tid)
             leads = [
@@ -476,10 +464,13 @@ class WorkSchedule:
                     self.alternate_candidates(rounds, tid) if ready and not self.trial_pending() else []
                 ),
                 verify=(
-                    [x["name"] for x in self.pending_scholars(tid)]
+                    [x["name"] for x in self.pending_scholars(tid, scholar_candidates)]
                     if ready and self.scholar_verification_room(rounds)
                     else []
                 ),
+                scholars_not_searched=[p["name"] for p in scholar_candidates
+                                       if self.profiles.get(p["key"], {}).get(
+                                           "verification_status", "not_searched") == "not_searched"][:10],
             )
         return result
 
@@ -667,7 +658,7 @@ class WorkSchedule:
             read_blocker=None,
         )
         if self.pending_scholars():
-            entry["scholar_verification_skip"] = "budget"
+            entry["scholar_verification_skip"] = "work_closed"
         s["closed"][tid] = entry
         self.focus(None)
         return dict(target_id=tid, **{k: v for k, v in entry.items() if k != "seen_evidence"})

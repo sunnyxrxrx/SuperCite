@@ -15,7 +15,7 @@ from .pipeline_adapter import PipelineAdapter
 from .scholar_rank import diversity_verdict, tier_of, scholar_category
 
 
-VERIFIED_AUTHOR_CACHE = "verified_authors_v6"
+VERIFIED_AUTHOR_CACHE = "verified_authors_v16"
 
 
 def rules_fingerprint():
@@ -191,6 +191,10 @@ def write_review(out, profiles, stats):
                   "、".join(p["reasons"]), "", p["identity_reason"], ""]
         for s in p.get("identity_evidence", []):
             lines.append(f"- [身份来源]({s['url']}) {s['title']}")
+        if p.get("title"):
+            lines.append(f"- 头衔或荣誉 · {p['title']}")
+        if p.get("field_reason"):
+            lines.append(f"- 领域判断 · {p['field_reason']}")
         for kind, src in p.get("standing", {}).items():
             lines.append(f"- [{kind}]({src['url']}) {src['snippet']}")
         for h in p["honors"]:
@@ -241,6 +245,8 @@ async def investigate(candidates, ctx, out, cache):
             profile = dict(c, **decision, cached=False, verified_at=datetime.now(timezone.utc).isoformat())
             if profile["verification_status"] == "verified":
                 profile["category"] = scholar_category(profile)
+                if profile["category"] == "权威荣誉学者":
+                    profile["title"] = "、".join(h["title"] for h in profile["honors"] if h["status"] == "verified")
                 save_cached(profile, cache)
             ctx.log(f"[学者核验] {c['name']} · {profile['verification_status']}")
             return profile
@@ -298,7 +304,9 @@ def attach(rows, records, profiles):
             sources = [s for h in honors for s in h["evidence"]] or list(p.get("standing", {}).values())
             scholars.append(dict(name=p["name"], institution=a.get("affiliation") or "",
                                  country=a.get("country") or "", match_status="verified", key=p["key"],
-                                 titles=titles or category, tier=tier_of(titles or category), category=category,
+                                 title=p.get("title") or titles,
+                                 titles=titles or p.get("title") or category,
+                                 tier=tier_of(titles or category), category=category,
                                  identity_reason=p["identity_reason"],
                                  identity_urls=list(dict.fromkeys(s["url"] for s in p["identity_evidence"])),
                                  source_urls=" / ".join(dict.fromkeys(s["url"] for s in sources))))

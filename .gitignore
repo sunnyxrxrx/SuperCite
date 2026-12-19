@@ -58,5 +58,7 @@ test/*
 !test/test_structured_fulltext.py
 model/
 !test/test_citation_verification.py
+!test/test_report_synthesis.py
 
 tmp/*
+.trae*

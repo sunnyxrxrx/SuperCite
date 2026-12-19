@@ -27,6 +27,15 @@ aside,.person{border-left:3px solid #44a495;background:#eff7f4;padding:14px 20px
 article{padding:32px 0;border-top:1px solid var(--line)}
 article h2{margin:10px 0;font-size:26px}article h2 a,.paper b a{color:var(--ink)}
 .group{margin:12px 0;padding:10px 16px;border:1px solid var(--line);border-radius:6px}
+.case-panel{margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:#f7faf8}
+.case-panel>summary{font-weight:600}
+.case-panel>p{margin:8px 0;color:#546a6c;font-size:14px}
+.case-list{display:grid;gap:10px;margin-top:10px}
+.case-card{padding:12px clamp(10px,2vw,18px);border:1px solid var(--line);border-left:3px solid #44a495;border-radius:6px;background:white}
+.case-title{color:var(--ink);font-weight:600;line-height:1.5}
+.case-title small{display:block;margin-top:3px;font-weight:400}
+.case-card p{margin:6px 0 0;font-size:15px}
+.case-card p+p{padding-top:6px;border-top:1px solid var(--line)}
 .paper{border-top:1px solid var(--line);padding:20px 0 10px;margin-top:10px}
 .entry{padding:8px 0;font-size:15px}
 .entry summary{font-size:14px;margin-top:6px}

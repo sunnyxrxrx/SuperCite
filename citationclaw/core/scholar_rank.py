@@ -7,7 +7,8 @@ def scholar_category(profile):
     if any(h.get("status") == "verified" and h.get("evidence") for h in profile.get("honors", [])):
         return "权威荣誉学者"
     facts = profile.get("standing", {})
-    if facts.get("学术任职") and facts.get("领域贡献"):
+    if facts and (profile.get("field_verified") or (
+            "field_verified" not in profile and facts.get("学术任职") and facts.get("领域贡献"))):
         return "领域知名学者"
     return ""
 

@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from jinja2 import Environment, FileSystemLoader
 
 from .report_data import inventory, read_if
+from .scholar_evidence import SUBSTANTIVE_USES
 from .supervisor import load, save
 from .synthesis import compose
 
@@ -28,27 +29,70 @@ def external(url):
     return ""
 
 
+def scholar_standing(person):
+    if person.get("honors"):
+        labels = [h["title"] + (f"（{h['year']} 年）" if h.get("year") else "") for h in person["honors"]]
+        return "、".join(labels)
+    return person.get("title") or person.get("category", "")
+
+
+def citation_description(entry):
+    purpose = entry["purpose"]
+    positive = entry["sentiment"] == "正面"
+    if purpose == "背景综述":
+        return "在背景综述中给出了明确正面评价" if positive else "在背景综述中提到该研究"
+    action = {
+        "方法采用": "采用了目标工作的研究方法",
+        "方法扩展": "扩展了目标工作的研究方法",
+        "资源复用": "复用了目标工作的研究资源",
+        "实验比较": "与目标工作进行了实验比较",
+        "评测协议": "沿用了目标工作的评测协议",
+    }.get(purpose)
+    if action:
+        return action + ("，并给出了明确正面评价" if positive else "")
+    return "给出了明确正面评价" if positive else f"进行了{purpose or '相关讨论'}"
+
+
 def render_report(dest, data, root):
     prefix = "" if dest == root else "../"
     files = {prefix+k: v for k,v in EXPORTS.items() if (root/k).exists() or (not prefix and k=="token_usage.json")}
     files["report_evidence.json"] = "报告证据索引"
     numbers = {wid:f"{i:02}" for i,wid in enumerate(data["works"],1)}
     uses, bylines, praise = defaultdict(set), defaultdict(list), {}
+    work_praise, work_substantive = defaultdict(list), defaultdict(list)
+    scholar_cards = defaultdict(dict)
     for wid,w in data["works"].items():
         for p in w["papers"]:
             for tag in p["tags"]:
                 uses[tag].add(p["id"])
             for k in p["scholars"]:
-                bylines[k].append((numbers[wid],p))
+                bylines[k].append((wid,p))
+            positive = []
             for ref in p["refs"]:
                 e = data["evidence"][ref]
-                if e["sentiment"] == "正面" and e["summary"]:
-                    praise.setdefault(wid, ref)
+                if e["sentiment"] == "正面":
+                    positive.append(ref)
+                    if e["summary"]:
+                        praise.setdefault(wid, ref)
+            if positive:
+                work_praise[wid].append((p, positive))
+            substantive = False
+            for key, refs in p.get("scholar_refs", {}).items():
+                group = tuple(ref for ref in p["refs"] if ref in refs
+                              and data["evidence"][ref]["purpose"] in SUBSTANTIVE_USES)
+                if group:
+                    scholar_cards[wid].setdefault(key, []).append((p, group))
+                    substantive = True
+            if substantive:
+                work_substantive[wid].append(p["id"])
     data["unique_by_tag"] = {k:len(v) for k,v in uses.items()}
     env = Environment(loader=FileSystemLoader(Path(__file__).parents[1]/"templates"), autoescape=True)
     env.filters["external"] = external
+    env.filters["scholar_standing"] = scholar_standing
+    env.filters["citation_description"] = citation_description
     page = env.get_template("investigation_reader.html").render(
-        **data, numbers=numbers, files=files, bylines=bylines, praise=praise, rebuilt=bool(prefix))
+        **data, numbers=numbers, files=files, bylines=bylines, praise=praise,
+        work_praise=work_praise, work_substantive=work_substantive, scholar_cards=scholar_cards, rebuilt=bool(prefix))
     save(dest/"report_evidence.json", data)
     report = dest/"scholar_dashboard.html"
     report.write_text(page, encoding="utf-8")
