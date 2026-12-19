@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 import json
 
-VERIFIER_VERSION = "cite_verify_v3"
+VERIFIER_VERSION = "cite_verify_v4"
 
 VERDICTS = ("pass", "revise", "reject")
 CLAIM_FIELDS = ("summary", "purpose", "impact", "sentiment", "contribution")
@@ -239,7 +239,7 @@ def verifiable(items, contexts):
 
 async def verify_citations(items, contexts, ask, *, target, citing, profile, log=None):
     """Return publishable descriptions and store the audit beside each original quote."""
-    from .citation_impact import check_attribution
+    from .citation_impact import check_attribution, has_explicit_evaluation
 
     index = context_index(contexts)
     committed = {item.get("evidence_id"): item for item in items}
@@ -295,11 +295,14 @@ async def verify_citations(items, contexts, ask, *, target, citing, profile, log
             check_attribution(row)
             item = row["new"]
             position["analysis_status"] = (
-                "completed" if item["impact"] != "未知" and item["sentiment"] != "未决"
+                "completed" if has_explicit_evaluation(item)
+                or (item["impact"] != "未知" and item["sentiment"] != "未决")
                 else "insufficient_context"
             )
             if "raw_answer" in row:
                 audit["attribution_reason"] = attempts[-1].get("reason")
+        elif previous_status == "insufficient_context" and has_explicit_evaluation(item):
+            position["analysis_status"] = "completed"
         audit["final"] = {key: item.get(key) for key in CLAIM_FIELDS}
         item["verification"] = {"status": status, "version": VERIFIER_VERSION}
         final[eid] = item

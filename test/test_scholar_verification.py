@@ -26,7 +26,7 @@ def source(url, title, snippet=""):
 
 
 def answer(url=HONOR, **fields):
-    return dict({"identity": "verified", "identity_reason": "署名吻合",
+    return dict({"identity": "verified", "identity_reason": "署名吻合", "orcid_status":"unknown",
                  "honors": [dict(title="ACM Fellow", status="verified", reason="官方名录", year=2020)],
                  "sources": [dict(url=url, quote="这是模型生成的原文", **{"for": "ACM Fellow"})]}, **fields)
 
@@ -36,25 +36,58 @@ def assess(author, reply, *sources):
     return verification.assess(author, reply, {s["url"]: s for s in sources}, rules)
 
 
-def test_field_category_requires_real_role_and_contribution(tmp_path):
+def test_field_category_requires_model_and_real_context(tmp_path):
     role = "Xiangyang Li is a professor at Nanjing University"
-    work = "Xiangyang Li developed the SpeechKit toolkit"
-    facts = [{"for":kind, "url":PROFILE, "quote":quote}
-             for kind,quote in [("学术任职",role),("领域贡献",work)]]
+    work = "He guided the widely used SpeechKit toolkit"
+    project_url = "https://example.org/speechkit"
+    facts = [{"for":"领域依据", "url":project_url}]
     author = candidate()
-    reply = answer(honors=[],sources=facts)
-    bio = source(PROFILE, "Xiangyang Li", role+". "+work+".")
-    decision = assess(author,reply,bio)
+    reply = answer(honors=[],sources=facts,field=dict(status="verified",reason="指导语音工具包"))
+    bio = source(PROFILE, "Xiangyang Li", role)
+    project = source(project_url, "SpeechKit project", work)
+    decision = assess(author,reply,bio,project)
     assert decision["verification_status"] == "verified"
     assert decision["category"] == "领域知名学者" and not decision["honors"]
+    assert decision["standing"]["领域依据 1"] == project
+    assert not assess(author,dict(reply,field=dict(status="insufficient")),bio,project)["category"]
+    assert not assess(author,dict(reply,field=None),bio)["category"]
     investigation.save_cached(dict(author,**decision),tmp_path)
     assert investigation.read_cached(author,tmp_path)["category"] == "领域知名学者"
     assert not assess(author,reply,source(PROFILE,"Xiangyang Li",role))["category"]
-    assert not assess(author,dict(reply,identity="rejected"),bio)["category"]
-    assert not assess(author,reply,source(PROFILE,"Xiangyang Li",role+". Other Person developed the SpeechKit toolkit."))["category"]
-    both = assess(author,answer(sources=facts+answer()["sources"]),bio,
+    assert not assess(author,dict(reply,identity="rejected"),bio,project)["category"]
+    assert not assess(author,reply,project)["category"]
+    both = assess(author,answer(sources=facts+answer()["sources"],field=reply["field"]),bio,project,
                   source(HONOR,"Xiangyang Li, Nanjing University, ACM Fellow"))
     assert both["category"] == "权威荣誉学者"
+
+
+def test_judgment_rejects_unknown_source_number():
+    reply = dict(identity=dict(status="verified", reason="署名吻合", orcid_status="unknown", sources=["S9"]),
+                 honors=[], field=dict(status="insufficient", reason="材料不足", sources=[]))
+    with pytest.raises(ValueError, match="unknown source"):
+        verification.parse_judgment(json.dumps(reply), {"S1":source(PROFILE, "Profile")})
+
+
+def test_numbered_field_evidence_reaches_assessment():
+    bio = source(PROFILE, "Xiangyang Li, Nanjing University",
+                 "He led the development of the SpeechKit toolkit.")
+    reply = dict(identity=dict(status="verified", reason="署名吻合", orcid_status="unknown", sources=["S1"]),
+                 honors=[], field=dict(status="verified", title="语音工具项目负责人", reason="指导语音工具包开发", sources=["S1"]))
+    judgment, raw = verification.parse_judgment(json.dumps(reply), {"S1":bio})
+    assert raw == reply
+    result = assess(candidate(), judgment, bio)
+    assert result["category"] == "领域知名学者" and result["title"] == "语音工具项目负责人"
+
+
+def test_excluded_honor_is_omitted_without_rejecting_author():
+    bio = source(PROFILE, "Xiangyang Li, Nanjing University")
+    reply = dict(identity=dict(status="verified", reason="署名吻合", orcid_status="unknown", sources=["S1"]),
+                 honors=[dict(title="ACM Fellow", status="rejected", reason="未查到", sources=[])],
+                 field=dict(status="insufficient", reason="材料不足", sources=[]))
+    judgment, _ = verification.parse_judgment(json.dumps(reply), {"S1":bio})
+    result = assess(candidate(), judgment, bio)
+    assert result["identity_verified"] and result["verification_status"] == "not_found"
+    assert result["honors"] == []
 
 
 @pytest.mark.parametrize("name", [
@@ -94,10 +127,28 @@ def test_exact_orcid_and_conflict_recovery():
     assert not verification.supports_identity(candidate(), same_name_wrong_origin)
     assert not verification.supports_identity(candidate(), source(good["url"], "Different Name"))
     honor = source(HONOR, "Xiangyang Li at Nanjing University", "Xiangyang Li is an ACM Fellow.")
-    assert assess(candidate(), answer(), good, wrong, honor)["verification_status"] == "pending"
+    unresolved = answer(identity="pending", orcid_status="conflicting")
+    assert assess(candidate(), unresolved, good, wrong, honor)["verification_status"] == "pending"
     profile = source(PROFILE, "Xiangyang Li at Nanjing University", PAPER)
-    result = assess(candidate(), answer(identity_reason="ORCID 不符"), wrong, profile, honor)
+    result = assess(candidate(), answer(identity_reason="ORCID 不符", orcid_status="conflicting"), wrong, profile, honor)
     assert result["verification_status"] == "verified"
+
+
+@pytest.mark.parametrize("reason", ["未发现同名者或ORCID归属冲突", "已排除同名不同人", "机构关联待查，不构成身份冲突"])
+def test_identity_reason_does_not_override_source_check(reason):
+    bio = source(PROFILE, "Xiangyang Li at Nanjing University")
+    result = assess(candidate(), answer(identity_reason=reason, honors=[]), bio)
+    assert result["identity_verified"]
+
+
+def test_wrong_orcid_does_not_override_other_identity_evidence():
+    bio = source(PROFILE, "Xiangyang Li at Nanjing University")
+    oid = source("https://orcid.org/" + ORCID, "Xiangyang Li")
+    reply = answer(orcid_status="conflicting", honors=[], numbered_sources=True,
+                   sources=[dict(url=PROFILE, **{"for":"identity"})])
+    assert assess(candidate(), reply, bio, oid)["identity_verified"]
+    assert not assess(candidate(), reply, oid)["identity_verified"]
+    assert not assess(candidate(), dict(reply, identity="pending"), bio, oid)["identity_verified"]
 
 
 @pytest.mark.parametrize("case", ["namesake", "fabricated", "negated", "other_person"])
@@ -134,10 +185,20 @@ async def test_verify_uses_search_tool_sources():
             content=json.dumps(answer()), server_tool_calls=[dict(calls=[dict(sources=[hit])])],
         ))], usage=None,
     )
-    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=AsyncMock(return_value=response))))
+    reply = dict(identity=dict(status="verified", reason="署名吻合", orcid_status="unknown", sources=["S1"]),
+                 honors=[dict(title="ACM Fellow", status="verified", year=None, reason="官方名录", sources=["S1"])],
+                 field=dict(status="insufficient", reason="另有正式荣誉", sources=[]))
+    response.choices[0].message.content = "Search complete"
+    judgment = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=json.dumps(reply)))], usage=None)
+    create = AsyncMock(side_effect=[response, judgment])
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
     config = SimpleNamespace(openai_base_url="https://api.deepseek.com", openai_model="deepseek-flash")
     audit = []
     profile = await verification.verify(candidate(), client, config, audit)
+    assert [call["kind"] for call in audit] == ["search", "judge"]
+    assert audit[1]["answer"] == reply
+    assert not create.call_args.kwargs["extra_body"].get("tools")
+    assert hit["snippet"] in create.call_args.kwargs["messages"][1]["content"]
     assert profile["verification_status"] == "verified"
     assert audit[0]["sources"][0]["snippet"] == hit["snippet"]
     assert profile["honors"][0]["evidence"][0]["snippet"] == hit["snippet"]
@@ -263,6 +324,21 @@ def test_reversed_fellow_requires_identity_on_actual_source():
     assert assess(candidate(), reply, profile, hit)["verification_status"] == "verified"
 
 
+@pytest.mark.parametrize("label,expected", [
+    ("Excellent Young Scientists Fund","verified"),
+    ("National Science Fund for Distinguished Young Scholars","pending"),
+    ("National Outstanding Youth Fund","pending"),
+])
+def test_youth_fund_names_are_not_interchangeable(label, expected):
+    bio = source(PROFILE, "Xiangyang Li, Nanjing University", f"Xiangyang Li is a recipient of the {label}.")
+    title = "国家优秀青年科学基金"
+    reply = answer(honors=[dict(title=title, status="verified", reason="个人简介")],
+                   sources=[dict(url=PROFILE, **{"for":title})])
+    result = assess(candidate(), reply, bio)
+    assert result["identity_verified"]
+    assert result["honors"][0]["status"] == expected
+
+
 @pytest.mark.asyncio
 async def test_verification_request_cap_and_budget():
     from citationclaw.agent.budget import Budget, active
@@ -278,7 +354,7 @@ async def test_verification_request_cap_and_budget():
     token = active.set(budget)
     try:
         result = await verification.verify(candidate(), client, config, audit)
-        assert result["verification_status"] == "pending"
+        assert result["verification_status"] == "not_searched"
         assert len(audit) == create.await_count == 3
     finally:
         active.reset(token)

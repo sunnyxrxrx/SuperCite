@@ -10,8 +10,10 @@ from .candidates import abstract_excerpt, named_title, named_works
 from .goal_evidence import evidence_by_goal, gain_keys
 from .scholar_evidence import eligible_relations
 from .budget import active as active_budget
+from .state import LOW_YIELD_BATCH_LIMIT
 
 SCHOLAR_BATCH_SIZE = 5
+READ_WINDOW_SIZE = 10
 
 
 def ensure(condition, reason):
@@ -390,7 +392,7 @@ class WorkSchedule:
         pending = self.trial_pending()
         if not current or (pending and current not in pending) or rounds <= 1:
             return []
-        if docs and self.schedule["plans"][current]["no_support_batches"] >= 2:
+        if docs and self.schedule["plans"][current]["no_support_batches"] >= LOW_YIELD_BATCH_LIMIT:
             if not self.edges[docs[0]].get("ranking_signals", {}).get("exact_contribution"):
                 return []
             docs = docs[:1]
@@ -398,6 +400,11 @@ class WorkSchedule:
         if pending:
             room = min(room, self.schedule["plans"][current]["trial"])
         return docs[: max(0, room)]
+
+    def read_window(self, queue, room, target):
+        if not room or self.schedule["plans"][target]["no_support_batches"] >= LOW_YIELD_BATCH_LIMIT:
+            return room[:1]
+        return queue[:READ_WINDOW_SIZE]
 
     def comparison(self, rounds):
         self.store_active()
@@ -420,6 +427,7 @@ class WorkSchedule:
             scholar_candidates = self.scholar_candidates(tid, all_scholar_candidates)
             queue = p["queue"] if ready else []
             room = self.work_room(queue, rounds, tid)
+            low_yield_limited = p["no_support_batches"] >= LOW_YIELD_BATCH_LIMIT
             leads = [
                 dict(
                     relation_id=r,
@@ -433,13 +441,14 @@ class WorkSchedule:
             ]
             if (
                 room
-                and p["no_support_batches"] >= 2
+                and low_yield_limited
                 and checks
                 and not any(
                     check["works"].get(tid, {}).get("status") == "open" for check in checks.values()
                 )
             ):
                 room = []
+            window = self.read_window(queue, room, tid)
             result[tid] = dict(
                 title=self.cards[tid]["title"],
                 status=status,
@@ -449,7 +458,7 @@ class WorkSchedule:
                 effective=len({pair(row)[1] for row in rows.values() if self.is_effective(row)}),
                 attempts=len({pair(row)[1] for row in rows.values()}),
                 queue_length=len(queue),
-                readable=len(room),
+                readable=min(len(room), len(window)),
                 low_yield=p["no_support_batches"],
                 recent=p["batches"][-2:],
                 support={
@@ -457,9 +466,9 @@ class WorkSchedule:
                     for g, info in checks.items()
                     if tid in info["works"]
                 },
-                next_candidates=[self.queue_card(r) for r in queue[:3]] if room else [],
+                next_candidates=[self.queue_card(r) for r in window],
                 leads=leads,
-                low_yield_lead=room[0] if room and p["no_support_batches"] >= 2 else None,
+                low_yield_lead=room[0] if room and low_yield_limited else None,
                 alternate=(
                     self.alternate_candidates(rounds, tid) if ready and not self.trial_pending() else []
                 ),
@@ -494,29 +503,6 @@ class WorkSchedule:
                 for k, v in self.sources.items()
             },
         )
-
-    def first_batch_picks(self, picks, count, rounds):
-        first = picks[:count]
-        target = self.schedule["active"]
-        if (
-            not first
-            or target in self.schedule.get("first_reads", [])
-            or any(pair(row)[0] == target for row in self.rows.values())
-            or any((self.edges[r].get("H") or 0) >= 0.7 for r in first)
-        ):
-            return first, None
-        prefix = first[:-1]
-        for rid in self.queue:
-            if rid not in first and (self.edges[rid].get("H") or 0) >= 0.7:
-                if len(self.work_room([*prefix, rid], rounds)) == len(first):
-                    return [*prefix, rid], dict(
-                        relation_id=rid,
-                        displaced_relation_id=first[-1],
-                        title=self.edges[rid]["title"],
-                        queue_rank=self.edges[rid].get("queue_rank"),
-                        registry_signal=self.edges[rid]["H"],
-                    )
-        return first, None
 
     def queue_card(self, rid):
         edge = self.edges[rid]

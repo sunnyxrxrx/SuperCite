@@ -555,10 +555,6 @@ class Supervisor:
                     keys = t.batch_keys(a, rounds=remaining) if sequential else t.batch_keys(a)
                     if sequential:
                         s["pending"]["batch_keys"] = keys
-                        if not a.alternate_relation:
-                            _, promotion = t.read_selection(a.count, remaining)
-                            if promotion:
-                                s["pending"]["registry_promotion"] = promotion
                     t.attempts = list(dict.fromkeys(t.attempts + [c for _, c in keys]))
                 self.checkpoint()
             scholar_candidates = t.pending_scholars() if sequential and name == "verify_scholars" else []

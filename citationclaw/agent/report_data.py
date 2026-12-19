@@ -6,6 +6,7 @@ from citationclaw.core.investigation import work_key
 from citationclaw.core.scholar_rank import scholar_category
 from .state import STOP_LABELS
 from .scholar_evidence import SUBSTANTIVE_USES
+from citationclaw.core.citation_impact import has_explicit_evaluation
 from .supervisor import load
 
 
@@ -59,10 +60,13 @@ def passage(row, pos, judgment, ref, short, rid):
     version = pos.get("source_version") or ""
     if not version and (m := re.search(r"arxiv\.org/(?:html|pdf|abs)/[\d.]+(v\d+)\b", url)):
         version = m[1]
+    purpose = judgment.get("purpose")
+    if purpose in SUBSTANTIVE_USES and judgment.get("impact") in (None, "未知"):
+        purpose = "其他"
     return dict(id=ref, short=short, relation=rid, title=row["Paper_Title"],
                 quote=pos["sentence"], context=text if text != pos["sentence"] else "",
                 page=pos.get("page"), section=pos.get("section"), citation_key=pos.get("citation_key"),
-                purpose=judgment.get("purpose"), impact=judgment.get("impact"),
+                purpose=purpose, impact=judgment.get("impact"),
                 sentiment=judgment.get("sentiment"), summary=judgment.get("summary"),
                 contribution=judgment.get("contribution"), source=source, source_url=url,
                 source_locator=pos.get("source_locator") or {}, version=version,
@@ -157,7 +161,8 @@ def inventory(facts, state, task, selected, publications, previous, folder):
                 eid = pos.get("evidence_id")
                 j = judgments.get(eid)
                 audit = pos.get("verification") or {}
-                if (not j or j.get("impact") in (None, "未知") or not (pos.get("sentence") or "").strip()
+                if (not j or (j.get("impact") in (None, "未知") and not has_explicit_evaluation(j))
+                        or not (pos.get("sentence") or "").strip()
                         or pos.get("reference_match") != "confirmed" or pos.get("analysis_status") != "completed"
                         or (audit and audit.get("status") not in ("verified", "revised"))):
                     continue

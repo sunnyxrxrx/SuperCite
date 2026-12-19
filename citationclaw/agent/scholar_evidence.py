@@ -20,12 +20,12 @@ def eligible_relations(runtime, target=None):
         if pos.get("verification") and pos["verification"].get("status") not in ("verified", "revised"):
             continue
         for judgment in row.get("Citation_Descriptions") or []:
-            if (judgment.get("evidence_id") != pos.get("evidence_id")
-                    or judgment.get("impact") in (None, "未知")):
+            if judgment.get("evidence_id") != pos.get("evidence_id"):
                 continue
             sentiment = judgment.get("sentiment")
             if sentiment == "正面" or (
-                sentiment == "中性" and judgment.get("purpose") in SUBSTANTIVE_USES
+                sentiment == "中性" and judgment.get("impact") not in (None, "未知")
+                and judgment.get("purpose") in SUBSTANTIVE_USES
             ):
                 refs[rid].append(ref)
                 break

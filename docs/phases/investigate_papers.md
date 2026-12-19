@@ -2,7 +2,7 @@
 
 [工具索引](README.md)
 
-指定 `target_id`，首轮按计划额度试读，追加传 `count`、`goal_ids`、`reason` 和 `expected_gain`。连续两批低收益后，仅允许针对 `low_yield_lead` 例外精读这一篇，须说明未解决目标、跨作品优先理由和新线索 `lead`，并把关系 ID 放进 `based_on`。换版本传 `alternate_relation`，指定当前作品下已尝试但未有效判读且符合预算的关系。
+指定 `target_id`，从该作品 `next_candidates` 的队首窗口中用 `relation_ids` 提交实际要精读的关系。首轮选满计划的试读额度，追加不超过 `read_options.readable`，并传 `goal_ids`、`reason` 和 `expected_gain`。低收益计数达到三批后，仅允许针对 `low_yield_lead` 例外精读这一篇，须说明未解决目标、跨作品优先理由和新线索 `lead`，并把关系 ID 放进 `based_on`。换版本只传 `alternate_relation`，指定当前作品下已尝试但未有效判读且符合预算的关系，不同时选择待精读关系。
 
 **怎么做：**
 
@@ -18,7 +18,7 @@
 
 ## 批次内部怎么运行
 
-`Runtime` 先把队首变成具体的「目标作品 × 施引论文」关系，冻结到 `agent/batch-NNN/selection.json`。下载和解析可以共用文档，但三份中间结果都必须按**引用关系 ID** 对齐；不能拿一篇施引对 A 的判断填到它对 B 的引用上。
+`Runtime` 校验窗口和本轮名额，再把选中的「目标作品 × 施引论文」关系冻结到 `agent/batch-NNN/selection.json`。没选的关系留在原队列，保持原顺序。下载和解析可以共用文档，但三份中间结果都必须按**引用关系 ID** 对齐；不能拿一篇施引对 A 的判断填到它对 B 的引用上。
 
 ### 1. 准备元数据和作者资料
 

@@ -9,6 +9,7 @@ from citationclaw.agent.goal_evidence import evidence_by_goal
 from citationclaw.agent.scholar_evidence import eligible_relations
 from citationclaw.agent.state import Read, TOOLS
 from citationclaw.agent.supervisor import Supervisor
+from citationclaw.core.citation_impact import classify, relation_summary
 from citationclaw.core.citation_verification import CitationVerifier, verify_citations
 from citationclaw.core.citing_description_cache import CitingDescriptionCache
 from citationclaw.core.pipeline_records import write_records
@@ -237,6 +238,42 @@ async def test_verifier_can_restore_explicit_praise_in_baseline_description():
     assert items[0]["purpose"] == "背景综述"
     assert items[0]["impact"] == "弱"
     assert "state-of-the-art" in ask.call_args.args[0]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("purpose", ["背景综述", "方法采用"])
+async def test_joint_praise_does_not_require_adoption(tmp_path, purpose):
+    quote = ("To this end, one efficient and powerful solution is to use low-bit deep neural "
+             "network (DNN) quantization techniques [11, 12, 13, 14].")
+    contexts = [dict(position("11"), sentence=quote, text=quote, expanded_text=quote,
+                     paragraph_id="p1")]
+    initial = dict(judgment("11"), sentence=quote, purpose="其他", impact="未知",
+                   sentiment="未决", contribution=None)
+    correction = dict(purpose=purpose, impact="未知" if purpose == "背景综述" else "强",
+                      sentiment="正面", contribution=None,
+                      summary="将包含目标工作的低比特量化技术共同称为高效且强大的解决方案。")
+    ask = AsyncMock(return_value={"items": [verdict("11", "revise", **correction)]})
+    items = await verify_citations([initial], contexts, ask, target="Language model compression",
+                                   citing="Mixed Precision DNN Quantization", profile={"contributions": []})
+    assert items[0]["sentiment"] == "正面"
+    assert items[0]["impact"] == "未知"
+    assert items[0]["purpose"] == ("背景综述" if purpose == "背景综述" else "其他")
+    assert relation_summary(items)["positive_evidence_ids"] == ["11"]
+    t = runtime(tmp_path)
+    t.task.citation_checks["G1"].uses = ["明确正面评价", "方法采用"]
+    assert attach(t, contexts, items) == "supported"
+    support = evidence_by_goal(t)["G1"]["works"]["A"]["support"]
+    assert support["明确正面评价"]["papers"] == 1
+    assert support["方法采用"]["papers"] == 0
+    assert t.effective() == {"B"}
+    assert eligible_relations(t) == {"r": ["r@batch-001:11"]}
+
+    classified = await classify(
+        [dict(contexts[0])], AsyncMock(return_value={"items": [
+            dict(correction, evidence_id="11", needs_more_context=False, reason=""),
+        ]}), "Mixed Precision DNN Quantization", {}, {"contributions": []}, "")
+    assert classified[0]["sentiment"] == "正面"
+    assert classified[0]["impact"] == "未知"
 
 
 @pytest.mark.parametrize("purpose,tone,allowed", [
