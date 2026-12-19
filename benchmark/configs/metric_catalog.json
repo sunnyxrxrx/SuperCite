@@ -1,0 +1,129 @@
+{
+  "metric_version": "0.4.1-dev",
+  "groups": {
+    "retrieval": [
+      "scholar_identity_accuracy",
+      "representative_precision_at_k",
+      "paper_identity_accuracy",
+      "citation_precision",
+      "reference_set_recall",
+      "citation_f1",
+      "unique_citing_papers",
+      "research_direction_coverage"
+    ],
+    "fulltext": [
+      "full_text_acquisition_rate",
+      "parse_success_rate",
+      "citation_localization_rate",
+      "review_coverage",
+      "representative_coverage",
+      "failure_recovery_rate"
+    ],
+    "evidence": [
+      "citation_edge_accuracy",
+      "quote_authenticity_rate",
+      "quote_verification_coverage",
+      "strict_verified_quote_rate",
+      "evidence_entailment_rate",
+      "claim_support_rate",
+      "unsupported_claim_rate",
+      "confirmed_fabrication_rate",
+      "unverifiable_evidence_rate"
+    ],
+    "impact": [
+      "verified_method_adoption_count",
+      "verified_method_extension_count",
+      "verified_positive_evaluation_count",
+      "method_adoption_precision",
+      "method_adoption_recall",
+      "method_extension_precision",
+      "method_extension_recall",
+      "positive_evaluation_precision",
+      "positive_evaluation_recall",
+      "citation_type_macro_f1",
+      "relation_method_adoption_precision",
+      "relation_method_adoption_recall",
+      "relation_method_extension_precision",
+      "relation_method_extension_recall",
+      "relation_positive_evaluation_precision",
+      "relation_positive_evaluation_recall",
+      "relation_citation_type_macro_f1",
+      "substantive_evidence_precision",
+      "substantive_evidence_yield"
+    ],
+    "efficiency": [
+      "wall_time_seconds",
+      "input_tokens",
+      "output_tokens",
+      "llm_requests",
+      "tool_calls",
+      "network_requests",
+      "transferred_bytes",
+      "pdf_downloads",
+      "actual_cost_usd",
+      "cache_hit_rate",
+      "verified_evidence_per_minute",
+      "verified_evidence_per_dollar"
+    ],
+    "robustness": [
+      "task_success_rate",
+      "task_completion_rate",
+      "submission_success_rate",
+      "timeout_rate",
+      "failure_recovery_rate",
+      "appropriate_abstention_rate",
+      "budget_compliance"
+    ],
+    "judge": [
+      "dimension_scores",
+      "total_score",
+      "winner",
+      "confidence",
+      "position_consistency",
+      "position_bias",
+      "win_rate",
+      "tie_rate",
+      "inconsistency",
+      "valid_judgment_coverage",
+      "inter_judge_agreement",
+      "nominal_krippendorff_alpha"
+    ],
+    "calibration": [
+      "mae",
+      "spearman",
+      "winner_agreement",
+      "wrong_citation_agreement",
+      "wrong_citation_precision",
+      "wrong_citation_recall",
+      "fabrication_agreement",
+      "fabrication_precision",
+      "fabrication_recall",
+      "background_vs_substantive_agreement"
+    ],
+    "repeated_runs": [
+      "sample_variance",
+      "sample_sd",
+      "mean",
+      "minimum",
+      "maximum",
+      "missing_run_ids"
+    ],
+    "optional_composite": [
+      "optional_quality",
+      "overall_score"
+    ]
+  },
+  "impact_matrix": "impact_matrix.<frozen research direction>.<citation type>",
+  "rules": {
+    "missing": "null with missing_reason, never imputed zero",
+    "objective": "independent evidence/metadata/human labels; never replaced with LLM scores",
+    "recall": "finite reference set only; relation_* requires complete candidate labels",
+    "classification": "unprefixed impact metrics score submitted evidence units; relation_* scores candidate pairs",
+    "direction": "coverage requires human-supported evidence and independent direction labels",
+    "repeated_runs": "same task/mode/system/cache/protocol/metric version only",
+    "composite": "explicit optional 60/40; all six objective components required",
+    "robustness": "submission_success_rate is mechanical; task_success_rate also requires frozen independent completion checks",
+    "cost": "actual bill telemetry required; estimated cost remains separate",
+    "model_confidence": "self-reported confidence, not calibrated probability"
+  }
+}

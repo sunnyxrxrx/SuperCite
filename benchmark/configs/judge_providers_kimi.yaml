@@ -1,0 +1,16 @@
+{
+  "version": "0.5.1-dev",
+  "reason": "Independent third callable family. GLM configuration failures and reasoning-budget truncations remain in their original runs and the final denominator.",
+  "judges": [
+    {
+      "judge_id": "kimi-k25",
+      "family": "Kimi",
+      "model": "kimi-k2.5",
+      "revision": null,
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "timeout_seconds": 55,
+      "parameters": {"temperature": 0, "enable_thinking": false}
+    }
+  ]
+}

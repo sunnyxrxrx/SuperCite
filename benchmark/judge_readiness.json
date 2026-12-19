@@ -1,0 +1,20 @@
+{
+  "release_status": "development_release_only",
+  "formal_calibrated_release_ready": false,
+  "tests": {
+    "run": 89,
+    "passed": 84,
+    "skipped": 5,
+    "failed": 0,
+    "isolation": "temporary directory with no private archives or benchmark runners",
+    "log": "docs/benchmark/llm_judge_upload_tests.txt"
+  },
+  "human_calibration": "not_completed",
+  "network_inference_in_this_upload": false,
+  "private_data_included": false,
+  "notes": [
+    "Skipped tests require private archived experiments which are intentionally not distributed.",
+    "Historical archive helpers require separately supplied evaluator-owned data.",
+    "Missing evidence, billing telemetry, or human labels remain unavailable."
+  ]
+}

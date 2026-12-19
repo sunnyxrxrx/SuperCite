@@ -1,0 +1,16 @@
+{
+  "version": "0.5.1-dev",
+  "reason": "GLM rejects disabling thinking. Correct the invocation setting before any GLM score exists; retain all failed requests in dev_remote_01.",
+  "judges": [
+    {
+      "judge_id": "glm-54",
+      "family": "GLM",
+      "model": "glm-5.4",
+      "revision": null,
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "timeout_seconds": 55,
+      "parameters": {"temperature": 0}
+    }
+  ]
+}

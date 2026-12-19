@@ -1,0 +1,45 @@
+{
+  "version": "0.5.1-dev",
+  "judges": [
+    {
+      "judge_id": "qwen-flash-20250728",
+      "family": "Qwen",
+      "model": "qwen-flash-2025-07-28",
+      "revision": "qwen-flash-2025-07-28",
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "timeout_seconds": 55,
+      "parameters": {"temperature": 0, "enable_thinking": false}
+    },
+    {
+      "judge_id": "deepseek-flash",
+      "family": "DeepSeek",
+      "model": "deepseek-flash",
+      "revision": null,
+      "base_url": "https://api.deepseek.com",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "timeout_seconds": 55,
+      "parameters": {"temperature": 0, "thinking": {"type": "disabled"}}
+    },
+    {
+      "judge_id": "glm-54",
+      "family": "GLM",
+      "model": "glm-5.4",
+      "revision": null,
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "timeout_seconds": 55,
+      "parameters": {"temperature": 0}
+    },
+    {
+      "judge_id": "kimi-k25",
+      "family": "Kimi",
+      "model": "kimi-k2.5",
+      "revision": null,
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "api_key_env": "DASHSCOPE_API_KEY",
+      "timeout_seconds": 55,
+      "parameters": {"temperature": 0, "enable_thinking": false}
+    }
+  ]
+}
