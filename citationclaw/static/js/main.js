@@ -690,6 +690,7 @@ function initIndexPage() {
             if (el('idx-renowned-scholar')) el('idx-renowned-scholar').checked = cfg.enable_renowned_scholar_filter !== false;
             if (el('idx-author-verify')) el('idx-author-verify').checked = cfg.enable_author_verification || false;
             if (el('idx-dashboard')) el('idx-dashboard').checked = cfg.enable_dashboard !== false;
+            if (el('idx-read-window')) el('idx-read-window').checked = cfg.read_window_enabled !== false;
             if (el('idx-service-tier')) el('idx-service-tier').value = cfg.service_tier || 'basic';
             if (el('idx-dashboard-model')) el('idx-dashboard-model').value = cfg.dashboard_model || 'gemini-3-flash-preview-nothinking';
             if (el('idx-s2-api-key')) el('idx-s2-api-key').value = cfg.s2_api_key || '';
@@ -735,6 +736,7 @@ function initIndexPage() {
                 enable_renowned_scholar_filter: el('idx-renowned-scholar')?.checked || false,
                 enable_author_verification: el('idx-author-verify')?.checked || false,
                 enable_dashboard: el('idx-dashboard')?.checked || false,
+                read_window_enabled: el('idx-read-window')?.checked ?? true,
                 service_tier: el('idx-service-tier')?.value || 'basic',
                 skip_author_search: false,
                 // Derive citing-description settings directly from tier to ensure consistency

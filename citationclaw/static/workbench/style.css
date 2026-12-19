@@ -130,4 +130,18 @@ input{margin-top:5px}
 .paper p{margin:4px 0 7px}
 .cache-note{font-size:12px;color:var(--green);margin:6px 0}
 .body>details>summary{font-size:13px}
+#landing details{margin-bottom:0}
+.reading-mode{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 2px;margin-bottom:22px;border-bottom:1px solid var(--edge);cursor:pointer}
+.reading-copy{display:grid;gap:2px}
+.reading-copy strong{font-size:14px;font-weight:600}
+#reading-hint{color:var(--muted);font-size:12px}
+.reading-mode input{position:absolute;width:1px;height:1px;padding:0;margin:0;opacity:0}
+.reading-switch{box-sizing:border-box;flex:none;width:36px;height:21px;border-radius:12px;background:#788b90;padding:3px;transition:background .15s}
+.reading-switch::after{content:"";display:block;width:15px;height:15px;border-radius:50%;background:white;transition:transform .15s}
+.reading-mode input:checked+.reading-switch{background:var(--green)}
+.reading-mode input:checked+.reading-switch::after{transform:translateX(15px)}
+.reading-mode input:focus-visible+.reading-switch{outline:2px solid var(--green);outline-offset:3px}
+.reading-mode .mode-on,.reading-mode:has(input:checked) .mode-off{display:none}
+.reading-mode:has(input:checked) .mode-on{display:inline}
+@media(prefers-reduced-motion:reduce){.reading-switch,.reading-switch::after{transition:none}}
 @media(max-width:540px){.read-step small{font-size:11px}.read-step{padding:6px 2px}.read-steps{gap:12px}}

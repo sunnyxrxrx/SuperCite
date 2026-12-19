@@ -2,11 +2,13 @@
 
 [工具索引](README.md)
 
-指定 `target_id`，从该作品 `next_candidates` 的队首窗口中用 `relation_ids` 提交实际要精读的关系。首轮选满计划的试读额度，追加不超过 `read_options.readable`，并传 `goal_ids`、`reason` 和 `expected_gain`。低收益计数达到三批后，仅允许针对 `low_yield_lead` 例外精读这一篇，须说明未解决目标、跨作品优先理由和新线索 `lead`，并把关系 ID 放进 `based_on`。换版本只传 `alternate_relation`，指定当前作品下已尝试但未有效判读且符合预算的关系，不同时选择待精读关系。
+指定 `target_id`。工作台新建调查默认按队列顺序精读：首轮由程序取满试读名额，追加用 `count` 指定篇数，无需提交关系 ID。勾选「启用滑动候选窗口」后，改从该作品 `next_candidates` 的队首最多 10 篇中用 `relation_ids` 提交实际要读的关系。
+
+两种模式追加均不超过 `read_options.readable`，并传 `goal_ids`、`reason` 和 `expected_gain`。低收益计数达到三批后，仅允许针对 `low_yield_lead` 例外精读这一篇，须说明未解决目标、跨作品优先理由和新线索 `lead`，并把关系 ID 放进 `based_on`。换版本只传 `alternate_relation`，指定当前作品下已尝试但未有效判读且符合预算的关系，不同时选择待精读关系。
 
 **怎么做：**
 
-1. 按队列和预算取实际批次。首批若缺可信名录候选，可在原批大小内提前一篇。记录尝试过的施引论文。
+1. 按本次选篇模式和预算取实际批次，记录尝试过的施引论文。
 2. 常规逐篇精读先试 arXiv HTML 和受支持的公开文章页。arXiv HTML 标题只需完整包含索引标题，不比对作者；明确的 ID 或版本冲突仍拒绝。可选 OpenAlex Content TEI 默认关闭，需开启 `fulltext_allow_openalex_content` 并配置 OpenAlex 密钥。网页身份不符、拿不到全文或没定位到引文，继续走 PDF。清单模式和指定 PDF 版本重试走原 PDF 链。
 3. 匹配参考文献条目并定位正文引用。HTML/TEI 沿页面引用链接或 XML 指针溯源；PDF 用原参考文献匹配与定位逻辑。保留原句、相邻原文及来源位置。同一关系可有多处证据。
 4. 判读模型区分引用用途、影响和态度。资源复用、实验对比和背景不是方法采用；正面态度也可以出现在背景引用里。

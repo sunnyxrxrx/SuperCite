@@ -150,6 +150,7 @@ async def _run(request, resume, seed, output, options, manager, trace):
         config = config.model_copy(
             update=dict(
                 citation_source=task.source,
+                read_window_enabled=options.get("read_window_enabled", config.read_window_enabled),
                 max_citing_papers=task.per_target or 0,
                 enable_citing_description=True,
                 enable_dashboard=True,

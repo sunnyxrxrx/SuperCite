@@ -286,7 +286,7 @@ class Runtime(WorkSchedule, InvestigationTools):
             return [pair(self.rows[a.alternate_relation])]
         require(self.queue, "empty queue")
         if self.schedule:
-            picks = self.read_selection(a.relation_ids, rounds or self.task.rounds)
+            picks = self.read_selection(a.relation_ids, rounds or self.task.rounds, a.count)
             if not self.trial_pending():
                 require(
                     a.goal_ids and a.reason.strip() and a.expected_gain.strip(),
@@ -328,13 +328,16 @@ class Runtime(WorkSchedule, InvestigationTools):
             and self.edge(r) not in self.choices
         ]
 
-    def read_selection(self, relation_ids, rounds):
+    def read_selection(self, relation_ids, rounds, count):
         target = self.schedule["active"]
         room = self.work_room(self.queue, rounds, target)
         require(
             room, "当前作品不能常规追加，请选择 readable>0 的其他作品或指定 alternate_relation 换版本"
         )
         window = self.read_window(self.queue, room, target)
+        if not getattr(self.config, "read_window_enabled", True):
+            require(not relation_ids, "按队列精读时不接受 relation_ids")
+            return window if self.trial_pending() else window[:count]
         picks = set(relation_ids)
         require(picks and len(picks) == len(relation_ids), "relation_ids 必须非空且不能重复")
         require(picks <= set(window), "relation_ids 只能选当前作品 next_candidates 中的关系")

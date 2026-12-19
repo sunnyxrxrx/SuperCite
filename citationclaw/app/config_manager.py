@@ -139,6 +139,9 @@ class AppConfig(BaseModel):
     skip_author_search: bool = Field(default=False, description="是否跳过 Phase 2+3（作者搜索和导出）")
     specified_scholars: str = Field(default="", description="指定学者名单，逗号分隔")
     dashboard_skip_citing_analysis: bool = Field(default=False, description="Dashboard 是否跳过引用描述分析部分")
+    read_window_enabled: bool = Field(
+        default=True,
+        description="滑动候选窗口：开启时 Agent 从队首最多 10 篇候选中自选精读；关闭时按队列顺序精读并省略候选摘要以节省 token")
 
     dashboard_model: str = Field(default="gemini-3-flash-preview-nothinking",
                                  description="画像报告 LLM 分析使用的模型")

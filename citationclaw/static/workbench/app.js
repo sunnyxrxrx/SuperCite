@@ -33,8 +33,8 @@ for(const [name,title,value] of [['paper_limit','有效精读',50],['attempt_lim
 $('#example').onclick=()=>form.request.value='调查上海交通大学俞凯 Kai Yu 教授 2020—2026 年的学术影响力，重点关注语音合成方向，寻找方法采用、扩展和明确正面评价证据。'
 form.onsubmit=async e=>{
  e.preventDefault()
- const body={request:form.request.value.trim()}
- for(const [k,v] of new FormData(form))if(v&&k!=='request')body[k]=Number(v)
+ const body={request:form.request.value.trim(),read_window_enabled:form.elements.read_window_enabled.checked}
+ for(const input of form.querySelectorAll('input[type=number]'))if(input.value)body[input.name]=input.valueAsNumber
  const btn=form.querySelector('[type=submit]')
  btn.disabled=true
  try{location.hash=(await api('',body)).id}catch(e){fail(e)}finally{btn.disabled=false}

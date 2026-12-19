@@ -49,6 +49,7 @@ async def local_only(request: Request, call_next):
 class Options(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     request: str = Field(min_length=1,max_length=12000)
+    read_window_enabled: bool | None = None
     paper_limit: PositiveInt | None = None
     target_limit: PositiveInt | None = None
     rounds: PositiveInt | None = None

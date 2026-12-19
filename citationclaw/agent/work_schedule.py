@@ -404,6 +404,8 @@ class WorkSchedule:
     def read_window(self, queue, room, target):
         if not room or self.schedule["plans"][target]["no_support_batches"] >= LOW_YIELD_BATCH_LIMIT:
             return room[:1]
+        if not getattr(self.config, "read_window_enabled", True):
+            return room[:READ_WINDOW_SIZE]
         return queue[:READ_WINDOW_SIZE]
 
     def comparison(self, rounds):
@@ -466,7 +468,10 @@ class WorkSchedule:
                     for g, info in checks.items()
                     if tid in info["works"]
                 },
-                next_candidates=[self.queue_card(r) for r in window],
+                next_candidates=(
+                    [self.queue_card(r) for r in window]
+                    if getattr(self.config, "read_window_enabled", True) or low_yield_limited else []
+                ),
                 leads=leads,
                 low_yield_lead=room[0] if room and low_yield_limited else None,
                 alternate=(
@@ -489,6 +494,7 @@ class WorkSchedule:
         return dict(
             current_id=s["active"],
             works=works,
+            read_window_enabled=getattr(self.config, "read_window_enabled", True),
             coverage=self.work_coverage(),
             trial_pending=self.trial_pending(),
             plan_capacity=self.plan_capacity(rounds),
@@ -508,7 +514,7 @@ class WorkSchedule:
         edge = self.edges[rid]
         named = [m["name"] for m in edge.get("entity_matches", []) if specific_match(m)][:4]
         record = self.pool[3].get(self.edge(rid), {}).get("metadata", {})
-        return dict(
+        card = dict(
             **{
                 k: edge.get(k)
                 for k in (
@@ -522,8 +528,11 @@ class WorkSchedule:
                 )
             },
             matching_names=named,
-            abstract_excerpt=abstract_excerpt(record.get("abstract") or "", named)[:600],
         )
+        # 摘要仅用于让 Agent 挑选候选；关闭滑动窗口后按队列顺序精读，无需附带摘要。
+        if getattr(self.config, "read_window_enabled", True):
+            card["abstract_excerpt"] = abstract_excerpt(record.get("abstract") or "", named)[:600]
+        return card
 
     def revisitable(self):
         s = self.schedule
