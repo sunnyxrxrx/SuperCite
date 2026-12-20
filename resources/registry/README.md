@@ -1,6 +1,6 @@
 # Phase 1.5 学者与发表来源离线实验
 
-在仓库根目录激活 citationclaw 环境。已附带两份 JSONL 快照，匹配时无需联网、API 密钥或模型。实验读取本地 data/oa_pilot_ky/targets.json 和每篇目标论文对应的 W*.json 施引列表。若同目录有 entity_matches.jsonl，还会统计与 SPECTER2 前十和实体匹配的重合情况。
+在仓库根目录激活 supercite 环境。已附带两份 JSONL 快照，匹配时无需联网、API 密钥或模型。实验读取本地 data/oa_pilot_ky/targets.json 和每篇目标论文对应的 W*.json 施引列表。若同目录有 entity_matches.jsonl，还会统计与 SPECTER2 前十和实体匹配的重合情况。
 
 ```powershell
 python scripts/pilot_registry_matching.py

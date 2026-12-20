@@ -4,9 +4,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from citationclaw.config.rules_loader import RulesLoader
-from citationclaw.core import scholar_investigation as investigation
-from citationclaw.core import scholar_verification as verification
+from supercite.config.rules_loader import RulesLoader
+from supercite.core import scholar_investigation as investigation
+from supercite.core import scholar_verification as verification
 
 
 PROFILE = "https://faculty.nju.edu.cn/author"
@@ -218,7 +218,7 @@ def test_cache_version_preserves_historical_files(tmp_path):
 
 
 def test_export_and_workbench_keep_pending_out_of_verified_counts(tmp_path, monkeypatch):
-    from citationclaw.agent import workbench
+    from supercite.agent import workbench
 
     author = candidate(relations=["r1"])
     hit = source(HONOR, "Xiangyang Li at Nanjing University", "Xiangyang Li is an ACM Fellow.")
@@ -246,7 +246,7 @@ def test_export_and_workbench_keep_pending_out_of_verified_counts(tmp_path, monk
 
 
 def test_tier_of_matches_export_labels():
-    from citationclaw.core.scholar_rank import tier_of
+    from supercite.core.scholar_rank import tier_of
 
     assert tier_of("中国工程院院士") == "院士"
     assert tier_of("NAE Member") == "其他院士"
@@ -257,7 +257,7 @@ def test_tier_of_matches_export_labels():
 
 
 def test_diversity_verdict_flags_fellow_dominance():
-    from citationclaw.core.scholar_rank import diversity_verdict, tier_of
+    from supercite.core.scholar_rank import diversity_verdict, tier_of
 
     assert tier_of("IEEE Fellow / 国家杰出青年科学基金") == "国家级人才"
     assert diversity_verdict(["Fellow"] * 6 + ["院士"])["verdict"] == "dominated"
@@ -298,7 +298,7 @@ async def test_probable_must_search_and_rules_invalidate_cache(tmp_path, monkeyp
                                                 openai_base_url="https://example.org"),
                           cancel_check=None, log=lambda *a: None)
     monkeypatch.setattr(openai, "AsyncOpenAI", lambda **kw: AsyncMock())
-    monkeypatch.setattr("citationclaw.core.http_utils.make_async_client", lambda **kw: None)
+    monkeypatch.setattr("supercite.core.http_utils.make_async_client", lambda **kw: None)
     check = AsyncMock(return_value=dict(verification_status="pending", identity_reason="未确认", honors=[]))
     monkeypatch.setattr(verification, "verify", check)
     cache = tmp_path / "cache"
@@ -341,7 +341,7 @@ def test_youth_fund_names_are_not_interchangeable(label, expected):
 
 @pytest.mark.asyncio
 async def test_verification_request_cap_and_budget():
-    from citationclaw.agent.budget import Budget, active
+    from supercite.agent.budget import Budget, active
 
     create = AsyncMock(side_effect=RuntimeError("offline"))
     client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))

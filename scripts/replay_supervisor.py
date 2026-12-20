@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from citationclaw.core.investigation_planner import PlannerConfig, select_citing
+from supercite.core.investigation_planner import PlannerConfig, select_citing
 
 
 @dataclass

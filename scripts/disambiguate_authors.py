@@ -13,7 +13,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from citationclaw.core.author_disambiguation import confirm_result, write_json
+from supercite.core.author_disambiguation import confirm_result, write_json
 
 
 def write_cluster_review(directory: Path) -> Path:
@@ -99,8 +99,8 @@ def build_parser():
 
 
 async def run(args):
-    from citationclaw.app.config_manager import ConfigManager, DATA_DIR
-    from citationclaw.skills.runtime import SkillsRuntime
+    from supercite.app.config_manager import ConfigManager, DATA_DIR
+    from supercite.skills.runtime import SkillsRuntime
     from scripts.setup_deepseek import redact
 
     if args.command == "confirm":

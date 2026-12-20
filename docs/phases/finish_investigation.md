@@ -10,7 +10,7 @@
 
 **输出：** `stop` 和 `stop_reason`，并保存逐项目标说明。此动作不直接写报告；调查循环结束后才按已有证据综合、校验引用并导出。
 
-**代码：** [停止校验与执行](../../citationclaw/agent/supervisor.py)、[证据综合](../../citationclaw/agent/synthesis.py)、[导出入口](../../citationclaw/agent/cli.py)。
+**代码：** [停止校验与执行](../../supercite/agent/supervisor.py)、[证据综合](../../supercite/agent/synthesis.py)、[导出入口](../../supercite/agent/cli.py)。
 
 ## 停止原因如何核对
 
@@ -27,7 +27,7 @@
 
 逐篇综合在同一次调用中返回明确正评和知名学者参与的实质性引用两组结论。全局综合分别汇总一般影响和知名学者参与的引用，不用逐人清单代替摘要。报告中的具体案例保留证据编号，署名与论文中的评价分别归属。
 
-[证据整理](../../citationclaw/agent/report_data.py)与[阅读页生成](../../citationclaw/agent/reader.py)同时供新调查和历史重生成使用。页面由[离线模板](../../citationclaw/templates/investigation_reader.html)生成。
+[证据整理](../../supercite/agent/report_data.py)与[阅读页生成](../../supercite/agent/reader.py)同时供新调查和历史重生成使用。页面由[离线模板](../../supercite/templates/investigation_reader.html)生成。
 
 | 章节 | 取数与解释 |
 |---|---|

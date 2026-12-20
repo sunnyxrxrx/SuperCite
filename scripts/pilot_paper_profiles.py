@@ -10,9 +10,9 @@ from openai import AsyncOpenAI
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from citationclaw.app.config_manager import ConfigManager
-from citationclaw.core.http_utils import make_async_client
-from citationclaw.core.paper_profiler import PROMPT, extract_profile, for_entity_matching
+from supercite.app.config_manager import ConfigManager
+from supercite.core.http_utils import make_async_client
+from supercite.core.paper_profiler import PROMPT, extract_profile, for_entity_matching
 
 DATA = ROOT / "data/oa_pilot_ky"
 

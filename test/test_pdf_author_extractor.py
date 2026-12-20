@@ -2,7 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.core.pdf_author_extractor import PDFAuthorExtractor
+from supercite.core.pdf_author_extractor import PDFAuthorExtractor
 
 
 def test_parse_response_valid():

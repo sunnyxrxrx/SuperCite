@@ -7,10 +7,10 @@ import pytest
 from filelock import FileLock
 from openai import AsyncOpenAI
 
-from citationclaw import live
-from citationclaw.agent import workbench as web
-from citationclaw.agent.timeline import Trace
-from citationclaw.app.token_meter import install, METER
+from supercite import live
+from supercite.agent import workbench as web
+from supercite.agent.timeline import Trace
+from supercite.app.token_meter import install, METER
 
 
 def test_model_observation(tmp_path):
@@ -116,7 +116,7 @@ def test_observer_failure_isolated(tmp_path,monkeypatch):
 
 
 def test_cli_pause_then_resume(tmp_path,monkeypatch):
-    from citationclaw.agent import cli
+    from supercite.agent import cli
     root=tmp_path/"scholar-result-example"
 
     async def fake_run(request,resume,seed,output,options,manager,trace):
@@ -177,9 +177,9 @@ def test_launch_and_history(tmp_path,monkeypatch,window):
 @pytest.mark.asyncio
 async def test_resume_passes_saved_window_to_runtime(tmp_path, monkeypatch, window):
     from unittest.mock import Mock
-    from citationclaw.agent import cli
-    from citationclaw.agent.state import Task
-    from citationclaw.app.config_manager import AppConfig
+    from supercite.agent import cli
+    from supercite.agent.state import Task
+    from supercite.app.config_manager import AppConfig
 
     (tmp_path/"agent").mkdir()
     web.save(tmp_path/"agent/input.json", dict(request="example", seed=None, sequential=True,

@@ -12,7 +12,7 @@
 
 **输出：** `relation_id`、证据 ID 和重算后的 `impact`。无法确认时返回 `issue=unresolved`，原结果保留。`agent/review-*.json` 保存前后记录。
 
-**代码：** [`InvestigationTools.review_evidence()`](../../citationclaw/app/investigation_tools.py)、[复核限制](../../citationclaw/agent/supervisor.py)。
+**代码：** [`InvestigationTools.review_evidence()`](../../supercite/app/investigation_tools.py)、[复核限制](../../supercite/agent/supervisor.py)。
 
 ## 复核实际交给模型什么
 

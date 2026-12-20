@@ -5,13 +5,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from citationclaw.app.config_manager import AppConfig
-from citationclaw.core.citation_identity import relation_key
-from citationclaw.core.pipeline_records import read_records, write_records
-from citationclaw.skills.base import SkillContext
-from citationclaw.skills.phase2_metadata import MetadataCollectionSkill
-from citationclaw.skills.phase2_pdf_authors import PDFAuthorsSkill
-from citationclaw.skills.phase4_scholar_assess import ScholarAssessSkill
+from supercite.app.config_manager import AppConfig
+from supercite.core.citation_identity import relation_key
+from supercite.core.pipeline_records import read_records, write_records
+from supercite.skills.base import SkillContext
+from supercite.skills.phase2_metadata import MetadataCollectionSkill
+from supercite.skills.phase2_pdf_authors import PDFAuthorsSkill
+from supercite.skills.phase4_scholar_assess import ScholarAssessSkill
 
 
 def context(**kwargs):
@@ -50,7 +50,7 @@ def stage_record(target="a", self_cite=False):
 async def test_metadata_skill_reuses_or_falls_back_without_losing_relation(
     monkeypatch, tmp_path, source,
 ):
-    from citationclaw.skills import phase2_metadata as module
+    from supercite.skills import phase2_metadata as module
 
     calls = []
     closed = []
@@ -116,7 +116,7 @@ async def test_metadata_skill_reuses_or_falls_back_without_losing_relation(
 
 @pytest.mark.asyncio
 async def test_metadata_snapshot_precedes_author_metric_enrichment(monkeypatch, tmp_path):
-    from citationclaw.skills import phase2_metadata as module
+    from supercite.skills import phase2_metadata as module
 
     record = stage_record()
     record["paper"]["metadata"]["authors"][0]["openalex_id"] = "A1"
@@ -145,7 +145,7 @@ async def test_metadata_snapshot_precedes_author_metric_enrichment(monkeypatch, 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("mode", ["fresh", "cached", "missing", "error"])
 async def test_pdf_skill_shared_document_cache_failure_and_cleanup(monkeypatch, tmp_path, mode):
-    from citationclaw.skills import phase2_pdf_authors as module
+    from supercite.skills import phase2_pdf_authors as module
 
     records = [stage_record("a", True), stage_record("b")]
     input_file = tmp_path / "metadata.jsonl"
@@ -232,8 +232,8 @@ async def test_pdf_skill_shared_document_cache_failure_and_cleanup(monkeypatch, 
 
 @pytest.mark.asyncio
 async def test_pdf_author_batch_fills_all_records_by_id(monkeypatch, tmp_path):
-    from citationclaw.core import s2_client
-    from citationclaw.skills import phase2_pdf_authors as module
+    from supercite.core import s2_client
+    from supercite.skills import phase2_pdf_authors as module
 
     records = [stage_record("a", True), stage_record("b", True)]
     for record in records:
@@ -286,8 +286,8 @@ async def test_pdf_author_batch_fills_all_records_by_id(monkeypatch, tmp_path):
 async def test_scholar_skill_uses_current_search_api_and_preserves_self_citation(
     monkeypatch, tmp_path, empty_cache,
 ):
-    from citationclaw.skills import phase4_scholar_assess as module
-    from citationclaw.core.scholar_search_agent import ScholarSearchAgent
+    from supercite.skills import phase4_scholar_assess as module
+    from supercite.core.scholar_search_agent import ScholarSearchAgent
 
     records = [stage_record("a"), stage_record("b", True)]
     input_file = tmp_path / "pdf.jsonl"
@@ -358,7 +358,7 @@ async def test_scholar_skill_uses_current_search_api_and_preserves_self_citation
 @pytest.mark.asyncio
 @pytest.mark.parametrize("skill", [MetadataCollectionSkill, PDFAuthorsSkill, ScholarAssessSkill])
 async def test_cancelled_stage_does_not_construct_clients(monkeypatch, tmp_path, skill):
-    from citationclaw.skills import phase2_metadata, phase2_pdf_authors, phase4_scholar_assess
+    from supercite.skills import phase2_metadata, phase2_pdf_authors, phase4_scholar_assess
 
     def forbidden(*args, **kwargs):
         raise AssertionError("Cancelled stage must not construct a client")
@@ -388,7 +388,7 @@ def test_duplicate_intermediate_relations_are_rejected(tmp_path):
     ("_run_phases_2_to_4", ["phase4_scholar_assess", "phase4_export"]),
 ])
 def test_task_executor_phases_2_to_4_only_orchestrates_skills(name, expected):
-    path = Path(__file__).resolve().parents[1] / "citationclaw/app/task_executor.py"
+    path = Path(__file__).resolve().parents[1] / "supercite/app/task_executor.py"
     tree = ast.parse(path.read_text())
     method = next(
         node for node in ast.walk(tree)
@@ -426,8 +426,8 @@ async def test_empty_stage_produces_valid_empty_output(tmp_path, skill):
 async def test_orchestrator_stops_on_cancel_or_relation_order_change(
     monkeypatch, tmp_path, cancelled,
 ):
-    from citationclaw.app.task_executor import TaskExecutor
-    from citationclaw.app.log_manager import LogManager
+    from supercite.app.task_executor import TaskExecutor
+    from supercite.app.log_manager import LogManager
 
     executor = TaskExecutor(LogManager(), SimpleNamespace())
     calls = []
@@ -454,7 +454,7 @@ async def test_orchestrator_stops_on_cancel_or_relation_order_change(
 
 @pytest.mark.asyncio
 async def test_country_postprocessing_retains_other_fields(tmp_path):
-    from citationclaw.core.author_record_postprocess import AuthorRecordPostprocessor
+    from supercite.core.author_record_postprocess import AuthorRecordPostprocessor
 
     path = tmp_path / "records.jsonl"
     path.write_text(json.dumps({"1": {

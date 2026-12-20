@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from citationclaw.core.citation_impact import (
+from supercite.core.citation_impact import (
     IMPACT, TONES, aggregate, check_attribution, judge, numeric_array,
 )
 
@@ -128,9 +128,9 @@ def report(rows, out):
 
 async def run(args):
     from openai import AsyncOpenAI
-    from citationclaw.app.config_manager import ConfigManager
-    from citationclaw.app.token_meter import install, METER
-    from citationclaw.core.http_utils import deepseek_request_options, make_async_client
+    from supercite.app.config_manager import ConfigManager
+    from supercite.app.token_meter import install, METER
+    from supercite.core.http_utils import deepseek_request_options, make_async_client
 
     groups, abstracts = prepare(args.source, args.run)
     print(Counter(r["cohort"] for group in groups.values() for r in group))

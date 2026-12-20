@@ -5,10 +5,10 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from citationclaw.app.config_manager import AppConfig
-from citationclaw.config.prompt_loader import PromptLoader
-from citationclaw.skills.base import SkillContext
-from citationclaw.skills.phase3_citation_extract import CitationExtractSkill
+from supercite.app.config_manager import AppConfig
+from supercite.config.prompt_loader import PromptLoader
+from supercite.skills.base import SkillContext
+from supercite.skills.phase3_citation_extract import CitationExtractSkill
 
 
 def test_skill_name():
@@ -38,7 +38,7 @@ def test_has_run_method():
 @pytest.fixture
 def fake_extractor(monkeypatch):
     import openai
-    from citationclaw.core import http_utils
+    from supercite.core import http_utils
 
     def setup(*responses):
         prompts = []
@@ -160,8 +160,8 @@ def test_sentence_must_contain_the_target_marker(quote, key, expected):
 
 @pytest.mark.asyncio
 async def test_old_description_cannot_bypass_new_extraction(tmp_path):
-    from citationclaw.core.citing_description_cache import CitingDescriptionCache
-    from citationclaw.skills.phase3_citation_extract import _EXTRACTION_SOURCE
+    from supercite.core.citing_description_cache import CitingDescriptionCache
+    from supercite.skills.phase3_citation_extract import _EXTRACTION_SOURCE
 
     cache = CitingDescriptionCache(tmp_path / "cache.json")
     key = ("link", "Citing work", "Target work")

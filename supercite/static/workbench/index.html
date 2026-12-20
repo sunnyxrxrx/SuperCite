@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SuperCite · 调查工作台</title><link rel="icon" href="/assets/supercite-icon.svg"><link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+<aside id="sidebar">
+ <div class="brand"><img src="/assets/supercite-icon.svg" width="32" height="32" alt="">SuperCite</div>
+ <button class="primary" id="new"><b>＋</b> 新建调查</button>
+ <h4>调查记录<span id="num"></span></h4><nav></nav>
+ <footer><i class="dot"></i><span id="connection">本地服务已连接</span></footer>
+</aside>
+<main>
+<header><button id="menu" aria-label="调查记录">☰</button><strong id="title">学者引用调查</strong><span id="badge"></span><time></time><span id="actions"></span><button id="drawer">进度</button></header>
+<div id="workspace" hidden>
+ <div id="middle"><div id="stages"></div><div id="scroll">
+ <div id="feed"><details id="question"><summary>调查需求</summary><p></p></details>
+ <div id="filter" hidden></div><div id="legacy" hidden>历史回放 · 仅展示已保存的主模型及工具记录，内部模型调用未记录。</div>
+ <section id="rounds"></section><div id="outcome"></div></div></div>
+ <button id="latest" hidden>↓ 回到最新</button></div>
+ <aside id="stats"></aside>
+</div>
+<div id="landing" hidden>
+<form><div class="kicker">SuperCite　 /　 新任务</div>
+<h1>这次想调查哪位学者？</h1>
+<p>描述姓名、机构和想核实的学术问题。可以指定时间范围、研究方向或代表作。</p>
+<textarea name="request" aria-label="调查需求" rows="5" maxlength="12000" required placeholder="例如，调查上海交通大学俞凯教授在语音合成领域的代表作，看看后续研究如何采用或扩展这些方法。"></textarea>
+<div class="flex"><button type="button" id="example">填入俞凯示例</button></div>
+<details><summary>调查预算 <small>默认精读 50 篇 · 最多 30 轮</small></summary>
+<div class="grid"></div></details>
+<label class="reading-mode">
+ <span class="reading-copy"><strong id="reading-title">按摘要挑选论文</strong>
+ <span id="reading-hint"><span class="mode-off">已关闭 · 按队列顺序精读，节省 Token</span><span class="mode-on">已开启 · 从队首最多 10 篇中按摘要挑选</span></span></span>
+ <input type="checkbox" name="read_window_enabled" role="switch" aria-labelledby="reading-title" aria-describedby="reading-hint">
+ <span class="reading-switch" aria-hidden="true"></span>
+</label>
+<button class="primary" type="submit">开始调查　→</button>
+</form></div>
+<div id="error" role="alert" hidden></div>
+</main>
+<script type="module" src="/assets/app.js"></script></body></html>

@@ -10,7 +10,7 @@
 
 **输出：** `total` 和 `items`。目标作品条目可见标题、年份、被引、作者位次、方向等；施引条目可带关系 ID、排序信号及摘要片段。
 
-**代码：** [`candidates.query()`](../../citationclaw/agent/candidates.py)、[查询防重复与模式限制](../../citationclaw/agent/supervisor.py)。
+**代码：** [`candidates.query()`](../../supercite/agent/candidates.py)、[查询防重复与模式限制](../../supercite/agent/supervisor.py)。
 
 ## 本地查询怎么执行
 

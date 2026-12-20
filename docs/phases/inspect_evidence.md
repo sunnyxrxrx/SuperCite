@@ -12,7 +12,7 @@
 
 **输出：** 以请求 ID 为键的对象。关系 ID 返回关系证据记录，原文证据 ID 返回单个位置及相邻原文，作者键返回核验档案。
 
-**代码：** [`Runtime.execute()`](../../citationclaw/agent/runtime.py)。
+**代码：** [`Runtime.execute()`](../../supercite/agent/runtime.py)。
 
 ## 三种 ID 实际读取什么
 

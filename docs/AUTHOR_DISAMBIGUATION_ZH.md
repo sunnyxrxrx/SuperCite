@@ -44,7 +44,7 @@
 
 ```bash
 conda env create -f environment.yml
-conda activate citationclaw
+conda activate supercite
 python scripts/setup_s2and_assets.py
 ```
 
@@ -220,15 +220,15 @@ python scripts/run_scholar_pipeline.py \
 | 内容 | 代码 |
 | --- | --- |
 | 命令行参数、确认后的文件写入 | [disambiguate_authors.py](../scripts/disambiguate_authors.py) |
-| 阶段编排、快照、取消/超时、模型进程 | [phase0_author_disambiguate.py](../citationclaw/skills/phase0_author_disambiguate.py) |
-| 作者位置、约束、特征适配、分组摘要、确认检查 | [author_disambiguation.py](../citationclaw/core/author_disambiguation.py) |
+| 阶段编排、快照、取消/超时、模型进程 | [phase0_author_disambiguate.py](../supercite/skills/phase0_author_disambiguate.py) |
+| 作者位置、约束、特征适配、分组摘要、确认检查 | [author_disambiguation.py](../supercite/core/author_disambiguation.py) |
 | 当前环境的模型子进程 | [s2and_worker.py](../scripts/s2and_worker.py) |
-| 作者/论文 POST 批量查询 | [s2_client.py](../citationclaw/core/s2_client.py)，`get_author_batch()` / `get_papers_batch()` |
-| 阶段注册 | [registry.py](../citationclaw/skills/registry.py) |
+| 作者/论文 POST 批量查询 | [s2_client.py](../supercite/core/s2_client.py)，`get_author_batch()` / `get_papers_batch()` |
+| 阶段注册 | [registry.py](../supercite/skills/registry.py) |
 | Conda 环境 | [environment.yml](../environment.yml) |
 | 官方预处理资源下载与校验 | [setup_s2and_assets.py](../scripts/setup_s2and_assets.py) |
 | 俞凯身份资料与已确认论文 | 自备的 `examples/author_profiles/kai_yu.json` |
-| 原有代表作排序与输入校验 | [scholar_selection.py](../citationclaw/core/scholar_selection.py) |
+| 原有代表作排序与输入校验 | [scholar_selection.py](../supercite/core/scholar_selection.py) |
 | 原有报告流程入口 | [run_scholar_pipeline.py](../scripts/run_scholar_pipeline.py) |
 | 接入测试 | 本地 `test/test_author_disambiguation.py` |
 

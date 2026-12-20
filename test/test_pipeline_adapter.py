@@ -3,7 +3,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import json
 import pytest
-from citationclaw.core.pipeline_adapter import PipelineAdapter
+from supercite.core.pipeline_adapter import PipelineAdapter
 
 
 def test_flatten_phase1():

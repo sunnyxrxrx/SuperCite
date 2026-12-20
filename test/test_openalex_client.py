@@ -2,7 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.core.openalex_client import OpenAlexClient
+from supercite.core.openalex_client import OpenAlexClient
 
 def test_build_search_url():
     client = OpenAlexClient()

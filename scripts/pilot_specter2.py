@@ -11,7 +11,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data/oa_pilot_ky"
 sys.path.insert(0, str(ROOT))
-from citationclaw.core.specter_encoder import encode as encode_works
+from supercite.core.specter_encoder import encode as encode_works
 
 
 def read(name):

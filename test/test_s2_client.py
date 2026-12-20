@@ -5,7 +5,7 @@ import pytest
 import httpx
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
-from citationclaw.core.s2_client import S2Client
+from supercite.core.s2_client import S2Client
 
 def test_build_search_url():
     client = S2Client()
@@ -58,7 +58,7 @@ def test_parse_author_response():
     ([429] * 6, [3, 6, 15, 3, 6]),
 ])
 def test_paper_batch_rate_limit_cooldowns(monkeypatch, statuses, expected_waits):
-    from citationclaw.core import s2_client as module
+    from supercite.core import s2_client as module
 
     sleep = AsyncMock()
     monkeypatch.setattr(module.asyncio, "sleep", sleep)

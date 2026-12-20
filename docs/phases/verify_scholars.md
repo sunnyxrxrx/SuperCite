@@ -79,7 +79,7 @@ verify_scholars 核验身份与学术地位（按顺序尝试）
 
 已确认的学者档案另有 `title`：权威荣誉学者取已核实的荣誉，领域知名学者取来源支持的简短职务。`field_reason` 单独保存领域判断理由，不作为头衔展示。
 
-[引用筛选](../../citationclaw/agent/scholar_evidence.py) · [候选与缓存](../../citationclaw/core/scholar_investigation.py) · [联网核验](../../citationclaw/core/scholar_verification.py) · [荣誉配置](../../citationclaw/config/rules/scholar_tiers.yaml) · [层级与分布](../../citationclaw/core/scholar_rank.py)
+[引用筛选](../../supercite/agent/scholar_evidence.py) · [候选与缓存](../../supercite/core/scholar_investigation.py) · [联网核验](../../supercite/core/scholar_verification.py) · [荣誉配置](../../supercite/config/rules/scholar_tiers.yaml) · [层级与分布](../../supercite/core/scholar_rank.py)
 
 ## 与旧版的区别
 

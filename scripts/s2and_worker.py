@@ -1,4 +1,4 @@
-"""S2AND subprocess in the shared Python 3.11 environment; no CitationClaw configuration or API calls."""
+"""S2AND subprocess in the shared Python 3.11 environment; no SuperCite configuration or API calls."""
 from __future__ import annotations
 
 import argparse
@@ -80,7 +80,7 @@ def run(args):
         }
         dataset = ANDData(
             signatures=payload["signatures"], papers=payload["papers"],
-            name="citationclaw_disambiguation", mode="inference",
+            name="supercite_disambiguation", mode="inference",
             clusters=None, cluster_seeds=None,
             specter_embeddings={
                 key: np.asarray(vector) for key, vector in payload["embeddings"].items()

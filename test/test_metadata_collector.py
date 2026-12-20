@@ -3,7 +3,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.core.metadata_collector import MetadataCollector
+from supercite.core.metadata_collector import MetadataCollector
 
 
 def test_build_from_s2():

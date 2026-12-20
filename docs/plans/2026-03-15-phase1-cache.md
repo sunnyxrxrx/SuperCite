@@ -13,7 +13,7 @@
 ### Task 1: Create `Phase1Cache` class
 
 **Files:**
-- Create: `citationclaw/core/phase1_cache.py`
+- Create: `supercite/core/phase1_cache.py`
 
 **Step 1: Write the file**
 
@@ -186,7 +186,7 @@ class Phase1Cache:
 **Step 2: Commit**
 
 ```bash
-git add citationclaw/core/phase1_cache.py
+git add supercite/core/phase1_cache.py
 git commit -m "feat: add Phase1Cache for persistent cross-run citation scraping cache"
 ```
 
@@ -195,7 +195,7 @@ git commit -m "feat: add Phase1Cache for persistent cross-run citation scraping 
 ### Task 2: Add `page_callback` to `scraper.py`
 
 **Files:**
-- Modify: `citationclaw/core/scraper.py`
+- Modify: `supercite/core/scraper.py`
 
 **Context:** There are two write points:
 - Line ~816: inside `_scrape_single_year()` — year-traverse mode
@@ -331,7 +331,7 @@ Replace with:
 **Step 6: Commit**
 
 ```bash
-git add citationclaw/core/scraper.py
+git add supercite/core/scraper.py
 git commit -m "feat: add optional page_callback to scraper for per-page cache integration"
 ```
 
@@ -340,7 +340,7 @@ git commit -m "feat: add optional page_callback to scraper for per-page cache in
 ### Task 3: Integrate cache into `phase1_citation_fetch.py`
 
 **Files:**
-- Modify: `citationclaw/skills/phase1_citation_fetch.py`
+- Modify: `supercite/skills/phase1_citation_fetch.py`
 
 **Context:** Current `run()` method (61 lines total):
 - Lines 38-46: `probe_only` early return
@@ -350,9 +350,9 @@ git commit -m "feat: add optional page_callback to scraper for per-page cache in
 
 **Step 1: Add import at top of file**
 
-After `from citationclaw.skills.base import SkillContext, SkillResult`:
+After `from supercite.skills.base import SkillContext, SkillResult`:
 ```python
-from citationclaw.core.phase1_cache import Phase1Cache
+from supercite.core.phase1_cache import Phase1Cache
 ```
 
 **Step 2: Replace the `run()` body (after probe_only block)**
@@ -411,7 +411,7 @@ Replace lines 48-60 (from `if output_file is None:` to the final `return`) with:
 
 **Step 3: Add `year_complete_callback` and `cached_years` to `scraper.scrape()` signature**
 
-Go back to `citationclaw/core/scraper.py`. Add two more optional params to `scrape()`:
+Go back to `supercite/core/scraper.py`. Add two more optional params to `scrape()`:
 
 ```python
     async def scrape(
@@ -466,7 +466,7 @@ After `year_stats.append(stats)` (line ~912), call the year complete callback:
 **Step 4: Commit both files**
 
 ```bash
-git add citationclaw/skills/phase1_citation_fetch.py citationclaw/core/scraper.py
+git add supercite/skills/phase1_citation_fetch.py supercite/core/scraper.py
 git commit -m "feat: integrate Phase1Cache into citation fetch skill with year-level granularity"
 ```
 
@@ -480,7 +480,7 @@ git commit -m "feat: integrate Phase1Cache into citation fetch skill with year-l
 
 Run:
 ```bash
-grep -rn "\.scrape(" citationclaw/ --include="*.py"
+grep -rn "\.scrape(" supercite/ --include="*.py"
 ```
 
 Expected: only `phase1_citation_fetch.py` calls `scraper.scrape()`. All new params have defaults, so no other callers are affected.
@@ -489,7 +489,7 @@ Expected: only `phase1_citation_fetch.py` calls `scraper.scrape()`. All new para
 
 Run:
 ```bash
-grep -rn "_scrape_single_year" citationclaw/ --include="*.py"
+grep -rn "_scrape_single_year" supercite/ --include="*.py"
 ```
 
 Expected: only called internally within `scraper.py`. New param has default `None`.
@@ -498,7 +498,7 @@ Expected: only called internally within `scraper.py`. New param has default `Non
 
 Run:
 ```bash
-python3 -c "from citationclaw.core.phase1_cache import Phase1Cache; c = Phase1Cache(); print(c.cache_file)"
+python3 -c "from supercite.core.phase1_cache import Phase1Cache; c = Phase1Cache(); print(c.cache_file)"
 ```
 
 Expected: `data/cache/phase1_cache.json`
@@ -507,7 +507,7 @@ Expected: `data/cache/phase1_cache.json`
 
 Check that `author_searcher.py` reads the JSONL with:
 ```bash
-grep -n "paper_dict\|next_page\|page_" citationclaw/core/author_searcher.py | head -20
+grep -n "paper_dict\|next_page\|page_" supercite/core/author_searcher.py | head -20
 ```
 
 Confirm output format is `{"page_N": {"paper_dict": {...}, "next_page": ...}}` per line.
@@ -525,6 +525,6 @@ git commit -m "fix: phase1 cache compatibility adjustments" # only if needed
 
 | File | Change |
 |------|--------|
-| `citationclaw/core/phase1_cache.py` | **New** — Phase1Cache class with add_papers, mark_complete, build_jsonl |
-| `citationclaw/core/scraper.py` | Add `page_callback`, `year_complete_callback`, `cached_years` params (all defaulting to None) |
-| `citationclaw/skills/phase1_citation_fetch.py` | Cache check, skip complete, pass callbacks, mark complete on finish |
+| `supercite/core/phase1_cache.py` | **New** — Phase1Cache class with add_papers, mark_complete, build_jsonl |
+| `supercite/core/scraper.py` | Add `page_callback`, `year_complete_callback`, `cached_years` params (all defaulting to None) |
+| `supercite/skills/phase1_citation_fetch.py` | Cache check, skip complete, pass callbacks, mark complete on finish |

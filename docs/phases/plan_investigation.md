@@ -10,4 +10,4 @@
 
 每次只执行一个工具。首轮结束后模型在 `work_scope.works` 比较各篇收益和线索，自主选择追加、补选、换版本、核验署名者或结束。计划和实际消耗可在 `investigation.html` 回看。
 
-[计划与调度实现](../../citationclaw/agent/work_schedule.py) · [目标证据](../../citationclaw/agent/goal_evidence.py)
+[计划与调度实现](../../supercite/agent/work_schedule.py) · [目标证据](../../supercite/agent/goal_evidence.py)

@@ -2,8 +2,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from citationclaw.agent.reader import render_report
-from citationclaw.agent.synthesis import GLOBAL, PAPER, compose, summarize
+from supercite.agent.reader import render_report
+from supercite.agent.synthesis import GLOBAL, PAPER, compose, summarize
 
 
 @pytest.mark.asyncio
@@ -140,7 +140,7 @@ async def test_missing_extension_is_not_covered_by_adoption():
 
 @pytest.mark.asyncio
 async def test_impact_only_can_select_evidence():
-    from citationclaw.agent.synthesis import summarize_impact
+    from supercite.agent.synthesis import summarize_impact
     model = AsyncMock()
     adoption = dict(text="使用了解码器。", refs=["E1"])
     praise = dict(text="肯定解码器的性能。", refs=["E1"])
@@ -161,7 +161,7 @@ async def test_impact_only_can_select_evidence():
 
 @pytest.mark.asyncio
 async def test_purpose_retry_missing_group():
-    from citationclaw.agent.synthesis import summarize_impact
+    from supercite.agent.synthesis import summarize_impact
     model = AsyncMock()
     comparison = dict(text="列为基线。", refs=["E1"])
     model.request.side_effect = [
@@ -178,7 +178,7 @@ async def test_purpose_retry_missing_group():
 
 @pytest.mark.asyncio
 async def test_joint_methods_requires_both_purposes():
-    from citationclaw.agent.synthesis import summarize_impact
+    from supercite.agent.synthesis import summarize_impact
     model = AsyncMock()
     model.request.side_effect = [
         {"impact": {"方法采用与扩展": dict(text="直接微调。", refs=["E1"])}},
@@ -194,7 +194,7 @@ async def test_joint_methods_requires_both_purposes():
 
 @pytest.mark.asyncio
 async def test_praise_includes_each_supported_work():
-    from citationclaw.agent.synthesis import summarize_impact
+    from supercite.agent.synthesis import summarize_impact
     model = AsyncMock()
     model.request.side_effect = [
         {"impact": {"明确正面评价": dict(text="甲", refs=["E1"])}},
@@ -210,7 +210,7 @@ async def test_praise_includes_each_supported_work():
 
 
 def test_target_links_are_safe_and_specific():
-    from citationclaw.agent.reader import work_link_filter
+    from supercite.agent.reader import work_link_filter
     link = work_link_filter({"a": dict(title="VoiceFlow: TTS")}, {"a": "01"})
     text = str(link("使用 VoiceFlow 的方法，VoiceFlowX <script>"))
     assert text.count('href="#w01"') == 1 and '<strong>VoiceFlow</strong>' in text
@@ -219,7 +219,7 @@ def test_target_links_are_safe_and_specific():
 
 @pytest.mark.asyncio
 async def test_scholar_tiers_and_shared_authorship():
-    from citationclaw.agent.synthesis import summarize_impact
+    from supercite.agent.synthesis import summarize_impact
     a, b = "权威荣誉学者", "领域知名学者"
     data = dict(works={"w": dict(title="Target", papers=[dict(title="Hidden citing title",
                 refs=["r", "s"], scholars=["A", "B"], scholar_refs={"A": ["r"], "B": ["r","s"]})])},
@@ -242,7 +242,7 @@ async def test_scholar_tiers_and_shared_authorship():
 
 @pytest.mark.asyncio
 async def test_retry_names_each_unreferenced_scholar_target():
-    from citationclaw.agent.synthesis import summarize
+    from supercite.agent.synthesis import summarize
     tier = "领域知名学者"
     targets = {"E017": "F5-TTS", "E026": "VoiceFlow", "E056": "UniCATS", "E058": "EmoDiff"}
     payload = dict(scholar_findings={tier: [dict(id=k, target=v) for k, v in targets.items()]})
@@ -262,7 +262,7 @@ async def test_retry_names_each_unreferenced_scholar_target():
 
 
 def test_titles_are_scoped_to_cited_byline():
-    from citationclaw.agent.synthesis import add_scholar_titles
+    from supercite.agent.synthesis import add_scholar_titles
     tier = "权威荣誉学者"
     people = {k:dict(category=tier, name="A Smith", title=t) for k,t in
               [("a","IEEE Fellow、其他荣誉"), ("b","国家优秀青年科学基金")]}

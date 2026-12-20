@@ -1,18 +1,18 @@
 
-# <img src="./docs/assets/supercite-icon.svg" width="32" height="32" align="absmiddle" alt=""> Supercite · 学者引用调查智能体
+# <img src="./docs/assets/supercite-icon.svg" width="32" height="32" align="absmiddle" alt=""> SuperCite · 面向学者学术影响力调研的自主智能体
 
 
-输入学者的姓名、机构和调查需求，Agent 制定首轮计划、试读各代表作的施引并跨作品分配追加预算，定位后续论文的引用原句，判断引用用途、影响和态度，并核验相关署名作者。报告可以离线浏览，外部原文和身份来源链接需要联网。
+输入学者的姓名、机构和调查需求，Agent 制定首轮计划、试读各代表作的施引并跨作品分配追加预算，定位后续论文的引用原句，判断引用用途、影响和态度，并核验相关署名作者。
 
-[作业要求](docs/作业要求.pdf) · [Agent 如何从输入走到报告](docs/GETTING_STARTED_ZH.md) · [工具接口](docs/phases/README.md) · 开源生态分析
+[技术报告](docs/技术报告.pdf) · [中枢智能体介绍](docs/GETTING_STARTED_ZH.md) · [工具模块介绍](docs/phases/README.md)
 
 ## 环境配置
 
 ```bash
-git clone https://github.com/sunnyxrxrx/CitationClaw.git
-cd CitationClaw
+git clone https://github.com/sunnyxrxrx/CitationClaw.git SuperCite
+cd SuperCite
 conda env create -f environment.yml
-conda activate citationclaw
+conda activate supercite
 ```
 
 环境文件会安装 Python 3.11、项目和排序依赖。接下来的命令都在仓库根目录、已激活的环境中执行。首次运行前下载 SPECTER2 编码器和适配器：
@@ -49,9 +49,9 @@ python scripts/run_scholar.py web
 ）。点击「新建调查」输入自然语言需求，展开「调查预算」可设置上限。任务在独立进程运行，关闭网页后仍会继续。命令行启动的调查同样会出现在左侧列表，暂停后可从网页或命令行恢复。
 
 
+<details>
+<summary>其他入口</summary>
 
-
-## 其他入口
 
 #### 从终端运行
 
@@ -91,4 +91,8 @@ python scripts/run_scholar_pipeline.py --selection-file "data/openalex-selection
 
 - **Semantic Scholar / S2AND**：在同一个 Conda 环境里准备 [S2AND 资源](docs/AUTHOR_DISAMBIGUATION_ZH.md#3-环境与-api)，用 `run_scholar.py s2` 按作者 ID 分组，确认组后再继续调查。需要 S2 密钥时在同一 `api` 文件添加 `S2_API_KEY` 并重新配置。
 
+</details>
 
+## 项目来源
+
+SuperCite 借鉴了 [CitationClaw](https://github.com/VisionXLab/CitationClaw) 的相关工具，新增中枢智能体的跨作品调查调度、引文与学者核验及实时工作台。原项目作者与许可见 [LICENSE](LICENSE)。

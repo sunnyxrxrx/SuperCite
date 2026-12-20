@@ -2,7 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.skills.phase4_scholar_assess import ScholarAssessSkill
+from supercite.skills.phase4_scholar_assess import ScholarAssessSkill
 
 
 def test_skill_name():

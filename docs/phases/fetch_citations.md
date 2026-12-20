@@ -10,7 +10,7 @@
 
 **输出：** `results`、`excluded_self`、`issues`、`summaries`、候选预览 `sample`。预览不是完整的施引列表。
 
-**代码：** [`Runtime.fetch()`](../../citationclaw/agent/runtime.py)、[索引采集](../../citationclaw/app/investigation_tools.py)。
+**代码：** [`Runtime.fetch()`](../../supercite/agent/runtime.py)、[索引采集](../../supercite/app/investigation_tools.py)。
 
 ## 拿到哪些数据
 
@@ -23,4 +23,4 @@
 
 由共享的候选准备步骤过滤自引和施引年份、读取名录并计算标题/摘要特征。`sample` 只返回最多 12 条未读关系预览，多作品时交替取样；完整集合留在运行状态内。`paper*_citing.jsonl` 存可供下一步读取的记录，同名 `.openalex.json` / `.s2.json` 存索引请求的页与采集状态。共享特征里的贡献提取会用模型，但分页和去重无模型参与，见 [`start_work`](start_work.md)。
 
-**代码：** [索引分页与落盘](../../citationclaw/skills/phase1_citation_fetch.py)、[OpenAlex 字段解析](../../citationclaw/core/openalex_client.py)。
+**代码：** [索引分页与落盘](../../supercite/skills/phase1_citation_fetch.py)、[OpenAlex 字段解析](../../supercite/core/openalex_client.py)。

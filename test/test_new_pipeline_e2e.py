@@ -4,14 +4,14 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import json
-from citationclaw.core.pipeline_adapter import PipelineAdapter
-from citationclaw.core.metadata_collector import MetadataCollector
-from citationclaw.core.self_citation import SelfCitationDetector
-from citationclaw.core.scholar_prefilter import ScholarPreFilter
-from citationclaw.skills.phase2_metadata import MetadataCollectionSkill
-from citationclaw.skills.phase4_scholar_assess import ScholarAssessSkill
-from citationclaw.skills.phase3_citation_extract import CitationExtractSkill
-from citationclaw.skills.registry import build_default_registry
+from supercite.core.pipeline_adapter import PipelineAdapter
+from supercite.core.metadata_collector import MetadataCollector
+from supercite.core.self_citation import SelfCitationDetector
+from supercite.core.scholar_prefilter import ScholarPreFilter
+from supercite.skills.phase2_metadata import MetadataCollectionSkill
+from supercite.skills.phase4_scholar_assess import ScholarAssessSkill
+from supercite.skills.phase3_citation_extract import CitationExtractSkill
+from supercite.skills.registry import build_default_registry
 
 
 def test_all_new_skills_registered():

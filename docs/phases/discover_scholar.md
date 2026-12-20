@@ -54,4 +54,4 @@
 
 。
 
-[主页提取](../../citationclaw/core/author_homepage.py) · [检索与批量分类](../../citationclaw/core/byline_search.py) · [筛选和候选概览](../../citationclaw/agent/candidates.py)
+[主页提取](../../supercite/core/author_homepage.py) · [检索与批量分类](../../supercite/core/byline_search.py) · [筛选和候选概览](../../supercite/agent/candidates.py)

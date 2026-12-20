@@ -49,17 +49,17 @@ def main() -> int:
     command = parser.parse_args()
     if command.source == "report":
         import asyncio
-        from citationclaw.agent.reader import rebuild
+        from supercite.agent.reader import rebuild
         print(asyncio.run(rebuild(Path(command.directory).resolve())))
         return 0
     if command.source == "web":
         import uvicorn
-        from citationclaw.agent.workbench import app
+        from supercite.agent.workbench import app
         uvicorn.run(app,host="127.0.0.1",port=8765,access_log=False)
         return 0
     if command.source in ("investigate", "resume"):
         import asyncio
-        from citationclaw.agent.cli import investigate
+        from supercite.agent.cli import investigate
         if command.source == "resume":
             return asyncio.run(investigate(resume=command.directory))
         return asyncio.run(investigate(command.request, options=dict(paper_limit=command.budget, attempt_limit=command.attempt_limit,
@@ -91,7 +91,7 @@ def main() -> int:
     if command.args or not command.author_id_or_resume.isdecimal():
         s2.error("provide a numeric Semantic Scholar author ID")
     if find_spec("s2and") is None:
-        s2.error("S2AND is missing. Activate the citationclaw Conda environment.")
+        s2.error("S2AND is missing. Activate the supercite Conda environment.")
     if not all((ASSETS / name).is_file() for name in ("assets_manifest.json", "path_config.json")):
         s2.error("Prepare resources with: python scripts/setup_s2and_assets.py")
 

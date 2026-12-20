@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import json
 import pytest
 from pathlib import Path
-from citationclaw.core.scholar_search_agent import ScholarSearchAgent, ScholarResult
+from supercite.core.scholar_search_agent import ScholarSearchAgent, ScholarResult
 
 
 @pytest.fixture

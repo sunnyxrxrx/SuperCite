@@ -13,7 +13,7 @@
 ### Task 1: Fix infinite quota retry in `author_searcher.py` — add `cancel_event` + bounded retries
 
 **Files:**
-- Modify: `citationclaw/core/author_searcher.py`
+- Modify: `supercite/core/author_searcher.py`
 
 **Step 1: Add `cancel_event` parameter to `__init__`**
 
@@ -116,7 +116,7 @@ async with semaphore:
 **Step 8: Commit**
 
 ```bash
-git add citationclaw/core/author_searcher.py
+git add supercite/core/author_searcher.py
 git commit -m "fix: replace infinite quota retry loops with bounded retries + cancel_event in AuthorSearcher"
 ```
 
@@ -125,7 +125,7 @@ git commit -m "fix: replace infinite quota retry loops with bounded retries + ca
 ### Task 2: Add quota detection + cancel signal to `citing_description_searcher.py`
 
 **Files:**
-- Modify: `citationclaw/core/citing_description_searcher.py`
+- Modify: `supercite/core/citing_description_searcher.py`
 
 **Step 1: Add `cancel_event` parameter to `__init__`**
 
@@ -178,7 +178,7 @@ if self.cancel_event and self.cancel_event.is_set():
 **Step 4: Commit**
 
 ```bash
-git add citationclaw/core/citing_description_searcher.py
+git add supercite/core/citing_description_searcher.py
 git commit -m "fix: add quota detection and cancel_event support to CitingDescriptionSearcher"
 ```
 
@@ -187,8 +187,8 @@ git commit -m "fix: add quota detection and cancel_event support to CitingDescri
 ### Task 3: Thread `quota_event` through the skill layer
 
 **Files:**
-- Modify: `citationclaw/skills/phase2_author_intel.py`
-- Modify: `citationclaw/skills/phase4_citation_desc.py`
+- Modify: `supercite/skills/phase2_author_intel.py`
+- Modify: `supercite/skills/phase4_citation_desc.py`
 
 **Step 1: Update `phase2_author_intel.py`**
 
@@ -230,7 +230,7 @@ desc_searcher = CitingDescriptionSearcher(
 **Step 3: Commit**
 
 ```bash
-git add citationclaw/skills/phase2_author_intel.py citationclaw/skills/phase4_citation_desc.py
+git add supercite/skills/phase2_author_intel.py supercite/skills/phase4_citation_desc.py
 git commit -m "feat: pass quota_event through phase2 and phase4 skill layer"
 ```
 
@@ -239,7 +239,7 @@ git commit -m "feat: pass quota_event through phase2 and phase4 skill layer"
 ### Task 4: Create and handle `quota_exceeded_event` in `task_executor.py`
 
 **Files:**
-- Modify: `citationclaw/app/task_executor.py`
+- Modify: `supercite/app/task_executor.py`
 
 **Step 1: Initialize `quota_exceeded_event` at run start**
 
@@ -320,7 +320,7 @@ def _handle_quota_exceeded(self):
 **Step 7: Commit**
 
 ```bash
-git add citationclaw/app/task_executor.py
+git add supercite/app/task_executor.py
 git commit -m "feat: create quota_exceeded_event in TaskExecutor, broadcast quota_exceeded on exhaustion"
 ```
 
@@ -329,8 +329,8 @@ git commit -m "feat: create quota_exceeded_event in TaskExecutor, broadcast quot
 ### Task 5: Add `quotaExceededModal` to `index.html` and handler to `main.js`
 
 **Files:**
-- Modify: `citationclaw/templates/index.html`
-- Modify: `citationclaw/static/js/main.js`
+- Modify: `supercite/templates/index.html`
+- Modify: `supercite/static/js/main.js`
 
 **Step 1: Add modal HTML to `index.html`**
 
@@ -394,7 +394,7 @@ Run the app locally, configure an API key with very low/zero balance, start a se
 **Step 4: Commit**
 
 ```bash
-git add citationclaw/templates/index.html citationclaw/static/js/main.js
+git add supercite/templates/index.html supercite/static/js/main.js
 git commit -m "feat: add quota_exceeded modal UI and WebSocket handler"
 ```
 
@@ -404,10 +404,10 @@ git commit -m "feat: add quota_exceeded modal UI and WebSocket handler"
 
 | File | What Changes |
 |------|-------------|
-| `citationclaw/core/author_searcher.py` | Add `cancel_event`; fix 5 infinite quota retry loops; early-exit in `_search_single_paper` |
-| `citationclaw/core/citing_description_searcher.py` | Add `cancel_event`; quota detection in `_search_fn`; early-exit in `process_row` |
-| `citationclaw/skills/phase2_author_intel.py` | Pass `quota_event` kwarg to `AuthorSearcher` |
-| `citationclaw/skills/phase4_citation_desc.py` | Pass `quota_event` to `CitingDescriptionSearcher` and `cancel_check` |
-| `citationclaw/app/task_executor.py` | Create `quota_exceeded_event`; pass to phases; add `_handle_quota_exceeded` |
-| `citationclaw/templates/index.html` | Add `quotaExceededModal` HTML |
-| `citationclaw/static/js/main.js` | Add `quota_exceeded` WebSocket event handler |
+| `supercite/core/author_searcher.py` | Add `cancel_event`; fix 5 infinite quota retry loops; early-exit in `_search_single_paper` |
+| `supercite/core/citing_description_searcher.py` | Add `cancel_event`; quota detection in `_search_fn`; early-exit in `process_row` |
+| `supercite/skills/phase2_author_intel.py` | Pass `quota_event` kwarg to `AuthorSearcher` |
+| `supercite/skills/phase4_citation_desc.py` | Pass `quota_event` to `CitingDescriptionSearcher` and `cancel_check` |
+| `supercite/app/task_executor.py` | Create `quota_exceeded_event`; pass to phases; add `_handle_quota_exceeded` |
+| `supercite/templates/index.html` | Add `quotaExceededModal` HTML |
+| `supercite/static/js/main.js` | Add `quota_exceeded` WebSocket event handler |

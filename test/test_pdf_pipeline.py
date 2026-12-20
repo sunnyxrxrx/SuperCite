@@ -2,8 +2,8 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.core.pdf_downloader import PDFDownloader
-from citationclaw.core.pdf_parser import PDFCitationParser
+from supercite.core.pdf_downloader import PDFDownloader
+from supercite.core.pdf_parser import PDFCitationParser
 
 
 def test_downloader_and_parser_integration(tmp_path):

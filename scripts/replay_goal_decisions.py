@@ -9,14 +9,14 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from citationclaw.agent.decision import Model, POLICY
-from citationclaw.agent.runtime import Runtime, pair
-from citationclaw.agent.state import TOOLS, Task
-from citationclaw.agent.supervisor import RepeatedCandidatePage, Supervisor, compact, load
-from citationclaw.app.config_manager import ConfigManager
-from citationclaw.app.log_manager import LogManager
-from citationclaw.app.task_executor import TaskExecutor
-from citationclaw.core.investigation_planner import PlannerConfig
+from supercite.agent.decision import Model, POLICY
+from supercite.agent.runtime import Runtime, pair
+from supercite.agent.state import TOOLS, Task
+from supercite.agent.supervisor import RepeatedCandidatePage, Supervisor, compact, load
+from supercite.app.config_manager import ConfigManager
+from supercite.app.log_manager import LogManager
+from supercite.app.task_executor import TaskExecutor
+from supercite.core.investigation_planner import PlannerConfig
 
 
 def restore(run, output, manager):
@@ -118,7 +118,7 @@ async def decide(model, sup, prompt, context, specs, *, current):
 
 async def main(run, live):
     manager = ConfigManager()
-    with TemporaryDirectory(prefix="citationclaw-goal-replay-") as path:
+    with TemporaryDirectory(prefix="supercite-goal-replay-") as path:
         sup, recorded, current, old_prompt, old_specs = restore(run, Path(path), manager)
         result = {
             "remaining_attempts": current["remaining_attempts"],

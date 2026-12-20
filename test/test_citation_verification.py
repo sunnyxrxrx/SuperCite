@@ -4,17 +4,17 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from citationclaw.agent.budget import Budget, active
-from citationclaw.agent.goal_evidence import evidence_by_goal
-from citationclaw.agent.scholar_evidence import eligible_relations
-from citationclaw.agent.state import Read, TOOLS
-from citationclaw.agent.supervisor import Supervisor
-from citationclaw.core.citation_impact import classify, relation_summary
-from citationclaw.core.citation_verification import CitationVerifier, verify_citations
-from citationclaw.core.citing_description_cache import CitingDescriptionCache
-from citationclaw.core.pipeline_records import write_records
-from citationclaw.skills.base import SkillContext
-from citationclaw.skills.phase3_citation_extract import CitationExtractSkill
+from supercite.agent.budget import Budget, active
+from supercite.agent.goal_evidence import evidence_by_goal
+from supercite.agent.scholar_evidence import eligible_relations
+from supercite.agent.state import Read, TOOLS
+from supercite.agent.supervisor import Supervisor
+from supercite.core.citation_impact import classify, relation_summary
+from supercite.core.citation_verification import CitationVerifier, verify_citations
+from supercite.core.citing_description_cache import CitingDescriptionCache
+from supercite.core.pipeline_records import write_records
+from supercite.skills.base import SkillContext
+from supercite.skills.phase3_citation_extract import CitationExtractSkill
 from test_work_schedule import plan, runtime
 
 
@@ -107,7 +107,7 @@ async def test_exhausted_budget_skips_verifier_http(monkeypatch):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("structured", [False, True])
 async def test_old_cache_audited_once_and_all_rejected_reused(tmp_path, monkeypatch, structured):
-    from citationclaw.core import scholar_investigation
+    from supercite.core import scholar_investigation
 
     cache = CitingDescriptionCache(tmp_path / "cache.json")
     config = SimpleNamespace(dashboard_model="mock", openai_model="mock")
@@ -151,7 +151,7 @@ async def test_old_cache_audited_once_and_all_rejected_reused(tmp_path, monkeypa
     assert verify.await_count == 1
 
     # Changing the classifier must invalidate both the initial judgment and its rejection.
-    from citationclaw.core import citation_impact, citation_verification
+    from supercite.core import citation_impact, citation_verification
     monkeypatch.setattr(citation_impact, "RULES", citation_impact.RULES + " Updated.")
     initial.return_value = [dict(judgment("1"), purpose="方法扩展")]
     verify.return_value = {"items": [verdict("1", "pass")]}
@@ -317,8 +317,8 @@ def test_scholar_citation_policy(tmp_path, purpose, tone, allowed):
 @pytest.mark.asyncio
 async def test_scholar_relations_stay_scoped_through_export(tmp_path, monkeypatch):
     from pathlib import Path
-    from citationclaw.agent.synthesis import synthesize
-    from citationclaw.core import scholar_investigation as scholars
+    from supercite.agent.synthesis import synthesize
+    from supercite.core import scholar_investigation as scholars
 
     t = runtime(tmp_path)
     t.selected = ["A"]
@@ -372,7 +372,7 @@ async def test_scholar_relations_stay_scoped_through_export(tmp_path, monkeypatc
 
 @pytest.mark.asyncio
 async def test_purpose_only_correction_keeps_citation_without_praise():
-    from citationclaw.core.citation_impact import RULES
+    from supercite.core.citation_impact import RULES
     quote = "VoiceFlow [1] uses rectified flow matching to boost sampling efficiency."
     contexts = [dict(position("1"), sentence=quote, text=quote)]
     initial = dict(judgment("1"), sentence=quote, purpose="背景综述", impact="弱",

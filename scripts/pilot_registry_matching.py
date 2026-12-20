@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from citationclaw.core.academic_registry import AcademicRegistry
+from supercite.core.academic_registry import AcademicRegistry
 
 DATA = ROOT / "data/oa_pilot_ky"
 

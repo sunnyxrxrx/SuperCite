@@ -12,11 +12,11 @@ from tempfile import mkdtemp
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from citationclaw.core.citation_identity import openalex_work_id
-from citationclaw.app.token_meter import METER, install as install_meter
-from citationclaw.core.byline_search import discover_scholar, screen
-from citationclaw.core.openalex_client import parse_openalex_author_id
-from citationclaw.core.scholar_selection import validate_selection
+from supercite.core.citation_identity import openalex_work_id
+from supercite.app.token_meter import METER, install as install_meter
+from supercite.core.byline_search import discover_scholar, screen
+from supercite.core.openalex_client import parse_openalex_author_id
+from supercite.core.scholar_selection import validate_selection
 
 
 def write_json(path: Path, data) -> None:
@@ -25,7 +25,7 @@ def write_json(path: Path, data) -> None:
 
 async def prepare(author_id: str | None, top_n: int, *, name="", institution="", direction="",
                   auto: bool = False) -> int:
-    from citationclaw.app.config_manager import ConfigManager, DATA_DIR
+    from supercite.app.config_manager import ConfigManager, DATA_DIR
 
     config = ConfigManager().get()
     if top_n < 1:

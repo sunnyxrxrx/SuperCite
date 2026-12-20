@@ -1,4 +1,4 @@
-name: citationclaw
+name: supercite
 channels:
   - conda-forge
 dependencies:

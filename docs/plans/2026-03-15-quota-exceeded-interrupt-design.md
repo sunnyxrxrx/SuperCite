@@ -27,7 +27,7 @@ At the start of each task run, `task_executor.py` creates a single `asyncio.Even
 
 ## Backend Changes
 
-### 1. `citationclaw/core/author_searcher.py`
+### 1. `supercite/core/author_searcher.py`
 
 **5 affected locations:** `search_fn`, `chat_fn`, `format_fn`, `verify_fn`, `_check_self_citation_llm`
 
@@ -37,14 +37,14 @@ Changes per location:
 - After 3 quota failures: set `cancel_event`, return `"QUOTA_EXCEEDED"`
 - In `process_paper_task`: check `cancel_event.is_set()` at entry (inside `async with semaphore`); if set, return immediately without calling LLM
 
-### 2. `citationclaw/core/citing_description_searcher.py`
+### 2. `supercite/core/citing_description_searcher.py`
 
 Changes:
 - In `_search_fn`: detect quota errors (`'rate'`/`'quota'`/`'limit'` in error message) alongside existing retry logic
 - After all retries exhausted due to quota: call `cancel_check()` to signal the executor
 - In `process_row`: check `cancel_check()` before LLM calls (already partially done, extend to quota case)
 
-### 3. `citationclaw/app/task_executor.py`
+### 3. `supercite/app/task_executor.py`
 
 Changes:
 - Create `quota_exceeded_event = asyncio.Event()` at the start of `run()`
@@ -54,7 +54,7 @@ Changes:
   - Call `self.log_manager.broadcast_event("quota_exceeded", {"message": "API 配额不足，搜索已自动停止。已处理的数据已保存至本地缓存，充值后重新运行将自动续跑。"})`
   - Return early from `run()`
 
-### 4. `citationclaw/app/log_manager.py`
+### 4. `supercite/app/log_manager.py`
 
 No changes needed — `broadcast_event()` already supports arbitrary event types.
 
@@ -62,7 +62,7 @@ No changes needed — `broadcast_event()` already supports arbitrary event types
 
 ## Frontend Changes
 
-### `citationclaw/static/js/main.js`
+### `supercite/static/js/main.js`
 
 Add a handler for the `quota_exceeded` WebSocket event in the existing message dispatcher (alongside `year_traverse_prompt`, `all_done`, etc.):
 
@@ -101,7 +101,7 @@ Add a handler for the `quota_exceeded` WebSocket event in the existing message d
 
 | File | Type of Change |
 |------|---------------|
-| `citationclaw/core/author_searcher.py` | Fix 5 infinite retry locations, add cancel_event |
-| `citationclaw/core/citing_description_searcher.py` | Add quota detection + cancel_check propagation |
-| `citationclaw/app/task_executor.py` | Create/pass quota_exceeded_event, handle stop + broadcast |
-| `citationclaw/static/js/main.js` | Add quota_exceeded WebSocket handler + modal |
+| `supercite/core/author_searcher.py` | Fix 5 infinite retry locations, add cancel_event |
+| `supercite/core/citing_description_searcher.py` | Add quota detection + cancel_check propagation |
+| `supercite/app/task_executor.py` | Create/pass quota_exceeded_event, handle stop + broadcast |
+| `supercite/static/js/main.js` | Add quota_exceeded WebSocket handler + modal |

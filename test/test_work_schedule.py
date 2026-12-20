@@ -2,10 +2,10 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 import pytest
 
-from citationclaw.agent.state import PlanInvestigation, Task, Read
-from citationclaw.agent.runtime import Runtime
-from citationclaw.agent.supervisor import Supervisor
-from citationclaw.core.investigation_planner import PlannerConfig
+from supercite.agent.state import PlanInvestigation, Task, Read
+from supercite.agent.runtime import Runtime
+from supercite.agent.supervisor import Supervisor
+from supercite.core.investigation_planner import PlannerConfig
 
 
 def runtime(path):
@@ -68,7 +68,7 @@ def test_new_scholar_candidates_can_follow_an_existing_batch(tmp_path, monkeypat
     t.focus("A")
     people = [dict(key=str(i), name=f"Author {i}", relations=["r"]) for i in range(7)]
     t.candidates = lambda: people
-    monkeypatch.setattr("citationclaw.agent.work_schedule.eligible_relations",
+    monkeypatch.setattr("supercite.agent.work_schedule.eligible_relations",
                         lambda runtime, target: {"r": ["cite"]} if target == "A" else {})
     first = t.pending_scholars()
     assert [p["key"] for p in first] == list("01234")
@@ -109,7 +109,7 @@ def test_resume_switch(tmp_path):
 
 @pytest.mark.asyncio
 async def test_rejected_read_switches_to_legal_work(tmp_path):
-    from citationclaw.agent.decision import Model
+    from supercite.agent.decision import Model
 
     t = runtime(tmp_path)
     t.make_plan(plan(), 39, True)
@@ -325,7 +325,7 @@ def test_exception_is_one_specific_relation(tmp_path):
 
 
 def test_unfinished_trial_cannot_finish_or_add(tmp_path):
-    from citationclaw.agent.state import Finish
+    from supercite.agent.state import Finish
 
     t = runtime(tmp_path)
     t.make_plan(plan(), 39, True)
@@ -345,7 +345,7 @@ def test_unfinished_trial_cannot_finish_or_add(tmp_path):
 
 
 def test_finish_reasons_and_direction_coverage(tmp_path):
-    from citationclaw.agent.state import Finish
+    from supercite.agent.state import Finish
 
     t = runtime(tmp_path)
     t.make_plan(plan(), 39, True)
@@ -403,7 +403,7 @@ def test_finish_reasons_and_direction_coverage(tmp_path):
 
 @pytest.mark.asyncio
 async def test_discovery_reuses_same_topic_labels_for_preference(tmp_path, monkeypatch):
-    from citationclaw.agent import candidates
+    from supercite.agent import candidates
 
     t = runtime(tmp_path)
     t.works.clear()
@@ -431,8 +431,8 @@ async def test_discovery_reuses_same_topic_labels_for_preference(tmp_path, monke
 
 @pytest.mark.asyncio
 async def test_homepage_anchors_are_optional_without_fields(tmp_path, monkeypatch):
-    from citationclaw.agent import candidates
-    from citationclaw.core import author_homepage
+    from supercite.agent import candidates
+    from supercite.core import author_homepage
 
     t = runtime(tmp_path)
     t.cards.clear()
@@ -483,8 +483,8 @@ def test_overall_plan_accepts_four_shared_directions_and_explains_excess(tmp_pat
 async def test_bio_and_task_joint_screen(tmp_path, monkeypatch):
     import json
     import openai
-    from citationclaw.agent import candidates
-    from citationclaw.core import author_homepage, byline_search
+    from supercite.agent import candidates
+    from supercite.core import author_homepage, byline_search
 
     t = runtime(tmp_path)
     t.works.clear()
@@ -536,8 +536,8 @@ async def test_bio_and_task_joint_screen(tmp_path, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_broken_homepage_uses_explicit_identity_and_deduplicates(tmp_path, monkeypatch):
-    from citationclaw.agent import candidates
-    from citationclaw.core import author_homepage
+    from supercite.agent import candidates
+    from supercite.core import author_homepage
     t = runtime(tmp_path)
     t.works.clear()
     t.cards.clear()

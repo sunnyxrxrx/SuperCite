@@ -2,7 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.core.browser_manager import BrowserManager, detect_system_proxy
+from supercite.core.browser_manager import BrowserManager, detect_system_proxy
 
 
 def test_detect_system_proxy(monkeypatch):

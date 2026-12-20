@@ -21,7 +21,7 @@
 
 ## 共用接口
 
-每次动作是 `tool` 和 `arguments`。所有工具必填 `reason`，按场景可用 `goal_ids`、`expected_gain` 等共享字段。完整定义见 [`state.py`](../../citationclaw/agent/state.py)，每轮提供给模型的字段见 [`Model.tool_schemas()`](../../citationclaw/agent/decision.py) 与运行看板 `investigation.html`。
+每次动作是 `tool` 和 `arguments`。所有工具必填 `reason`，按场景可用 `goal_ids`、`expected_gain` 等共享字段。完整定义见 [`state.py`](../../supercite/agent/state.py)，每轮提供给模型的字段见 [`Model.tool_schemas()`](../../supercite/agent/decision.py) 与运行看板 `investigation.html`。
 
 | ID | 含义 | 示例 |
 |---|---|---|

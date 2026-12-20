@@ -2,7 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.core.scholar_search_agent import ScholarSearchAgent, ScholarResult, SCHOLAR_SEARCH_PROMPT
+from supercite.core.scholar_search_agent import ScholarSearchAgent, ScholarResult, SCHOLAR_SEARCH_PROMPT
 
 
 def test_prompt_has_placeholders():

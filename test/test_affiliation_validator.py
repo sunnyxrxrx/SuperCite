@@ -2,7 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.core.affiliation_validator import AffiliationValidator
+from supercite.core.affiliation_validator import AffiliationValidator
 
 
 def test_pdf_overrides_api():

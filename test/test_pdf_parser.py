@@ -2,7 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.core.pdf_parser import PDFCitationParser
+from supercite.core.pdf_parser import PDFCitationParser
 
 
 def test_find_reference_id():

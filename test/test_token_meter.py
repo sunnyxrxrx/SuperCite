@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from citationclaw.app.token_meter import METER, install, installed
+from supercite.app.token_meter import METER, install, installed
 
 
 def _start_server(with_usage: bool = True):
@@ -103,7 +103,7 @@ def test_missing_usage_counts_as_unmetered(meter):
 
 
 def test_terminal_and_json(meter, tmp_path):
-    meter.record(model="m1", prompt_tokens=100, completion_tokens=50, module="citationclaw.app.task_executor")
+    meter.record(model="m1", prompt_tokens=100, completion_tokens=50, module="supercite.app.task_executor")
     text = meter.render_terminal()
     assert "Token 用量汇总" in text
     assert "施引分析与描述抽取" in text
@@ -119,15 +119,15 @@ def test_install_is_idempotent():
 
 
 def test_selection_usage_is_combined_without_mutating_current_run():
-    from citationclaw.app.token_meter import TokenMeter
+    from supercite.app.token_meter import TokenMeter
 
     selection = TokenMeter()
     selection.record(model="fake", prompt_tokens=20, completion_tokens=5,
-                     module="citationclaw.core.byline_search")
-    selection.record_unmetered(model="fake", module="citationclaw.core.byline_search")
+                     module="supercite.core.byline_search")
+    selection.record_unmetered(model="fake", module="supercite.core.byline_search")
     run = TokenMeter()
     run.record(model="fake", prompt_tokens=10, completion_tokens=2,
-               module="citationclaw.core.paper_profiler")
+               module="supercite.core.paper_profiler")
 
     prior = selection.summary()
     for _ in range(2):

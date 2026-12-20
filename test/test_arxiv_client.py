@@ -4,8 +4,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import httpx
 import pytest
 
-from citationclaw.core.arxiv_client import ArxivClient
-from citationclaw.core.pdf_downloader import PDFDownloader
+from supercite.core.arxiv_client import ArxivClient
+from supercite.core.pdf_downloader import PDFDownloader
 
 def test_build_search_url():
     client = ArxivClient()
@@ -56,7 +56,7 @@ def _feed(*entries):
 
 def _mock_arxiv(monkeypatch, respond):
     monkeypatch.setattr(
-        "citationclaw.core.arxiv_client.make_async_client",
+        "supercite.core.arxiv_client.make_async_client",
         lambda **kwargs: httpx.AsyncClient(transport=httpx.MockTransport(respond)),
     )
 

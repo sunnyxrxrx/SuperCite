@@ -1,4 +1,4 @@
-"""Run the production CitationClaw pipeline with a bounded real S2 sample."""
+"""Run the production SuperCite pipeline with a bounded real S2 sample."""
 
 import argparse
 import asyncio
@@ -13,9 +13,9 @@ from setup_deepseek import redact
 
 
 async def run(args):
-    from citationclaw.app.config_manager import ConfigManager, DATA_DIR
-    from citationclaw.app.log_manager import LogManager
-    from citationclaw.app.task_executor import TaskExecutor
+    from supercite.app.config_manager import ConfigManager, DATA_DIR
+    from supercite.app.log_manager import LogManager
+    from supercite.app.task_executor import TaskExecutor
 
     manager = ConfigManager()
     config = manager.get().model_copy(update={

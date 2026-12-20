@@ -1,7 +1,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from citationclaw.config.rules_loader import RulesLoader
+from supercite.config.rules_loader import RulesLoader
 
 def test_load_scholar_tiers():
     rules = RulesLoader()

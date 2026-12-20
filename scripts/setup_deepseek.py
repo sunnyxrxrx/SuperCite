@@ -1,4 +1,4 @@
-"""Configure CitationClaw and probe DeepSeek without printing credentials."""
+"""Configure SuperCite and probe DeepSeek without printing credentials."""
 
 import argparse
 import json
@@ -215,7 +215,7 @@ def configure(
     openalex_key: str | None = None,
 ):
     sys.path.insert(0, str(ROOT))
-    from citationclaw.app.config_manager import ConfigManager
+    from supercite.app.config_manager import ConfigManager
 
     manager = ConfigManager()
     updates = dict(

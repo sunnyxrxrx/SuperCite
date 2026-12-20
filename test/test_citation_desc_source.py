@@ -6,14 +6,14 @@ import pytest
 
 def test_phase3_skill_exists():
     """Verify the new Phase 3 skill can be imported."""
-    from citationclaw.skills.phase3_citation_extract import CitationExtractSkill
+    from supercite.skills.phase3_citation_extract import CitationExtractSkill
     skill = CitationExtractSkill()
     assert skill.name == "phase3_citation_extract"
 
 
 def test_prompt_template_exists():
     """Verify citation_extract prompt template is available."""
-    from citationclaw.config.prompt_loader import PromptLoader
+    from supercite.config.prompt_loader import PromptLoader
     loader = PromptLoader()
     text = loader.get("citation_extract")
     assert "{citing_title}" in text

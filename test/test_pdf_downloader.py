@@ -3,7 +3,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.core.pdf_downloader import (
+from supercite.core.pdf_downloader import (
     PDFDownloader, _transform_url, _extract_pdf_url_from_html, _build_cvf_candidates,
     _detect_publisher, _publisher_from_doi,
 )

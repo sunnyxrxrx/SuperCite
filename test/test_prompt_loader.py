@@ -2,7 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.config.prompt_loader import PromptLoader
+from supercite.config.prompt_loader import PromptLoader
 
 def test_load_existing_prompt():
     loader = PromptLoader()

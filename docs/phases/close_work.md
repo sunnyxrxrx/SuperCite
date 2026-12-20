@@ -10,7 +10,7 @@
 
 **输出：** `target_id`、关闭原因和理由、`unread_relations`、`read_blocker`，必要时记录未核验原因。普通切换无需关闭作品。
 
-**代码：** [`WorkSchedule.close_work()`](../../citationclaw/agent/work_schedule.py)、[关闭前核验](../../citationclaw/agent/supervisor.py)。
+**代码：** [`WorkSchedule.close_work()`](../../supercite/agent/work_schedule.py)、[关闭前核验](../../supercite/agent/supervisor.py)。
 
 ## 关闭改变的是调度状态，不是材料
 

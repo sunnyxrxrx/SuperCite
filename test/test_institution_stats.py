@@ -2,7 +2,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from citationclaw.core.dashboard_generator import DashboardGenerator
+from supercite.core.dashboard_generator import DashboardGenerator
 
 
 def _make_gen():

@@ -2,7 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.config.provider_manager import ProviderManager
+from supercite.config.provider_manager import ProviderManager
 
 def test_list_presets():
     pm = ProviderManager()

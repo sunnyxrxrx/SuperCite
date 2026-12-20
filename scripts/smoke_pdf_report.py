@@ -1,4 +1,4 @@
-"""Run CitationClaw's real PDF extraction and report stages on one document."""
+"""Run SuperCite's real PDF extraction and report stages on one document."""
 
 import argparse
 import asyncio
@@ -21,11 +21,11 @@ def normalize(text: str) -> str:
 
 async def run(args):
     import pandas as pd
-    from citationclaw.app.config_manager import ConfigManager, DATA_DIR
-    from citationclaw.core.pdf_parser import PDFCitationParser
-    from citationclaw.skills.base import SkillContext
-    from citationclaw.skills.phase4_citation_extract import CitationExtractSkill
-    from citationclaw.skills.phase5_report import ReportGenerateSkill
+    from supercite.app.config_manager import ConfigManager, DATA_DIR
+    from supercite.core.pdf_parser import PDFCitationParser
+    from supercite.skills.base import SkillContext
+    from supercite.skills.phase4_citation_extract import CitationExtractSkill
+    from supercite.skills.phase5_report import ReportGenerateSkill
 
     config = ConfigManager().get()
     if not config.effective_light_api_key():

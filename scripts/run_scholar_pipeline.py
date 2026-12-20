@@ -1,4 +1,4 @@
-"""Run a known-author, bounded citation investigation through CitationClaw."""
+"""Run a known-author, bounded citation investigation through SuperCite."""
 from __future__ import annotations
 
 import argparse
@@ -12,12 +12,12 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from citationclaw.core.scholar_selection import (
+from supercite.core.scholar_selection import (
     collect_publications, parse_author_id, select_publications, selection_citation_source, validate_selection,
 )
-from citationclaw.core.citation_identity import document_key, index_work_id
-from citationclaw.core.investigation_planner import PlannerConfig
-from citationclaw.core.openalex_client import parse_openalex_author_id
+from supercite.core.citation_identity import document_key, index_work_id
+from supercite.core.investigation_planner import PlannerConfig
+from supercite.core.openalex_client import parse_openalex_author_id
 from scripts.setup_deepseek import redact
 
 
@@ -156,8 +156,8 @@ def add_scope_to_report(path, selection, manifest):
 
 def empty_outputs(output, selection, collections):
     import pandas as pd
-    from citationclaw.core.work_citation_report import build_topic_analyses, build_work_analyses
-    from citationclaw.core.scholar_dashboard import render_report
+    from supercite.core.work_citation_report import build_topic_analyses, build_work_analyses
+    from supercite.core.scholar_dashboard import render_report
 
     columns = [
         "Citation_Relation_ID", "Target_Paper_ID", "Citing_Paper_ID",
@@ -177,11 +177,11 @@ def empty_outputs(output, selection, collections):
 
 
 async def run(args):
-    from citationclaw.app.config_manager import ConfigManager, DATA_DIR
-    from citationclaw.app.log_manager import LogManager
-    from citationclaw.app.task_executor import TaskExecutor
-    from citationclaw.app.token_meter import METER, installed as meter_installed, install as install_meter
-    from citationclaw.core.s2_client import S2Client
+    from supercite.app.config_manager import ConfigManager, DATA_DIR
+    from supercite.app.log_manager import LogManager
+    from supercite.app.task_executor import TaskExecutor
+    from supercite.app.token_meter import METER, installed as meter_installed, install as install_meter
+    from supercite.core.s2_client import S2Client
 
     # 计量 chat.completions 的 usage；不改变请求与返回，只累加统计。
     METER.reset()
@@ -294,7 +294,7 @@ async def run(args):
             raise ValueError("请在项目配置中填写模型 API Key，供贡献提取和正文分析使用。")
 
         if not args.plan_only:
-            from citationclaw.agent.cli import investigate
+            from supercite.agent.cli import investigate
             delegated = True
             return await investigate("根据给定作品清单调查学术影响力", seed=selection, output=output,
                 options=dict(paper_limit=args.budget,target_limit=args.target_count,rounds=args.max_rounds,
@@ -328,8 +328,8 @@ async def run(args):
         logger._broadcast = broadcast
         executor = TaskExecutor(logger, manager)
         executor.is_running = True
-        from citationclaw.app.investigation_tools import InvestigationTools
-        from citationclaw.app.supervisor import InvestigationSupervisor
+        from supercite.app.investigation_tools import InvestigationTools
+        from supercite.app.supervisor import InvestigationSupervisor
         tools = InvestigationTools(executor, config, output, planner_config, args.fresh_cache)
         supervisor = InvestigationSupervisor(tools, rounds=args.max_rounds)
         manifest["agent"] = await supervisor.run(selection, plan_only=args.plan_only)
@@ -381,7 +381,7 @@ def finalize_run(output,manifest,report,args,phase0_usage,log,meter_installed,ME
             if (report and manifest.get("outputs", {}).get("html")
                     and not getattr(args, "no_token_panel", False) and totals["totals"]["calls"]):
                 try:
-                    from citationclaw.app.token_panel import inject as inject_token_panel
+                    from supercite.app.token_panel import inject as inject_token_panel
                     inject_token_panel(report, totals)
                     manifest["outputs"]["token_panel"] = str(report)
                 except Exception as error:

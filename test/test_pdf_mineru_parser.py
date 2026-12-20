@@ -6,7 +6,7 @@ import json
 import zipfile
 
 import pytest
-from citationclaw.core.pdf_mineru_parser import MinerUParser
+from supercite.core.pdf_mineru_parser import MinerUParser
 
 
 def test_extract_references():

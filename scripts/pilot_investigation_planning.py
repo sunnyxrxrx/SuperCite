@@ -7,9 +7,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from citationclaw.core import investigation_planner as planner
+from supercite.core import investigation_planner as planner
 
-from citationclaw.core.investigation_report import export_plan, compare, make_plan, review
+from supercite.core.investigation_report import export_plan, compare, make_plan, review
 
 DATA = ROOT / "data/oa_pilot_ky"
 

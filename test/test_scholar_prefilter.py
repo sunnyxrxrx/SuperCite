@@ -2,7 +2,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import pytest
-from citationclaw.core.scholar_prefilter import ScholarPreFilter
+from supercite.core.scholar_prefilter import ScholarPreFilter
 
 
 def test_high_h_index_is_candidate():

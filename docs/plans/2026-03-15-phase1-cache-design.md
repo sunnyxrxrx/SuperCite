@@ -58,7 +58,7 @@ Phase 1 (Google Scholar citation scraping) has no persistent cache. Every run st
 
 ## Components
 
-### New: `citationclaw/core/phase1_cache.py`
+### New: `supercite/core/phase1_cache.py`
 
 ```python
 class Phase1Cache:
@@ -77,7 +77,7 @@ class Phase1Cache:
 - `build_jsonl` produces lines of `{"page_N": {"paper_dict": {10 papers}, "next_page": null}}`
 - Load failure (corrupt JSON) → `_data = {}` (silent fallback, normal scrape proceeds)
 
-### Modify: `citationclaw/core/scraper.py`
+### Modify: `supercite/core/scraper.py`
 
 Add optional `page_callback: Optional[Callable] = None` to `scrape()` and `_scrape_single_year()`.
 
@@ -91,7 +91,7 @@ if page_callback:
 
 Default `None` → zero behavior change for all existing callers.
 
-### Modify: `citationclaw/skills/phase1_citation_fetch.py`
+### Modify: `supercite/skills/phase1_citation_fetch.py`
 
 **Normal mode:**
 1. `if cache.is_complete(url)`: write `build_jsonl()` to `output_file`, return — skip scraper entirely
@@ -137,6 +137,6 @@ Skipped (already-complete) years: their papers are already in `cache.papers` —
 
 | File | Change |
 |------|--------|
-| `citationclaw/core/phase1_cache.py` | **New** — Phase1Cache class |
-| `citationclaw/core/scraper.py` | Add optional `page_callback` to `scrape()` and `_scrape_single_year()` |
-| `citationclaw/skills/phase1_citation_fetch.py` | Cache check, skip/resume logic, callbacks, mark complete |
+| `supercite/core/phase1_cache.py` | **New** — Phase1Cache class |
+| `supercite/core/scraper.py` | Add optional `page_callback` to `scrape()` and `_scrape_single_year()` |
+| `supercite/skills/phase1_citation_fetch.py` | Cache check, skip/resume logic, callbacks, mark complete |

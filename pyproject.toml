@@ -3,9 +3,9 @@ requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "citationclaw"
+name = "supercite"
 version = "2.0.0"
-description = "论文被引画像分析工具 — 自动爬取施引文献、识别著名学者、生成可视化 HTML 报告"
+description = "SuperCite · 面向学者学术影响力调研的自主智能体"
 readme = "README.md"
 license = "CC-BY-NC-4.0"
 license-files = ["LICENSE"]
@@ -61,19 +61,21 @@ test = ["pytest>=8", "pytest-asyncio>=0.23"]
 planning = ["torch>=2.2", "transformers==4.51.3", "adapters==1.2.0"]
 
 [project.urls]
-Homepage = "https://visionxlab.github.io/CitationClaw/"
-Repository = "https://github.com/VisionXLab/CitationClaw"
+Homepage = "https://github.com/sunnyxrxrx/CitationClaw"
+Repository = "https://github.com/sunnyxrxrx/CitationClaw"
 
 [project.scripts]
-citationclaw = "citationclaw.__main__:main"
+supercite = "supercite.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["citationclaw*"]
+include = ["supercite*"]
 
 [tool.setuptools.package-data]
-citationclaw = [
+supercite = [
+  "static/*",
   "static/**/*",
+  "templates/*",
   "templates/**/*",
   "config/**/*",
 ]

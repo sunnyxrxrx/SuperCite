@@ -10,7 +10,7 @@
 
 **输出：** `selected`（已选目标作品）与 `queue`（待精读关系 ID）。
 
-**代码：** [`Runtime.set_queue()`](../../citationclaw/agent/runtime.py)。
+**代码：** [`Runtime.set_queue()`](../../supercite/agent/runtime.py)。
 
 ## 例子：一篇施引同时引用两篇代表作
 

@@ -1,7 +1,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from citationclaw.core.self_citation import SelfCitationDetector
+from supercite.core.self_citation import SelfCitationDetector
 
 
 def test_exact_match():

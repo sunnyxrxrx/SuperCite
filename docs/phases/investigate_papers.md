@@ -16,7 +16,7 @@
 
 **输出：** `items` 含引用关系、施引标题、判读与定位状态、`impact`、简要摘要及 `positions`；`issues` 记录未形成判读的原因。换版本未取得更可用证据时保留原记录。批次明细见 `agent/batch-*/scholar_citing_desc.evidence.jsonl`。
 
-**代码：** [工具与队列读取](../../citationclaw/agent/runtime.py)、[批次执行](../../citationclaw/app/investigation_tools.py)、[HTML/TEI 定位](../../citationclaw/core/structured_fulltext.py)、[引用判读](../../citationclaw/skills/phase3_citation_extract.py)。
+**代码：** [工具与队列读取](../../supercite/agent/runtime.py)、[批次执行](../../supercite/app/investigation_tools.py)、[HTML/TEI 定位](../../supercite/core/structured_fulltext.py)、[引用判读](../../supercite/skills/phase3_citation_extract.py)。
 
 ## 批次内部怎么运行
 
@@ -24,17 +24,17 @@
 
 ### 1. 准备元数据和作者资料
 
-[`phase2_metadata`](../../citationclaw/skills/phase2_metadata.py) 优先用采集时已有的索引元数据，缺整条记录时才查本地缓存和补查服务。配置了 WOS 才启用对应的结构化作者补查，否则必要时交给 `MetadataCollector`。拿目标和施引两边的作者、题名、年份、标识和链接；结合作品已知作者再次检查自引。已有 OpenAlex 作者 ID 时，可另补作者档案的 h-index 和机构。这是补作者资料，不是把同一轮施引搜索再跑一遍。写出 `phase2_metadata.jsonl`，保留 API 作者快照。
+[`phase2_metadata`](../../supercite/skills/phase2_metadata.py) 优先用采集时已有的索引元数据，缺整条记录时才查本地缓存和补查服务。配置了 WOS 才启用对应的结构化作者补查，否则必要时交给 `MetadataCollector`。拿目标和施引两边的作者、题名、年份、标识和链接；结合作品已知作者再次检查自引。已有 OpenAlex 作者 ID 时，可另补作者档案的 h-index 和机构。这是补作者资料，不是把同一轮施引搜索再跑一遍。写出 `phase2_metadata.jsonl`，保留 API 作者快照。
 
 ### 2. 取全文：先试结构化来源，再走 PDF
 
-[`phase2_pdf_authors`](../../citationclaw/skills/phase2_pdf_authors.py) 从 arXiv ID、论文入口和开放位置挑支持的公开 HTML。一个批次内尝试可以并行，同一文档来源会复用请求；单个来源有超时。启用 TEI 时才尝试 OpenAlex Content。
+[`phase2_pdf_authors`](../../supercite/skills/phase2_pdf_authors.py) 从 arXiv ID、论文入口和开放位置挑支持的公开 HTML。一个批次内尝试可以并行，同一文档来源会复用请求；单个来源有超时。启用 TEI 时才尝试 OpenAlex Content。
 
 - **HTML/TEI 的两道检查不是一个任务。** 第一是确认拿到的页面属于这篇**施引论文**，例如 arXiv HTML 标题包含索引标题，且没有 ID 或指定版本冲突。第二才是确认正文里的引用真的指向**目标作品**：先用 DOI、arXiv ID 或标题在参考文献找到唯一条目，再沿正文的锚点或 TEI 指针追到该条目。只有定位出正文证据才跳过 PDF；只有表格引文的结构化结果交给 PDF 路径。
 - **PDF 回退按文档下载。** 先检查缓存和开放链接；按可用信息尝试 arXiv、出版入口、开放获取索引等。缺 arXiv ID 时，可以用标题和首位作者找可确认的 arXiv 版本。记录每个渠道的失败；仅疑似临时网络或服务错误进入补充下载，不把全部失败论文原样重试。命中文档分组的其他关系共享下载和解析结果。
 - **PDF 作者提取独立于引用判读。** 主线使用 PyMuPDF；获得首页面块后，作者提取模型抽取名字、机构和可见邮箱。合并时保留索引作者身份字段，用 PDF 校正论文所列机构，并保存两份原始快照。仅走 HTML/TEI 的论文没有这次 PDF 首页抽取，仍可保留索引作者。部分缺失机构还可按已有 S2 作者 ID 补查。
 
-输出 `phase2_pdf_authors.jsonl`。可看到 `structured_attempts`、PDF 路径、失败原因、PDF 作者快照及合并后的元数据。[PDF 下载实现](../../citationclaw/core/pdf_downloader.py) · [PDF 作者提取](../../citationclaw/core/pdf_author_extractor.py)。
+输出 `phase2_pdf_authors.jsonl`。可看到 `structured_attempts`、PDF 路径、失败原因、PDF 作者快照及合并后的元数据。[PDF 下载实现](../../supercite/core/pdf_downloader.py) · [PDF 作者提取](../../supercite/core/pdf_author_extractor.py)。
 
 ### 3. 找正文位置，再判断一句话的作用
 
@@ -45,7 +45,7 @@
 
 ### 4. 核验后再提交证据
 
-PDF 和结构化全文都走[独立核验](../../citationclaw/core/citation_verification.py)。模型结合原句、上下文、参考文献条目和初判，逐条检查引用归属及判读依据。
+PDF 和结构化全文都走[独立核验](../../supercite/core/citation_verification.py)。模型结合原句、上下文、参考文献条目和初判，逐条检查引用归属及判读依据。
 
 | 核验结果 | 如何处理 |
 |---|---|
@@ -56,7 +56,7 @@ PDF 和结构化全文都走[独立核验](../../citationclaw/core/citation_veri
 
 程序用提交后的证据统计有效精读、目标支持和学者候选。驳回和待核验项不进入报告结论。主 Agent 直接读取精读结果，历史记录里的单独复核工具已退出当前菜单。
 
-[PDF 正文定位](../../citationclaw/core/pdf_parser.py) · [引用影响判读与归属校验](../../citationclaw/core/citation_impact.py)。
+[PDF 正文定位](../../supercite/core/pdf_parser.py) · [引用影响判读与归属校验](../../supercite/core/citation_impact.py)。
 
 ### 5. 返回给 Agent，原文另存
 

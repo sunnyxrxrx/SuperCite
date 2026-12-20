@@ -13,15 +13,15 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from citationclaw.app.token_panel import inject, relabel  # noqa: E402
+from supercite.app.token_panel import inject, relabel  # noqa: E402
 
 
 DEMO_STAGES = [
-    ("施引分析与描述抽取", "citationclaw.app.task_executor", "gemini-3-flash-preview-nothinking", 430, 9800, 780),
-    ("知名学者检索", "citationclaw.core.scholar_search_agent", "gemini-3-flash-preview-nothinking", 96, 7400, 620),
-    ("看板洞察与问答语料", "citationclaw.core.dashboard_generator", "deepseek-flash", 24, 12400, 1650),
-    ("论文画像", "citationclaw.core.paper_profiler", "deepseek-flash", 40, 5200, 540),
-    ("PDF 作者抽取", "citationclaw.core.pdf_author_extractor", "gemini-3-flash-preview-nothinking", 58, 3100, 260),
+    ("施引分析与描述抽取", "supercite.app.task_executor", "gemini-3-flash-preview-nothinking", 430, 9800, 780),
+    ("知名学者检索", "supercite.core.scholar_search_agent", "gemini-3-flash-preview-nothinking", 96, 7400, 620),
+    ("看板洞察与问答语料", "supercite.core.dashboard_generator", "deepseek-flash", 24, 12400, 1650),
+    ("论文画像", "supercite.core.paper_profiler", "deepseek-flash", 40, 5200, 540),
+    ("PDF 作者抽取", "supercite.core.pdf_author_extractor", "gemini-3-flash-preview-nothinking", 58, 3100, 260),
 ]
 
 
