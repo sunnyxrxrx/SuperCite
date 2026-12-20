@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ task.name }} · 学术影响力调查</title>
-<style>{% include 'investigation_reader.css' %}</style>
+<style>{% include 'investigation_reader.css' %}.target-work strong{font-weight:750;color:inherit}.target-work:hover{text-decoration:underline}
+</style>
 <body>
 {% macro link(url,title) -%}
 {% if url|external %}<a href="{{ url|external }}" target="_blank" rel="noreferrer">{{ title }} ↗</a>{% else %}{{ title }}{% endif %}
@@ -16,7 +17,7 @@
 {% set e=evidence[ref] %}{{ e|citation_description }}。{% if e.summary %}{{ e.summary }}{% endif %}{{ cite(ref) }}
 {%- endmacro %}
 {% macro claims(lines,profiles=false) %}
-{% if lines %}<p>{% for c in lines %}{{ c.text }}{% for r in c.refs %}{% if profiles %}<a class="cite" href="#w{{ numbers[r] }}">作{{ numbers[r] }}</a>{% else %}{{ cite(r) }}{% endif %}{% endfor %} {% endfor %}</p>{% endif %}
+{% if lines %}<p>{% for c in lines %}{{ c.text|work_links }}{% for r in c.refs %}{% if profiles %}<a class="cite" href="#w{{ numbers[r] }}">作{{ numbers[r] }}</a>{% else %}{{ cite(r) }}{% endif %}{% endfor %} {% endfor %}</p>{% endif %}
 {% endmacro %}
 {% macro sources(records) %}{% for x in records %}
 <p>{{ link(x.url,x.title or x.site_name or '核验来源') }}<br><small>{{ x.snippet or '' }}</small></p>
@@ -34,16 +35,22 @@
 {% if not contributions %}未生成跨作品贡献概括，详见逐篇画像。{% endif %}
 <h3>后续研究如何使用、评价这些成果</h3>
 <p>在有效精读样本中，{{ unique_by_tag.get('方法采用',0) }} 篇采用了方法，{{ unique_by_tag.get('方法扩展',0) }} 篇作了扩展，<strong>{{ unique_by_tag.get('明确正评',0) }} 篇有明确正面评价</strong>。同一篇论文可涉及多种用途。</p>
-{{ claims(overview) }}
-{% if praise %}<aside><b>正面评价举例</b>
+{% for c in overview %}
+<p>{% if c.heading %}<strong>{{ c.heading }}</strong><br>{% endif %}{{ c.text|work_links }} {% for r in c.refs %}{{ cite(r) }}{% endfor %}</p>
+{% endfor %}
+{% if praise and not overview %}<aside><b>正面评价举例</b>
 {% for wid,r in praise.items() %}{% if loop.index<=3 %}<p>{{ evidence[r].summary }} {{ cite(r) }}</p>{% endif %}{% endfor %}
 </aside>{% endif %}
-<h3>知名学者参与的引用</h3>
-{% if bylines %}<p>权威荣誉学者 {{ stats.categories.get('权威荣誉学者',0) }} 人，领域知名学者 {{ stats.categories.get('领域知名学者',0) }} 人。后者由模型结合官方资料和学术影响力指标研判，不代表正式荣誉。</p>{% endif %}
-{% if scholar_overview %}{{ claims(scholar_overview) }}
+<h3>知名学者的实质引用或正向评价</h3>
+{% if scholar_overview and scholar_overview[0].heading %}
+{% for c in scholar_overview %}
+<p><strong>{{ '权威学者' if c.heading == '权威荣誉学者' else c.heading }} · {{ stats.categories.get(c.heading,0) }} 人</strong><br>
+{{ c.text|work_links }} {% for r in c.refs %}{{ cite(r) }}{% endfor %}</p>
+{% endfor %}
+{% elif scholar_overview %}{{ claims(scholar_overview) }}
 {% elif bylines %}<p>未生成跨作品摘要，已核实的评价和使用方式见逐篇分析。</p>
 {% else %}<p>本轮未确认具备对应引用证据的知名学者。</p>{% endif %}
-{% if bylines %}<small>引用行为归于施引论文。署名关系不能证明某位作者本人作出了评价。</small>{% endif %}
+{% if bylines %}<small>权威学者按已核验的正式荣誉归类，领域知名学者按公开资料中的研究职责认定。引用行为归于施引论文。署名关系不能证明某位作者本人作出了评价。</small>{% endif %}
 </section>
 <section id="s2">{{ chapter('02','代表作选择') }}
 <p>{{ task.name }}{% if task.published_name and task.published_name not in task.name %}（{{ task.published_name }}）{% endif %} · {{ task.institution or '机构未记录' }}{% if task.author_id %} · {{ task.author_id }}{% endif %}　{{ link(task.homepage,'个人主页' if task.homepage else '') }}</p>
@@ -67,6 +74,8 @@
 <aside><b>选作理由　</b>{{ w.reason or '未记录' }}</aside>
 <h3>整体影响</h3>
 <div class="tags">有效精读 {{ w.effective }}　·　用途未知 {{ w.unknown }}{% for tag,count in w.counts|dictsort %}<span>{{ tag }} {{ count }}</span>{% endfor %}</div>
+{% if w.inheritance_summary %}<h4>方法采用与扩展、资源及评测流程复用</h4>
+{{ claims(w.inheritance_summary) }}{% endif %}
 {% set positive_papers = work_praise.get(wid, []) %}
 {% set substantive_papers = work_substantive.get(wid, []) %}
 {% if w.positive_summary or positive_papers %}<h4>明确正面评价</h4>{% endif %}

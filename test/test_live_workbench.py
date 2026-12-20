@@ -139,7 +139,8 @@ def test_cli_pause_then_resume(tmp_path,monkeypatch):
     assert not web.busy(root)
 
 
-def test_launch_and_history(tmp_path,monkeypatch):
+@pytest.mark.parametrize("window", [False, True])
+def test_launch_and_history(tmp_path,monkeypatch,window):
     from types import SimpleNamespace
     monkeypatch.setattr(web,"DATA_DIR",tmp_path)
     monkeypatch.setattr(web,"ConfigManager",lambda:SimpleNamespace(get=lambda:SimpleNamespace(openai_api_key="unused")))
@@ -153,11 +154,12 @@ def test_launch_and_history(tmp_path,monkeypatch):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=web.app),
                                      base_url="http://127.0.0.1:8765",headers={"x-workbench":"1"}) as c:
             assert (await c.post("/api/runs",json=dict(request="x",rounds=-1))).status_code==422
-            res=await c.post("/api/runs",json=dict(request="example",paper_limit=7))
+            options=dict(paper_limit=7,read_window_enabled=window)
+            res=await c.post("/api/runs",json=dict(request="example",**options))
             rid=res.json()["id"]
             assert commands[0][-1]==rid and "example" not in commands[0]
             path="/api/runs/"+rid
-            assert (await c.get(path)).json()["options"]==dict(paper_limit=7)
+            assert (await c.get(path)).json()["options"]==options
             assert (await c.post(path+"/resume")).status_code==409
             web.workers.clear()
             root=web.directory(rid)
@@ -167,7 +169,29 @@ def test_launch_and_history(tmp_path,monkeypatch):
             data=(await c.get(path)).json()
             assert data["status"]=="paused" and len(data["legacy"]["turns"])==1
             assert (await c.post(path+"/resume")).status_code==200
+            assert web.read(root/"agent/input.json")["options"]==options
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("window", [False, True])
+@pytest.mark.asyncio
+async def test_resume_passes_saved_window_to_runtime(tmp_path, monkeypatch, window):
+    from unittest.mock import Mock
+    from citationclaw.agent import cli
+    from citationclaw.agent.state import Task
+    from citationclaw.app.config_manager import AppConfig
+
+    (tmp_path/"agent").mkdir()
+    web.save(tmp_path/"agent/input.json", dict(request="example", seed=None, sequential=True,
+             options=dict(read_window_enabled=window)))
+    web.save(tmp_path/"agent/task.json", Task(name="Example", author_id="A1", goals=["采用"]).model_dump())
+    config = AppConfig(openai_api_key="unused", read_window_enabled=not window)
+    runtime = Mock(side_effect=asyncio.CancelledError)
+    monkeypatch.setattr(cli, "Runtime", runtime)
+    monkeypatch.setattr(cli, "TaskExecutor", Mock())
+    with pytest.raises(asyncio.CancelledError):
+        await cli._run("", tmp_path, None, tmp_path, {}, Mock(get=lambda: config), Mock())
+    assert runtime.call_args.args[1].read_window_enabled is window
 
 
 def test_sse_while_task_active(tmp_path,monkeypatch):

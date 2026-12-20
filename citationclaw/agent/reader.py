@@ -1,10 +1,12 @@
 """Standalone academic reader shared by new investigations and historical rebuilds."""
+import re
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from jinja2 import Environment, FileSystemLoader
+from markupsafe import Markup, escape
 
 from .report_data import inventory, read_if
 from .scholar_evidence import SUBSTANTIVE_USES
@@ -53,6 +55,34 @@ def citation_description(entry):
     return "给出了明确正面评价" if positive else f"进行了{purpose or '相关讨论'}"
 
 
+def work_link_filter(works, numbers):
+    """Link full titles and unambiguous short names, preserving the model's spelling."""
+    aliases = defaultdict(set)
+    for wid, work in works.items():
+        title = work["title"].strip()
+        if title:
+            aliases[title.lower()].add(wid)
+        prefix = re.split(r"[:：]", title, maxsplit=1)[0].strip()
+        if re.fullmatch(r"[A-Za-z][A-Za-z0-9._+-]{2,35}", prefix) and not prefix.islower():
+            aliases[prefix.lower()].add(wid)
+    names = {key: numbers[next(iter(ids))] for key, ids in aliases.items() if len(ids) == 1}
+    if not names:
+        return escape
+    choices = "|".join(re.escape(key) for key in sorted(names, key=len, reverse=True))
+    pattern = re.compile(r"(?<![a-zA-Z0-9_-])(" + choices + r")(?![a-zA-Z0-9_-])", re.I)
+
+    def link(text):
+        parts = pattern.split(text)
+        for i in range(1, len(parts), 2):
+            number = names.get(parts[i].lower())
+            if number:
+                parts[i] = Markup('<a class="target-work" href="#w{}"><strong>{}</strong></a>').format(
+                    number, parts[i])
+        return Markup("").join(parts)
+
+    return link
+
+
 def render_report(dest, data, root):
     prefix = "" if dest == root else "../"
     files = {prefix+k: v for k,v in EXPORTS.items() if (root/k).exists() or (not prefix and k=="token_usage.json")}
@@ -87,6 +117,7 @@ def render_report(dest, data, root):
                 work_substantive[wid].append(p["id"])
     data["unique_by_tag"] = {k:len(v) for k,v in uses.items()}
     env = Environment(loader=FileSystemLoader(Path(__file__).parents[1]/"templates"), autoescape=True)
+    env.filters["work_links"] = work_link_filter(data["works"], numbers)
     env.filters["external"] = external
     env.filters["scholar_standing"] = scholar_standing
     env.filters["citation_description"] = citation_description

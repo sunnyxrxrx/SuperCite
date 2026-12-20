@@ -190,6 +190,31 @@ async def test_read_window_rolls_over_without_dropping_unselected_papers(tmp_pat
         t.batch_keys(action.model_copy(update={"alternate_relation": "A1"}))
 
 
+def test_read_window_disabled_reads_queue_in_order(tmp_path):
+    t = runtime(tmp_path)
+    t.config.read_window_enabled = False
+    t.make_plan(plan(), 39, True)
+    t.reasons["A"] = "试读 VoiceFlow"
+    t.focus("A")
+    t.queue = [f"A{i}" for i in range(1, 16)]
+    t.edges.update({
+        rid: dict(relation_id=rid, target_id="A", id=rid.lower(), title=rid)
+        for rid in t.queue
+    })
+    t.pool[3][("A", "a1")] = {"metadata": {"abstract": "Compares the target protocol."}}
+
+    work = t.comparison(30)["A"]
+    assert work["readable"] == 5 and not work["next_candidates"]
+    action = Read(reason="试读", target_id="A", count=2, goal_ids=["G1"], expected_gain="核实采用")
+    assert t.batch_keys(action) == [("A", rid.lower()) for rid in t.queue[:5]]
+    t.schedule["first_reads"] = list("ABCD")
+    work = t.comparison(30)["A"]
+    assert work["readable"] == 10 and not work["next_candidates"]
+    assert t.batch_keys(action) == [("A", rid.lower()) for rid in t.queue[:2]]
+    with pytest.raises(ValueError, match="relation_ids"):
+        t.batch_keys(action.model_copy(update={"relation_ids": ["A3"]}))
+
+
 def test_gain(tmp_path):
     t = runtime(tmp_path)
     t.schedule["active"] = "A"

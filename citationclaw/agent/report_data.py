@@ -233,3 +233,20 @@ def inventory(facts, state, task, selected, publications, previous, folder):
                       if (state.get("goal_evidence") or {}).get(f"G{i}",{}).get("status")=="open"],
                 filters=dict(Counter(x.get("reason", "other") for x in facts.get("filters", []))),
                 unprocessed=(state.get("reading_coverage") or {}).get("unprocessed_relations"))
+
+
+def inheritance_groups(work, evidence):
+    """Collect verified uses before sampling, scoped to paper, purpose and contribution."""
+    groups = {}
+    for paper in work["papers"]:
+        for ref in paper["refs"]:
+            entry = evidence[ref]
+            if entry["purpose"] not in {"方法采用", "方法扩展", "资源复用", "评测协议"}:
+                continue
+            contribution = entry.get("contribution") or ""
+            key = (paper["id"], entry["purpose"], str(contribution).strip().casefold() or ref)
+            group = groups.setdefault(key, dict(
+                paper=paper["title"], purpose=entry["purpose"], contribution=contribution,
+                judgment=entry["summary"] or entry["quote"], refs=[]))
+            group["refs"].append(entry["short"])
+    return list(groups.values())
