@@ -42,5 +42,8 @@ article h2{margin:10px 0;font-size:26px}article h2 a,.paper b a{color:var(--ink)
 blockquote{margin:10px 0;background:#f6f6f1;padding:16px;font:17px/1.65 Georgia,serif;white-space:pre-wrap}
 .bar{display:grid;grid-template-columns:120px 1fr 35px;gap:16px;align-items:center;margin:10px 0;font-size:14px}
 .bar div{height:8px;border-radius:6px;background:#edf2ef}.bar div div{background:#32867d}
+.case-evidence{display:block;margin-top:.35em}
+.case-badge{display:inline-block;padding:.08em .5em;border-radius:.35em;font-size:.8em;font-weight:600;white-space:nowrap}
+.praise-badge{background:#e1f2ea;color:#205941}.use-badge{background:#e5edf9;color:#254f7e}
 @media(max-width:660px){body{font-size:15px}header b{display:block}.metrics{font-size:12px}nav>div{gap:16px}.grid{grid-template-columns:1fr repeat(3,31px);gap:5px;font-size:13px}section{padding:22px 4%}article h2{font-size:21px}.group{padding:8px}}
 @media print{nav,.back{display:none}section{border:none;padding:0}header,header label,header b{background:white;color:black}article{break-before:page}blockquote,h2,h3,summary{break-inside:avoid}h2,h3,summary{break-after:avoid}}

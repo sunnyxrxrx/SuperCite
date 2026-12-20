@@ -60,7 +60,7 @@ async def test_report_synthesizes_separate_claims_and_keeps_case_links(tmp_path)
     await compose(data, model)
     calls = model.request.await_args_list
     assert [c.args[0] for c in calls] == [PAPER, PAPER, GLOBAL]
-    assert calls[0].args[1]["allowed_refs"] == {"positive": ["E001"], "scholar": ["E002", "E003"]}
+    assert calls[0].args[1]["allowed_refs"] == {"positive": ["E001"], "scholar": ["E001", "E002", "E003"]}
     byline = [{"name": person["name"], "title": person["title"], "reason": person["field_reason"]}]
     assert calls[0].args[1]["evidence"][0]["verified_byline"] == byline
     assert calls[-1].args[1]["scholar_findings"]["领域知名学者"][0]["authors"] == [person["name"]]
@@ -77,17 +77,22 @@ async def test_report_synthesizes_separate_claims_and_keeps_case_links(tmp_path)
     assert "后续论文肯定了设计效率。" in html
     summary = html.split("<h3>知名学者的实质引用或正向评价</h3>", 1)[1].split("</section>", 1)[0]
     assert data["scholar_overview"][0]["text"] in summary
-    assert person["name"] not in summary
+    assert "已核验身份与引文" in summary and person["name"] in summary
     assert "<b>Example Researcher</b><small>Speech Lab Director</small>" in html
     assert 'href="#paper-E001" title="A long citing paper title">论文</a>' in html
     assert 'title="A long citing paper title">A long citing paper title</a>' in html
     assert html.index("<summary>明确正面评价案例") < html.index("<h4>知名学者参与的实质性引用")
-    cases = html.split("<summary>知名学者参与的实质性引用案例", 1)[1].split("</details>", 1)[0]
+    heading = "知名学者参与的实质性引用或正向评价"
+    cases = html.split(f"<summary>{heading}案例", 1)[1].split("</details>", 1)[0]
     assert cases.count(person["name"]) == 1
     assert cases.count('class="case-card"') == 1
-    assert '<details class="case-panel"><summary>知名学者参与的实质性引用案例' in html
+    assert f'<details class="case-panel"><summary>{heading}案例　1 篇</summary>' in html
     assert cases.count("<p>") == 1
-    assert 'href="#E002"' in cases and 'href="#E003"' in cases
+    assert all(cases.count(f'href="#{ref}"') == 1 for ref in ("E001", "E002", "E003"))
+    rows = cases.split('<span class="case-evidence">')[1:]
+    assert len(rows) == 3
+    assert "正向评价</span>" in rows[0] and "实质性引用 ·" not in rows[0]
+    assert all("实质性引用 · 方法采用</span>" in row and "正向评价</span>" not in row for row in rows[1:])
     details = html.index("<h4>逐篇施引论文详细分析</h4>")
     assert details < html.index("<summary>重点引用") < html.index("<summary>用途未知")
     assert '<details class="group"><summary>重点引用' in html
@@ -98,18 +103,27 @@ async def test_report_synthesizes_separate_claims_and_keeps_case_links(tmp_path)
     assert '<div id="token-slot" hidden></div>' in html[token_start:appendix_start]
     assert "部分模型综合未完成" not in html
 
+    adoption["sentiment"] = "正面"
+    html = render_report(tmp_path, data, tmp_path).read_text(encoding="utf-8")
+    joint = html.split(f"<summary>{heading}案例", 1)[1].split('<span class="case-evidence">')[2]
+    assert "正向评价</span>" in joint and "实质性引用 · 方法采用</span>" in joint and 'href="#E002"' in joint
+    adoption["sentiment"] = "中性"
     work["positive_summary"] = []
     praise["sentiment"] = "中性"
     html = render_report(tmp_path, data, tmp_path).read_text(encoding="utf-8")
     assert "<h4>明确正面评价</h4>" not in html
-    assert "<h4>知名学者参与的实质性引用</h4>" in html
+    assert f"<h4>{heading}</h4>" in html
 
     praise["sentiment"] = "正面"
     work["scholar_summary"] = []
+    paper["scholar_refs"] = {"A": ["praise"]}
+    html = render_report(tmp_path, data, tmp_path).read_text(encoding="utf-8")
+    cases = html.split(f"<summary>{heading}案例", 1)[1].split("</details>", 1)[0]
+    assert 'href="#E001"' in cases and 'href="#E002"' not in cases
     paper["scholar_refs"] = {}
     html = render_report(tmp_path, data, tmp_path).read_text(encoding="utf-8")
     assert "<h4>明确正面评价</h4>" in html
-    assert "<h4>知名学者参与的实质性引用</h4>" not in html
+    assert f"<h4>{heading}</h4>" not in html
 
 
 @pytest.mark.asyncio
@@ -224,6 +238,27 @@ async def test_scholar_tiers_and_shared_authorship():
     payload=model.request.await_args.args[1]
     assert "Hidden citing title" not in str(payload)
     assert payload["scholar_findings"][b][0]["authors"] == ["Bob"]
+
+
+@pytest.mark.asyncio
+async def test_retry_names_each_unreferenced_scholar_target():
+    from citationclaw.agent.synthesis import summarize
+    tier = "领域知名学者"
+    targets = {"E017": "F5-TTS", "E026": "VoiceFlow", "E056": "UniCATS", "E058": "EmoDiff"}
+    payload = dict(scholar_findings={tier: [dict(id=k, target=v) for k, v in targets.items()]})
+    def reply(refs):
+        return dict(scholar={tier: dict(lead="F5-TTS、VoiceFlow、UniCATS 和 EmoDiff。",
+                                        text="例如，研究采用 F5-TTS 的采样策略。", refs=refs)})
+    model = AsyncMock()
+    model.request.side_effect = [reply(["E017", "E026"]), reply(list(targets))]
+    claims, errors = await summarize(model, payload, set(targets), impact_groups={}, required=[tier],
+                                     section_check=lambda section, refs: section == tier)
+    first, retry = model.request.await_args_list
+    assert first.args[0] == retry.args[0] and "correction" not in first.args[1]
+    assert retry.args[1]["scholar_ref_feedback"][tier] == {
+        "cited_refs": {"F5-TTS": ["E017"], "VoiceFlow": ["E026"]},
+        "missing_target_candidates": {"UniCATS": ["E056"], "EmoDiff": ["E058"]}}
+    assert errors == 0 and claims[0]["refs"] == list(targets)
 
 
 def test_titles_are_scoped_to_cited_byline():

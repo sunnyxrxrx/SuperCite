@@ -31,6 +31,24 @@ _PURPOSES = ("背景综述", "方法采用", "方法扩展", "资源复用", "�
 _SENTIMENTS = ("正面", "中性", "负面")
 
 
+def _classification_version():
+    from citationclaw.core.citation_impact import RULES
+
+    return "impact_v1:" + hashlib.sha256(RULES.encode("utf-8")).hexdigest()
+
+
+def _localized_only(evidence):
+    """Retain source text and locator decisions, never an earlier model verdict."""
+    contexts = deepcopy(evidence)
+    for row in contexts:
+        audit = row.pop("verification", None) or {}
+        if "initial_reference_match" in audit:
+            row["reference_match"] = audit["initial_reference_match"]
+        for key in ("analysis_status", "attempts", "context_expanded", "raw_answer"):
+            row.pop(key, None)
+    return contexts
+
+
 class CitationExtractSkill:
     name = "phase3_citation_extract"
 
@@ -68,12 +86,13 @@ class CitationExtractSkill:
         total = len(papers)
         results = []
         stats = {"total": total, "pdf_found": 0, "pdf_missing": 0, "reviewed_paragraphs": 0,
-                 "cached": 0, "extracted": 0, "no_context": 0, "self_cite_skip": 0,
+                 "cached": 0, "reclassified": 0, "extracted": 0, "no_context": 0, "self_cite_skip": 0,
                  "parse_failed": 0, "model_failed": 0}
 
         # Determine LLM model: prefer lightweight (dashboard_model), fallback to openai_model
         llm_model = getattr(ctx.config, 'dashboard_model', '') or ctx.config.openai_model
 
+        classification_version = _classification_version()
         verifier = CitationVerifier(ctx.config) if kwargs.get("verify_citations") else None
 
         async def audit(items, contexts, target, citing, profile):
@@ -147,6 +166,7 @@ class CitationExtractSkill:
                     # Check cache (args: paper_link, citing_paper_title, target_title)
                     pdf = phase2_pdf_paths[i] if phase2_pdf_paths and i < len(phase2_pdf_paths) else None
                     version = None
+                    located = None
                     record = structured.get(paper.get("Citation_Relation_ID"), {})
                     structured_contexts = record.get("structured_contexts")
                     if record:
@@ -191,6 +211,15 @@ class CitationExtractSkill:
                             verifiable(cached_items, cached_evidence) and
                             (cached_items or any(c.get("verification") for c in cached_evidence))
                         ) if verifier else bool(cached_items)
+                        if cached_desc and cache.get_classification_version(
+                            paper.get("Paper_Link", ""), citing_title, current_target_title, **cache_ids,
+                        ) != classification_version:
+                            reusable = False
+                            if cached_evidence and any(c.get("sentence") and c.get("citation_key")
+                                                       for c in cached_evidence):
+                                located = _localized_only(cached_evidence)
+                                stats["reclassified"] += 1
+                                ctx.log(f"[引文语境] 初判版本已更新，复用定位结果并重新判读：{citing_title}")
                         if reusable:
                             contexts = deepcopy(cached_evidence or [])
                             items = deepcopy(cached_items)
@@ -209,6 +238,7 @@ class CitationExtractSkill:
                                 await cache.update(
                                     paper.get("Paper_Link", ""), citing_title, current_target_title,
                                     summary, source=version, evidence=contexts, paragraphs=items,
+                                    classification_version=classification_version,
                                     **cache_ids,
                                 )
                             stats["cached"] += 1
@@ -220,7 +250,7 @@ class CitationExtractSkill:
 
                     # Get citation contexts from PDF
                     try:
-                        contexts = structured_contexts or await self._get_contexts(
+                        contexts = structured_contexts or located or await self._get_contexts(
                             i, paper, parser, mineru_parser, parse_cache,
                             downloader, phase2_pdf_paths,
                             current_target_title, current_authors, current_year,
@@ -282,6 +312,7 @@ class CitationExtractSkill:
                             current_target_title,
                             paper["Citing_Description"],
                             source=version,
+                            classification_version=classification_version,
                             evidence=contexts,
                             paragraphs=items,
                             **cache_ids,
@@ -383,7 +414,7 @@ class CitationExtractSkill:
         ctx.log(
             f"[引文语境] 完成: {stats['reviewed_paragraphs']} 个已复核段落 / 提取 {stats['extracted']} 条关系 / "
             f"无上下文 {stats['no_context']} / PDF缺失 {stats['pdf_missing']} / "
-            f"缓存 {stats['cached']} / 标记自引 {stats['self_cite_skip']}"
+            f"复用初判 {stats['cached']} / 重新判读 {stats['reclassified']} / 标记自引 {stats['self_cite_skip']}"
         )
 
         return SkillResult(name=self.name, data={

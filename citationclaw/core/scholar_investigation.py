@@ -15,7 +15,7 @@ from .pipeline_adapter import PipelineAdapter
 from .scholar_rank import diversity_verdict, tier_of, scholar_category
 
 
-VERIFIED_AUTHOR_CACHE = "verified_authors_v16"
+VERIFIED_AUTHOR_CACHE = "verified_authors_v17"
 
 
 def rules_fingerprint():

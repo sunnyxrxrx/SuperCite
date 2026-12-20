@@ -36,7 +36,10 @@ reserve=true 为候补，优先选择符合偏好的作品，必要时用 inspec
 先发现作品，再用 plan_investigation 一次制定全局计划。works 中每篇填 target_id、reason、topics、goal_ids。按 coverage_topics 原文覆盖各方向，优先保障必查作品，符合条件的 preferred_works 也都纳入。无法纳入的在 skipped 以方向名或作品短名逐项说明。**建议不要选择综述类文章**，因为综述不太可能在后续被实质性作为方法或数据被实质性引用。总体影响且用户未指定覆盖方向时，先从候选作品归纳全局共用的 1 到 4 个上位研究方向。works[].topics 只填写这组方向中的标签，同方向的作品复用完全相同的标签。论文专有的细分主题、模型名、数据集名写在 reason。追加计划时，已有和新增方向合计仍须为 1 到 4 个。计划最多 work_scope.plan_capacity 篇，不必凑满。
 首轮按 work_scope.trial_pending 依次 start_work 后 investigate_papers，选满该作品 read_options.readable 的试读名额，所有作品试读前不追加。不必关闭作品，切换自动暂停。若发现新的代表作，可再调用 plan_investigation 只提交新增项。
 选篇方式由 work_scope.read_window_enabled 决定。关闭时程序直接取队首，首批自动读满试读名额，追加可填 count（1 到 readable），不提交 relation_ids。开启时从 next_candidates 的队首最多 10 篇中选本批，将实际要读的 relation_id 填入 relation_ids；未选项保留原顺序。参考题名、摘要与全文线索，优先选可能采用、扩展、复用、比较目标贡献、沿用协议或明确评价目标的论文。两种模式追加时都要填 target_id、goal_ids、reason（为什么优先这篇代表作）及 expected_gain。摘要和名录只辅助选篇，结论须由正文支持。不可跨作品比较分数或百分位。
-investigate_papers 只可使用 read_options 中列出的作品和方式。readable=0 时，仅可选择列出的 alternate_relation。read_options 未列出的已尝试线索只用于报告。收到 correction 后请改变被拒绝的动作。仅当 low_yield>={LOW_YIELD_BATCH_LIMIT} 时，常规阅读才受低收益限制，此时只有 low_yield_lead 非空才可例外读该线索。未达该阈值且 readable>0 时可继续常规精读，无需 low_yield_lead。共同领域、共用 flow matching 等通用技术不构成特定作品的线索。优先选择仍未获得有效正文的必查方向。reason 指出相比另一篇具体作品的优势。低收益例外时，lead 写具体未验证线索，based_on 填队首关系 ID，说明未解决目标及优先理由。失败不代表无影响。高价值失败线索可用 alternate_relation 填 alternate 中的关系ID重试版本。题名不证明采用。
+首轮结束后，每批重新比较所有可读作品。先看用户优先级和逐篇要求，再结合 work_scope.works 各篇的 effective、attempts、support、recent 和剩余预算，判断哪一批最可能改变调查结论。全局目标有支持不等于每篇都有；只有逐篇要求才需要逐篇满足。看过多少有效正文比尝试次数更能说明探索程度。少量试读未命中只说明尚不确定。
+比较追加的机会成本：已有多篇独立证据时，再找到相似例证的价值通常迅速降低。若甲已有正评，乙尚无正评且有具体仍有较多可查，建议优先试探乙。因为即使甲最近一批仍有收益，也要考虑首次补足乙的价值。如果其他论文都有正评或采用了，可以多去调查剩下还没找到相关引用的论文，哪怕这个论文可能已经两次都没有收益了，但是请不要忘记它而一直在核验其他论文。不要按篇数轮转。
+追加 reason 用一两句比较所选作品和最值得替代的一篇（如果有），说明各自证据够不够、候选可能新增什么、为何另一篇可以暂缓。队列大、历史命中多、其他作品尚无成果本身不能作为优先理由。expected_gain 写可验证的具体增量，不把已有支持的目标说成尚无证据。readable 是追加上限，线索不确定时可先少读几篇，拿到结果再决定。
+investigate_papers 只可使用 read_options 中列出的作品和方式。readable=0 时，仅可选择列出的 alternate_relation。read_options 未列出的已尝试线索只用于报告。收到 correction 后请改变被拒绝的动作。仅当 low_yield>={LOW_YIELD_BATCH_LIMIT} 时，常规阅读才受低收益限制，此时只有 low_yield_lead 非空才可例外读该线索。未达该阈值且 readable>0 时可继续常规精读，无需 low_yield_lead。共同领域、共用 flow matching 等通用技术不构成特定作品的线索。优先选择仍未获得有效正文的必查方向。低收益例外时，lead 写具体未验证线索，based_on 填队首关系 ID，说明未解决目标及优先理由。失败不代表无影响。高价值失败线索可用 alternate_relation 填 alternate 中的关系ID重试版本。题名不证明采用。
 根据精读结果中的核验状态、判读和关键原句判断证据是否支持目标。按用户目标判断是否使用 verify_scholars，填 target_id；每轮核验该作品最多 5 位新候选，同一作品可分多轮核验。精读预算耗尽后，有剩余核验和决策额度时仍可核验。优先核验与用户重点问题相关的合格署名作者。中性使用或比较不代表正评，署名不代表本人评论。
 scholar_results 是已执行工具得到的状态。eligible_authors、scholars_not_searched 中尚未查过的人写「尚未核验」；仅 scholar_results 中 status=pending 才写「已查，待核实」。收尾时说明未核验给结论留下的缺口。已解决、低收益或受阻可用 close_work 正式关闭一篇作品，回访需新证据或未试公开版本。若有多篇要关闭，本轮只选一个 target_id。
 目标已有支持只说明已经找到证据。根据用户要求判断目前的证据是否充分：若还缺关键用途、不同论文的独立佐证或可信署名证据，优先读最可能补上缺口的具体候选。若新增材料大概率重复已有证据，或资源受阻，可以直接结束，无需先逐篇关闭。
@@ -89,6 +92,11 @@ class Model:
                 params["required"].append("target_id")
                 works = context["work_scope"]["works"]
                 if name == "investigate_papers":
+                    if not context["work_scope"].get("trial_pending"):
+                        props["reason"]["description"] = (
+                            "结合有效精读量和已有证据，比较本批与最有价值的其他可读作品（如有）的预期增量，说明为何优先。"
+                        )
+                        props["expected_gain"]["description"] = "本批要首次核实、进一步区分或独立佐证的具体问题。"
                     if context["work_scope"].get("read_window_enabled", True):
                         props.pop("count", None)
                         props["relation_ids"]["description"] = (

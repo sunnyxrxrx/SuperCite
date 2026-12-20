@@ -37,7 +37,7 @@ ORCID 有证据属于本人填 matched，有证据属于另一人填 conflicting
 - 金融科技研究院院长，本人合著过语音论文，但材料未写他领导该院的语音研究：insufficient。
 - 语音实验室成员或学生，有多篇署名和高被引：insufficient。
 - 国内外著名高校主页明确写本人负责音频语音实验室，实验室开展语音合成研究，施引论文属于语音合成：verified。
-通过时，field.title 填来源明确支持的简短职务，如「某机构某实验室负责人」。不要填理由或「领域知名学者」，或简短地写「语音合成团队负责人」（都不知道是什么机构）。理由写清团队职责与施引领域的关系，field.sources 引用负责人职责与方向的材料。未通过时 title 填空。
+通过时，field.title 用中文填写来源明确支持的机构全称及简短职务。机构或团队只有英文时，翻译通用名称，保留专有缩写，例如「某机构某实验室负责人」。不要填理由或「领域知名学者」，或简短地写「语音合成团队负责人」（都不知道是什么机构）。理由写清团队职责与施引领域的关系，field.sources 引用负责人职责与方向的材料。未通过时 title 填空。
 
 仅输出 JSON，各项 sources 都是已有的材料编号列表，无需提供网址或重复原文。示例：
 {"identity":{"status":"verified","reason":"机构简介和论文署名一致","orcid_status":"unknown","name_aliases":[],"sources":["S1"]},
@@ -270,6 +270,19 @@ def standing_evidence(answer, sources):
     return {f"领域依据 {i}": source for i, source in enumerate(records, 1)}
 
 
+def finance_role_lacks_speech_evidence(title, standing, citing_text):
+    """Require a link from a finance leadership role to speech research."""
+    finance = r"金融|finance|fintech"
+    speech = r"语音|speech|text[- ]to[- ]speech|\btts\b"
+    if not re.search(finance, title, re.I) or not re.search(speech, citing_text, re.I):
+        return False
+    for source in standing.values():
+        for sentence in re.split(r"[。；\n]|\.\s+", source.get("snippet") or ""):
+            if re.search(finance, sentence, re.I) and re.search(speech, sentence, re.I):
+                return False
+    return True
+
+
 def assess(c, answer, sources, rules):
     # Never use a generated quote as evidence. Only attach tool or registry records.
     official_sources = {
@@ -338,6 +351,11 @@ def assess(c, answer, sources, rules):
     reason = field.get("reason", "") if isinstance(field, dict) else ""
     if verified and isinstance(field, dict) and field.get("status") == "verified" and not standing:
         reason = "模型建议认定领域知名度，缺少可追溯的材料编号。"
+    field_title = field.get("title", "").strip() if standing else ""
+    citing_text = c.get("paper") or ""
+    if standing and finance_role_lacks_speech_evidence(field_title, standing, citing_text):
+        standing = {}
+        reason = "材料确认金融研究管理职务，尚缺该职责涉及语音研究的直接证据。"
     category = scholar_category(dict(honors=honors, standing=standing, field_verified=bool(standing)))
     title = ("、".join(h["title"] for h in honors if h["status"] == "verified")
              if category == "权威荣誉学者" else field.get("title", "").strip() if standing else "")

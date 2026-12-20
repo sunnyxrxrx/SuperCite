@@ -30,7 +30,13 @@ def participants(t):
 
 
 def participant_title(profile):
-    return profile.get("title") or "、".join(
+    title = profile.get("title") or ""
+    if re.fullmatch(r"(?:Automatic )?Speech Recognition Group\s*负责人", title, re.I):
+        evidence = " ".join((source.get("snippet") or "") for source in (profile.get("standing") or {}).values())
+        if re.search(r"Aalto University", evidence, re.I) and re.search(r"speech recognition group", evidence, re.I):
+            return "阿尔托大学自动语音识别研究组负责人"
+        return "语音识别研究组负责人"
+    return title or "、".join(
         h["title"] for h in profile.get("honors", []) if h["status"] == "verified" and h.get("evidence")
     )
 

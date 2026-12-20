@@ -150,6 +150,32 @@ async def test_old_cache_audited_once_and_all_rejected_reused(tmp_path, monkeypa
     assert localize.await_count == (0 if structured else 1)
     assert verify.await_count == 1
 
+    # Changing the classifier must invalidate both the initial judgment and its rejection.
+    from citationclaw.core import citation_impact, citation_verification
+    monkeypatch.setattr(citation_impact, "RULES", citation_impact.RULES + " Updated.")
+    initial.return_value = [dict(judgment("1"), purpose="方法扩展")]
+    verify.return_value = {"items": [verdict("1", "pass")]}
+    cache = CitingDescriptionCache(tmp_path / "cache.json")
+    for _ in range(2):
+        updated = await run(True)
+        assert updated["Citation_Impact"]["primary_purpose"] == "方法扩展"
+        assert updated["Citation_Evidence"][1]["verification"]["initial"]["purpose"] == "方法扩展"
+        assert updated["Citation_Evidence"][1]["reference_match"] == "confirmed"
+    assert (initial.await_count, verify.await_count) == (2, 2)
+
+    # A verifier-only upgrade should not reclassify the same evidence.
+    monkeypatch.setattr(citation_verification, "VERIFIER_VERSION", "test-next")
+    await run(True)
+    assert (initial.await_count, verify.await_count) == (2, 3)
+
+    # Entries created before the fingerprint was introduced still supply the original quote.
+    for entry in cache._data.values():
+        entry.pop("classification_version")
+    await run(True)
+    assert (initial.await_count, verify.await_count) == (3, 4)
+    assert localize.await_count == (0 if structured else 1)
+
+
 
 @pytest.mark.asyncio
 async def test_resume_discards_removed_pending_tool(tmp_path, monkeypatch):
@@ -342,3 +368,21 @@ async def test_scholar_relations_stay_scoped_through_export(tmp_path, monkeypatc
     assert [rid for rid,row in t.rows.items() if row["Formated Renowned Scholar"]] == ["1","4"]
     stats = json.loads((t.output/"phase4"/"stats.json").read_text(encoding="utf8"))
     assert stats["diversity"]["counts"] == {"Fellow":1}
+
+
+@pytest.mark.asyncio
+async def test_purpose_only_correction_keeps_citation_without_praise():
+    from citationclaw.core.citation_impact import RULES
+    quote = "VoiceFlow [1] uses rectified flow matching to boost sampling efficiency."
+    contexts = [dict(position("1"), sentence=quote, text=quote)]
+    initial = dict(judgment("1"), sentence=quote, purpose="背景综述", impact="弱",
+                   sentiment="正面", contribution=None, summary="VoiceFlow 提升了采样效率。")
+    ask = AsyncMock(return_value={"items": [
+        verdict("1", "revise", sentiment="中性", summary="VoiceFlow 采用整流流匹配，旨在提升采样效率。")
+    ]})
+    items = await verify_citations([initial], contexts, ask, target="VoiceFlow", citing="Later",
+                                   profile={"contributions": []})
+    assert all("to boost sampling efficiency" in prompt for prompt in (RULES, ask.call_args.args[0]))
+    assert items[0]["sentiment"] == "中性" and "旨在" in items[0]["summary"]
+    assert (items[0]["purpose"], items[0]["impact"]) == ("背景综述", "弱")
+    assert not relation_summary(items)["positive_evidence_ids"]

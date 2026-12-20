@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from jinja2 import Environment, FileSystemLoader
 from markupsafe import Markup, escape
 
-from .report_data import inventory, read_if
+from .report_data import inventory, participant_title, read_if
 from .scholar_evidence import SUBSTANTIVE_USES
 from .supervisor import load, save
 from .synthesis import compose
@@ -35,7 +35,7 @@ def scholar_standing(person):
     if person.get("honors"):
         labels = [h["title"] + (f"（{h['year']} 年）" if h.get("year") else "") for h in person["honors"]]
         return "、".join(labels)
-    return person.get("title") or person.get("category", "")
+    return participant_title(person) or person.get("category", "")
 
 
 def citation_description(entry):
@@ -89,7 +89,7 @@ def render_report(dest, data, root):
     files["report_evidence.json"] = "报告证据索引"
     numbers = {wid:f"{i:02}" for i,wid in enumerate(data["works"],1)}
     uses, bylines, praise = defaultdict(set), defaultdict(list), {}
-    work_praise, work_substantive = defaultdict(list), defaultdict(list)
+    work_praise, work_scholar_papers = defaultdict(list), defaultdict(set)
     scholar_cards = defaultdict(dict)
     for wid,w in data["works"].items():
         for p in w["papers"]:
@@ -106,15 +106,17 @@ def render_report(dest, data, root):
                         praise.setdefault(wid, ref)
             if positive:
                 work_praise[wid].append((p, positive))
-            substantive = False
             for key, refs in p.get("scholar_refs", {}).items():
                 group = tuple(ref for ref in p["refs"] if ref in refs
-                              and data["evidence"][ref]["purpose"] in SUBSTANTIVE_USES)
+                              and (ref in positive or data["evidence"][ref]["purpose"] in SUBSTANTIVE_USES))
                 if group:
                     scholar_cards[wid].setdefault(key, []).append((p, group))
-                    substantive = True
-            if substantive:
-                work_substantive[wid].append(p["id"])
+                    work_scholar_papers[wid].add(p["id"])
+    scholar_roster = defaultdict(list)
+    for key, person in data["scholars"].items():
+        refs = dict.fromkeys(ref for _, paper in bylines[key] for ref in paper.get("scholar_refs", {}).get(key, ()))
+        if refs:
+            scholar_roster[person["category"]].append((person, list(refs)))
     data["unique_by_tag"] = {k:len(v) for k,v in uses.items()}
     env = Environment(loader=FileSystemLoader(Path(__file__).parents[1]/"templates"), autoescape=True)
     env.filters["work_links"] = work_link_filter(data["works"], numbers)
@@ -122,8 +124,8 @@ def render_report(dest, data, root):
     env.filters["scholar_standing"] = scholar_standing
     env.filters["citation_description"] = citation_description
     page = env.get_template("investigation_reader.html").render(
-        **data, numbers=numbers, files=files, bylines=bylines, praise=praise,
-        work_praise=work_praise, work_substantive=work_substantive, scholar_cards=scholar_cards, rebuilt=bool(prefix))
+        **data, numbers=numbers, files=files, bylines=bylines, praise=praise, substantive_uses=SUBSTANTIVE_USES,
+        scholar_roster=scholar_roster, work_praise=work_praise, work_scholar_papers=work_scholar_papers, scholar_cards=scholar_cards, rebuilt=bool(prefix))
     save(dest/"report_evidence.json", data)
     report = dest/"scholar_dashboard.html"
     report.write_text(page, encoding="utf-8")

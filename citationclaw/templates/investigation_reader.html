@@ -42,14 +42,20 @@
 {% for wid,r in praise.items() %}{% if loop.index<=3 %}<p>{{ evidence[r].summary }} {{ cite(r) }}</p>{% endif %}{% endfor %}
 </aside>{% endif %}
 <h3>知名学者的实质引用或正向评价</h3>
-{% if scholar_overview and scholar_overview[0].heading %}
-{% for c in scholar_overview %}
-<p><strong>{{ '权威学者' if c.heading == '权威荣誉学者' else c.heading }} · {{ stats.categories.get(c.heading,0) }} 人</strong><br>
-{{ c.text|work_links }} {% for r in c.refs %}{{ cite(r) }}{% endfor %}</p>
+{% if scholar_overview and not scholar_overview[0].heading %}{{ claims(scholar_overview) }}{% endif %}
+{% for tier, label in [('权威荣誉学者','权威学者'), ('领域知名学者','领域知名学者')] %}
+{% set roster = scholar_roster.get(tier, []) %}
+{% if roster %}
+{% set paragraphs = scholar_overview|selectattr('heading','defined')|selectattr('heading','equalto',tier)|list %}
+<p><strong>{{ label }} · {{ roster|length }} 人</strong></p>
+{% for c in paragraphs %}<p>{{ c.text|work_links }} {% for r in c.refs %}{{ cite(r) }}{% endfor %}</p>{% endfor %}
+<details{% if not paragraphs %} open{% endif %}><summary>已核验身份与引文</summary>
+<ul>{% for person, refs in roster %}<li><b>{{ person.name }}</b> · {{ person|scholar_standing }}
+{% for r in refs %}{{ cite(r) }}{% endfor %}</li>{% endfor %}</ul>
+</details>
+{% endif %}
 {% endfor %}
-{% elif scholar_overview %}{{ claims(scholar_overview) }}
-{% elif bylines %}<p>未生成跨作品摘要，已核实的评价和使用方式见逐篇分析。</p>
-{% else %}<p>本轮未确认具备对应引用证据的知名学者。</p>{% endif %}
+{% if not scholar_roster %}<p>本轮未确认具备对应引用证据的知名学者。</p>{% endif %}
 {% if bylines %}<small>权威学者按已核验的正式荣誉归类，领域知名学者按公开资料中的研究职责认定。引用行为归于施引论文。署名关系不能证明某位作者本人作出了评价。</small>{% endif %}
 </section>
 <section id="s2">{{ chapter('02','代表作选择') }}
@@ -77,7 +83,7 @@
 {% if w.inheritance_summary %}<h4>方法采用与扩展、资源及评测流程复用</h4>
 {{ claims(w.inheritance_summary) }}{% endif %}
 {% set positive_papers = work_praise.get(wid, []) %}
-{% set substantive_papers = work_substantive.get(wid, []) %}
+{% set scholar_papers = work_scholar_papers.get(wid, []) %}
 {% if w.positive_summary or positive_papers %}<h4>明确正面评价</h4>{% endif %}
 {{ claims(w.positive_summary) }}
 {% if positive_papers %}<details class="case-panel"><summary>明确正面评价案例　{{ positive_papers|length }} 篇</summary>
@@ -87,13 +93,17 @@
 <div class="case-card"><div class="case-title">{{ paper_link(p,true) }}</div>
 {% for r in refs %}<p>{{ describe(r) }}</p>{% endfor %}</div>{% endfor %}
 </div></details>{% endif %}
-{% if w.scholar_summary or substantive_papers %}<h4>知名学者参与的实质性引用</h4>{% endif %}
+{% if w.scholar_summary or scholar_papers %}<h4>知名学者参与的实质性引用或正向评价</h4>{% endif %}
 {{ claims(w.scholar_summary) }}
-{% if substantive_papers %}<details class="case-panel"><summary>知名学者参与的实质性引用案例　{{ substantive_papers|length }} 篇</summary>
+{% if scholar_papers %}<details class="case-panel"><summary>知名学者参与的实质性引用或正向评价案例　{{ scholar_papers|length }} 篇</summary>
 <div class="case-list">
 {% for key,entries in scholar_cards[wid].items() %}{% set person=scholars[key] %}
 <div class="case-card"><div class="case-title"><b>{{ person.name }}</b><small>{{ person|scholar_standing }}</small></div>
-{% for p,refs in entries %}<p>参与署名的{{ paper_link(p) }}中：{% for r in refs %}{% set e=evidence[r] %}{{ ' ' if not loop.first }}{{ e.summary or (e|citation_description ~ '。') }}{{ cite(r) }}{% endfor %}</p>{% endfor %}
+{% for p,refs in entries %}<p>参与署名的{{ paper_link(p) }}中：
+{% for r in refs %}{% set e=evidence[r] %}<span class="case-evidence">
+{% if e.sentiment == '正面' %}<span class="case-badge praise-badge">正向评价</span>{% endif %}
+{% if e.purpose in substantive_uses %}<span class="case-badge use-badge">实质性引用 · {{ e.purpose }}</span>{% endif %}
+{{ e.summary or (e|citation_description ~ '。') }}{{ cite(r) }}</span>{% endfor %}</p>{% endfor %}
 </div>{% endfor %}
 </div></details>{% endif %}
 {% if w.general_claims %}<h4>其他学术影响</h4>{{ claims(w.general_claims) }}{% endif %}

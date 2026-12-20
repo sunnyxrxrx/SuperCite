@@ -16,7 +16,7 @@ PAPER = RULES + """
 只输出 JSON {"inheritance":[{"text":"结论","refs":["E001"]}],"positive":[],"scholar":[],"other":[]}。同一次填写四个数组，每项含 text 和 refs：
 inheritance 是独立必写的技术继承分析。逐组覆盖 inheritance_evidence，每组至少引用一个对应的 E 编号。每项写清施引工作、继承对象、具体操作和有证据的用途。扩展须写出原有做法、如何改变和改动目的，不能只说沿用设计。区分骨干改造、预训练模型微调、局部组件、训练策略、资源和评测流程；同一论文多处引文可以合写，分别绑定相应编号。同一论文对同一模型的微调和版本号合写一句。不得把原模型的能力推断为后续模型的能力。即使其他栏目已提及或态度中性，也要写入本组。不要把多个无关编号堆在一句话后。
 positive 只引用 allowed_refs.positive，概括后续论文明确肯定了哪些具体贡献和优点。保留肯定成立的条件；仅在背景段落中肯定，不等于采用。
-scholar 只引用 allowed_refs.scholar，概括已核验学者参与署名的论文具体如何采用、扩展、复用、比较或沿用评测。说清用的是哪个组件或资源、做了什么；只有原文明示肯定才写评价。
+scholar 只引用 allowed_refs.scholar，概括已核验学者参与署名的论文给出的明确正面评价或实质性引用。背景综述中的肯定写清具体优点；实际采用、扩展、复用或比较时写清具体做法。
 首次提及署名者时，把 verified_byline 中已核验的机构与职务或正式荣誉写在姓名前，连写成「身份＋姓名参与署名的《论文》＋具体用法或评价」。title 已足够就不展开 reason；仅在需要且有依据时用 reason 补足机构或身份，不在句尾另起分句介绍履历、实验室方向或核验理由。评价归于论文，不归于个人。用「介绍」「沿用」「比较」等准确动词表达关系，不例行追加「不等于实际采用」之类的说明。
 other 只写前三组未涵盖的其他影响，有必要才写。按贡献和证据组织，合并相近结论，不逐篇列举。只用本批 E 编号。
 没有合格依据的数组填空。有合格证据时，至少写一句具体结论。"""
@@ -104,6 +104,7 @@ async def summarize(model, payload, ids, *, prompt=PAPER, check=None, section_ch
                       for section in ("inheritance", "positive", "scholar", "other", "impact")
                       for item in (data.get(section) if isinstance(data.get(section), list) else [])]
         valid, sections = [], set()
+        scholar_feedback = {}
         uncovered = list(coverage)
         if isinstance(claims, list):
             for c in claims:
@@ -122,8 +123,17 @@ async def summarize(model, payload, ids, *, prompt=PAPER, check=None, section_ch
                     if section in SCHOLAR_GROUPS:
                         rows = payload["scholar_findings"][section]
                         cited = {row["target"] for row in rows if row["id"] in refs}
-                        if any(row["target"] not in cited and row["target"].split(":")[0].lower() in text.lower()
-                               for row in rows):
+                        missing_refs = defaultdict(list)
+                        cited_refs = defaultdict(list)
+                        for row in rows:
+                            target = row["target"]
+                            if row["id"] in refs:
+                                cited_refs[target].append(row["id"])
+                            elif target not in cited and target.split(":")[0].lower() in text.lower():
+                                missing_refs[target].append(row["id"])
+                        if missing_refs:
+                            scholar_feedback[section] = dict(cited_refs=dict(cited_refs),
+                                                            missing_target_candidates=dict(missing_refs))
                             continue
                     claim = dict(text=text.strip(), refs=list(dict.fromkeys(refs)))
                     if section_check:
@@ -144,7 +154,13 @@ async def summarize(model, payload, ids, *, prompt=PAPER, check=None, section_ch
             payload["invalid_items"] = [c for c in claims if not isinstance(c, dict)
                                         or not any(clean_claim(str(c.get("text"))) == v["text"] for v in valid)]
             payload["missing_sections"] = sorted(missing)
-            if missing.intersection(SCHOLAR_GROUPS):
+            if scholar_feedback:
+                payload["scholar_ref_feedback"] = scholar_feedback
+                payload["correction"] += ("逐组检查 scholar_ref_feedback：cited_refs 列出已引用的作品和编号；"
+                                         "missing_target_candidates 列出已提到但缺少编号的作品及本组候选编号。"
+                                         "对照 scholar_findings 中的引文，为每篇作品补上直接支持所述用途或评价的编号；"
+                                         "找不到支持时，只删去或改写对应表述。")
+            if missing.intersection(SCHOLAR_GROUPS).difference(scholar_feedback):
                 payload["correction"] += "学者组必须同时有 lead 和 text，若有采用或扩展必须举例且引用该编号。删除未被本组 refs 支持的作品名称。禁止数字人数和论文题目。"
         if uncovered:
             payload["missing_evidence"] = dict(section="inheritance", groups=uncovered)
@@ -155,11 +171,11 @@ def paper_sample(entries, size=24000):
     """Reserve room for both summary topics in a single per-work request."""
     groups = {"scholar": [], "positive": [], "other": []}
     for e in entries:
-        if e["scholar_substantive"]:
+        if e["scholar_case"]:
             groups["scholar"].append(e)
         if e["attitude"] == "正面":
             groups["positive"].append(e)
-        elif not e["scholar_substantive"]:
+        elif not e["scholar_case"]:
             groups["other"].append(e)
     sample, seen, length = [], set(), 0
     for i in range(max(map(len, groups.values()))):
@@ -347,14 +363,14 @@ async def compose(data, model, limited=False):
                                     context=(e["context"] or "")[:450], judgment=e["summary"],
                                     purpose=e["purpose"], attitude=e["sentiment"], impact=e["impact"],
                                     verified_byline=byline,
-                                    scholar_substantive=bool(byline and e["purpose"] in SUBSTANTIVE_USES)))
+                                    scholar_case=bool(byline and (e["sentiment"] == "正面" or e["purpose"] in SUBSTANTIVE_USES))))
         inheritance = inheritance_groups(work, evidence)
         work["inheritance_summary"] = []
         work["positive_summary"], work["scholar_summary"] = [], []
         chunk = paper_sample(entries)
         if chunk or inheritance:
             groups = dict(positive=[e["id"] for e in chunk if e["attitude"] == "正面"],
-                          scholar=[e["id"] for e in chunk if e["scholar_substantive"]])
+                          scholar=[e["id"] for e in chunk if e["scholar_case"]])
             payload = dict(goals=goals, work=work["title"], contribution=work["summary"], evidence=chunk,
                            allowed_refs=groups, inheritance_evidence=inheritance)
             inheritance_ids = {r for group in inheritance for r in group["refs"]}
