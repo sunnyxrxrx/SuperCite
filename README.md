@@ -12,7 +12,7 @@ SuperCite不是一个固定编排的Workflow，它的中枢智能体能根据调
 ## 环境配置
 
 ```bash
-git clone https://github.com/sunnyxrxrx/CitationClaw.git SuperCite
+git clone https://github.com/sunnyxrxrx/SuperCite.git 
 cd SuperCite
 conda env create -f environment.yml
 conda activate supercite
@@ -38,7 +38,7 @@ OPENALEX_API_KEY=替换为你的OpenAlex密钥
 python scripts/setup_deepseek.py --configure
 ```
 
-脚本默认使用 `deepseek-flash`，把配置写入本地 `config.json`。修改 `api` 后重新执行配置命令。不要把这两个文件提交到 Git。调查默认复用缓存，可能计费的 OpenAlex Content TEI 默认关闭。
+脚本默认使用 `deepseek-flash`，把配置写入本地 `config.json`。修改 `api` 后重新执行配置命令。不要把这两个文件提交到 Git。
 
 ## 实时调查工作台
 
@@ -49,7 +49,7 @@ python scripts/run_scholar.py web
 ```
 
 访问本地工作台（ http://127.0.0.1:8765
-）。点击「新建调查」输入自然语言需求，展开「调查预算」可设置上限。任务在独立进程运行，关闭网页后仍会继续。命令行启动的调查同样会出现在左侧列表，暂停后可从网页或命令行恢复。
+）。点击“新建调查”输入自然语言需求，展开“调查预算”可设置上限。任务在独立进程运行，关闭网页后仍会继续。命令行启动的调查同样会出现在左侧列表，暂停后可从网页或命令行恢复。
 
 
 <details>
