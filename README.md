@@ -1,4 +1,3 @@
-![Uploading image.jpg…]()
 # Supercite · 学者引用调查智能体
 
 
