@@ -1,10 +1,13 @@
 
 # <img src="./docs/assets/supercite-icon.svg" width="32" height="32" align="absmiddle" alt=""> SuperCite · 面向学者学术影响力调研的自主智能体
 
-
-输入学者的姓名、机构和调查需求，Agent 制定首轮计划、试读各代表作的施引并跨作品分配追加预算，定位后续论文的引用原句，判断引用用途、影响和态度，并核验相关署名作者。
-
 [技术报告](docs/技术报告.pdf) · [中枢智能体介绍](docs/GETTING_STARTED_ZH.md) · [工具模块介绍](docs/phases/README.md)
+
+**SuperCite**是一个学者学术影响力调研的智能体，它以大模型为决策中枢，配合各种工具，协同完成代表作选取、施引论文精读、引用意图分析、知名学者核验和开源生态调研，最终生成可溯源的学术影响力报告。
+
+![alt text](docs/assets/architecture.png)
+
+SuperCite不是一个固定编排的Workflow，它的中枢智能体能根据调查目标、已有证据和剩余预算**自主规划**后续行动，并通过程序化约束保障执行的可靠性与可控性。
 
 ## 环境配置
 
