@@ -5,7 +5,7 @@
 
 缓存文件：data/cache/citing_description_cache.json
 缓存 key：citing_paper_link（无则用 citing_paper_title 小写）+ "||" + citing_paper（目标论文标题小写）
-缓存永久有效，由用户手动清除缓存文件来重置。
+正文定位、初判提示词和核验结果分别检查版本。初判过期时可复用已定位原文。
 """
 import json
 import asyncio
@@ -129,6 +129,7 @@ class CitingDescriptionCache:
         paper_id: str = "",
         evidence: Optional[list] = None,
         paragraphs: Optional[list] = None,
+        classification_version: Optional[str] = None,
     ):
         """将新搜索到的引用描述写入缓存。Skips 'NONE' sentinel values.
 
@@ -148,6 +149,8 @@ class CitingDescriptionCache:
             }
             if source is not None:
                 entry["source"] = source
+            if classification_version is not None:
+                entry["classification_version"] = classification_version
             if evidence is not None:
                 entry["evidence"] = evidence
             if paragraphs is not None:
@@ -158,6 +161,13 @@ class CitingDescriptionCache:
             if self._pending >= self.WRITE_EVERY:
                 await self._save()
                 self._pending = 0
+
+    def get_classification_version(
+        self, paper_link: str, paper_title: str, citing_paper: str,
+        target_id: str = "", paper_id: str = "",
+    ) -> Optional[str]:
+        key = self.make_key(paper_link, paper_title, citing_paper, target_id, paper_id)
+        return self._data.get(key, {}).get("classification_version")
 
     def get_evidence(
         self, paper_link: str, paper_title: str, citing_paper: str,

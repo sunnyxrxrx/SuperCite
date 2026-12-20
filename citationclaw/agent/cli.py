@@ -15,7 +15,8 @@ from .budget import Budget, active
 from .runtime import Runtime, pair
 from .state import Task
 from .supervisor import Supervisor, save, load
-from .synthesis import synthesize, render
+from .synthesis import synthesize
+from .reader import render_report
 
 
 async def parse(model, request):
@@ -149,6 +150,7 @@ async def _run(request, resume, seed, output, options, manager, trace):
         config = config.model_copy(
             update=dict(
                 citation_source=task.source,
+                read_window_enabled=options.get("read_window_enabled", config.read_window_enabled),
                 max_citing_papers=task.per_target or 0,
                 enable_citing_description=True,
                 enable_dashboard=True,
@@ -174,9 +176,8 @@ async def _run(request, resume, seed, output, options, manager, trace):
                 if rid not in t.rows or pair(t.rows[rid])[0] not in t.selected:
                     del mapping[rid]
         t.refresh()
-        if (folder / "synthesis.json").exists():
-            findings = load(folder / "synthesis.json")
-        else:
+        findings = load(folder / "synthesis.json") if (folder / "synthesis.json").exists() else {}
+        if findings.get("schema") != 8:
             findings = await synthesize(t, model, state, limited=bool(budget.exhausted()))
         live.fields.set(dict(turn="report"))
         live.stage("report")
@@ -193,7 +194,7 @@ async def _run(request, resume, seed, output, options, manager, trace):
             output / "candidate_publications.json",
             dict(selection, selected_publications=list(t.works.values())),
         )
-        from scripts.run_scholar_pipeline import empty_outputs, add_scope_to_report
+        from scripts.run_scholar_pipeline import empty_outputs
 
         if not t.rows:
             empty_outputs(output, selection, [t.sources[k] for k in t.selected if k in t.sources])
@@ -223,10 +224,10 @@ async def _run(request, resume, seed, output, options, manager, trace):
             effective_reads=len(t.effective()),
             attempt_limit=task.attempt_cap,
             rounds=len(state["history"]),
-            outputs=dict(html=str(report), synthesis=str(folder / "synthesis.json")),
+            outputs=dict(html=str(report), synthesis=str(folder / "synthesis.json"),
+                         evidence=str(output / "report_evidence.json")),
         )
-        add_scope_to_report(report, selection, manifest)
-        render(t, findings, state)
+        render_report(output, findings["report"], output)
         print(report, flush=True)
         return 0 if manifest["status"] == "complete" else 2
     except CancelledError:

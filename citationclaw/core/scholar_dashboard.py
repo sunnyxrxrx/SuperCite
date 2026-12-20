@@ -7,6 +7,7 @@ import re
 from urllib.parse import quote
 
 from .citation_identity import document_key, relation_key
+from .scholar_rank import diversity_verdict, tier_of
 from .verification_report import text, links
 
 
@@ -194,7 +195,7 @@ def render_report(records, works, downloads=None):
         subset = by_person[key]
         titles = "、".join(map(short, dict.fromkeys(r["Citing_Paper"] for r in subset)))
         scholars.append(f"""<details class="box" id="person-{people[key]}"><summary>
-        <small>{text(s['titles'])}</small><h3>{text(s['name'])}</h3>{text(s.get('institution'))}
+        <small>{text(tier_of(s['titles']))} · {text(s['titles'])}</small><h3>{text(s['name'])}</h3>{text(s.get('institution'))}
         <p>参与 {len(unique(subset))} 篇施引论文 · {titles}</p></summary>
         <p>{text(s.get('identity_reason'))}</p>{links(s.get('identity_urls') or [], '身份来源')}
         {links((s.get('source_urls') or '').split(' / '), '荣誉来源')}
@@ -224,9 +225,14 @@ def render_report(records, works, downloads=None):
     strong = sum(impact(r) == "强" for r in external)
     medium = sum(impact(r) == "中" for r in external)
     unknown = sum(impact(r) == "未知" for r in external)
+    tiers = [tier_of(s["titles"]) for s in profiles.values()]
+    diversity = diversity_verdict(tiers)
+    diversity_label = {"diverse": "多元", "leaning": "分布集中", "dominated": "某一层级过半",
+                       "single_tier": "单一层级", "insufficient": "样本不足"}.get(diversity["verdict"], "")
     charts = "".join([
         bars("发表年份 · 篇", [r.get("Paper_Year") for r in papers], True),
         bars("第一作者所在国家或地区 · 篇", [r.get("First_Author_Country") for r in papers]),
+        bars(f"学者层级分布 · 人（{diversity_label}）", tiers),
         bars("学者荣誉 · 人（可重复计入不同荣誉）", [t for s in profiles.values() for t in set(honors(s))]),
         bars("第一作者机构 · 篇", [r.get("First_Author_Institution") for r in papers]),
     ])

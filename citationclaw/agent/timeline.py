@@ -245,7 +245,7 @@ for(let t of D.turns){
  if(r.stop)facts.push('主模型决定停止')
  if(facts.length)el(p,'p',facts.join(' · '),'result')
  if(r.registry_promotion)line(p,'首批名录优先',r.registry_promotion.title+' · 原排名 '+r.registry_promotion.queue_rank)
- if(t.scholar_verification)panel(p,'基于正向原文的署名作者核验',t.scholar_verification)
+ if(t.scholar_verification)panel(p,'明确正评或中性实质引用的署名作者核验',t.scholar_verification)
  if(r.excluded_self?.length)panel(p,'排除的自引 · 共同作者与匹配依据',r.excluded_self)
  if(r.items&&t.tool==='investigate_papers')for(let v of r.items)line(p,v.title,[v.location,v.impact?.primary_purpose,...(v.summary||[])].filter(Boolean).join(' · '))
  calls(p,t.decisions)

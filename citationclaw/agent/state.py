@@ -4,6 +4,9 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
 
 
+LOW_YIELD_BATCH_LIMIT = 3
+
+
 class Schema(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -119,10 +122,11 @@ class Queue(Decision):
 
 
 class Read(Decision):
-    """按队列顺序读前 count 篇独立论文，或对指定已读关系尝试其他公开版本。"""
+    """选择窗口内的施引关系精读，或对一条已读关系换公开版本。"""
 
     target_id: str = ""
     count: int = Field(default=5, ge=1, le=10)
+    relation_ids: list[str] = Field(default_factory=list, max_length=10)
     alternate_relation: str = ""
     lead: str = ""
 

@@ -6,7 +6,7 @@ from time import monotonic
 
 from citationclaw.app.token_meter import METER
 from citationclaw import live
-from .state import TOOLS, Decision, Verify
+from .state import TOOLS, Decision
 from .decision import POLICY, SEQUENTIAL_POLICY, dump
 from .budget import active
 from .runtime import require, pair
@@ -125,9 +125,9 @@ class Supervisor:
                 ),
             )
         authors = [
-            {k: p[k] for k in ("key", "name", "relations", "reasons")}
+            dict({k: p[k] for k in ("key", "name", "relations", "reasons")}, status="not_searched")
             for p in t.candidates()
-            if p["key"] not in t.profiles
+            if t.profiles.get(p["key"], {}).get("verification_status", "not_searched") == "not_searched"
         ]
         steps = (
             0
@@ -239,6 +239,10 @@ class Supervisor:
         )
         if getattr(t, "schedule", None):
             context["work_scope"] = t.work_context(remaining)
+            context["scholar_results"] = [
+                dict(name=p["name"], status=p["verification_status"], category=p.get("category"))
+                for p in t.profiles.values()
+            ]
             context.pop("unread", None)
             context.pop("queue", None)
             if t.schedule["plans"]:
@@ -268,22 +272,18 @@ class Supervisor:
                 t.validate_start(a, remaining - 1)
             elif name == "close_work":
                 t.validate_close(a)
-                require(
-                    not (t.scholar_verification_room(remaining) and t.pending_scholars()),
-                    "当前作品有正向原文及待核验作者，请先核验",
-                )
             elif name == "verify_scholars":
+                people = t.pending_scholars()
                 require(
-                    t.scholar_verification_room(remaining) and t.pending_scholars(),
-                    "没有可核验的正向引用作者或没有可用轮次",
+                    t.scholar_verification_room(remaining) and people,
+                    "没有符合引用条件的待核验作者或没有可用轮次",
                 )
-                return f"positive-scholars:{sequential['active']}"
+                return f"scholars:{sequential['active']}:" + ",".join(p["key"] for p in people)
             elif name == "finish_investigation":
                 scope = t.comparison(remaining)
                 gaps = t.uncovered()
                 if remaining > 1:
                     require(not t.trial_pending() or not t.slots(), "先完成所有试读")
-                    require(not any(x["verify"] for x in scope.values()), "先核验有正向证据的署名者")
                 require(
                     not gaps
                     or (a.stop_reason != "goals_covered" and any(x.strip() for x in a.unresolved)),
@@ -297,17 +297,6 @@ class Supervisor:
                             and set(t.startable_works()) - sequential["plans"].keys()
                         ),
                         "还有可读队列或未调查作品",
-                    )
-                if a.stop_reason == "low_expected_gain" and remaining > 1:
-                    blockers = [
-                        tid for tid, work in scope.items()
-                        if work["readable"] and work["low_yield"] < 2 and work["effective"]
-                    ]
-                    require(
-                        not blockers,
-                        f"以下作品仍可读且未连续两批低收益：{', '.join(blockers)}。"
-                        "本轮选其中一篇，调用一次 investigate_papers 继续精读，"
-                        "或调用一次 close_work 关闭该篇。不要并行关闭多篇，也不要重复提交低收益收尾。",
                     )
             elif name == "inspect_candidates":
                 require(a.kind == "target", "施引队列由程序自动排序")
@@ -419,10 +408,6 @@ class Supervisor:
         trace = getattr(self.model, "trace", None)
         if trace:
             trace.step = str(len(self.state["history"]) + 1)
-        if sequential and names == ["verify_scholars"]:
-            tid = next(k for k, v in context["work_scope"]["works"].items() if v["verify"])
-            self.t.focus(tid)
-            return self.scheduled_verification()
         previous = sequential.get("active") if sequential else None
         read_options = None
         if sequential and "plans" in sequential:
@@ -457,7 +442,7 @@ class Supervisor:
                     raw,
                 )
                 require(raw != context.get("invalid_action"), "重复提交了刚被拒绝的动作")
-                require(name in names, "Unavailable tool")
+                require(name in names, f"当前轮次可调用的工具为 {', '.join(names)}。请从中选择一个")
                 args = raw["arguments"]
                 if name in ("close_work", "finish_investigation") and isinstance(args, dict):
                     # Closing records a decision. Synthesis rebuilds claims from verified positions.
@@ -486,17 +471,8 @@ class Supervisor:
                         else:
                             require(options.get("readable", 0) > 0, "该作品当前没有可读施引")
                     self.t.focus(tid)
-                if (
-                    sequential
-                    and name == "close_work"
-                    and (
-                        self.t.scholar_verification_room(context["remaining_rounds"])
-                        and self.t.pending_scholars()
-                    )
-                ):
-                    return self.scheduled_verification()
                 if sequential and name == "verify_scholars":
-                    return self.scheduled_verification()
+                    a = a.model_copy(update={"keys": [p["key"] for p in self.t.pending_scholars()]})
                 key = self.validate(name, a)
                 require(
                     self.failed_attempts.get(key, 0) < 2,
@@ -516,7 +492,8 @@ class Supervisor:
                     if isinstance(exc, (KeyError, ValueError))
                     else type(exc).__name__
                 )
-                if read_options is not None and isinstance(raw, dict) and raw.get("tool") == "investigate_papers":
+                if ("investigate_papers" in names and read_options
+                        and isinstance(raw, dict) and raw.get("tool") == "investigate_papers"):
                     context["correction"] += "。请从 read_options 选择合法的作品和阅读方式，或改用其他可用工具。"
                 if trace:
                     trace.record("rejection", context["correction"])
@@ -525,17 +502,6 @@ class Supervisor:
             self.state["stop"] = active.get().exhausted()
             return None
         self.pause(context["correction"])
-
-    def scheduled_verification(self):
-        authors = self.t.pending_scholars()
-        action = Verify(
-            target_id=self.t.schedule["active"],
-            reason=f"已有正向引用证据，但关联的 {len(authors)} 位署名作者仍待核验。需要核对来源才能将他们计入知名学者统计。",
-            action="核对这些作者的身份和学术荣誉。",
-            expected_gain="确认哪些作者符合统计条件，标明仍缺证据的身份和荣誉。",
-            keys=[p["key"] for p in authors],
-        )
-        return "verify_scholars", action, self.validate("verify_scholars", action)
 
     def pause(self, message):
         self.state.update(status="paused", error=message)
@@ -589,10 +555,6 @@ class Supervisor:
                     keys = t.batch_keys(a, rounds=remaining) if sequential else t.batch_keys(a)
                     if sequential:
                         s["pending"]["batch_keys"] = keys
-                        if not a.alternate_relation:
-                            _, promotion = t.read_selection(a.count, remaining)
-                            if promotion:
-                                s["pending"]["registry_promotion"] = promotion
                     t.attempts = list(dict.fromkeys(t.attempts + [c for _, c in keys]))
                 self.checkpoint()
             scholar_candidates = t.pending_scholars() if sequential and name == "verify_scholars" else []
@@ -657,7 +619,10 @@ class Supervisor:
                         for person in scholar_candidates
                     ],
                 )
-                sequential.setdefault("scholar_batches", {})[sequential["active"]] = verification
+                batches = sequential.setdefault("scholar_batches", {})
+                previous = batches.get(sequential["active"], {}).get("candidates", [])
+                merged = {p["key"]: p for p in (*previous, *verification["candidates"])}
+                batches[sequential["active"]] = {"candidates": list(merged.values())}
             after = METER.summary()["totals"]
             progress = feedback(t, prior, name, result, status, s)
             if status == "ok":

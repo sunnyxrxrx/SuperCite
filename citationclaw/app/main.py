@@ -152,6 +152,7 @@ class ConfigUpdate(BaseModel):
     skip_author_search: bool = False
     specified_scholars: str = ""
     dashboard_skip_citing_analysis: bool = False
+    read_window_enabled: bool = True
     dashboard_model: str = "gemini-3-flash-preview-nothinking"
     s2_api_key: str = ""
     wos_api_key: str = ""

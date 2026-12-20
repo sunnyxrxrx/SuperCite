@@ -12,9 +12,18 @@ import unicodedata
 from citationclaw.config.rules_loader import RulesLoader
 from .academic_registry import AcademicRegistry, bare, norm
 from .pipeline_adapter import PipelineAdapter
+from .scholar_rank import diversity_verdict, tier_of, scholar_category
 
 
-VERIFIED_AUTHOR_CACHE = "verified_authors_v2"
+VERIFIED_AUTHOR_CACHE = "verified_authors_v17"
+
+
+def rules_fingerprint():
+    folder = Path(__file__).resolve().parents[1] / "config" / "rules"
+    digest = hashlib.sha256()
+    for name in ("scholar_tiers.yaml", "institutions.yaml"):
+        digest.update((folder / name).read_bytes())
+    return digest.hexdigest()[:16]
 
 
 def base_rows(records):
@@ -93,9 +102,11 @@ def author_key(a, rid, index):
     return f"{name}@{inst}" if inst else f"{rid}#{index}"
 
 
-def select(records, rows, enabled, registry=None):
+def select(records, rows, enabled, registry=None, *, screened=False):
     registry = registry or AcademicRegistry()
-    threshold = RulesLoader().get("scholar_tiers")["pre_filter"]["h_index_threshold"]
+    pre_filter = RulesLoader().get("scholar_tiers")["pre_filter"]
+    threshold = pre_filter["h_index_threshold"]
+    citation_threshold = pre_filter.get("citation_threshold", 3000)
     groups = defaultdict(list)
     for r, row in zip(records, rows, strict=True):
         rid = r["relation_id"]
@@ -113,13 +124,20 @@ def select(records, rows, enabled, registry=None):
         for group in compatible_groups(entries):
             a, row, level = max(group, key=lambda t: (t[2], bool(t[0].get("orcid")), bool(t[0].get("affiliation"))))
             matches = registry.match_author(a)
-            direct = any(m["match_method"] in ("name", "orcid", "openalex_id", "s2_id") for m in matches)
             h = max(int(t[0].get("h_index") or 0) for t in group)
+            citations = max(int(t[0].get("citation_count") or 0) for t in group)
             reasons = []
-            if direct and level:
+            # Only the Agent has already screened the citation passages.
+            # Preserve the existing gates for legacy callers with raw rows.
+            direct = any(m["match_method"] in ("name", "orcid", "openalex_id", "s2_id") for m in matches)
+            if direct and (screened or level):
                 reasons.append("名录直接匹配")
-            if level >= 2 and h >= threshold:
+            elif screened and any(m["match_method"] == "pinyin" for m in matches):
+                reasons.append("名录拼音匹配")
+            if (screened or level >= 2) and h >= threshold:
                 reasons.append(f"h-index ≥ {threshold}")
+            if screened and citations >= citation_threshold:
+                reasons.append(f"引用 ≥ {citation_threshold}")
             if not reasons:
                 continue
             candidate = {k: a.get(k) for k in ("name", "affiliation", "openalex_id", "s2_id", "orcid", "country")}
@@ -129,7 +147,8 @@ def select(records, rows, enabled, registry=None):
             ))
             fingerprint = json.dumps([key, norm(a.get("affiliation")), bare(a.get("orcid"))], ensure_ascii=False)
             candidate.update(key=hashlib.sha256(fingerprint.encode()).hexdigest(), h_index=h,
-                             paper=row["Paper_Title"], priority=level, matches=matches, reasons=reasons,
+                             citation_count=citations, paper=row["Paper_Title"], priority=level,
+                             matches=matches, reasons=reasons,
                              relations=list(dict.fromkeys(t[1]["Citation_Relation_ID"] for t in group)))
             selected.append(candidate)
     return sorted(selected, key=lambda c: (-c["priority"], -c["h_index"], c["name"]))
@@ -147,9 +166,10 @@ def read_cached(c, directory):
         return None
     try:
         result = json.loads(path.read_text(encoding="utf8"))
-        if (result["verification_status"] == "verified" and result["key"] == c["key"]
+        if (result.get("rules") == rules_fingerprint()
+                and result["verification_status"] == "verified" and result["key"] == c["key"]
                 and result["identity_verified"] and result["identity_evidence"]
-                and any(h["status"] == "verified" and h["evidence"] for h in result["honors"])):
+                and scholar_category(result)):
             return {**result, **c, "cached": True}
     except (OSError, ValueError, KeyError, TypeError):
         return None
@@ -158,7 +178,7 @@ def read_cached(c, directory):
 def save_cached(profile, directory):
     directory.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf8", dir=directory, delete=False) as f:
-        json.dump(profile, f, ensure_ascii=False)
+        json.dump(dict(profile, rules=rules_fingerprint()), f, ensure_ascii=False)
     Path(f.name).replace(directory / (profile["key"] + ".json"))
 
 
@@ -171,6 +191,12 @@ def write_review(out, profiles, stats):
                   "、".join(p["reasons"]), "", p["identity_reason"], ""]
         for s in p.get("identity_evidence", []):
             lines.append(f"- [身份来源]({s['url']}) {s['title']}")
+        if p.get("title"):
+            lines.append(f"- 头衔或荣誉 · {p['title']}")
+        if p.get("field_reason"):
+            lines.append(f"- 领域判断 · {p['field_reason']}")
+        for kind, src in p.get("standing", {}).items():
+            lines.append(f"- [{kind}]({src['url']}) {src['snippet']}")
         for h in p["honors"]:
             lines.append(f"- {h['title']} {h.get('year') or ''} · {h['status']} · {h['reason']}")
             for s in h["evidence"]:
@@ -218,6 +244,9 @@ async def investigate(candidates, ctx, out, cache):
                 decision = dict(verification_status="search_failed", identity_reason="未配置模型", honors=[])
             profile = dict(c, **decision, cached=False, verified_at=datetime.now(timezone.utc).isoformat())
             if profile["verification_status"] == "verified":
+                profile["category"] = scholar_category(profile)
+                if profile["category"] == "权威荣誉学者":
+                    profile["title"] = "、".join(h["title"] for h in profile["honors"] if h["status"] == "verified")
                 save_cached(profile, cache)
             ctx.log(f"[学者核验] {c['name']} · {profile['verification_status']}")
             return profile
@@ -237,10 +266,14 @@ def save_results(out, candidates, profiles, audit, elapsed):
     dump_lines(out / "search_evidence.jsonl", audit)
     dump_lines(out / "scholar_profiles.jsonl", profiles)
     counts = Counter(p["verification_status"] for p in profiles)
+    verified = [p for p in profiles if p["verification_status"] == "verified"]
+    tiers = [tier_of(" / ".join(h["title"] for h in p["honors"] if h["status"] == "verified")
+                     or scholar_category(p)) for p in verified]
     stats = dict(candidates=len(candidates),
                  selection_reasons=dict(Counter(reason for c in candidates for reason in c["reasons"])), cached=sum(p["cached"] for p in profiles),
                  requests=len(audit), statuses=dict(counts), elapsed_seconds=round(elapsed,2),
                  verified_fraction=counts["verified"]/len(profiles) if profiles else 0,
+                 diversity=diversity_verdict(tiers), categories=dict(Counter(map(scholar_category, verified))),
                  tokens=sum((r.get("usage") or {}).get("total_tokens",0) for r in audit))
     (out / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf8")
     write_review(out, profiles, stats)
@@ -267,11 +300,16 @@ def attach(rows, records, profiles):
                       same_org(norm(a.get("affiliation")), norm(p["affiliation"]))), p)
             honors = [h for h in p["honors"] if h["status"] == "verified"]
             titles = " / ".join(h["title"] + (f" ({h['year']})" if h.get("year") else "") for h in honors)
+            category = scholar_category(p)
+            sources = [s for h in honors for s in h["evidence"]] or list(p.get("standing", {}).values())
             scholars.append(dict(name=p["name"], institution=a.get("affiliation") or "",
                                  country=a.get("country") or "", match_status="verified", key=p["key"],
-                                 titles=titles, identity_reason=p["identity_reason"],
+                                 title=p.get("title") or titles,
+                                 titles=titles or p.get("title") or category,
+                                 tier=tier_of(titles or category), category=category,
+                                 identity_reason=p["identity_reason"],
                                  identity_urls=list(dict.fromkeys(s["url"] for s in p["identity_evidence"])),
-                                 source_urls=" / ".join(dict.fromkeys(s["url"] for h in honors for s in h["evidence"]))))
+                                 source_urls=" / ".join(dict.fromkeys(s["url"] for s in sources))))
         row["Formated Renowned Scholar"] = scholars
         row["Renowned Scholar"] = "\n".join(f"{s['name']} ({s['titles']})" for s in scholars)
         row["Pending_Scholars"] = pending

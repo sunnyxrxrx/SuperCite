@@ -60,6 +60,29 @@ def test_first_pass(tmp_path):
     assert t.work_available(29) == ["start_work"]
 
 
+def test_new_scholar_candidates_can_follow_an_existing_batch(tmp_path, monkeypatch):
+    t = runtime(tmp_path)
+    t.make_plan(plan(), 39, True)
+    t.reasons.update({k:k for k in "ABCD"})
+    t.schedule["first_reads"] = list("ABCD")
+    t.focus("A")
+    people = [dict(key=str(i), name=f"Author {i}", relations=["r"]) for i in range(7)]
+    t.candidates = lambda: people
+    monkeypatch.setattr("citationclaw.agent.work_schedule.eligible_relations",
+                        lambda runtime, target: {"r": ["cite"]} if target == "A" else {})
+    first = t.pending_scholars()
+    assert [p["key"] for p in first] == list("01234")
+    t.profiles.update({p["key"]:dict(verification_status="pending") for p in first})
+    t.schedule["scholar_batches"] = {"A": {"candidates": first}}
+    for p in first:
+        p["status"] = "pending"
+    assert [p["key"] for p in t.pending_scholars()] == ["5", "6"]
+    t.slots = lambda: 0
+    assert t.work_available(2) == ["finish_investigation", "verify_scholars"]
+    assert t.work_available(1) == ["finish_investigation"]
+    assert t.comparison(2)["A"]["scholars_not_searched"] == ["Author 5", "Author 6"]
+
+
 def test_resume_switch(tmp_path):
     t = runtime(tmp_path)
     t.make_plan(plan(), 39, True)
@@ -69,15 +92,16 @@ def test_resume_switch(tmp_path):
         t.focus(k)
         t.queue = [k + "1"]
         t.edges[k + "1"] = dict(target_id=k, id=k + "1", relation_id=k + "1")
-        t.schedule["no_support_batches"] = 2 if k == "A" else 0
+        t.schedule["no_support_batches"] = 3 if k == "A" else 0
     t.store_active()
     Supervisor(t, None, "").checkpoint()
     u = runtime(tmp_path)
     Supervisor(u, None, "")
     u.focus("A")
-    assert u.queue == ["A1"] and u.schedule["no_support_batches"] == 2
-    with pytest.raises(ValueError):
-        u.batch_keys(Read(reason="无新线索", target_id="A", goal_ids=["G1"]))
+    assert u.queue == ["A1"] and u.schedule["no_support_batches"] == 3
+    with pytest.raises(ValueError, match="不能常规追加"):
+        u.batch_keys(Read(reason="无新线索", target_id="A", goal_ids=["G1"],
+                          relation_ids=["A1"]))
     u.focus("B")
     assert u.queue == ["B1"] and u.schedule["no_support_batches"] == 0
     assert not u.schedule["revisited"]
@@ -104,9 +128,11 @@ async def test_rejected_read_switches_to_legal_work(tmp_path):
         schema = next(x["function"] for x in Model.tool_schemas(context, names)
                       if x["function"]["name"] == "investigate_papers")
         assert schema["parameters"]["properties"]["target_id"]["enum"] == ["B"]
+        assert "count" not in schema["parameters"]["properties"]
+        assert "relation_ids" in schema["parameters"]["properties"]
         assert context["work_scope"]["works"]["A"]["leads"] == []
         return dict(tool="investigate_papers", arguments=dict(
-            target_id="A" if len(calls) == 1 else "B", reason="验证方法采用", count=1,
+            target_id="A" if len(calls) == 1 else "B", reason="验证方法采用", relation_ids=["B1"],
             goal_ids=["G1"], expected_gain="找到采用正文",
         ))
 
@@ -118,6 +144,75 @@ async def test_rejected_read_switches_to_legal_work(tmp_path):
     assert calls[0] is None and "read_options" in calls[1]
     assert t.schedule["active"] == "B"
     assert scope["works"]["A"]["leads"][0]["tried"]
+
+
+@pytest.mark.asyncio
+async def test_read_window_rolls_over_without_dropping_unselected_papers(tmp_path):
+    t = runtime(tmp_path)
+    t.make_plan(plan(), 39, True)
+    t.reasons["A"] = "试读 VoiceFlow"
+    t.focus("A")
+    t.queue = [f"A{i}" for i in range(1, 16)]
+    t.edges.update({
+        rid: dict(relation_id=rid, target_id="A", id=rid.lower(), title=rid)
+        for rid in t.queue
+    })
+    t.edges["B1"] = dict(relation_id="B1", target_id="B", id="b1")
+    t.pool[3][("A", "a6")] = {"metadata": {"abstract": "Compares the target protocol."}}
+
+    def window():
+        return t.comparison(30)["A"]["next_candidates"]
+
+    assert [c["relation_id"] for c in window()] == [f"A{i}" for i in range(1, 11)]
+    assert window()[5]["abstract_excerpt"] == "Compares the target protocol."
+    selected = ["A8", "A6", "A4", "A2", "A1"]
+    for invalid in ([], ["A1"], selected + ["A3"], selected[:-1] + ["A2"],
+                    selected[:-1] + ["A11"], selected[:-1] + ["B1"]):
+        with pytest.raises(ValueError):
+            t.batch_keys(Read(reason="试读", target_id="A", relation_ids=invalid))
+    assert len(t.queue) == 15
+
+    action = Read(reason="试读", target_id="A", relation_ids=selected)
+    keys = [("A", rid.lower()) for rid in reversed(selected)]
+    assert t.batch_keys(action) == keys
+    t.investigate_papers = AsyncMock(return_value=dict(relations=[], batch="1", issues=["not located"]))
+    await t.execute("investigate_papers", action, batch_keys=keys)
+    t.investigate_papers.assert_awaited_once_with(dict.fromkeys(keys, "agent"))
+    assert [c["relation_id"] for c in window()] == [
+        f"A{i}" for i in (3, 5, 7, 9, 10, 11, 12, 13, 14, 15)
+    ]
+
+    t.schedule["first_reads"] = list("ABCD")
+    action = Read(reason="追加", target_id="A", relation_ids=["A15", "A5"],
+                  goal_ids=["G1"], expected_gain="核查采用")
+    assert t.batch_keys(action) == [("A", "a5"), ("A", "a15")]
+    with pytest.raises(ValueError, match="换版本"):
+        t.batch_keys(action.model_copy(update={"alternate_relation": "A1"}))
+
+
+def test_read_window_disabled_reads_queue_in_order(tmp_path):
+    t = runtime(tmp_path)
+    t.config.read_window_enabled = False
+    t.make_plan(plan(), 39, True)
+    t.reasons["A"] = "试读 VoiceFlow"
+    t.focus("A")
+    t.queue = [f"A{i}" for i in range(1, 16)]
+    t.edges.update({
+        rid: dict(relation_id=rid, target_id="A", id=rid.lower(), title=rid)
+        for rid in t.queue
+    })
+    t.pool[3][("A", "a1")] = {"metadata": {"abstract": "Compares the target protocol."}}
+
+    work = t.comparison(30)["A"]
+    assert work["readable"] == 5 and not work["next_candidates"]
+    action = Read(reason="试读", target_id="A", count=2, goal_ids=["G1"], expected_gain="核实采用")
+    assert t.batch_keys(action) == [("A", rid.lower()) for rid in t.queue[:5]]
+    t.schedule["first_reads"] = list("ABCD")
+    work = t.comparison(30)["A"]
+    assert work["readable"] == 10 and not work["next_candidates"]
+    assert t.batch_keys(action) == [("A", rid.lower()) for rid in t.queue[:2]]
+    with pytest.raises(ValueError, match="relation_ids"):
+        t.batch_keys(action.model_copy(update={"relation_ids": ["A3"]}))
 
 
 def test_gain(tmp_path):
@@ -189,13 +284,29 @@ def test_exception_is_one_specific_relation(tmp_path):
     t.make_plan(plan(), 39, True)
     t.schedule["first_reads"] = list("ABCD")
     t.selected = ["A"]
+    t.reasons["A"] = "已试读"
     t.focus("A")
     t.schedule["no_support_batches"] = 2
     t.queue = ["a", "b"]
     t.edges["a"] = dict(
-        target_id="A", id="a", relation_id="a", ranking_signals={"exact_contribution": True}
+        target_id="A", id="a", relation_id="a", ranking_signals={"exact_contribution": False}
     )
+    t.edges["b"] = dict(target_id="A", id="b", relation_id="b")
+    ordinary = Read(reason="查原方法", target_id="A", goal_ids=["G1"],
+                    expected_gain="验证方法采用", relation_ids=["b"])
+    work = t.comparison(29)["A"]
+    assert work["readable"] == 2 and work["low_yield_lead"] is None
+    assert [c["relation_id"] for c in work["next_candidates"]] == ["a", "b"]
+    assert t.batch_keys(ordinary) == [("A", "b")]
+
+    t.schedule["no_support_batches"] = 3
+    assert t.comparison(29)["A"]["readable"] == 0
+    with pytest.raises(ValueError, match="不能常规追加"):
+        t.batch_keys(ordinary)
+    t.edges["a"]["ranking_signals"]["exact_contribution"] = True
     t.store_active()
+    work = t.comparison(29)["A"]
+    assert work["readable"] == 1 and work["low_yield_lead"] == "a"
     action = Read(
         reason="比其他候选更具体",
         target_id="A",
@@ -203,6 +314,7 @@ def test_exception_is_one_specific_relation(tmp_path):
         expected_gain="验证方法采用",
         lead="点名扩展",
         based_on=["a"],
+        relation_ids=["a"],
     )
     assert t.batch_keys(action) == [("A", "a")]
     t.schedule["used_leads"].append("点名扩展")
@@ -259,7 +371,7 @@ def test_finish_reasons_and_direction_coverage(tmp_path):
     t.queue = ["unread"]
     t.queue_card = lambda rid: dict(relation_id=rid)
     t.edges["unread"] = dict(target_id="B", id="unread")
-    t.pending_scholars = lambda target=None: []
+    t.pending_scholars = lambda target=None, candidates=None: []
     supervisor = Supervisor(t, None, "")
 
     def stop(reason):
@@ -276,13 +388,13 @@ def test_finish_reasons_and_direction_coverage(tmp_path):
     for reason in (
         "goals_covered",
         "candidate_pool_exhausted",
-        "low_expected_gain",
         "reading_budget_exhausted",
     ):
         with pytest.raises(ValueError):
             stop(reason)
-    with pytest.raises(ValueError, match=r"低收益：B.*调用一次 close_work"):
-        stop("low_expected_gain")
+    assert "investigate_papers" in t.work_available(t.task.rounds)
+    assert "finish_investigation" in t.work_available(t.task.rounds)
+    assert stop("low_expected_gain")
     t.schedule["no_support_batches"] = 2
     assert stop("low_expected_gain")
     t.task.paper_limit = 1

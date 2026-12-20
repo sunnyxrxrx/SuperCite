@@ -7,7 +7,7 @@ function node(parent,tag,text,cls){
  return e
 }
 const show=(e,visible)=>e.hidden=!visible
-const labels={running:'调查中',complete:'已完成',paused:'已暂停',partial:'部分完成',failed:'失败',ok:'完成',rejected:'已拒绝',planned:'待调查',active:'调查中',closed:'已结束',pdf_unavailable:'全文不可用',reference_not_found:'未定位引文',located:'已定位',verified:'已核验',pending:'待核实',not_found:'未找到'}
+const labels={running:'调查中',complete:'已完成',paused:'已暂停',partial:'部分完成',failed:'失败',ok:'完成',rejected:'已拒绝',planned:'待调查',active:'调查中',closed:'已结束',pdf_unavailable:'全文不可用',reference_not_found:'未定位引文',located:'已定位',verified:'已核验',pending:'待核实',not_searched:'尚未核验',not_found:'未找到',search_failed:'核验失败'}
 const stages={parse:'理解需求',discover:'发现作品',plan:'制定计划',trial:'首轮探索',investigate:'自主调查',summary:'证据综合',report:'生成报告'}
 const tools={discover_scholar:'发现候选作品',plan_investigation:'制定全局调查计划',start_work:'采集施引并排序',investigate_papers:'精读施引论文',inspect_candidates:'查看候选',inspect_evidence:'回查证据',review_evidence:'复核引文',verify_scholars:'核验署名学者',close_work:'结束单篇调查',finish_investigation:'结束调查',update_queue:'更新队列',fetch_citations:'采集施引'}
 const stop={goals_covered:'目标已有支持',reading_budget_exhausted:'阅读预算耗尽',candidate_pool_exhausted:'候选已耗尽',low_expected_gain:'继续调查的预期收益低'}
@@ -33,8 +33,8 @@ for(const [name,title,value] of [['paper_limit','有效精读',50],['attempt_lim
 $('#example').onclick=()=>form.request.value='调查上海交通大学俞凯 Kai Yu 教授 2020—2026 年的学术影响力，重点关注语音合成方向，寻找方法采用、扩展和明确正面评价证据。'
 form.onsubmit=async e=>{
  e.preventDefault()
- const body={request:form.request.value.trim()}
- for(const [k,v] of new FormData(form))if(v&&k!=='request')body[k]=Number(v)
+ const body={request:form.request.value.trim(),read_window_enabled:form.elements.read_window_enabled.checked}
+ for(const input of form.querySelectorAll('input[type=number]'))if(input.value)body[input.name]=input.valueAsNumber
  const btn=form.querySelector('[type=submit]')
  btn.disabled=true
  try{location.hash=(await api('',body)).id}catch(e){fail(e)}finally{btn.disabled=false}
@@ -385,10 +385,18 @@ function result(p,data,r){
   r.sub.hidden=r.internal.length===0
   r.sub.firstChild.textContent='未关联到单篇的模型调用 · '+r.internal.length+' 次'
  }
- for(const c of data.scholar_verification?.candidates||[])node(p,'div',c.name+' · '+(labels[c.status]||c.status),'item')
+ for(const c of data.scholar_verification?.candidates||[]){
+  const profile=data.profiles?.find(person=>person.key===c.key)
+  const honors=profile?.honors?.filter(h=>h.status==='verified'&&h.evidence?.length).map(h=>h.title)||[]
+  const status=c.status==='pending'?'已查，待核实':labels[c.status]||c.status
+  node(p,'div',[c.name,profile?.category||status,...honors].join(' · '),'item')
+ }
  for(const c of data.profiles||[]){
-  const row=fold(p,c.name+' · 身份与荣誉来源')
-  node(row,'pre',JSON.stringify({identity:c.identity_evidence,honors:c.honors},null,2))
+  const row=fold(p,c.name+' · 学者核验依据')
+  if(c.title)node(row,'div','头衔或荣誉 · '+c.title)
+  node(row,'div',c.identity_reason||'')
+  if(c.field_reason)node(row,'div','领域判断 · '+c.field_reason)
+  node(row,'pre',JSON.stringify({identity:c.identity_evidence,honors:c.honors,standing:c.standing},null,2))
  }
  if(x.stop)node(p,'p',x.stop)
  if(x.issue)node(p,'p',x.issue,'warn')

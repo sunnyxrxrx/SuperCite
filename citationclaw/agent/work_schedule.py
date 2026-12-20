@@ -8,10 +8,12 @@ from citationclaw.core.investigation_planner import percentiles
 
 from .candidates import abstract_excerpt, named_title, named_works
 from .goal_evidence import evidence_by_goal, gain_keys
-from .scholar_evidence import positive_relations
+from .scholar_evidence import eligible_relations
 from .budget import active as active_budget
+from .state import LOW_YIELD_BATCH_LIMIT
 
 SCHOLAR_BATCH_SIZE = 5
+READ_WINDOW_SIZE = 10
 
 
 def ensure(condition, reason):
@@ -96,41 +98,29 @@ def deduplicate_order(order, edges, records):
 
 
 class WorkSchedule:
-    def pending_scholars(self, target=None):
+    def scholar_candidates(self, target, candidates=None):
+        eligible = eligible_relations(self, target)
+        if not eligible:
+            return []
+        return [dict(key=p["key"], name=p["name"], relations=relations)
+                for p in (self.candidates() if candidates is None else candidates)
+                if (relations := [rid for rid in p["relations"] if rid in eligible])]
+
+    def pending_scholars(self, target=None, candidates=None):
         target = target or self.schedule["active"]
-        if not target or target in self.schedule.get("scholar_batches", {}):
+        if not target:
             return []
-        positive = positive_relations(self, target)
-        if not positive:
-            return []
-        people = {}
-        for person in self.candidates():
-            key = person["key"]
-            relations = [rid for rid in person["relations"] if rid in positive]
-            if not relations or key in self.profiles:
-                continue
-            if key not in people and len(people) == SCHOLAR_BATCH_SIZE:
-                continue
-            entry = people.setdefault(key, dict(key=key, name=person["name"], relations=[]))
-            entry["relations"] = list(dict.fromkeys([*entry["relations"], *relations]))
-        return list(people.values())
+        previous = self.schedule.get("scholar_batches", {}).get(target, {}).get("candidates", [])
+        failed = {person["key"] for person in previous if person["status"] == "failed"}
+        if candidates is None:
+            candidates = self.scholar_candidates(target)
+        return [person for person in candidates
+                if self.profiles.get(person["key"], {}).get("verification_status", "not_searched") == "not_searched"
+                and person["key"] not in failed][:SCHOLAR_BATCH_SIZE]
 
     def scholar_verification_room(self, rounds):
         budget = active_budget.get()
         return rounds >= 2 and not (budget and budget.exhausted())
-
-    def narrow_answered(self):
-        checks = evidence_by_goal(self)
-        return (
-            bool(checks)
-            and len(checks) == len(self.task.goals)
-            and not self.task.overall_impact
-            and not self.uncovered()
-            and all(
-                g["status"] == "supported" and self.task.citation_checks[gid].work_names
-                for gid, g in checks.items()
-            )
-        )
 
     def initialize_plan(self):
         """Restore per-work slots, including older single-queue checkpoints."""
@@ -278,12 +268,10 @@ class WorkSchedule:
             return ["finish_investigation"]
         scope = self.comparison(rounds)
         verify = any(x["verify"] for x in scope.values())
-        if verify and (not self.slots() or rounds <= 2):
-            return ["verify_scholars"]
         names = ["finish_investigation"]
         if verify:
             names.append("verify_scholars")
-        if not self.slots() or self.narrow_answered():
+        if not self.slots():
             return names
         if any(x["readable"] or x["alternate"] for x in scope.values()):
             names.append("investigate_papers")
@@ -404,7 +392,7 @@ class WorkSchedule:
         pending = self.trial_pending()
         if not current or (pending and current not in pending) or rounds <= 1:
             return []
-        if docs and self.schedule["plans"][current]["no_support_batches"] >= 2:
+        if docs and self.schedule["plans"][current]["no_support_batches"] >= LOW_YIELD_BATCH_LIMIT:
             if not self.edges[docs[0]].get("ranking_signals", {}).get("exact_contribution"):
                 return []
             docs = docs[:1]
@@ -413,10 +401,18 @@ class WorkSchedule:
             room = min(room, self.schedule["plans"][current]["trial"])
         return docs[: max(0, room)]
 
+    def read_window(self, queue, room, target):
+        if not room or self.schedule["plans"][target]["no_support_batches"] >= LOW_YIELD_BATCH_LIMIT:
+            return room[:1]
+        if not getattr(self.config, "read_window_enabled", True):
+            return room[:READ_WINDOW_SIZE]
+        return queue[:READ_WINDOW_SIZE]
+
     def comparison(self, rounds):
         self.store_active()
         s = self.schedule
         checks = evidence_by_goal(self)
+        all_scholar_candidates = self.candidates()
         result = {}
         for tid, p in s["plans"].items():
             status = (
@@ -430,8 +426,10 @@ class WorkSchedule:
             )
             rows = {r: v for r, v in self.rows.items() if pair(v)[0] == tid}
             ready = status in ("active", "paused")
+            scholar_candidates = self.scholar_candidates(tid, all_scholar_candidates)
             queue = p["queue"] if ready else []
             room = self.work_room(queue, rounds, tid)
+            low_yield_limited = p["no_support_batches"] >= LOW_YIELD_BATCH_LIMIT
             leads = [
                 dict(
                     relation_id=r,
@@ -445,13 +443,14 @@ class WorkSchedule:
             ]
             if (
                 room
-                and p["no_support_batches"] >= 2
+                and low_yield_limited
                 and checks
                 and not any(
                     check["works"].get(tid, {}).get("status") == "open" for check in checks.values()
                 )
             ):
                 room = []
+            window = self.read_window(queue, room, tid)
             result[tid] = dict(
                 title=self.cards[tid]["title"],
                 status=status,
@@ -461,7 +460,7 @@ class WorkSchedule:
                 effective=len({pair(row)[1] for row in rows.values() if self.is_effective(row)}),
                 attempts=len({pair(row)[1] for row in rows.values()}),
                 queue_length=len(queue),
-                readable=len(room),
+                readable=min(len(room), len(window)),
                 low_yield=p["no_support_batches"],
                 recent=p["batches"][-2:],
                 support={
@@ -469,17 +468,23 @@ class WorkSchedule:
                     for g, info in checks.items()
                     if tid in info["works"]
                 },
-                next_candidates=[self.queue_card(r) for r in queue[:3]] if room else [],
+                next_candidates=(
+                    [self.queue_card(r) for r in window]
+                    if getattr(self.config, "read_window_enabled", True) or low_yield_limited else []
+                ),
                 leads=leads,
-                low_yield_lead=room[0] if room and p["no_support_batches"] >= 2 else None,
+                low_yield_lead=room[0] if room and low_yield_limited else None,
                 alternate=(
                     self.alternate_candidates(rounds, tid) if ready and not self.trial_pending() else []
                 ),
                 verify=(
-                    [x["name"] for x in self.pending_scholars(tid)]
+                    [x["name"] for x in self.pending_scholars(tid, scholar_candidates)]
                     if ready and self.scholar_verification_room(rounds)
                     else []
                 ),
+                scholars_not_searched=[p["name"] for p in scholar_candidates
+                                       if self.profiles.get(p["key"], {}).get(
+                                           "verification_status", "not_searched") == "not_searched"][:10],
             )
         return result
 
@@ -489,6 +494,7 @@ class WorkSchedule:
         return dict(
             current_id=s["active"],
             works=works,
+            read_window_enabled=getattr(self.config, "read_window_enabled", True),
             coverage=self.work_coverage(),
             trial_pending=self.trial_pending(),
             plan_capacity=self.plan_capacity(rounds),
@@ -504,34 +510,11 @@ class WorkSchedule:
             },
         )
 
-    def first_batch_picks(self, picks, count, rounds):
-        first = picks[:count]
-        target = self.schedule["active"]
-        if (
-            not first
-            or target in self.schedule.get("first_reads", [])
-            or any(pair(row)[0] == target for row in self.rows.values())
-            or any((self.edges[r].get("H") or 0) >= 0.7 for r in first)
-        ):
-            return first, None
-        prefix = first[:-1]
-        for rid in self.queue:
-            if rid not in first and (self.edges[rid].get("H") or 0) >= 0.7:
-                if len(self.work_room([*prefix, rid], rounds)) == len(first):
-                    return [*prefix, rid], dict(
-                        relation_id=rid,
-                        displaced_relation_id=first[-1],
-                        title=self.edges[rid]["title"],
-                        queue_rank=self.edges[rid].get("queue_rank"),
-                        registry_signal=self.edges[rid]["H"],
-                    )
-        return first, None
-
     def queue_card(self, rid):
         edge = self.edges[rid]
         named = [m["name"] for m in edge.get("entity_matches", []) if specific_match(m)][:4]
         record = self.pool[3].get(self.edge(rid), {}).get("metadata", {})
-        return dict(
+        card = dict(
             **{
                 k: edge.get(k)
                 for k in (
@@ -545,8 +528,11 @@ class WorkSchedule:
                 )
             },
             matching_names=named,
-            abstract_excerpt=abstract_excerpt(record.get("abstract") or "", named)[:600],
         )
+        # 摘要仅用于让 Agent 挑选候选；关闭滑动窗口后按队列顺序精读，无需附带摘要。
+        if getattr(self.config, "read_window_enabled", True):
+            card["abstract_excerpt"] = abstract_excerpt(record.get("abstract") or "", named)[:600]
+        return card
 
     def revisitable(self):
         s = self.schedule
@@ -667,7 +653,7 @@ class WorkSchedule:
             read_blocker=None,
         )
         if self.pending_scholars():
-            entry["scholar_verification_skip"] = "budget"
+            entry["scholar_verification_skip"] = "work_closed"
         s["closed"][tid] = entry
         self.focus(None)
         return dict(target_id=tid, **{k: v for k, v in entry.items() if k != "seen_evidence"})

@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 
 from citationclaw.app.investigation_tools import pair
+from citationclaw.core.citation_impact import has_explicit_evaluation
 from .candidates import named_title
 
 
@@ -44,9 +45,10 @@ def evidence_by_goal(t, *, support_keys=None):
                     needs_contribution = (
                         purpose in ("方法采用", "方法扩展") and not (d.get("contribution") or "").strip()
                     )
+                    use_confirmed = d.get("impact") not in (None, "未知") and not needs_contribution
                     if (
                         pos.get("analysis_status") != "completed" or not pos.get("sentence")
-                        or not d or d.get("impact") in (None, "未知") or needs_contribution
+                        or not (use_confirmed or has_explicit_evaluation(d))
                     ):
                         pending.append(dict(
                             id=ref, status="missing_contribution" if needs_contribution
@@ -54,17 +56,17 @@ def evidence_by_goal(t, *, support_keys=None):
                             detail=(d.get("reason") or d.get("summary") or "")[:240],
                         ))
                         continue
-                    if purpose not in check.uses and purpose:
+                    if use_confirmed and purpose not in check.uses and purpose:
                         other_uses[purpose] += 1
                     for use in check.uses:
                         if (
-                            use == purpose
-                            or (use == "明确评价" and d.get("sentiment") in ("正面", "负面"))
+                            (use_confirmed and use == purpose)
+                            or (use == "明确评价" and has_explicit_evaluation(d))
                             or (use == "明确正面评价" and d.get("sentiment") == "正面")
                         ):
                             if support_keys is not None:
                                 # Further papers corroborating the same evaluation are not new goals.
-                                substantive = purpose in ("方法采用", "方法扩展")
+                                substantive = use_confirmed and purpose in ("方法采用", "方法扩展")
                                 support_keys.add((key, gid, use, citing if substantive else "",
                                                   purpose if substantive else ""))
                             support[use].setdefault(citing, (ref, (d.get("summary") or "")[:200]))

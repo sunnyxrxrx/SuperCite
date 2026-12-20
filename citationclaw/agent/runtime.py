@@ -5,9 +5,13 @@ from itertools import islice, zip_longest
 from pathlib import Path
 
 from citationclaw.app.investigation_tools import InvestigationTools, lines, write, pair
+from citationclaw.core.citation_impact import has_explicit_evaluation
 from citationclaw.core.investigation import rank_candidates, materialize, work_key
 from citationclaw.core.pipeline_adapter import PipelineAdapter
 from . import candidates
+from .scholar_evidence import eligible_relations
+from citationclaw.core import scholar_investigation
+from .state import LOW_YIELD_BATCH_LIMIT
 from .work_schedule import WorkSchedule
 
 
@@ -89,10 +93,22 @@ class Runtime(WorkSchedule, InvestigationTools):
             and pos.get("sentence")
             and pos.get("evidence_id")
             and any(
-                d.get("evidence_id") == pos["evidence_id"] and d.get("impact") != "未知"
+                d.get("evidence_id") == pos["evidence_id"]
+                and (d.get("impact") != "未知" or has_explicit_evaluation(d))
                 for d in row.get("Citation_Descriptions") or []
             )
             for pos in row.get("Citation_Evidence") or []
+        )
+
+    def candidates(self):
+        # Filter before grouping by author, so a verified profile cannot leak to
+        # a different paper via the same byline during synthesis or export.
+        eligible = eligible_relations(self)
+        ids = [rid for rid in self.records if rid in eligible]
+        if not ids:
+            return []
+        return scholar_investigation.select(
+            [self.records[rid] for rid in ids], [self.rows[rid] for rid in ids], True, screened=True
         )
 
     def effective(self):
@@ -260,6 +276,7 @@ class Runtime(WorkSchedule, InvestigationTools):
 
     def batch_keys(self, a, *, rounds=None):
         if a.alternate_relation:
+            require(not a.relation_ids, "换版本时不能同时选择待精读论文")
             require(a.alternate_relation in self.rows, "unknown relation")
             if self.schedule:
                 require(pair(self.rows[a.alternate_relation])[0] == self.schedule["active"],
@@ -269,13 +286,13 @@ class Runtime(WorkSchedule, InvestigationTools):
             return [pair(self.rows[a.alternate_relation])]
         require(self.queue, "empty queue")
         if self.schedule:
-            picks, _ = self.read_selection(a.count, rounds or self.task.rounds)
+            picks = self.read_selection(a.relation_ids, rounds or self.task.rounds, a.count)
             if not self.trial_pending():
                 require(
                     a.goal_ids and a.reason.strip() and a.expected_gain.strip(),
                     "追加阅读要提供目标 ID、跨作品选择理由和预期收益 expected_gain",
                 )
-            if self.schedule["no_support_batches"] >= 2:
+            if self.schedule["no_support_batches"] >= LOW_YIELD_BATCH_LIMIT:
                 from .goal_evidence import evidence_by_goal
 
                 checks = evidence_by_goal(self)
@@ -294,13 +311,14 @@ class Runtime(WorkSchedule, InvestigationTools):
                 edge = self.edges[picks[0]]
                 require(
                     a.lead.strip() and edge["relation_id"] in a.based_on,
-                    "连续两批未新增支持；如继续，须指出队首关系ID与尚未验证的具体线索",
+                    f"连续 {LOW_YIELD_BATCH_LIMIT} 批未新增支持；如继续，须指出队首关系ID与尚未验证的具体线索",
                 )
                 require(
                     " ".join(a.lead.casefold().split()) not in self.schedule.get("used_leads", []),
                     "这个线索已用于继续精读，请提出不同线索或结束本篇",
                 )
             return [self.edge(rid) for rid in picks]
+        require(not a.relation_ids, "此调查模式使用 count 按队列精读")
         docs = list(dict.fromkeys(self.edge(r)[1] for r in self.queue))[: a.count]
         return [
             self.edge(r)
@@ -310,14 +328,24 @@ class Runtime(WorkSchedule, InvestigationTools):
             and self.edge(r) not in self.choices
         ]
 
-    def read_selection(self, count, rounds):
-        picks = self.work_room(self.queue, rounds)
+    def read_selection(self, relation_ids, rounds, count):
+        target = self.schedule["active"]
+        room = self.work_room(self.queue, rounds, target)
         require(
-            picks, "当前作品不能常规追加，请选择 readable>0 的其他作品或指定 alternate_relation 换版本"
+            room, "当前作品不能常规追加，请选择 readable>0 的其他作品或指定 alternate_relation 换版本"
         )
+        window = self.read_window(self.queue, room, target)
+        if not getattr(self.config, "read_window_enabled", True):
+            require(not relation_ids, "按队列精读时不接受 relation_ids")
+            return window if self.trial_pending() else window[:count]
+        picks = set(relation_ids)
+        require(picks and len(picks) == len(relation_ids), "relation_ids 必须非空且不能重复")
+        require(picks <= set(window), "relation_ids 只能选当前作品 next_candidates 中的关系")
+        limit = min(len(room), len(window))
+        require(len(picks) <= limit, f"当前批次最多选 {limit} 篇")
         if self.trial_pending():
-            count = len(picks)
-        return self.first_batch_picks(picks, count, rounds)
+            require(len(picks) == limit, f"首批试读须选 {limit} 篇")
+        return [rid for rid in window if rid in picks]
 
     async def execute(self, name, a, *, batch_keys=None, rounds=None):
         if name == "plan_investigation":
@@ -366,8 +394,12 @@ class Runtime(WorkSchedule, InvestigationTools):
                         failure["gain"] = gain
                     return failure
             else:
+                if self.schedule:
+                    accepted = set(keys)
+                    self.queue = [r for r in self.queue if self.edge(r) not in accepted]
                 result = await self.investigate_papers(dict.fromkeys(keys, "agent"))
-                self.queue = [r for r in self.queue if self.edge(r) not in self.choices]
+                if not self.schedule:
+                    self.queue = [r for r in self.queue if self.edge(r) not in self.choices]
             for rid in result["relations"]:
                 self.versions[rid] = result["batch"]
             gain = {}
@@ -400,7 +432,7 @@ class Runtime(WorkSchedule, InvestigationTools):
         if name == "verify_scholars":
             if self.schedule:
                 keys = [p["key"] for p in self.pending_scholars()]
-                require(keys, "当前代表作没有可核验的正向引用署名作者")
+                require(keys, "当前代表作没有可核验的合格引用署名作者")
                 await self.verify_scholars(keys)
                 return {k: self.profiles[k]["verification_status"] for k in keys if k in self.profiles}
             people = self.candidates()

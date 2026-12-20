@@ -23,7 +23,7 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 STATIC = Path(__file__).resolve().parents[1] / "static" / "workbench"
 app.mount("/assets", StaticFiles(directory=str(STATIC), check_dir=False), name="assets")
 workers = {}
-exports = {"investigation.html","scholar_dashboard.html","scholar_results.xlsx",
+exports = {"investigation.html","scholar_dashboard.html","scholar_results.xlsx","report_evidence.json",
            "scholar_results_with_citing_desc.xlsx","scholar_results_all_renowned_scholar.xlsx",
            "scholar_results_top-tier_scholar.xlsx","scholar_results.json","token_usage.json"}
 hosts = {"127.0.0.1:8765","localhost:8765"}
@@ -49,6 +49,7 @@ async def local_only(request: Request, call_next):
 class Options(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     request: str = Field(min_length=1,max_length=12000)
+    read_window_enabled: bool | None = None
     paper_limit: PositiveInt | None = None
     target_limit: PositiveInt | None = None
     rounds: PositiveInt | None = None

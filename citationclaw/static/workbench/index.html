@@ -25,7 +25,14 @@
 <textarea name="request" aria-label="调查需求" rows="5" maxlength="12000" required placeholder="例如，调查上海交通大学俞凯教授在语音合成领域的代表作，看看后续研究如何采用或扩展这些方法。"></textarea>
 <div class="flex"><button type="button" id="example">填入俞凯示例</button></div>
 <details><summary>调查预算 <small>默认精读 50 篇 · 最多 30 轮</small></summary>
-<div class="grid"></div></details><button class="primary" type="submit">开始调查　→</button>
+<div class="grid"></div></details>
+<label class="reading-mode">
+ <span class="reading-copy"><strong id="reading-title">按摘要挑选论文</strong>
+ <span id="reading-hint"><span class="mode-off">已关闭 · 按队列顺序精读，节省 Token</span><span class="mode-on">已开启 · 从队首最多 10 篇中按摘要挑选</span></span></span>
+ <input type="checkbox" name="read_window_enabled" role="switch" aria-labelledby="reading-title" aria-describedby="reading-hint">
+ <span class="reading-switch" aria-hidden="true"></span>
+</label>
+<button class="primary" type="submit">开始调查　→</button>
 </form></div>
 <div id="error" role="alert" hidden></div>
 </main>
