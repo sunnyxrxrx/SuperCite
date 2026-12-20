@@ -6,7 +6,7 @@
   "human_calibrated": false,
   "secrets_scan": "no findings in selected upload files",
   "files": {
-    "benchmark/README.md": "88450349dc09f9fe85e6f04b4f1b03221c87a35310688f99b3247265483c9bd7",
+    "benchmark/README.md": "32e7fa07676a0eeab5e4ee6c1d3aa2f77077495bab787ece34f079e07e42f7f3",
     "benchmark/README_LLM_JUDGE.md": "88450349dc09f9fe85e6f04b4f1b03221c87a35310688f99b3247265483c9bd7",
     "benchmark/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "benchmark/configs/judge_providers.yaml": "7fe88d355463f2b5dd34f0b0b69e104b446e4977a2a07e4fad0e2a1dd0609d0f",
@@ -51,7 +51,16 @@
     "benchmark/tests/test_objective.py": "dfc9ab2a58207fb4fc42cede598a4fbc59d5975274d8d344bc444ac04514cdf2",
     "docs/benchmark/LLM_JUDGE_UPLOAD.md": "9d7bcae2b359f7ff6e913a238f5ef08f2f8bdb7d1c5ba0be0723e2061d763360",
     "docs/benchmark/METRIC_SUITE.md": "8b44fbe5db25efae39f2b566ced4296be4d8d58c04ead914a4b60f6e5cc4498a",
-    "docs/benchmark/llm_judge_upload_tests.txt": "ba280c5e0abb2ee8ab3980b628c78ab198f14fcfc1270a4187018efc62118d22"
+    "docs/benchmark/llm_judge_upload_tests.txt": "ba280c5e0abb2ee8ab3980b628c78ab198f14fcfc1270a4187018efc62118d22",
+    "benchmark/llmjudge_v2/llmjudge_v2.py": "a2bde2857e12edc797ac7f5acdb93b1a4cd3bbdee77d934cde722aca37289039",
+    "benchmark/llmjudge_v2/README.md": "5d4291f862b0e42eb1e5a59ac4fd487d2116afcad639d95748e2d961cf7e7b6b",
+    "benchmark/llmjudge_v2/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/llmjudge_v2/examples/jury.json": "2db1eb47888f2db84035814b96d1306ed5dbaeed733fc0b6ec6e900609ce86c1",
+    "benchmark/llmjudge_v2/tests/test_v2.py": "951e14bb43c34a77da60e5d6c010729f1c151c087aa4a3f6ad2d2c2b8573990f",
+    "benchmark/llmjudge_v2/import_manifest.json": "ece53d77e13e749ef13e573cf6ddbdd43b602f84aab7c49080d8a1fb2512d713",
+    "docs/benchmark/llmjudge_v2_archive_tests.txt": "fe7cca5c2045001b1791f55261736a9fbfecb4a1f05297ac6f0fac1f64ea7b66",
+    "docs/benchmark/llmjudge_v2_public_tests.txt": "8eca6f567375fe06b14df746ebfe339ae8139f34a6f6d05f9edceebdcaf49363"
   },
-  "hash_scope": "Git blob bytes with LF line endings; no historical inference manifests replaced"
+  "hash_scope": "Git blob bytes with LF line endings; no historical inference manifests replaced",
+  "v2_import": "benchmark/llmjudge_v2/import_manifest.json"
 }

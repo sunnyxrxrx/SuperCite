@@ -1,0 +1,34 @@
+test_duplicate (test_v2.TestMeta.test_duplicate) ... ok
+test_fleiss (test_v2.TestMeta.test_fleiss) ... ok
+test_human_merge (test_v2.TestMeta.test_human_merge) ... ok
+test_kappa (test_v2.TestMeta.test_kappa) ... ok
+test_length (test_v2.TestMeta.test_length) ... ok
+test_rank (test_v2.TestMeta.test_rank) ... ok
+test_ties_and_failures (test_v2.TestMeta.test_ties_and_failures) ... ok
+test_undefined (test_v2.TestMeta.test_undefined) ... ok
+test_failed (test_v2.TestPairs.test_failed) ... ok
+test_family (test_v2.TestPairs.test_family) ... ok
+test_no_majority (test_v2.TestPairs.test_no_majority) ... ok
+test_position (test_v2.TestPairs.test_position) ... ok
+test_swap (test_v2.TestPairs.test_swap) ... ok
+test_task (test_v2.TestPairs.test_task) ... ok
+test_tie (test_v2.TestPairs.test_tie) ... ok
+test_blinding (test_v2.TestReview.test_blinding) ... ok
+test_early_grade (test_v2.TestReview.test_early_grade) ... ok
+test_incomplete_claim (test_v2.TestReview.test_incomplete_claim) ... ok
+test_malformed_stage (test_v2.TestReview.test_malformed_stage) ... ok
+test_mutation (test_v2.TestReview.test_mutation) ... ok
+test_point_pipeline (test_v2.TestReview.test_point_pipeline) ... ok
+test_prompt_injection_identity (test_v2.TestReview.test_prompt_injection_identity) ... ok
+test_range (test_v2.TestReview.test_range) ... ok
+test_real_wrapper (test_v2.TestReview.test_real_wrapper) ... ok
+test_reference_binding (test_v2.TestReview.test_reference_binding) ... ok
+test_reference_guided (test_v2.TestReview.test_reference_guided) ... ok
+test_replay (test_v2.TestReview.test_replay) ... ok
+test_report_links (test_v2.TestReview.test_report_links) ... ok
+test_unknown_ref (test_v2.TestReview.test_unknown_ref) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 1.289s
+
+OK

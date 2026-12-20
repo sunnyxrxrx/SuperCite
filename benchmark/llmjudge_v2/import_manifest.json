@@ -1,0 +1,36 @@
+{
+  "source_archive": "CitationClaw_LLMJudge_v2.zip",
+  "source_archive_sha256": null,
+  "archive_hash_missing_reason": "Original temporary archive was removed after successful extraction and testing.",
+  "source_script_sha256": "a2bde2857e12edc797ac7f5acdb93b1a4cd3bbdee77d934cde722aca37289039",
+  "script_modified": false,
+  "excluded": [
+    "results/",
+    "session_v2.json",
+    "tests/validation.txt"
+  ],
+  "test_changes": "Optional private archive tests and module-compatible import only",
+  "validation": {
+    "original_archive": {
+      "run": 29,
+      "passed": 29
+    },
+    "public_v2": {
+      "run": 29,
+      "passed": 8,
+      "skipped": 21
+    },
+    "existing_public_suite": {
+      "run": 89,
+      "passed": 84,
+      "skipped": 5
+    }
+  },
+  "files": {
+    "benchmark/llmjudge_v2/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "benchmark/llmjudge_v2/examples/jury.json": "2db1eb47888f2db84035814b96d1306ed5dbaeed733fc0b6ec6e900609ce86c1",
+    "benchmark/llmjudge_v2/llmjudge_v2.py": "a2bde2857e12edc797ac7f5acdb93b1a4cd3bbdee77d934cde722aca37289039",
+    "benchmark/llmjudge_v2/README.md": "5d4291f862b0e42eb1e5a59ac4fd487d2116afcad639d95748e2d961cf7e7b6b",
+    "benchmark/llmjudge_v2/tests/test_v2.py": "951e14bb43c34a77da60e5d6c010729f1c151c087aa4a3f6ad2d2c2b8573990f"
+  }
+}

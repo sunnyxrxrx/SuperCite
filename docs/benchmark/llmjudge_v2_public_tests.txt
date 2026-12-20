@@ -1,0 +1,131 @@
+TEST DIRECTORY benchmark/tests
+test_catalog_objective_endpoints_exist (test_complete_metrics.CompositeAndCosts.test_catalog_objective_endpoints_exist) ... ok
+test_combine_provenance (test_complete_metrics.CompositeAndCosts.test_combine_provenance) ... ok
+test_completion_distinct_from_submission (test_complete_metrics.CompositeAndCosts.test_completion_distinct_from_submission) ... ok
+test_invalid_cache (test_complete_metrics.CompositeAndCosts.test_invalid_cache) ... ok
+test_invalid_score (test_complete_metrics.CompositeAndCosts.test_invalid_score) ... ok
+test_metric_rejects_invalid_even_zero_denominator (test_complete_metrics.CompositeAndCosts.test_metric_rejects_invalid_even_zero_denominator) ... ok
+test_nonfinite_resource_unavailable (test_complete_metrics.CompositeAndCosts.test_nonfinite_resource_unavailable) ... ok
+test_optional_composite (test_complete_metrics.CompositeAndCosts.test_optional_composite) ... ok
+test_resource_measurements (test_complete_metrics.CompositeAndCosts.test_resource_measurements) ... ok
+test_zero_time_not_unknown (test_complete_metrics.CompositeAndCosts.test_zero_time_not_unknown) ... ok
+test_calibration_diagnostic_labels_connected (test_complete_metrics.DiagnosticsAndSingle.test_calibration_diagnostic_labels_connected) ... ok
+test_diagnostic_unknown_permitted (test_complete_metrics.DiagnosticsAndSingle.test_diagnostic_unknown_permitted) ... ok
+test_diagnostics_schema (test_complete_metrics.DiagnosticsAndSingle.test_diagnostics_schema) ... ok
+test_diagnostics_unsupported_and_bad_label (test_complete_metrics.DiagnosticsAndSingle.test_diagnostics_unsupported_and_bad_label) ... ok
+test_explicit_diagnostics_required_on_opt_in (test_complete_metrics.DiagnosticsAndSingle.test_explicit_diagnostics_required_on_opt_in) ... ok
+test_single_cli_failed_provider_preserved_without_network (test_complete_metrics.DiagnosticsAndSingle.test_single_cli_failed_provider_preserved_without_network) ... ok
+test_single_failure_slots_not_removed (test_complete_metrics.DiagnosticsAndSingle.test_single_failure_slots_not_removed) ... ok
+test_single_family_sensitivity (test_complete_metrics.DiagnosticsAndSingle.test_single_family_sensitivity) ... ok
+test_single_no_opponent_or_pairwise (test_complete_metrics.DiagnosticsAndSingle.test_single_no_opponent_or_pairwise) ... ok
+test_abstention (test_complete_metrics.Extended.test_abstention) ... ok
+test_abstention_missing_and_no_positive (test_complete_metrics.Extended.test_abstention_missing_and_no_positive) ... ok
+test_alias_direction (test_complete_metrics.Extended.test_alias_direction) ... ok
+test_budget (test_complete_metrics.Extended.test_budget) ... ok
+test_budget_all_caps (test_complete_metrics.Extended.test_budget_all_caps) ... ok
+test_direction_and_matrix (test_complete_metrics.Extended.test_direction_and_matrix) ... ok
+test_incomplete_reference_not_misleading_recall (test_complete_metrics.Extended.test_incomplete_reference_not_misleading_recall) ... ok
+test_invalid_budget (test_complete_metrics.Extended.test_invalid_budget) ... ok
+test_invalid_direction (test_complete_metrics.Extended.test_invalid_direction) ... ok
+test_machine_abstention_rejected (test_complete_metrics.Extended.test_machine_abstention_rejected) ... ok
+test_missing_direction_pair_not_zero (test_complete_metrics.Extended.test_missing_direction_pair_not_zero) ... ok
+test_missing_directions (test_complete_metrics.Extended.test_missing_directions) ... ok
+test_model_reference_rejected (test_complete_metrics.Extended.test_model_reference_rejected) ... ok
+test_reference_recall_retains_omitted_pair (test_complete_metrics.Extended.test_reference_recall_retains_omitted_pair) ... ok
+test_unverified_not_counted (test_complete_metrics.Extended.test_unverified_not_counted) ... ok
+test_verified_pair_count_deduplicates (test_complete_metrics.Extended.test_verified_pair_count_deduplicates) ... ok
+test_wrong_role_not_counted (test_complete_metrics.Extended.test_wrong_role_not_counted) ... ok
+test_alpha_multicase (test_complete_metrics.RepeatedAndAgreement.test_alpha_multicase) ... ok
+test_caches_never_pooled (test_complete_metrics.RepeatedAndAgreement.test_caches_never_pooled) ... ok
+test_global_win_rate_corrects_random_identity (test_complete_metrics.RepeatedAndAgreement.test_global_win_rate_corrects_random_identity) ... ok
+test_identity_required (test_complete_metrics.RepeatedAndAgreement.test_identity_required) ... ok
+test_incomplete_rounds_cannot_count_as_valid (test_complete_metrics.RepeatedAndAgreement.test_incomplete_rounds_cannot_count_as_valid) ... ok
+test_repeated_variance_failed_and_missing (test_complete_metrics.RepeatedAndAgreement.test_repeated_variance_failed_and_missing) ... ok
+test_unplanned_or_duplicate_run_rejected (test_complete_metrics.RepeatedAndAgreement.test_unplanned_or_duplicate_run_rejected) ... ok
+test_versions_cannot_mix (test_complete_metrics.RepeatedAndAgreement.test_versions_cannot_mix) ... ok
+test_anonymity (test_judge.JudgeTests.test_anonymity) ... ok
+test_budget (test_judge.JudgeTests.test_budget) ... ok
+test_calibration (test_judge.JudgeTests.test_calibration) ... ok
+test_identity_conflict (test_judge.JudgeTests.test_identity_conflict) ... ok
+test_incomplete (test_judge.JudgeTests.test_incomplete) ... skipped 'private Stage 2/3 ledger is not distributed'
+test_inline (test_judge.JudgeTests.test_inline) ... ok
+test_invalid (test_judge.JudgeTests.test_invalid) ... ok
+test_no_truncation (test_judge.JudgeTests.test_no_truncation) ... ok
+test_pairing (test_judge.JudgeTests.test_pairing) ... ok
+test_real_case (test_judge.JudgeTests.test_real_case) ... skipped 'private development evidence is not distributed'
+test_retry (test_judge.JudgeTests.test_retry) ... ok
+test_swap (test_judge.JudgeTests.test_swap) ... ok
+test_two_step (test_judge.JudgeTests.test_two_step) ... ok
+test_votes (test_judge.JudgeTests.test_votes) ... ok
+test_budget_checked_before_network (test_judge_controls.Controls.test_budget_checked_before_network) ... ok
+test_disagreements_and_alpha_missingness (test_judge_controls.Controls.test_disagreements_and_alpha_missingness) ... ok
+test_mixed_versions_and_unstable_points_not_pooled (test_judge_controls.Controls.test_mixed_versions_and_unstable_points_not_pooled) ... ok
+test_nonfinite_and_untraceable_scores_rejected (test_judge_controls.Controls.test_nonfinite_and_untraceable_scores_rejected) ... ok
+test_normalizer_preserves_structure_or_blocks_loss (test_judge_controls.Controls.test_normalizer_preserves_structure_or_blocks_loss) ... ok
+test_raw_failure_retained_no_best_score_selection (test_judge_controls.Controls.test_raw_failure_retained_no_best_score_selection) ... ok
+test_revalidate_actual_remote_responses (test_judge_controls.Controls.test_revalidate_actual_remote_responses) ... skipped 'real remote experiment not available on this machine'
+test_safe_http_failure (test_judge_controls.Controls.test_safe_http_failure) ... ok
+test_stateless_requests_and_exact_usage (test_judge_controls.Controls.test_stateless_requests_and_exact_usage) ... ok
+test_ledger (test_objective.RealOffline.test_ledger) ... skipped 'private archived evidence and run ledger are not distributed'
+test_tei (test_objective.RealOffline.test_tei) ... skipped 'private archived evidence and run ledger are not distributed'
+test_claim_model_not_human (test_objective.Synthetic.test_claim_model_not_human) ... ok
+test_correct (test_objective.Synthetic.test_correct) ... ok
+test_duplicate (test_objective.Synthetic.test_duplicate) ... ok
+test_empty (test_objective.Synthetic.test_empty) ... ok
+test_false_only_when_confirmed (test_objective.Synthetic.test_false_only_when_confirmed) ... ok
+test_human_claim (test_objective.Synthetic.test_human_claim) ... ok
+test_misclassification (test_objective.Synthetic.test_misclassification) ... ok
+test_mixed_quotes (test_objective.Synthetic.test_mixed_quotes) ... ok
+test_multilabel_and_recovery (test_objective.Synthetic.test_multilabel_and_recovery) ... ok
+test_no_missing_weight_reallocation (test_objective.Synthetic.test_no_missing_weight_reallocation) ... ok
+test_normalization (test_objective.Synthetic.test_normalization) ... ok
+test_open_extra (test_objective.Synthetic.test_open_extra) ... ok
+test_rates_and_costs (test_objective.Synthetic.test_rates_and_costs) ... ok
+test_scope_violation (test_objective.Synthetic.test_scope_violation) ... ok
+test_semantics (test_objective.Synthetic.test_semantics) ... ok
+test_stages (test_objective.Synthetic.test_stages) ... ok
+test_timeout (test_objective.Synthetic.test_timeout) ... ok
+test_unknown (test_objective.Synthetic.test_unknown) ... ok
+test_version (test_objective.Synthetic.test_version) ... ok
+test_wrong_paper (test_objective.Synthetic.test_wrong_paper) ... ok
+
+----------------------------------------------------------------------
+Ran 89 tests in 1.067s
+
+OK (skipped=5)
+
+TEST DIRECTORY benchmark/llmjudge_v2/tests
+test_duplicate (test_v2.TestMeta.test_duplicate) ... ok
+test_fleiss (test_v2.TestMeta.test_fleiss) ... ok
+test_human_merge (test_v2.TestMeta.test_human_merge) ... ok
+test_kappa (test_v2.TestMeta.test_kappa) ... ok
+test_length (test_v2.TestMeta.test_length) ... ok
+test_rank (test_v2.TestMeta.test_rank) ... ok
+test_ties_and_failures (test_v2.TestMeta.test_ties_and_failures) ... ok
+test_undefined (test_v2.TestMeta.test_undefined) ... ok
+test_failed (test_v2.TestPairs.test_failed) ... skipped 'private report and review fixtures are not distributed'
+test_family (test_v2.TestPairs.test_family) ... skipped 'private report and review fixtures are not distributed'
+test_no_majority (test_v2.TestPairs.test_no_majority) ... skipped 'private report and review fixtures are not distributed'
+test_position (test_v2.TestPairs.test_position) ... skipped 'private report and review fixtures are not distributed'
+test_swap (test_v2.TestPairs.test_swap) ... skipped 'private report and review fixtures are not distributed'
+test_task (test_v2.TestPairs.test_task) ... skipped 'private report and review fixtures are not distributed'
+test_tie (test_v2.TestPairs.test_tie) ... skipped 'private report and review fixtures are not distributed'
+test_blinding (test_v2.TestReview.test_blinding) ... skipped 'private report and review fixtures are not distributed'
+test_early_grade (test_v2.TestReview.test_early_grade) ... skipped 'private report and review fixtures are not distributed'
+test_incomplete_claim (test_v2.TestReview.test_incomplete_claim) ... skipped 'private report and review fixtures are not distributed'
+test_malformed_stage (test_v2.TestReview.test_malformed_stage) ... skipped 'private report and review fixtures are not distributed'
+test_mutation (test_v2.TestReview.test_mutation) ... skipped 'private report and review fixtures are not distributed'
+test_point_pipeline (test_v2.TestReview.test_point_pipeline) ... skipped 'private report and review fixtures are not distributed'
+test_prompt_injection_identity (test_v2.TestReview.test_prompt_injection_identity) ... skipped 'private report and review fixtures are not distributed'
+test_range (test_v2.TestReview.test_range) ... skipped 'private report and review fixtures are not distributed'
+test_real_wrapper (test_v2.TestReview.test_real_wrapper) ... skipped 'private report and review fixtures are not distributed'
+test_reference_binding (test_v2.TestReview.test_reference_binding) ... skipped 'private report and review fixtures are not distributed'
+test_reference_guided (test_v2.TestReview.test_reference_guided) ... skipped 'private report and review fixtures are not distributed'
+test_replay (test_v2.TestReview.test_replay) ... skipped 'private report and review fixtures are not distributed'
+test_report_links (test_v2.TestReview.test_report_links) ... skipped 'private report and review fixtures are not distributed'
+test_unknown_ref (test_v2.TestReview.test_unknown_ref) ... skipped 'private report and review fixtures are not distributed'
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.018s
+
+OK (skipped=21)

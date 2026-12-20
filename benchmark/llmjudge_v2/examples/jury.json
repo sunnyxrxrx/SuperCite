@@ -1,0 +1,8 @@
+{
+  "generator_families":["deepseek","openai"],
+  "judges":[
+    {"model":"model-a","family":"family-a","base_env":"JUDGE_A_BASE_URL","key_env":"JUDGE_A_API_KEY"},
+    {"model":"model-b","family":"family-b","base_env":"JUDGE_B_BASE_URL","key_env":"JUDGE_B_API_KEY"},
+    {"model":"model-c","family":"family-c","base_env":"JUDGE_C_BASE_URL","key_env":"JUDGE_C_API_KEY"}
+  ]
+}
