@@ -26,15 +26,18 @@ async function api(path='',body){
  return data
 }
 const form=$('form')
-for(const [name,title,value] of [['paper_limit','有效精读',50],['attempt_limit','尝试篇数','精读 × 2'],['target_limit','代表作上限',10],['rounds','决策轮次',30],['per_target','每篇施引上限','默认'],['token_limit','Token 上限','不限'],['request_limit','请求上限','不限']]){
+for(const [name,title,value] of [['paper_limit','有效精读',60],['attempt_limit','尝试篇数','精读 × 2'],['target_limit','代表作上限',4],['rounds','决策轮次',50],['per_target','每篇施引上限','默认'],['token_limit','Token 上限','不限'],['request_limit','请求上限','不限']]){
  const input=node(node($('.grid'),'label',title),'input')
  Object.assign(input,{name,type:'number',min:1,placeholder:value})
+ if(typeof value==='number')input.defaultValue=value
 }
-$('#example').onclick=()=>form.request.value='调查上海交通大学俞凯 Kai Yu 教授 2020—2026 年的学术影响力，重点关注语音合成方向，寻找方法采用、扩展和明确正面评价证据。'
 form.onsubmit=async e=>{
  e.preventDefault()
  const body={request:form.request.value.trim(),read_window_enabled:form.elements.read_window_enabled.checked}
- for(const input of form.querySelectorAll('input[type=number]'))if(input.value)body[input.name]=input.valueAsNumber
+ for(const input of form.querySelectorAll('input[type=number]')){
+  const value=input.value||input.defaultValue
+  if(value)body[input.name]=Number(value)
+ }
  const btn=form.querySelector('[type=submit]')
  btn.disabled=true
  try{location.hash=(await api('',body)).id}catch(e){fail(e)}finally{btn.disabled=false}

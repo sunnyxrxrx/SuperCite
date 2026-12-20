@@ -22,14 +22,14 @@
 <form><div class="kicker">SuperCite　 /　 新任务</div>
 <h1>这次想调查哪位学者？</h1>
 <p>描述姓名、机构和想核实的学术问题。可以指定时间范围、研究方向或代表作。</p>
-<textarea name="request" aria-label="调查需求" rows="5" maxlength="12000" required placeholder="例如，调查上海交通大学俞凯教授在语音合成领域的代表作，看看后续研究如何采用或扩展这些方法。"></textarea>
-<div class="flex"><button type="button" id="example">填入俞凯示例</button></div>
-<details><summary>调查预算 <small>默认精读 50 篇 · 最多 30 轮</small></summary>
+<textarea name="request" aria-label="调查需求" rows="5" maxlength="12000" required placeholder="输入学者姓名、机构和调查需求">调查上海交通大学俞凯 Kai Yu 教授 2020—2026 年的学术影响力，重点关注语音合成方向，寻找方法采用、扩展和明确正面评价证据，要求每篇都要有至少一位知名学者参与的引用</textarea>
+<div class="flex"><button type="reset" id="example">恢复俞凯示例与默认预算</button></div>
+<details><summary>调查预算 <small>默认 4 篇代表作 · 精读 60 篇 · 最多 50 轮</small></summary>
 <div class="grid"></div></details>
 <label class="reading-mode">
  <span class="reading-copy"><strong id="reading-title">按摘要挑选论文</strong>
  <span id="reading-hint"><span class="mode-off">已关闭 · 按队列顺序精读，节省 Token</span><span class="mode-on">已开启 · 从队首最多 10 篇中按摘要挑选</span></span></span>
- <input type="checkbox" name="read_window_enabled" role="switch" aria-labelledby="reading-title" aria-describedby="reading-hint">
+ <input type="checkbox" name="read_window_enabled" role="switch" checked aria-labelledby="reading-title" aria-describedby="reading-hint">
  <span class="reading-switch" aria-hidden="true"></span>
 </label>
 <button class="primary" type="submit">开始调查　→</button>
