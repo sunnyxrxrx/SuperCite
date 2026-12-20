@@ -1,5 +1,5 @@
-![image](docs/assets/title.jpg)
-# Supercite · 学者引用调查智能体
+
+# <img src="./docs/assets/supercite-icon.svg" width="32" height="32" align="absmiddle" alt=""> Supercite · 学者引用调查智能体
 
 
 输入学者的姓名、机构和调查需求，Agent 制定首轮计划、试读各代表作的施引并跨作品分配追加预算，定位后续论文的引用原句，判断引用用途、影响和态度，并核验相关署名作者。报告可以离线浏览，外部原文和身份来源链接需要联网。
