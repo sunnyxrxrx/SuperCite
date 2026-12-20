@@ -2,7 +2,7 @@
 
 输入学者的姓名、机构和调查需求，Agent 制定首轮计划、试读各代表作的施引并跨作品分配追加预算，定位后续论文的引用原句，判断引用用途、影响和态度，并核验相关署名作者。报告可以离线浏览，外部原文和身份来源链接需要联网。
 
-[作业要求](docs/作业要求.pdf) · [Agent 如何从输入走到报告](docs/GETTING_STARTED_ZH.md) · [工具接口](docs/phases/README.md) · [开源生态分析]
+[作业要求](docs/作业要求.pdf) · [Agent 如何从输入走到报告](docs/GETTING_STARTED_ZH.md) · [工具接口](docs/phases/README.md) · 开源生态分析
 
 ## 环境配置
 
